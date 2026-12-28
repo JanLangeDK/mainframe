@@ -1,0 +1,56 @@
+"""Read-only dataset inspection via batch jobs (no TSO needed).
+
+Usage: uv run scripts/datasets.py list LEVEL         e.g. list SYS2      (IDCAMS LISTCAT LEVEL)
+       uv run scripts/datasets.py show 'DSN(MEMBER)'  e.g. show 'SYS2.PROCLIB(COBUCLG)' (IEBGENER to SYSOUT)
+Exit:  as submit.py
+"""
+import argparse
+import re
+import sys
+
+from mflib import jobs, lock
+
+HEAD = "//{name} JOB (LAB),'DATASETS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)"
+ENTRY = re.compile(r"^\s*(NONVSAM|CLUSTER|DATA|INDEX|ALIAS|GDG BASE|USERCATALOG)\s+-+\s+(\S+)", re.M)
+DSN = re.compile(r"^[A-Z@#$][A-Z0-9@#$.\-]{0,43}(\([A-Z@#$][A-Z0-9@#$]{0,7}\))?$")
+
+
+def listcat_jcl(level: str) -> str:
+    return "\n".join([HEAD.format(name="LABLCAT"), "//LC EXEC PGM=IDCAMS", "//SYSPRINT DD SYSOUT=*",
+                      "//SYSIN DD *", f"  LISTCAT LEVEL({level}) NAME", "/*"])
+
+
+def show_jcl(dsn: str) -> str:
+    return "\n".join([HEAD.format(name="LABSHOW"), "//P EXEC PGM=IEBGENER", "//SYSPRINT DD SYSOUT=*",
+                      "//SYSIN DD DUMMY", f"//SYSUT1 DD DSN={dsn},DISP=SHR", "//SYSUT2 DD SYSOUT=*"])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("action", choices=["list", "show"])
+    ap.add_argument("name")
+    a = ap.parse_args()
+    name = a.name.upper()
+    if not DSN.match(name):
+        print(f"error: invalid dataset name {name}", file=sys.stderr)
+        return jobs.USAGE
+    try:
+        run = jobs.submit_and_wait(listcat_jcl(name) if a.action == "list" else show_jcl(name), 120)
+    except (OSError, lock.LockTimeout) as e:
+        print(f"mainframe unreachable: {e}", file=sys.stderr)
+        return jobs.INFRA
+    if run is None:
+        return jobs.TIMEOUT
+    if a.action == "list":
+        for kind, dsn in ENTRY.findall(run.job.text):
+            print(f"{kind:<12} {dsn}")
+    else:
+        text = run.job.text
+        start = text.find("PROCESSING ENDED AT EOD")
+        print(text[start + len("PROCESSING ENDED AT EOD"):].split("\n****A")[0] if start >= 0 else text)
+    print(f"# {jobs.describe(run).splitlines()[0]}  evidence: {run.output}", file=sys.stderr)
+    return jobs.exit_code(run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

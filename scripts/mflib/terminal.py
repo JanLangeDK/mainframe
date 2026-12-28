@@ -1,0 +1,66 @@
+"""Minimal s3270 driver: send actions, read screens, wait for text."""
+import subprocess
+import time
+
+from . import config
+
+
+class TerminalError(Exception):
+    pass
+
+
+class S3270:
+    def __init__(self):
+        self.proc = subprocess.Popen(["/opt/homebrew/bin/s3270"], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def do(self, action: str) -> list[str]:
+        self.proc.stdin.write(action + "\n")
+        self.proc.stdin.flush()
+        data = []
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                raise TerminalError(f"s3270 exited during {action.split('(')[0]}")
+            line = line.rstrip("\n")
+            if line == "ok":
+                return data
+            if line == "error":
+                raise TerminalError(f"{action.split('(')[0]} failed: {' '.join(data[-2:])}")
+            if line.startswith("data: "):
+                data.append(line[6:])
+
+    def screen(self) -> str:
+        return "\n".join(self.do("Ascii()"))
+
+    def wait_for(self, texts: list[str], timeout: float) -> tuple[str, str]:
+        """Poll the screen until one of `texts` appears; return (text, screen)."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            s = self.screen()
+            for t in texts:
+                if t in s:
+                    return t, s
+            time.sleep(0.5)
+        raise TerminalError(f"timeout waiting for {texts}; last screen:\n{s}")
+
+    def connect(self, timeout: float = 30) -> str:
+        self.do(f"Connect({config.HOST}:{config.TSO_PORT})")
+        self.do("Wait(10,Output)")
+        self.do("Reset()")
+        self.do("Clear()")  # attention: VTAM then writes the USS logon screen
+        return self.wait_for(["Logon ===>"], timeout)[1]
+
+    def type_enter(self, text: str = "") -> None:
+        self.do("Wait(10,Unlock)")
+        if text:
+            self.do(f'String("{text}")')
+        self.do("Enter()")
+
+    def close(self) -> None:
+        try:
+            self.do("Disconnect()")
+            self.do("Quit()")
+        except TerminalError:
+            pass
+        self.proc.wait(timeout=10)

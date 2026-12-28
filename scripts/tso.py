@@ -1,0 +1,87 @@
+"""Scripted TSO session via s3270: probe the logon screen, or log on, run commands, log off.
+
+Usage: uv run scripts/tso.py probe                      connect, show USS logon screen, disconnect (no login)
+       uv run scripts/tso.py run "CMD" ["CMD" ...]     log on, run TSO commands at READY, log off
+Credentials: MF_TSO_USER (default HERC02); password from env MF_TSO_PASSWORD or macOS Keychain item
+             service "mainframe-lab-tso", account = user:
+             security add-generic-password -s mainframe-lab-tso -a HERC02 -w
+The password is never printed or logged (TSO password fields are non-display).
+Exit:  0 ok | 2 logon/command failure | 3 timeout | 4 unreachable | 5 no credentials
+"""
+import argparse
+import os
+import subprocess
+import sys
+
+from mflib import jobs
+from mflib.terminal import S3270, TerminalError
+
+USER = os.environ.get("MF_TSO_USER", "HERC02").upper()
+MORE = "***"
+
+
+def password() -> str | None:
+    if os.environ.get("MF_TSO_PASSWORD"):
+        return os.environ["MF_TSO_PASSWORD"]
+    r = subprocess.run(["security", "find-generic-password", "-s", "mainframe-lab-tso", "-a", USER, "-w"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() or None
+
+
+def to_ready(t: S3270, timeout: float = 60) -> str:
+    """Press Enter through '***' broadcast/more prompts until READY."""
+    for _ in range(20):
+        hit, screen = t.wait_for(["READY", MORE, "IKJ56"], timeout)
+        if hit == "READY":
+            return screen
+        if hit == "IKJ56" and MORE not in screen:
+            raise TerminalError(f"TSO message:\n{screen}")
+        t.type_enter()
+    raise TerminalError("never reached READY")
+
+
+def logon(t: S3270, pw: str) -> str:
+    t.connect()
+    t.type_enter(USER)
+    t.wait_for(["PASSWORD"], 30)
+    t.type_enter(pw)
+    return to_ready(t)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("action", choices=["probe", "run"])
+    ap.add_argument("commands", nargs="*")
+    a = ap.parse_args()
+    pw = None
+    if a.action == "run":
+        pw = password()
+        if not pw:
+            print(f"no password for {USER}: set MF_TSO_PASSWORD or add Keychain item (see --help)", file=sys.stderr)
+            return jobs.USAGE
+    try:
+        t = S3270()
+    except OSError as e:
+        print(f"s3270 unavailable: {e}", file=sys.stderr)
+        return jobs.INFRA
+    try:
+        if a.action == "probe":
+            print(t.connect())
+            return jobs.OK
+        print(logon(t, pw))
+        for cmd in a.commands:
+            t.do("Clear()")
+            t.type_enter(cmd)
+            print(f"--- {cmd}\n{to_ready(t)}")
+        t.do("Clear()")
+        t.type_enter("LOGOFF")
+        return jobs.OK
+    except TerminalError as e:
+        print(f"TSO failure: {e}", file=sys.stderr)
+        return jobs.TIMEOUT if "timeout" in str(e) else jobs.FAILED
+    finally:
+        t.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

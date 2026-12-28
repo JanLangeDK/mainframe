@@ -1,0 +1,108 @@
+"""Submit JCL, wait for its printed output, save evidence and parse results."""
+import json
+import re
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import config, lock, parse, reader, spool
+
+# Exit codes shared by all CLI scripts.
+OK, RC_HIGH, FAILED, TIMEOUT, INFRA, USAGE = 0, 1, 2, 3, 4, 5
+
+JOBCARD = re.compile(r"^//([A-Z@#$][A-Z0-9@#$]{0,7})\s+JOB\b")
+
+
+@dataclass
+class Run:
+    job: spool.Job
+    result: parse.Result
+    output: Path
+    summary: Path
+
+
+def job_statement(jcl: str) -> str:
+    """The JOB card plus its continuation cards (operands ending in ',')."""
+    cards = []
+    for card in jcl.splitlines():
+        cards.append(card[:72])
+        if not card[:72].rstrip().endswith(","):
+            break
+    return " ".join(cards)
+
+
+def lint(jcl: str) -> None:
+    """JCL statements must end by column 71; a non-blank column 72 means continuation."""
+    long = [n for n, c in enumerate(jcl.splitlines(), 1) if c.startswith("//") and not c.startswith("//*") and len(c.rstrip()) > 71]
+    if long:
+        raise ValueError(f"JCL cards exceed column 71: {long}")
+
+
+def jobname(jcl: str) -> str:
+    lint(jcl)
+    m = JOBCARD.match(jcl)
+    if not m:
+        raise ValueError("first card must be a JOB card: //NAME JOB ...")
+    if "MSGCLASS=A" not in job_statement(jcl):
+        raise ValueError("job card must specify MSGCLASS=A (output is collected from PRINTER1)")
+    return m.group(1)
+
+
+def submit_and_wait(jcl: str, timeout: float = 300) -> Run | None:
+    """Serialised: submit via reader, wait for output. None on timeout."""
+    name = jobname(jcl)
+    with lock.mainframe_lock(timeout=timeout):
+        offset = spool.size()
+        reader.submit(jcl)
+        job = spool.wait_for_job(name, offset, timeout)
+    return save(job) if job else None
+
+
+def save(job: spool.Job) -> Run:
+    config.JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    stem = config.JOBS_DIR / f"{job.name}-JOB{job.number:05d}-{time.strftime('%Y%m%d-%H%M%S')}"
+    result = parse.parse(job.text)
+    out, summ = stem.with_suffix(".txt"), stem.with_suffix(".json")
+    out.write_text(job.text)
+    summ.write_text(json.dumps({"job": job.name, "number": job.number, "output": out.name} | result.to_dict(), indent=2))
+    return Run(job, result, out, summ)
+
+
+def describe(run: Run) -> str:
+    r = run.result
+    lines = [f"JOB {run.job.name} (JES2 job {run.job.number}) -> {'OK' if r.ok() else 'NOT OK'}  max RC={r.max_rc}"]
+    lines += [f"  step {s.step:<8} {s.proc or '':<8} {s.program:<9} "
+              f"{'ABEND ' + s.abend if s.abend else f'RC={s.rc:04d}'}" for s in r.steps]
+    lines += [f"  NOT EXECUTED: {s}" for s in r.not_executed]
+    lines += [f"  JCL ERROR: {e}" for e in r.jcl_errors]
+    lines += [f"  RUNTIME: {e}" for e in r.runtime_errors]
+    lines += [f"  card {d['card']}: {d['id']}-{d['severity']} {d['message']}" for d in r.diagnostics]
+    lines += [f"  evidence: {run.output}"]
+    return "\n".join(lines)
+
+
+def exit_code(run: Run | None, max_rc: int = 4) -> int:
+    if run is None:
+        return TIMEOUT
+    r = run.result
+    if r.abends or r.jcl_errors or r.not_executed or r.runtime_errors or not r.steps:
+        return FAILED
+    return OK if (r.max_rc or 0) <= max_rc else RC_HIGH
+
+
+def run_and_report(jcl: str, timeout: float, max_rc: int = 4) -> int:
+    """Submit, wait, print the verified result; map failures to exit codes (shared by CLIs)."""
+    try:
+        run = submit_and_wait(jcl, timeout)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return USAGE
+    except (OSError, lock.LockTimeout) as e:
+        print(f"mainframe unreachable: {e}", file=sys.stderr)
+        return INFRA
+    if run is None:
+        print(f"timeout: no complete output within {timeout}s (check: uv run scripts/status.py)", file=sys.stderr)
+        return TIMEOUT
+    print(describe(run))
+    return exit_code(run, max_rc)

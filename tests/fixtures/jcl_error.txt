@@ -1,0 +1,79 @@
+****A  START  JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8  START  A****
+****A  START  JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8  START  A****
+****A  START  JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8  START  A****
+****A  START  JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8  START  A****
+
+                                                J E S 2   J O B   L O G
+
+
+23.29.59 JOB    8  RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+23.29.59 JOB    8  $HASP373 LABJCLER STARTED - INIT  1 - CLASS A - SYS TK5R
+23.29.59 JOB    8  IEF403I LABJCLER - STARTED - TIME=23.29.59
+23.29.59 JOB    8  IEFACTRT - Stepname  Procstep  Program   Retcode
+23.29.59 JOB    8  LABJCLER   STEP1               IEFBR14   *FLUSH*
+23.29.59 JOB    8  IEF453I LABJCLER - JOB FAILED - JCL ERROR - TIME=23.29.59
+23.29.59 JOB    8  $HASP395 LABJCLER ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 28 DEC 26 JOB EXECUTION DATE
+
+
+         3 CARDS READ
+
+
+        19 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+
+    1     //LABJCLER JOB (LAB),'JCL ERROR TEST',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1) JOB    8
+    2     //STEP1   EXEC PGM=IEFBR14
+    3     //DD1     DD DSN=LAB.DOES.NOT.EXIST,DISP=SHR
+
+RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+IEF212I LABJCLER STEP1 DD1 - DATA SET NOT FOUND
+IEF272I LABJCLER STEP1 - STEP WAS NOT EXECUTED.
+IEF373I STEP /STEP1   / START 26362.2329
+IEF374I STEP /STEP1   / STOP  26362.2329 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     0K SYS     0K
+IEF375I  JOB /LABJCLER/ START 26362.2329
+IEF376I  JOB /LABJCLER/ STOP  26362.2329 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC
+
+                 LL             AAAAAAAAAA   BBBBBBBBBBB     JJJJJJJJJJ   CCCCCCCCCC   LL            EEEEEEEEEEEE  RRRRRRRRRRR
+                LL            AAAAAAAAAAAA  BBBBBBBBBBBB    JJJJJJJJJJ  CCCCCCCCCCCC  LL            EEEEEEEEEEEE  RRRRRRRRRRRR
+               LL            AA        AA  BB        BB        JJ      CC        CC  LL            EE            RR        RR
+              LL            AA        AA  BB        BB        JJ      CC            LL            EE            RR        RR
+             LL            AA        AA  BB       BB         JJ      CC            LL            EE            RR        RR
+            LL            AAAAAAAAAAAA  BBBBBBBBBB          JJ      CC            LL            EEEEEEEE      RRRRRRRRRRRR
+           LL            AAAAAAAAAAAA  BBBBBBBBBB          JJ      CC            LL            EEEEEEEE      RRRRRRRRRRR
+          LL            AA        AA  BB       BB         JJ      CC            LL            EE            RR    RR
+         LL            AA        AA  BB        BB  JJ    JJ      CC            LL            EE            RR     RR
+        LL            AA        AA  BB        BB  JJ    JJ      CC        CC  LL            EE            RR      RR
+       LLLLLLLLLLLL  AA        AA  BBBBBBBBBBBB  JJJJJJJJ      CCCCCCCCCCCC  LLLLLLLLLLLL  EEEEEEEEEEEE  RR       RR
+      LLLLLLLLLLLL  AA        AA  BBBBBBBBBBB    JJJJJJ        CCCCCCCCCC   LLLLLLLLLLLL  EEEEEEEEEEEE  RR        RR
+
+
+
+                    JJJJJJJJJJ   8888888888                                                            AAAAAAAAAA
+                    JJJJJJJJJJ  888888888888                                                          AAAAAAAAAAAA
+                        JJ      88        88                                                          AA        AA
+                        JJ      88        88                                                          AA        AA
+                        JJ       88      88                                                           AA        AA
+                        JJ        88888888                                                            AAAAAAAAAAAA
+                        JJ        88888888                                                            AAAAAAAAAAAA
+                        JJ       88      88                                                           AA        AA
+                  JJ    JJ      88        88                                                          AA        AA
+                  JJ    JJ      88        88                                                          AA        AA
+                  JJJJJJJJ      888888888888                                                          AA        AA
+                   JJJJJJ        8888888888                                                           AA        AA
+
+
+****A   END   JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8   END   A****
+****A   END   JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8   END   A****
+****A   END   JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8   END   A****
+****A   END   JOB    8  LABJCLER  JCL ERROR TEST        ROOM       11.29.59 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    8   END   A****

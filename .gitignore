@@ -1,0 +1,17 @@
+# generated runtime output and evidence (reproducible via scripts)
+results/*
+!results/README.md
+# python
+.venv/
+__pycache__/
+*.pyc
+# never commit mainframe images, credentials or local settings
+*.cckd
+*.3390
+*.390
+*.tar.gz
+.env
+*.secret
+.claude/settings.local.json
+# macOS
+.DS_Store

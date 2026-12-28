@@ -1,0 +1,9 @@
+PAYROLL REPORT - SYNTHETIC DATA
+EMP-ID  NAME                     MONTHLY         ANNUAL      PENSION
+RECORDS READ                0
+RECORDS ACCEPTED            0
+RECORDS REJECTED            0
+TOTAL MONTHLY                    0.00
+TOTAL ANNUAL                     0.00
+TOTAL PENSION                    0.00
+END OF REPORT

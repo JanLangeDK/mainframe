@@ -1,0 +1,8 @@
+200001VALID PERSON        000500000                                             
+20000XBAD ID PERSON       000100000                                             
+000000ZERO ID PERSON      000100000                                             
+200003                    000100000                                             
+200004NONNUMERIC SALARY   0001A0000                                             
+200005ZERO SALARY         000000000                                             
+200006OVER LIMIT          010000000                                             
+200007BLANK SALARY                                                              

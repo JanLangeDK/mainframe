@@ -1,0 +1,382 @@
+                               DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     2222222222
+                              DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   222222222222
+                             DD       DD        II       SS        SS  CC        CC  00      0000  22        22
+                            DD        DD       II       SS            CC            00     00 00            22
+                           DD        DD       II       SSS           CC            00    00  00            22
+                          DD        DD       II        SSSSSSSSS    CC            00   00   00           22
+                         DD        DD       II         SSSSSSSSS   CC            00  00    00         22
+                        DD        DD       II                SSS  CC            00 00     00       22
+                       DD        DD       II                 SS  CC            0000      00     22
+                      DD       DD        II       SS        SS  CC        CC  000       00   22
+                     DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   222222222222
+                    DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000    222222222222
+
+
+
+                    JJJJJJJJJJ   2222222222                                                            AAAAAAAAAA
+                    JJJJJJJJJJ  222222222222                                                          AAAAAAAAAAAA
+                        JJ      22        22                                                          AA        AA
+                        JJ                22                                                          AA        AA
+                        JJ                22                                                          AA        AA
+                        JJ               22                                                           AAAAAAAAAAAA
+                        JJ             22                                                             AAAAAAAAAAAA
+                        JJ           22                                                               AA        AA
+                  JJ    JJ         22                                                                 AA        AA
+                  JJ    JJ       22                                                                   AA        AA
+                  JJJJJJJJ      222222222222                                                          AA        AA
+                   JJJJJJ       222222222222                                                          AA        AA
+
+
+****A  START  JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2  START  A****
+****A  START  JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2  START  A****
+****A  START  JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2  START  A****
+****A  START  JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2  START  A****
+                                                J E S 2   J O B   L O G
+
+
+23.25.06 JOB    2  RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+23.25.06 JOB    2  $HASP373 DISC02   STARTED - INIT  1 - CLASS A - SYS TK5R
+23.25.06 JOB    2  IEF403I DISC02 - STARTED - TIME=23.25.06
+23.25.06 JOB    2  IEFACTRT - Stepname  Procstep  Program   Retcode
+23.25.06 JOB    2  DISC02     P1                  IEBGENER  RC= 0000
+23.25.06 JOB    2  DISC02     P2                  IEBGENER  RC= 0000
+23.25.06 JOB    2  DISC02     L                   IEHLIST   RC= 0000
+23.25.06 JOB    2  IEF404I DISC02 - ENDED - TIME=23.25.06
+23.25.06 JOB    2  $HASP395 DISC02   ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 28 DEC 26 JOB EXECUTION DATE
+
+
+        15 CARDS READ
+
+
+       290 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+    1     //DISC02 JOB (LAB),'DISCOVERY',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)        JOB    2
+    2     //P1 EXEC PGM=IEBGENER
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSIN DD DUMMY
+    5     //SYSUT1 DD DSN=SYS2.PROCLIB(COBUCLG),DISP=SHR
+    6     //SYSUT2 DD SYSOUT=*
+    7     //P2 EXEC PGM=IEBGENER
+    8     //SYSPRINT DD SYSOUT=*
+    9     //SYSIN DD DUMMY
+   10     //SYSUT1 DD DSN=SYS2.PROCLIB(COBUC),DISP=SHR
+   11     //SYSUT2 DD SYSOUT=*
+   12     //L EXEC PGM=IEHLIST
+   13     //SYSPRINT DD SYSOUT=*
+   14     //DD1 DD UNIT=3390,VOL=SER=TK5RES,DISP=OLD
+   15     //SYSIN     DD *               GENERATED STATEMENT
+RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+IEF236I ALLOC. FOR DISC02 P1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I DMY  ALLOCATED TO SYSIN
+IEF237I 390  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSUT2
+IEF142I DISC02 P1 - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00002.SO0102                         SYSOUT
+IEF285I   SYS2.PROCLIB                                 KEPT          *--------2
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   JES2.JOB00002.SO0103                         SYSOUT
+IEF373I STEP /P1      / START 26362.2325
+IEF374I STEP /P1      / STOP  26362.2325 CPU    0MIN 00.01SEC SRB    0MIN 00.00SEC VIRT   144K SYS   192K
+************************************************************************************************************************************
+*     1. Jobstep of job: DISC02      Stepname: P1          Program name: IEBGENER   Executed on 28.12.26 from 23.25.06 to 23.25.06 *
+*         elapsed time  00:00:00,01                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,01               Virtual Storage used:    144K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,01   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      0                                                                           *
+*     DMY.......0 DMY.......0 390.......2 DMY.......0                                                                              *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,01                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR DISC02 P2
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I DMY  ALLOCATED TO SYSIN
+IEF237I 390  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSUT2
+IEF142I DISC02 P2 - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00002.SO0104                         SYSOUT
+IEF285I   SYS2.PROCLIB                                 KEPT          *--------2
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   JES2.JOB00002.SO0105                         SYSOUT
+IEF373I STEP /P2      / START 26362.2325
+IEF374I STEP /P2      / STOP  26362.2325 CPU    0MIN 00.01SEC SRB    0MIN 00.00SEC VIRT   144K SYS   196K
+************************************************************************************************************************************
+*     2. Jobstep of job: DISC02      Stepname: P2          Program name: IEBGENER   Executed on 28.12.26 from 23.25.06 to 23.25.06 *
+*         elapsed time  00:00:00,01                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,01               Virtual Storage used:    144K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,01   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      0                                                                           *
+*     DMY.......0 DMY.......0 390.......2 DMY.......0                                                                              *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,01                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR DISC02 L
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 390  ALLOCATED TO DD1
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF237I 390  ALLOCATED TO SYS00001
+IEF285I   SYS2.PROCLIB                                 KEPT          *--------0
+IEF285I   VOL SER NOS= TK5RES.
+IEF142I DISC02 L - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00002.SO0106                         SYSOUT
+IEF285I   SYS26362.T232506.RA000.DISC02.R0000001       KEPT          *-------51
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   JES2.JOB00002.SI0101                         SYSIN
+IEF373I STEP /L       / START 26362.2325
+IEF374I STEP /L       / STOP  26362.2325 CPU    0MIN 00.01SEC SRB    0MIN 00.00SEC VIRT    36K SYS   220K
+************************************************************************************************************************************
+*     3. Jobstep of job: DISC02      Stepname: L           Program name: IEHLIST    Executed on 28.12.26 from 23.25.06 to 23.25.06 *
+*         elapsed time  00:00:00,02                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,01               Virtual Storage used:     36K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,01   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     DMY.......0 390......51 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,01                                             *
+************************************************************************************************************************************
+IEF375I  JOB /DISC02  / START 26362.2325
+IEF376I  JOB /DISC02  / STOP  26362.2325 CPU    0MIN 00.03SEC SRB    0MIN 00.00SEC
+DATA SET UTILITY - GENERATE                                                                       PAGE 0001
+
+
+IEB352I WARNING : OUTPUT RECFM/LRECL/BLKSIZE COPIED FROM INPUT
+
+PROCESSING ENDED AT EOD//COBUCLG PROC SOUT='*'                                                 00000100
+//COB  EXEC  PGM=IKFCBL00,                                              00000200
+//           PARM='LOAD,SUPMAP,SIZE=2048K,BUF=1024K'                    00000300
+//SYSPRINT  DD SYSOUT=&SOUT                                             00000400
+//SYSUT1 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000500
+//SYSUT2 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000600
+//SYSUT3 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000700
+//SYSUT4 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000800
+//SYSLIN DD DSNAME=&LOADSET,DISP=(MOD,PASS),UNIT=SYSDA,                 00000900
+//             SPACE=(80,(500,100))                                     00001000
+//LKED EXEC PGM=IEWL,PARM='LIST,XREF,LET',COND=(5,LT,COB)               00001100
+//SYSLIN  DD DSNAME=&LOADSET,DISP=(OLD,DELETE)                          00001200
+//  DD  DDNAME=SYSIN                                                    00001300
+//SYSLMOD DD DSNAME=&GODATA(RUN),DISP=(NEW,PASS),UNIT=SYSDA,            00001400
+//             SPACE=(1024,(50,20,1))                                   00001500
+//SYSLIB DD   DSNAME=SYS1.COBLIB,DISP=SHR                               00001600
+//SYSUT1 DD UNIT=(SYSDA,SEP=(SYSLIN,SYSLMOD)),SPACE=(1024,(50,20))      00001700
+//SYSPRINT DD SYSOUT=&SOUT                                              00001800
+//GO  EXEC PGM=*.LKED.SYSLMOD,COND=((5,LT,COB),(5,LT,LKED))             00001900
+DATA SET UTILITY - GENERATE                                                                       PAGE 0001
+
+
+IEB352I WARNING : OUTPUT RECFM/LRECL/BLKSIZE COPIED FROM INPUT
+
+PROCESSING ENDED AT EOD//COBUC PROC SOUT='*'                                                   00000100
+//COB  EXEC  PGM=IKFCBL00,                                              00000200
+//           PARM='DECK,NOLOAD,SUPMAP,SIZE=2048K,BUF=1024K'             00000300
+//SYSPRINT  DD SYSOUT=&SOUT                                             00000400
+//SYSPUNCH DD SYSOUT=B                                                  00000500
+//SYSUT1 DD  UNIT=SYSDA,SPACE=(460,(700,100))                           00000600
+//SYSUT2 DD  UNIT=SYSDA,SPACE=(460,(700,100))                           00000700
+//SYSUT3 DD  UNIT=SYSDA,SPACE=(460,(700,100))                           00000800
+//SYSUT4 DD  UNIT=SYSDA,SPACE=(460,(700,100))                           00000900
+                              SYSTEMS SUPPORT UTILITIES---IEHLIST                               PAGE    1
+
+
+ DIRECTORY INFO FOR SPECIFIED PDS ON VOL TK5RES
+SYS2.PROCLIB
+
+           MEMBERS     TTRC     VARIABLE USER DATA ---(USER DATA AND TTRC ARE IN HEX)
+          ADDUSER   000A150F  010E000001 16261F0126 321F170800 50003F0023 C1F0F6F1F1 4040404040
+          ADDUSRON  000A130F  0104000001 23198F0126 321F170800 1A002E001A C1F0F6F1F1 4040404040
+          AFPOFF    0004050F  0100000001 16132F0116 132F213000 0900090000 D1E4C5D9C7 C5D5404040
+          AFPON     0004030F  0100000001 16132F0116 132F213000 0900090000 D1E4C5D9C7 C5D5404040
+          ALGOFC    0006030F  0201000001 17365F0117 365F120000 1300130000 D9C5D3C5C1 E2C5404040
+          ALGOFCG   0005210F  0201000001 17365F0117 365F120000 1C001C0000 D9C5D3C5C1 E2C5404040
+          ALGOFCL   0006010F  0201000001 17365F0117 365F120000 1E001E0000 D9C5D3C5C1 E2C5404040
+          ALGOFCLG  0006050F  0201000001 17365F0117 365F120000 2400240000 D9C5D3C5C1 E2C5404040
+          ARCHCOMP  00062300
+          ARCHDIR   0007010F  0102000001 24034F0124 035F124700 1F00250001 C8C5D9C3C5 D340404040
+          ARCHRST   00070300
+          ARCHUTIL  0007050F  0102000001 24034F0124 035F124800 0E0015000C C8C5D9C3C5 D340404040
+          ARCHUTIU  0007070F  0103000001 24034F0124 035F124800 0D0015000D C8C5D9C3C5 D340404040
+          ASMFCPSU  00030D00
+          ASMOC     00040900
+          ASMPC     00040B00
+          ASMPCL    00040D00
+          ASMPROJ   000B010F  0104000001 24330F0124 330F120000 2600260000 D9C5D3C5C1 E2C5404040
+          BSPPILOT  00011700
+          BSPSETPF  00010B00
+          CLEARERP  00010700
+          CLEARSMF  00010900
+          COBUC     00020B00
+          COBUCG    00020D00
+          COBUCL    00030900
+          COBUCLG   00020F00
+          COBULG    00021100
+          COBUPC    00040F00
+          COBUPCL   00041100
+          COMPRESS  00030B00
+          DBREPORT  00010F00
+          DBRESET   0002130F  5000000001 04104F0104 104F132200 0200020000 C8C5D9C3F0 F140404040
+          DBSTART   00011100
+          DBSTOP    00011300
+          DEFSYM    00041300
+          DELUSER   00051F0F  0103000001 16261F0123 153F101900 2C002C0008 E9F5F3F1F4 F1F5404040
+          DISASM    0005130F  5006000001 05211F0123 138F123500 2C00670002 E9F5F3F1F4 F1F5404040
+          DUMPEREP  0006170F  0103000001 22295F0123 217F101400 0D000D0005 E9F5F3F1F4 F1F5404040
+          DYNABLDL  00011500
+          DYNAMASK  00010D0F  5000000001 02078F0102 078F160800 0400040000 E2E8E9E8C7 E8F1404040
+          EREPORT   0005150F  0101000001 22295F0123 138F123500 0800080001 E9F5F3F1F4 F1F5404040
+          EXHIBIT   0004010F  5005000001 05034F0116 199F143000 1800170008 D1E4C5D9C7 C5D5404040
+          FORTGC    00012300
+          FORTGCL   00012500
+          FORTGCLD  00012700
+          FORTGCLG  00012900
+          FORTGLG   00012B00
+          FORTHC    00012D00
+          FORTHCL   00012F00
+          FORTHCLD  00013100
+          FORTHCLG  00013300                              SYSTEMS SUPPORT UTILITIES---IEHLIST                               PAGE    2
+
+
+          FORTHLG   00013500
+          FTPD      0007130F  0102000001 26226F0126 296F113100 2300230007 C1F0F6F1F1 4040404040
+          GCCC      0003130F  0100000001 13356F0113 356F203000 1100110000 C7C3C3D4E5 E240404040
+          GCCCG     0003210F  0100000001 14316F0114 316F174500 2B002B0000 E3D2F46040 4040404040
+          GCCCL     0003150F  0100000001 13356F0113 356F203000 2B002B0000 C7C3C3D4E5 E240404040
+          GCCCLG    0003170F  0100000001 13356F0113 356F203000 3100310000 C7C3C3D4E5 E240404040
+          GCCISP5   00040700
+          GTFPRINT  0005170F  0101000001 22295F0123 138F123600 0600060001 E9F5F3F1F4 F1F5404040
+          HTTPD     0007110F  0102000001 26237F0126 249F125500 4200410009 C1F0F6F1F1 4040404040
+          ICOMEXEC  0005110F  0101000001 22252F0122 252F183100 C200C20003 E9F5F3F1F4 F1F5404040
+          INISDMIN  0005190F  0102000001 14331F0123 138F123600 0400040002 E9F5F3F1F4 F1F5404040
+          INISDSTD  00051B0F  0102000001 14331F0123 138F123700 0400040002 E9F5F3F1F4 F1F5404040
+          INTASMF   00041500
+          JCCC      0003190F  0100000001 14316F0114 316F174500 1100110000 E3D2F46040 4040404040
+          JCCCG     00031F0F  0100000001 14316F0114 316F174500 2400240000 E3D2F46040 4040404040
+          JCCCL     00031B0F  0100000001 14316F0114 316F174500 2300230000 E3D2F46040 4040404040
+          JCCCLG    00031D0F  0100000001 14316F0114 316F174500 2B002B0000 E3D2F46040 4040404040
+          JRP       00051D0F  5005000000 75186F0123 138F123700 1700170002 E9F5F3F1F4 F1F5404040
+          LIBE      00041700
+          LIBEASM   00041900
+          LIBECOBL  00041B00
+          LIBELINK  00041D00
+          LKEDP     00041F00
+          LKEDT     00042100
+          MAP3270   00061D00
+          MAP3270A  00061F00
+          MAP3270C  00062100
+          NJE38     0006190F  0105000001 21339F0123 249F140500 09000A0003 E9F5F3F1F4 F1F5404040
+          PASC      00021700
+          PASCG     00021900
+          PASCL     00021B00
+          PASCLG    00021D00
+          PAXC      00021F00
+          PAXCG     00022100
+          PAXCL     00022300
+          PAXCLG    00030100
+          PL1DFC    00011900
+          PL1LFC    00011B00
+          PL1LFCG   00020100
+          PL1LFCL   00011D00
+          PL1LFCLG  00011F00
+          PL1LFG    00020300
+          PL1LFLG   00012100
+          PL1LOC    00050100
+          PL1LPC    00050300
+          PL1LPCL   00050500
+          PL360C    00060F0F  5000000000 74025F0074 025F013900 0700070000 C8C5D9C3F0 F240404040
+          PL360CG   0006110F  5005000000 74027F0074 027F170800 0E00100000 C8C5D9C3F0 F240404040
+          PL360CL   0006130F  5003000000 74028F0074 028F042000 0F000E0000 C8C5D9C3F0 F240404040
+          PMIPCH    00050700
+          PMIPCH1   00050900
+          PMIPRT    00050B00
+          PMIPRT1   00050D00
+          RPGEC     00020500
+          RPGECLG   00020700                              SYSTEMS SUPPORT UTILITIES---IEHLIST                               PAGE    3
+
+
+          RPGELG    00020900
+          RXBATCH   000A090F  0100000001 26306F0126 306F000000 1300130000 C2D9C5E7E7 4040404040
+          RXTSO     000A0B0F  0100000001 26306F0126 306F000000 1300130000 C2D9C5E7E7 4040404040
+          RX2ASM    00061B0F  0100005001 22283F0122 283F111000 3400340000 D7C5D14040 4040404040
+          SCRIPT    0003050F  0101000801 12184F0112 184F202100 0800080000 C8C5D9C3F0 F140404040
+          SCRIPTMN  0003070F  0101001701 12184F0112 184F202100 0A000A0000 C8C5D9C3F0 F140404040
+          SHUTDOWN  0003110F  0101005401 13196F0123 218F091200 0800080001 E9F5F3F1F4 F1F5404040
+          SIM       00060B0F  0100000001 23189F0123 189F103000 1300130000 D7D9D6C3D3 C9C2404040
+          SIMC      00060D0F  0100000001 23189F0123 189F103000 1200120000 D7D9D6C3D3 C9C2404040
+          SIMCG     000A0D0F  0102000001 23189F0126 315F175000 1900190002 C1F0F6F1F1 4040404040
+          SIMCL     000A110F  0102000001 23189F0126 315F175000 1C001C0002 C1F0F6F1F1 4040404040
+          SIMCLG    000A0F0F  0102000001 23189F0126 315F175000 1D001D0002 C1F0F6F1F1 4040404040
+          SIMG      0006090F  0100000001 23189F0123 189F103000 0B000B0000 D7D9D6C3D3 C9C2404040
+          SLIMCL    0009010F  0100000001 26296F0126 296F092501 3901390000 C8C5D9C3C5 D340404040
+          SLIMCLON  00071500
+          SLIMCLS   0009030F  0100000001 26296F0126 296F093701 4F014F0000 C8C5D9C3C5 D340404040
+          SLIMCOMP  00071700
+          SLIMDEP   00071900
+          SLIMEXTC  000A030F  0100000001 26296F0126 296F103300 4500450000 C8C5D9C3C5 D340404040
+          SLIMEXTR  00080100
+          SLIMEXT2  000A010F  0100000001 26296F0126 296F102900 7100710000 C8C5D9C3C5 D340404040
+          SLIMNUPR  000A050F  0100000001 26296F0126 296F103400 6600660000 C8C5D9C3C5 D340404040
+          SLIMOTR   00080300
+          SLIMPAN   00080500
+          SLIMREFR  00080700
+          SLIMSNAP  00080900
+          SLIMXREF  00080B00
+          SMFDAILY  0006150F  0106000001 22295F0123 197F132900 0900090007 E9F5F3F1F4 F1F5404040
+          SNASOL    00030F0F  0102000901 13180F0113 185F194700 0300080000 C8C5D9C3F0 F140404040
+          SORT      000B030F  0104000001 24330F0124 330F120000 1100110000 D9C5D3C5C1 E2C5404040
+          SORTD     000B050F  0104000001 24330F0124 330F120000 0C000C0000 D9C5D3C5C1 E2C5404040
+          STF       000A070F  0503000001 26298F0126 298F174800 1300130000 E2E3C64040 4040404040
+          SYMGEN    00050F00
+          TAPEMAP   00021500
+          TESTVTM2  00030300
+          UFSD      00070F0F  0103000001 26225F0126 228F221500 1900190004 C1F0F6F1F1 4040404040
+          WATFIV    0006070F  0100000001 14273F0114 273F220000 1400140000 D1E4C5D9C7 C5D5404040
+
+OF THE 00050 DIRECTORY BLOCKS ALLOCATED TO THIS PDS, 00034 ARE(IS) COMPLETELY UNUSED                               DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     2222222222
+                              DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   222222222222
+                             DD       DD        II       SS        SS  CC        CC  00      0000  22        22
+                            DD        DD       II       SS            CC            00     00 00            22
+                           DD        DD       II       SSS           CC            00    00  00            22
+                          DD        DD       II        SSSSSSSSS    CC            00   00   00           22
+                         DD        DD       II         SSSSSSSSS   CC            00  00    00         22
+                        DD        DD       II                SSS  CC            00 00     00       22
+                       DD        DD       II                 SS  CC            0000      00     22
+                      DD       DD        II       SS        SS  CC        CC  000       00   22
+                     DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   222222222222
+                    DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000    222222222222
+
+
+
+                    JJJJJJJJJJ   2222222222                                                            AAAAAAAAAA
+                    JJJJJJJJJJ  222222222222                                                          AAAAAAAAAAAA
+                        JJ      22        22                                                          AA        AA
+                        JJ                22                                                          AA        AA
+                        JJ                22                                                          AA        AA
+                        JJ               22                                                           AAAAAAAAAAAA
+                        JJ             22                                                             AAAAAAAAAAAA
+                        JJ           22                                                               AA        AA
+                  JJ    JJ         22                                                                 AA        AA
+                  JJ    JJ       22                                                                   AA        AA
+                  JJJJJJJJ      222222222222                                                          AA        AA
+                   JJJJJJ       222222222222                                                          AA        AA
+
+
+****A   END   JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2   END   A****
+****A   END   JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2   END   A****
+****A   END   JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2   END   A****
+****A   END   JOB    2  DISC02    DISCOVERY             ROOM       11.25.06 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    2   END   A****
+

@@ -1,0 +1,255 @@
+                               DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     3333333333
+                              DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   333333333333
+                             DD       DD        II       SS        SS  CC        CC  00      0000  33        33
+                            DD        DD       II       SS            CC            00     00 00            33
+                           DD        DD       II       SSS           CC            00    00  00            33
+                          DD        DD       II        SSSSSSSSS    CC            00   00   00         3333
+                         DD        DD       II         SSSSSSSSS   CC            00  00    00         3333
+                        DD        DD       II                SSS  CC            00 00     00            33
+                       DD        DD       II                 SS  CC            0000      00            33
+                      DD       DD        II       SS        SS  CC        CC  000       00  33        33
+                     DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   333333333333
+                    DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     3333333333
+
+
+
+                    JJJJJJJJJJ   3333333333                                                            AAAAAAAAAA
+                    JJJJJJJJJJ  333333333333                                                          AAAAAAAAAAAA
+                        JJ      33        33                                                          AA        AA
+                        JJ                33                                                          AA        AA
+                        JJ                33                                                          AA        AA
+                        JJ             3333                                                           AAAAAAAAAAAA
+                        JJ             3333                                                           AAAAAAAAAAAA
+                        JJ                33                                                          AA        AA
+                  JJ    JJ                33                                                          AA        AA
+                  JJ    JJ      33        33                                                          AA        AA
+                  JJJJJJJJ      333333333333                                                          AA        AA
+                   JJJJJJ        3333333333                                                           AA        AA
+
+
+****A  START  JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3  START  A****
+****A  START  JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3  START  A****
+****A  START  JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3  START  A****
+****A  START  JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3  START  A****
+                                                J E S 2   J O B   L O G
+
+
+23.27.05 JOB    3  IEF677I WARNING MESSAGE(S) FOR JOB DISC03   ISSUED
+23.27.05 JOB    3  RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+23.27.05 JOB    3  $HASP373 DISC03   STARTED - INIT  1 - CLASS A - SYS TK5R
+23.27.05 JOB    3  IEF403I DISC03 - STARTED - TIME=23.27.05
+23.27.05 JOB    3  IEFACTRT - Stepname  Procstep  Program   Retcode
+23.27.05 JOB    3  DISC03     CPY                 IEBUPDTE  RC= 0000
+23.27.05 JOB    3  IEC130I SYSPUNCH DD STATEMENT MISSING
+23.27.05 JOB    3  IEC130I SYSPUNCH DD STATEMENT MISSING
+23.27.05 JOB    3  DISC03     STEP1     COB       IKFCBL00  RC= 0012
+23.27.05 JOB    3  DISC03     STEP1     LKED      IEWL      *FLUSH*
+23.27.05 JOB    3  DISC03     STEP1     GO        PGM=*.DD  *FLUSH*
+23.27.05 JOB    3  IEF404I DISC03 - ENDED - TIME=23.27.05
+23.27.05 JOB    3  $HASP395 DISC03   ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 28 DEC 26 JOB EXECUTION DATE
+
+
+        29 CARDS READ
+
+
+       164 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+    1     //DISC03 JOB (LAB),'COBOL PROBE',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)      JOB    3
+    2     //CPY EXEC PGM=IEBUPDTE,PARM=NEW
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSUT2 DD DSN=&&COPYLIB,DISP=(NEW,PASS),UNIT=SYSDA,
+          //          SPACE=(TRK,(5,5,5)),DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+    5     //SYSIN DD DATA
+    6     //STEP1 EXEC COBUCLG
+    7     XXCOBUCLG PROC SOUT='*'                                                 00000100
+    8     XXCOB  EXEC  PGM=IKFCBL00,                                              00000200
+          XX           PARM='LOAD,SUPMAP,SIZE=2048K,BUF=1024K'                    00000300
+    9     XXSYSPRINT  DD SYSOUT=&SOUT                                             00000400
+   10     XXSYSUT1 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000500
+   11     XXSYSUT2 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000600
+   12     XXSYSUT3 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000700
+   13     XXSYSUT4 DD UNIT=SYSDA,SPACE=(460,(700,100))                            00000800
+   14     XXSYSLIN DD DSNAME=&LOADSET,DISP=(MOD,PASS),UNIT=SYSDA,                 00000900
+          XX             SPACE=(80,(500,100))                                     00001000
+   15     //COB.SYSLIB DD DSN=&&COPYLIB,DISP=(OLD,PASS)
+   16     //COB.SYSIN DD *
+   17     XXLKED EXEC PGM=IEWL,PARM='LIST,XREF,LET',COND=(5,LT,COB)               00001100
+   18     XXSYSLIN  DD DSNAME=&LOADSET,DISP=(OLD,DELETE)                          00001200
+   19     XX  DD  DDNAME=SYSIN                                                    00001300
+   20     XXSYSLMOD DD DSNAME=&GODATA(RUN),DISP=(NEW,PASS),UNIT=SYSDA,            00001400
+          XX             SPACE=(1024,(50,20,1))                                   00001500
+   21     XXSYSLIB DD   DSNAME=SYS1.COBLIB,DISP=SHR                               00001600
+   22     XXSYSUT1 DD UNIT=(SYSDA,SEP=(SYSLIN,SYSLMOD)),SPACE=(1024,(50,20))      00001700
+   23     XXSYSPRINT DD SYSOUT=&SOUT                                              00001800
+   24     XXGO  EXEC PGM=*.LKED.SYSLMOD,COND=((5,LT,COB),(5,LT,LKED))             00001900
+ STMT NO. MESSAGE
+-
+    9     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   23     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   24     IEF686I DDNAME REFERRED TO ON DDNAME KEYWORD IN PRIOR STEP WAS NOT RESOLVED
+RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+IEF236I ALLOC. FOR DISC03 CPY
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 291  ALLOCATED TO SYSUT2
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I DISC03 CPY - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00003.SO0103                         SYSOUT
+IEF285I   SYS26362.T232705.RA000.DISC03.COPYLIB        PASSED        *--------4
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00003.SI0101                         SYSIN
+IEF373I STEP /CPY     / START 26362.2327
+IEF374I STEP /CPY     / STOP  26362.2327 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT    32K SYS   200K
+IEF236I ALLOC. FOR DISC03 COB STEP1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I 293  ALLOCATED TO SYSUT2
+IEF237I 290  ALLOCATED TO SYSUT3
+IEF237I 291  ALLOCATED TO SYSUT4
+IEF237I 293  ALLOCATED TO SYSLIN
+IEF237I 291  ALLOCATED TO SYSLIB
+IEF237I JES2 ALLOCATED TO SYSIN
+IEC130I SYSPUNCH DD STATEMENT MISSING
+IEC130I SYSPUNCH DD STATEMENT MISSING
+IEF142I DISC03 COB STEP1 - STEP WAS EXECUTED - COND CODE 0012
+IEF285I   JES2.JOB00003.SO0104                         SYSOUT
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000001       DELETED       *--------4
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000002       DELETED       *--------6
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000003       DELETED       *--------7
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000004       DELETED       *--------5
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26362.T232705.RA000.DISC03.LOADSET        PASSED        *--------0
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26362.T232705.RA000.DISC03.COPYLIB        PASSED        *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00003.SI0102                         SYSIN
+IEF373I STEP /COB     / START 26362.2327
+IEF374I STEP /COB     / STOP  26362.2327 CPU    0MIN 00.02SEC SRB    0MIN 00.01SEC VIRT   820K SYS   216K
+************************************************************************************************************************************
+*     2. Jobstep of job: DISC03      Stepname: COB         Program name: IKFCBL00   Executed on 28.12.26 from 23.27.05 to 23.27.05 *
+*         elapsed time  00:00:00,06                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,03               Virtual Storage used:    820K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,03   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     13                                                                           *
+*     DMY.......0 292.......4 293.......6 290.......7 291.......5 293.......0 291.......0 DMY.......0                              *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,05                                             *
+************************************************************************************************************************************
+IEF202I DISC03 LKED STEP1 - STEP WAS NOT RUN BECAUSE OF CONDITION CODES
+IEF272I DISC03 LKED STEP1 - STEP WAS NOT EXECUTED.
+IEF373I STEP /LKED    / START 26362.2327
+IEF374I STEP /LKED    / STOP  26362.2327 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     0K SYS     0K
+IEF202I DISC03 GO STEP1 - STEP WAS NOT RUN BECAUSE OF CONDITION CODES
+IEF272I DISC03 GO STEP1 - STEP WAS NOT EXECUTED.
+IEF373I STEP /GO      / START 26362.2327
+IEF374I STEP /GO      / STOP  26362.2327 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     0K SYS     0K
+IEF237I 291  ALLOCATED TO SYS00001
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000001       KEPT          *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26362.T232705.RA000.DISC03.COPYLIB        DELETED
+IEF285I   VOL SER NOS= WORK02.
+IEF237I 293  ALLOCATED TO SYS00003
+IEF285I   SYS26362.T232705.RA000.DISC03.R0000003       KEPT          *--------0
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26362.T232705.RA000.DISC03.LOADSET        DELETED
+IEF285I   VOL SER NOS= WORK04.
+IEF375I  JOB /DISC03  / START 26362.2327
+IEF376I  JOB /DISC03  / STOP  26362.2327 CPU    0MIN 00.02SEC SRB    0MIN 00.01SEC
+       SYSIN                            NEW MASTER                                        IEBUPDTE LOG PAGE 0001
+
+
+       ./ ADD NAME=WSREC
+              01  WS-REC.
+                  05  WS-AMT    PIC S9(7)V99 COMP-3 VALUE +1234.56.
+                  05  WS-OUT    PIC Z,ZZZ,ZZ9.99-.
+       ./ ENDUP
+IEB817I MEMBER NAME (WSREC   ) NOT FOUND IN NM DIRECTORY.  STOWED WITH TTR.
+IEB818I HIGHEST CONDITION CODE WAS 00000000
+IEB819I END OF JOB IEBUPDTE.  CB545 V2 LVL78 01MAY72                 IBM OS AMERICAN NATIONAL STANDARD COBOL                       DATE DEC 28,2026
+
+
+   1
+
+
+00001          IDENTIFICATION DIVISION.
+00002          PROGRAM-ID. PROBE.
+00003          ENVIRONMENT DIVISION.
+00004          DATA DIVISION.
+00005          WORKING-STORAGE SECTION.
+00006          COPY WSREC.
+00007          PROCEDURE DIVISION.
+00008          MAIN-PARA.
+00009              COMPUTE WS-AMT ROUNDED = WS-AMT * 12.
+00010              MOVE WS-AMT TO WS-OUT.
+00011              DISPLAY 'PROBE ANNUAL ' WS-OUT.
+00012              MOVE UNDEFINED-ITEM TO WS-OUT.
+00013              STOP RUN.   2
+
+
+*STATISTICS*     SOURCE RECORDS =    13     DATA DIVISION STATEMENTS =           PROCEDURE DIVISION STATEMENTS =     5
+*OPTIONS IN EFFECT*     SIZE = 2097152  BUF = 1048576  LINECNT = 57  SPACE1, FLAGW,   SEQ,   SOURCE
+*OPTIONS IN EFFECT*     NODMAP, NOPMAP, NOCLIST,   SUPMAP, NOXREF, NOLOAD, NODECK, APOST, NOTRUNC, NOLIB, NOVERB
+*OPTIONS IN EFFECT*       ZWB
+ IKF6006I-E     SUPMAP SPECIFIED AND E LEVEL DIAGNOSTIC HAS OCCURRED. PMAP CLIST LOAD AND DECK WILL BE IGNORED.   3
+
+
+ CARD   ERROR MESSAGE
+
+ 6      IKF1087I-W     ' COPY ' SHOULD NOT BEGIN A-MARGIN.
+ 6      IKF1041I-E     COPY INVALID AS USED IN WORKING-STORAGE SECTION. SKIPPING TO NEXT LEVEL, SECTION
+                       OR DIVISION.
+ 9      IKF3001I-E     WS-AMT NOT DEFINED. STATEMENT DISCARDED.
+ 9      IKF3001I-E     WS-AMT NOT DEFINED.
+ 10     IKF3001I-E     WS-AMT NOT DEFINED. DISCARDED.
+ 10     IKF3001I-E     WS-OUT NOT DEFINED.
+ 11     IKF3001I-E     WS-OUT NOT DEFINED. DISCARDED.
+ 12     IKF3001I-E     UNDEFINED-ITEM NOT DEFINED. DISCARDED.
+ 12     IKF3001I-E     WS-OUT NOT DEFINED.                               DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     3333333333
+                              DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   333333333333
+                             DD       DD        II       SS        SS  CC        CC  00      0000  33        33
+                            DD        DD       II       SS            CC            00     00 00            33
+                           DD        DD       II       SSS           CC            00    00  00            33
+                          DD        DD       II        SSSSSSSSS    CC            00   00   00         3333
+                         DD        DD       II         SSSSSSSSS   CC            00  00    00         3333
+                        DD        DD       II                SSS  CC            00 00     00            33
+                       DD        DD       II                 SS  CC            0000      00            33
+                      DD       DD        II       SS        SS  CC        CC  000       00  33        33
+                     DDDDDDDDDD     IIIIIIIIII   SSSSSSSSSSSS  CCCCCCCCCCCC   0000000000   333333333333
+                    DDDDDDDDD      IIIIIIIIII    SSSSSSSSSS    CCCCCCCCCC     00000000     3333333333
+
+
+
+                    JJJJJJJJJJ   3333333333                                                            AAAAAAAAAA
+                    JJJJJJJJJJ  333333333333                                                          AAAAAAAAAAAA
+                        JJ      33        33                                                          AA        AA
+                        JJ                33                                                          AA        AA
+                        JJ                33                                                          AA        AA
+                        JJ             3333                                                           AAAAAAAAAAAA
+                        JJ             3333                                                           AAAAAAAAAAAA
+                        JJ                33                                                          AA        AA
+                  JJ    JJ                33                                                          AA        AA
+                  JJ    JJ      33        33                                                          AA        AA
+                  JJJJJJJJ      333333333333                                                          AA        AA
+                   JJJJJJ        3333333333                                                           AA        AA
+
+
+****A   END   JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3   END   A****
+****A   END   JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3   END   A****
+****A   END   JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3   END   A****
+****A   END   JOB    3  DISC03    COBOL PROBE           ROOM       11.27.05 PM 28 DEC 26  PRINTER1  SYS TK5R  JOB    3   END   A****
+

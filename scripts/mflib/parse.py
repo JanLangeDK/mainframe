@@ -1,0 +1,67 @@
+"""Extract step results, abends, JCL errors and COBOL diagnostics from job output."""
+import re
+from dataclasses import asdict, dataclass, field
+
+# IEFACTRT summary: "23.27.43 JOB    6  DISC06     STEP1     GO        PGM=*.DD  AB S0C7"
+STEP = re.compile(
+    r"^\d\d\.\d\d\.\d\d JOB\s+\d+\s+(?P<job>\S+)\s+(?P<step>\S+)\s+(?:(?P<proc>\S+)\s+)?"
+    r"(?P<pgm>\S+)\s+(?:RC=\s*(?P<rc>\d{4})|AB\s+(?P<abend>[SU][0-9A-F]{3,4}))\s*$",
+    re.M,
+)
+NOT_RUN = re.compile(r"^IEF272I \S+ (?P<step>.+?) - STEP WAS NOT EXECUTED", re.M)
+JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
+IKF = re.compile(r"^\s*(?P<card>\d+)?\s+(?P<id>IKF\d{4}I)-(?P<sev>[WCEDU])\s+(?P<msg>.*?)\s*$", re.M)
+RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?)\s*$", re.M)
+SEVERITY = {"W": 4, "C": 8, "E": 12, "D": 16, "U": 16}
+
+
+@dataclass
+class Step:
+    step: str
+    proc: str | None
+    program: str
+    rc: int | None
+    abend: str | None
+
+
+@dataclass
+class Result:
+    steps: list[Step] = field(default_factory=list)
+    not_executed: list[str] = field(default_factory=list)
+    jcl_errors: list[str] = field(default_factory=list)
+    diagnostics: list[dict] = field(default_factory=list)
+    runtime_errors: list[str] = field(default_factory=list)
+
+    @property
+    def max_rc(self) -> int | None:
+        rcs = [s.rc for s in self.steps if s.rc is not None]
+        return max(rcs) if rcs else None
+
+    @property
+    def abends(self) -> list[str]:
+        return [f"{s.step}{'.' + s.proc if s.proc else ''}:{s.abend}" for s in self.steps if s.abend]
+
+    def ok(self, max_rc: int = 4) -> bool:
+        return (
+            bool(self.steps) and not self.abends and not self.jcl_errors and not self.not_executed
+            and not self.runtime_errors and (self.max_rc or 0) <= max_rc
+        )
+
+    def to_dict(self) -> dict:
+        return asdict(self) | {"max_rc": self.max_rc, "abends": self.abends, "ok": self.ok()}
+
+
+def parse(text: str) -> Result:
+    r = Result()
+    for m in STEP.finditer(text):
+        rc = int(m["rc"]) if m["rc"] else None
+        r.steps.append(Step(m["step"], m["proc"], m["pgm"], rc, m["abend"]))
+    r.not_executed = [m["step"].strip() for m in NOT_RUN.finditer(text)]
+    r.jcl_errors = sorted({m.group(1).strip() for m in JCL_ERROR.finditer(text)})
+    r.diagnostics = [
+        {"card": int(m["card"]) if m["card"] else None, "id": m["id"], "severity": m["sev"],
+         "level": SEVERITY[m["sev"]], "message": m["msg"]}
+        for m in IKF.finditer(text)
+    ]
+    r.runtime_errors = sorted({m.group(1).strip() for m in RUNTIME_ERR.finditer(text)})
+    return r

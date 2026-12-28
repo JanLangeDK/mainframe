@@ -1,0 +1,12 @@
+PAYROLL REPORT - SYNTHETIC DATA
+EMP-ID  NAME                     MONTHLY         ANNUAL      PENSION
+400001  FIRST VALID             1,234.56      14,814.72     1,111.10
+        *** REJECTED: INVALID EMPLOYEE ID
+400003  THIRD VALID             2,000.00      24,000.00     1,800.00
+RECORDS READ                3
+RECORDS ACCEPTED            2
+RECORDS REJECTED            1
+TOTAL MONTHLY                3,234.56
+TOTAL ANNUAL                38,814.72
+TOTAL PENSION                2,911.10
+END OF REPORT

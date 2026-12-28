@@ -1,0 +1,13 @@
+PAYROLL REPORT - SYNTHETIC DATA
+EMP-ID  NAME                     MONTHLY         ANNUAL      PENSION
+300001  MAX SALARY             99,999.99   1,199,999.88    89,999.99
+300002  ROUND HALF UP              55.55         666.60        50.00
+300003  ROUND DOWN                 55.56         666.72        50.00
+300004  MIN SALARY                  0.01           0.12         0.01
+RECORDS READ                4
+RECORDS ACCEPTED            4
+RECORDS REJECTED            0
+TOTAL MONTHLY              100,111.11
+TOTAL ANNUAL             1,201,333.32
+TOTAL PENSION               90,100.00
+END OF REPORT

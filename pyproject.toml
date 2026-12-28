@@ -1,0 +1,6 @@
+[project]
+name = "mainframe-lab"
+version = "0.1.0"
+description = "Local AI-driven MVS 3.8j / COBOL development factory"
+requires-python = ">=3.12"
+dependencies = []
