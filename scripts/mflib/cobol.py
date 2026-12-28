@@ -32,7 +32,12 @@ def _copylib_step(members: dict[str, str]) -> list[str]:
 
 def build_jcl(jobname: str, source: str, copybooks: dict[str, str], run: bool = True,
               inputs: dict[str, str] | None = None, outputs: list[str] = ()) -> str:
-    """Compile (and optionally link + run) `source`; copybooks go to a temporary PDS."""
+    """Compile (and optionally link + run) `source`; copybooks go to a temporary PDS.
+
+    At most one output DD: it goes to SYSOUT=Z so the report is captured exactly from PRINTER2.
+    """
+    if len(outputs) > 1:
+        raise ValueError("at most one report output DD (captured from class Z)")
     parm = f"LOAD,LIB,SUPMAP,{COB_PARM}" if run else f"NOLOAD,NODECK,LIB,{COB_PARM}"
     proc = "COBUCLG" if run else "COBUC"
     cards = [f"//{jobname:<8} JOB (LAB),'COBOL {jobname}',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)"]
@@ -45,8 +50,10 @@ def build_jcl(jobname: str, source: str, copybooks: dict[str, str], run: bool = 
     if run:
         cards += ["//GO.SYSOUT DD SYSOUT=*"]
         for dd, data in (inputs or {}).items():
+            if any(line.startswith("@@") for line in data.splitlines()):
+                raise ValueError(f"input for {dd} has a line starting with '@@' (the instream delimiter)")
             cards += [f"//GO.{dd} DD DATA,DLM=@@", *data.splitlines(), "@@"]
-        cards += [f"//GO.{dd} DD SYSOUT=*" for dd in outputs]
+        cards += [f"//GO.{dd} DD SYSOUT=Z" for dd in outputs]
     return "\n".join(cards) + "\n"
 
 

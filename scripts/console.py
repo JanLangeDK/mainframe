@@ -1,4 +1,4 @@
-"""Issue a Hercules or MVS operator command via the local Hercules HTTP console and print the response.
+"""Issue a Hercules or MVS operator command via the tmux console channel (no network listener) and print the response.
 
 Usage: uv run scripts/console.py "COMMAND" [--force] [--settle SECS]
        MVS commands start with '/', e.g. "/d a,l". Hercules commands have no prefix, e.g. "devlist 00C".
@@ -11,7 +11,7 @@ import sys
 
 from mflib import console
 
-SAFE = re.compile(r"^(/\s*(d\s|\$d).*|devlist\b.*|qd\b.*|qcpuid|qports|qpfkeys|qstor|maxrates|version|http|shcmdopt|cnslport|uptime|hao\s+list)$", re.I)
+SAFE = re.compile(r"^(/\s*(d\s|\$d).*|devlist\b.*|qd\b.*|qcpuid|qports|qpfkeys|qstor|maxrates|version|shcmdopt|cnslport|uptime|hao\s+list|facility\s+query\b.*)$", re.I)
 
 
 def main() -> int:

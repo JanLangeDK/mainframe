@@ -1,42 +1,48 @@
-"""Hercules console access through the local HTTP server (port 8038)."""
-import html
+"""Hercules console access without a network listener: keystrokes via tmux, responses from log/hercules.log.
+
+Hercules runs in tmux session `mvs` (started by ipl.py) with `-o log/hercules.log`.
+The tmux socket is private to the user (mode 0700), so nothing is exposed on the network.
+"""
 import re
+import subprocess
 import time
-import urllib.parse
-import urllib.request
 
 from . import config
 
-TAG = re.compile(r"<[^>]+>")
+STAMP = re.compile(r"^\d\d:\d\d:\d\d ")
 
 
-def _url(command: str | None, msgcount: int) -> str:
-    q = {"msgcount": msgcount}
-    if command:
-        q |= {"command": command, "send": "Send"}
-    return f"http://{config.HOST}:{config.HTTP_PORT}/cgi-bin/tasks/syslog?{urllib.parse.urlencode(q)}"
+class ConsoleUnavailable(OSError):
+    pass
 
 
-def syslog(command: str | None = None, msgcount: int = 200, timeout: float = 5) -> list[str]:
-    """Return the Hercules log lines (after optionally issuing a command)."""
-    with urllib.request.urlopen(_url(command, msgcount), timeout=timeout) as r:
-        page = r.read().decode("latin-1")
-    body = page.split("Hercules System Log", 1)[-1].split("Command:", 1)[0]
-    return [html.unescape(line).rstrip() for line in TAG.sub("", body).splitlines() if line.strip()]
+def available() -> bool:
+    r = subprocess.run([config.TMUX, "has-session", "-t", config.TMUX_SESSION], capture_output=True)
+    return r.returncode == 0
 
 
-def http_up() -> bool:
-    try:
-        syslog(msgcount=1, timeout=3)
-        return True
-    except OSError:
-        return False
+def send(cmd: str) -> None:
+    """Type a Hercules command (prefix '/' for MVS) into the panel and press Enter."""
+    if not available():
+        raise ConsoleUnavailable(f"tmux session '{config.TMUX_SESSION}' not found (start MVS with scripts/ipl.py)")
+    subprocess.run([config.TMUX, "send-keys", "-t", config.TMUX_SESSION, "-l", cmd], check=True)
+    subprocess.run([config.TMUX, "send-keys", "-t", config.TMUX_SESSION, "Enter"], check=True)
 
 
-def command(cmd: str, settle: float = 2.0, msgcount: int = 300) -> list[str]:
-    """Issue a Hercules command (prefix '/' for MVS) and return the lines logged after its echo."""
-    syslog(cmd, msgcount=1)
+def log_size() -> int:
+    return config.HERCULES_LOG.stat().st_size if config.HERCULES_LOG.exists() else 0
+
+
+def lines_since(offset: int) -> list[str]:
+    with open(config.HERCULES_LOG, "rb") as fh:
+        fh.seek(offset)
+        text = fh.read().decode("latin-1")
+    return [STAMP.sub("", line).rstrip() for line in text.splitlines() if line.strip()]
+
+
+def command(cmd: str, settle: float = 2.0) -> list[str]:
+    """Issue a command and return the log lines written after it (timestamps stripped)."""
+    offset = log_size()
+    send(cmd)
     time.sleep(settle)
-    lines = syslog(msgcount=msgcount)
-    echo = [i for i, line in enumerate(lines) if line.endswith(cmd) or line.endswith(cmd.lstrip("/"))]
-    return lines[echo[-1]:] if echo else lines[-20:]
+    return lines_since(offset)

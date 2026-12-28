@@ -72,6 +72,53 @@ class JobCard(unittest.TestCase):
         with self.assertRaises(ValueError):
             jobs.jobname("//PAYROLL JOB (LAB),'X',MSGCLASS=X\n//S DD MSGCLASS=A")
 
+    def test_blank_padded_hour_after_midnight(self):
+        r = parse.parse(job("midnight_hour.txt", "LABCLSX").text)
+        self.assertEqual([(s.step, s.program, s.rc) for s in r.steps], [("P", "IEBGENER", 0)])
+
+
+class Report(unittest.TestCase):
+    RAW = (FIX / "printer2_report.txt").read_bytes()
+
+    def test_exact_dataset_including_blank_and_trailing_lines(self):
+        self.assertEqual(spool.find_report(self.RAW, "LABCLSZ", 46),
+                         "LINE ONE\n\nLINE THREE AFTER BLANK      TRAILING SPACES FOLLOW\n"
+                         "END OF REPORT\nEXTRA LINE AFTER END\n")
+
+    def test_wrong_number_not_matched(self):
+        self.assertIsNone(spool.find_report(self.RAW, "LABCLSZ", 47))
+
+    def test_incomplete_report_is_none(self):
+        self.assertIsNone(spool.find_report(self.RAW[:self.RAW.index(b"****Z   END")], "LABCLSZ", 46))
+
+    def test_find_job_by_number(self):
+        text = spool.normalize((FIX / "iebgener_ok.txt").read_bytes())
+        self.assertIsNotNone(spool.find_job(text, "DISC02", 2))
+        self.assertIsNone(spool.find_job(text, "DISC02", 3))
+
+
+class ReadFrom(unittest.TestCase):
+    def test_truncated_file_reads_from_start(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile() as fh:
+            fh.write(b"new after IPL")
+            fh.flush()
+            self.assertEqual(spool.read_from(Path(fh.name), 10_000), b"new after IPL")
+            self.assertEqual(spool.read_from(Path(fh.name), 4), b"after IPL")
+
+
+class JobNumber(unittest.TestCase):
+    def test_number_from_hardcopy_and_miss(self):
+        import tempfile
+        from unittest import mock
+        from mflib import config
+        with tempfile.NamedTemporaryFile() as fh:
+            fh.write(b"0200  0.08.26 JOB   46  $HASP100 LABCLSZ  ON READER1     CLASS X TEST\n")
+            fh.flush()
+            with mock.patch.object(config, "HARDCOPY", Path(fh.name)):
+                self.assertEqual(spool.wait_for_number("LABCLSZ", 0, 2), 46)
+                self.assertIsNone(spool.wait_for_number("LABCLS", 0, 1))  # prefix of a name must not match
+
 
 if __name__ == "__main__":
     unittest.main()

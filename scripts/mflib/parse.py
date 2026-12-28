@@ -2,9 +2,9 @@
 import re
 from dataclasses import asdict, dataclass, field
 
-# IEFACTRT summary: "23.27.43 JOB    6  DISC06     STEP1     GO        PGM=*.DD  AB S0C7"
+# IEFACTRT summary (hour is blank-padded: " 0.07.39"): "23.27.43 JOB    6  DISC06     STEP1     GO        PGM=*.DD  AB S0C7"
 STEP = re.compile(
-    r"^\d\d\.\d\d\.\d\d JOB\s+\d+\s+(?P<job>\S+)\s+(?P<step>\S+)\s+(?:(?P<proc>\S+)\s+)?"
+    r"^\s?\d?\d\.\d\d\.\d\d JOB\s+\d+\s+(?P<job>\S+)\s+(?P<step>\S+)\s+(?:(?P<proc>\S+)\s+)?"
     r"(?P<pgm>\S+)\s+(?:RC=\s*(?P<rc>\d{4})|AB\s+(?P<abend>[SU][0-9A-F]{3,4}))\s*$",
     re.M,
 )
@@ -46,6 +46,10 @@ class Result:
             bool(self.steps) and not self.abends and not self.jcl_errors and not self.not_executed
             and not self.runtime_errors and (self.max_rc or 0) <= max_rc
         )
+
+    def unexpected_diagnostics(self, allowed: list[str]) -> list[str]:
+        """Compiler diagnostics ('card:IKFnnnnI') not in the suite's accepted baseline."""
+        return sorted({f"{d['card']}:{d['id']}" for d in self.diagnostics} - set(allowed))
 
     def to_dict(self) -> dict:
         return asdict(self) | {"max_rc": self.max_rc, "abends": self.abends, "ok": self.ok()}

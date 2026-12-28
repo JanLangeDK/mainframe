@@ -18,13 +18,16 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |
 | Datasets | `uv run scripts/datasets.py list HERC01` |
+| TSO (Keychain) | `uv run scripts/tso.py probe` / `run "TIME"` |
 | Disruptive (approval) | `ipl.py`, `shutdown.py --confirm`, `backup.py create/restore` |
 
-Exit codes (all scripts): 0 ok, 1 RC>4, 2 failure (abend/JCL error/step skipped/IKF9xx/test diff), 3 timeout, 4 mainframe unreachable, 5 usage/refused.
+Exit codes (all scripts): 0 ok, 1 RC>4 (status.py: MVS not responding), 2 failure (abend/JCL error/step skipped/IKF9xx/test diff), 3 timeout, 4 mainframe unreachable, 5 usage/refused.
 
 ## Conventions
 - Python stdlib only; library code in `scripts/mflib/`, thin CLIs in `scripts/`.
 - Job success = parsed MVS evidence (IEFACTRT RCs, no abends, no IKF9xx), never JCL acceptance.
 - Job cards: `MSGCLASS=A`; JCL ends by col 71. Synthetic data only. No passwords in files or logs.
 - Expected test results are derived by hand from the spec, never copied from program output.
+- Hercules is loopback-only (D-006). Start MVS only via `scripts/ipl.py` (tmux console channel); `status.py` exit 2 = exposure regression.
+- Reports: one `SYSOUT=Z` DD per job, captured exactly. TSO password: macOS Keychain only.
 - No git push without approval.

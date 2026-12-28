@@ -49,14 +49,41 @@ def jobname(jcl: str) -> str:
     return m.group(1)
 
 
-def submit_and_wait(jcl: str, timeout: float = 300) -> Run | None:
-    """Serialised: submit via reader, wait for output. None on timeout."""
-    name = jobname(jcl)
+class JobTimeout(Exception):
+    pass
+
+
+READ_TIMEOUT = 60  # seconds for JES2 to read the deck ($HASP100) after the socket closes
+
+
+def report_dds(jcl: str) -> int:
+    n = jcl.count("SYSOUT=Z")
+    if n > 1:
+        raise ValueError("at most one SYSOUT=Z (report) DD per job: class Z output is captured as one dataset")
+    return n
+
+
+def submit_and_wait(jcl: str, timeout: float = 300) -> Run:
+    """Serialised under the mainframe lock: submit, learn the JES2 job number, collect output.
+
+    Raises JobTimeout (with the stage reached) instead of returning partial results.
+    """
+    name, wants_report = jobname(jcl), report_dds(jcl)
     with lock.mainframe_lock(timeout=timeout):
-        offset = spool.size()
+        offsets = [spool.size(p) for p in (config.HARDCOPY, config.PRINTER1, config.PRINTER2)]
         reader.submit(jcl)
-        job = spool.wait_for_job(name, offset, timeout)
-    return save(job) if job else None
+        number = spool.wait_for_number(name, offsets[0], READ_TIMEOUT)
+        if number is None:
+            raise JobTimeout(f"JES2 did not read {name} within {READ_TIMEOUT}s (reader 00C / JES2 down?)")
+        job = spool.wait_for_job(name, number, offsets[1], timeout)
+        if job is None:
+            raise JobTimeout(f"{name} is JES2 job {number} but its output was not complete on PRINTER1 within "
+                             f"{timeout:.0f}s; check: uv run scripts/console.py '/$DJ{number}'")
+        if wants_report:
+            job.report = spool.wait_for_report(name, number, offsets[2], 60)
+            if job.report is None:
+                raise JobTimeout(f"{name} (job {number}) report (SYSOUT=Z) not found on PRINTER2")
+    return save(job)
 
 
 def save(job: spool.Job) -> Run:
@@ -65,7 +92,12 @@ def save(job: spool.Job) -> Run:
     result = parse.parse(job.text)
     out, summ = stem.with_suffix(".txt"), stem.with_suffix(".json")
     out.write_text(job.text)
-    summ.write_text(json.dumps({"job": job.name, "number": job.number, "output": out.name} | result.to_dict(), indent=2))
+    meta = {"job": job.name, "number": job.number, "output": out.name}
+    if job.report is not None:
+        rep = stem.with_suffix(".report.txt")
+        rep.write_text(job.report)
+        meta["report"] = rep.name
+    summ.write_text(json.dumps(meta | result.to_dict(), indent=2))
     return Run(job, result, out, summ)
 
 
@@ -82,9 +114,7 @@ def describe(run: Run) -> str:
     return "\n".join(lines)
 
 
-def exit_code(run: Run | None, max_rc: int = 4) -> int:
-    if run is None:
-        return TIMEOUT
+def exit_code(run: Run, max_rc: int = 4) -> int:
     r = run.result
     if r.abends or r.jcl_errors or r.not_executed or r.runtime_errors or not r.steps:
         return FAILED
@@ -101,8 +131,8 @@ def run_and_report(jcl: str, timeout: float, max_rc: int = 4) -> int:
     except (OSError, lock.LockTimeout) as e:
         print(f"mainframe unreachable: {e}", file=sys.stderr)
         return INFRA
-    if run is None:
-        print(f"timeout: no complete output within {timeout}s (check: uv run scripts/status.py)", file=sys.stderr)
+    except JobTimeout as e:
+        print(f"timeout: {e}", file=sys.stderr)
         return TIMEOUT
     print(describe(run))
     return exit_code(run, max_rc)

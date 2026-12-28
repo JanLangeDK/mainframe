@@ -2,10 +2,10 @@
 
 Usage: uv run scripts/tso.py probe                      connect, show USS logon screen, disconnect (no login)
        uv run scripts/tso.py run "CMD" ["CMD" ...]     log on, run TSO commands at READY, log off
-Credentials: MF_TSO_USER (default HERC02); password from env MF_TSO_PASSWORD or macOS Keychain item
-             service "mainframe-lab-tso", account = user:
-             security add-generic-password -s mainframe-lab-tso -a HERC02 -w
-The password is never printed or logged (TSO password fields are non-display).
+Credentials: MF_TSO_USER (default HERC02); password only from the macOS login Keychain,
+             generic password item service "mainframe-lab-tso", account = user (see docs/RUNBOOK.md):
+             security add-generic-password -U -s mainframe-lab-tso -a HERC02 -w   (prompts; nothing in history)
+The password is passed to s3270 over a pipe only; it is never printed, logged or put in argv/env.
 Exit:  0 ok | 2 logon/command failure | 3 timeout | 4 unreachable | 5 no credentials
 """
 import argparse
@@ -21,8 +21,6 @@ MORE = "***"
 
 
 def password() -> str | None:
-    if os.environ.get("MF_TSO_PASSWORD"):
-        return os.environ["MF_TSO_PASSWORD"]
     r = subprocess.run(["security", "find-generic-password", "-s", "mainframe-lab-tso", "-a", USER, "-w"],
                        capture_output=True, text=True)
     return r.stdout.strip() or None
@@ -57,7 +55,7 @@ def main() -> int:
     if a.action == "run":
         pw = password()
         if not pw:
-            print(f"no password for {USER}: set MF_TSO_PASSWORD or add Keychain item (see --help)", file=sys.stderr)
+            print(f"no Keychain password for {USER} (service mainframe-lab-tso); see --help", file=sys.stderr)
             return jobs.USAGE
     try:
         t = S3270()

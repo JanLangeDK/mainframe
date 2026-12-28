@@ -2,15 +2,16 @@
 
 | Phase | Acceptance criteria | Status |
 |---|---|---|
-| 1 Discovery | Health, compiler, procs, reader protocol, printers, console, shutdown, s3270, listeners documented from local docs + runtime | **Done** (RUNBOOK, DECISIONS) |
-| 2 Repository | Structure, CLAUDE.md, README, .gitignore excluding DASD/credentials/results | **Done** (not yet committed) |
-| 3 Agents | director, mainframe-engineer, cobol-developer, automation-engineer, modernization-engineer, qa (no write tools + Bash guard) | **Done** |
-| 4 Automation | status, ipl, shutdown, tso, submit, correlation, wait, spool, diagnostics, RC/abend parsing, compile, regression, backup; timeouts + exit codes | **Done**; live-tested except ipl/shutdown/backup actions and TSO logon (need approval / password) |
-| 5 Skills | 12 skills invoking scripts; ipl/shutdown user-invoked only | **Done** |
-| 6 Payroll | Compiled + executed on MVS, 5 hand-derived regression cases pass, suite proven able to fail, QA verified | **Done** — see HANDOFF for QA verdict |
-| 7 Modernization | Same inputs/outputs, byte-identical, comparison of correctness/arithmetic/perf/maintainability/coverage | **Done** (modernization/payroll/COMPARISON.md) |
+| 1 Discovery | Health, compiler, procs, reader, printers, console, shutdown, s3270, listeners documented from docs + runtime | Done |
+| 2 Repository | Structure, CLAUDE.md, README, .gitignore excluding DASD/credentials/results | Done (commit 0117956) |
+| 3 Agents | 6 agents; QA without write tools + Bash guard hook | Done; loaded and used in session |
+| 4 Automation | All scripts with timeouts/exit codes; lifecycle exercised live | Done — IPL, shutdown, backup, restore (scratch) verified |
+| 5 Skills | 12 skills; ipl/shutdown user-invoked only | Done; all script references resolve |
+| 6 Payroll | Compiled + run on MVS, hand-derived cases, suite can fail, QA verified | Done — 6 cases, mutants fail |
+| 7 Modernization | Byte-identical; CPU vs elapsed separated | Done |
+| S Security | No non-loopback listener; verified by lsof after restart | Done — 31/31 loopback |
 
-## Next (needs human approval)
-1. Listener hardening (DECISIONS D-006) → restart → verify with status.py.
-2. Exercise shutdown.py → backup.py create → ipl.py cycle once.
-3. Store HERC02 password in Keychain → live-test tso.py run.
+## Next (needs human input)
+1. Store the HERC02 password in Keychain, then live-test `tso.py run` (logon path still unexercised).
+2. Approve D-009 (edit SYS1.PARMLIB(STARTSTD) with an authorised job) to stop FTPD/HTTPD start-up abends.
+3. Change TK5 default passwords (publicly documented).

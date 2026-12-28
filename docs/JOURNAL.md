@@ -11,3 +11,19 @@
 - Regression 5/5 PASS on MVS; mutation (wrong expected value) correctly FAILS with diff.
 - Modern Python: 5/5 identical + 2,000 and 20,000-record differential runs byte-identical to MVS.
 - Side effect: TSO logon probe for HERC02 disconnected at password prompt → `IKT108I ... WAITING FOR RECONNECT CUU0C1` (self-expiring).
+
+## 2026-12-28/29 — hardening and lifecycle
+- Throwaway Hercules (no DASD, spare ports) proved: `lhost=127.0.0.1` works for 3705/2703; reader `127.0.0.1:port` works;
+  CNSLPORT `127.0.0.1:port` works; CTCT and HTTP cannot bind an address; `HTTP STOP` in config removes the listener;
+  daemon mode quits on stdin EOF; tmux send-keys + `-o` log works as a console.
+- Graceful shutdown via shutdown.py (HTTP channel) 103 s. Cold backup 282 MB verified; restore tested on scratch MF_HOME.
+- Hardened config (local hooks only). First IPL: 31/31 listeners loopback, but log showed HHC00890E — facility
+  disable order wrong, so only problem-state TCP/IP was off. Fixed order; shutdown via tmux (133 s); IPL 96 s;
+  `facility query` → Disabled. HTTPD abends S0C1 / FTPD ends at IPL (documented, D-009).
+- Parser bug found after midnight: IEFACTRT hour is blank-padded (" 0.07.39") → steps not parsed. Fixed + fixture.
+- PRINTER3 (class X) halted for `$HASP190 SETUP`; released with `$SPRT3`. Report capture moved to class Z / PRINTER2.
+- QA findings closed: exact report capture (trailing output, blank lines), trailing blank card, warning baseline,
+  number-based correlation, new `inputedge` case. Mutants (trailing line, blank line, no ROUNDED) all FAIL.
+- Concurrency: two simultaneous same-name submits → jobs 56/57, both correct. Reader down → exit 4; lock held → exit 4.
+- Regression 6/6 on MVS; compare 6/6 + 20k byte-identical; CPU vs elapsed reported separately.
+- Keychain round-trip verified with a dummy item (no GUI prompt); env-var password path removed.

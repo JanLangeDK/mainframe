@@ -1,0 +1,10 @@
+500001SIGNED SALARY       -00010000                                             
+500002LOWERCASE SALARY    0001a0000                                             
+500003EMBEDDED SPACE      0001 0000                                             
+500004LEADING SPACE        00010000                                             
+50000 PARTLY BLANK ID     000100000                                             
+ABCDEF                    000100000                                             
+500007                    XYZ                                                   
+500008SHORT LINE          000123400
+500009ROUND UP AT .7      000000003                                             
+

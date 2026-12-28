@@ -1,42 +1,52 @@
 # Runbook
 
-Paths: MVS `~/mainframe/tk5/mvs-tk5` · printer `prt/prt00e.txt` (PRINTER1, class A) · MVS hardcopy `log/hardcopy.log`
-(rewritten each IPL) · backups `~/mainframe/backups/`.
+Paths (under `~/mainframe/tk5/mvs-tk5`): PRINTER1 `prt/prt00e.txt` (class A) · PRINTER2 `prt/prt00f.txt` (class Z) ·
+MVS hardcopy `log/hardcopy.log` · Hercules log `log/hercules.log` (previous run: `hercules.prev.log`) · backups `~/mainframe/backups/`.
 
 ## Status
-`uv run scripts/status.py` — process, ports, exposed listeners, `D A,L`. Console queries: `uv run scripts/console.py "/d ts,l"`,
-`"/$DU,PRT1"`, `"devlist 00C"`. Non-display commands are refused unless `--force` (human approval).
+`uv run scripts/status.py` — process, tmux console channel, ports, listener audit (exit 2 if anything is not on
+127.0.0.1), `D A,L`. Queries: `uv run scripts/console.py "/d ts,l"`, `"/$DU,PRT1"`, `"devlist 00C"`,
+`"facility query HERC_TCPIP_EXTENSION"`. Anything else needs `--force` and human approval.
 
-## Start / IPL  (approval required)
-`uv run scripts/ipl.py` → runs `mvs_arm64` (Homebrew Hercules, `scripts/ipl.rc`) in tmux session `mvs`; waits for
-`system initialization complete`. Panel: `tmux attach -t mvs`. Manual alternative: `cd ~/mainframe/tk5/mvs-tk5 && ./mvs_arm64`.
-Status: ipl.py refusal path tested; actual IPL through ipl.py **not yet exercised** (needs a shutdown first).
+## Start / IPL  (approval)  — verified 2026-12-29 (96 s, twice)
+`uv run scripts/ipl.py` → tmux session `mvs` running native `/opt/homebrew/bin/hercules -f conf/tk5.cnf -o log/hercules.log`
+with `local_conf/tk5.parm` sourced and `HERCULES_RC=scripts/ipl.rc` (same as `mvs_arm64`). Waits for
+`system initialization complete`. Panel: `tmux attach -t mvs`, detach with Ctrl-b d (never `quit`).
+If MVS is started some other way (e.g. `./mvs_arm64` in a terminal) the hardening still applies, but the scripts have no
+console channel: status/shutdown report "console unavailable".
 
-## Graceful shutdown  (approval required)
-`uv run scripts/shutdown.py --confirm` → refuses if TSO users are logged on (unless `--allow-tso-users`), then issues
-Hercules `script scripts/shutdown` (TK5 sequence: `F BSPPILOT,SHUTNOW` → `$PJES2` → `Z EOD` → `QUIESCE` → stopall/sysclear/quit,
-driven by HAO rules). Waits for the process to exit; never kills it.
-Manual (TK5 manual §11): TSO `SHUTDOWN` as HERC01/HERC02, or the console commands above in order.
-Status: refusal paths tested; live shutdown **not yet exercised**.
+## Graceful shutdown  (approval)  — verified twice (103 s via HTTP before hardening, 133 s via tmux after)
+`uv run scripts/shutdown.py --confirm` (refuses while TSO users are logged on unless `--allow-tso-users`) types
+`script scripts/shutdown` into the panel: `F BSPPILOT,SHUTNOW` → `$PJES2` → `Z EOD` → `QUIESCE` → stopall/sysclear/quit.
+Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/HERC02.
 
-## Backup / recovery  (approval required for restore)
-Cold only (Hercules stopped; cckd DASD with fsync=0 is not consistent while running).
-`backup.py create` → tar.gz of dasd/, conf/, local_conf/, scripts/, local_scripts/, unattended/, mvs_arm64 + .sha256.
-`backup.py verify ARCHIVE`; `backup.py restore ARCHIVE --confirm` moves current files to `pre-restore-<ts>/` first.
-Status: refusal path tested; create/restore **not yet exercised** (requires shutdown).
+## Backup / recovery  (approval for restore)  — verified
+Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
+`verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
+`pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
+Undo the 2026-12-28 hardening: restore `local_conf/01.orig-20261228` over `local_conf/01` and delete
+`local_conf/tk5.parm`, `local_conf/tk5_lab.cnf`, `local_scripts/SCR101A_lab`; restart.
 
-## TSO
-Users (TK5 defaults, see TK5 manual): HERC01/HERC02 privileged, HERC03/HERC04 regular. Passwords are not stored here.
-Automation uses HERC02 (HERC01 is typically the interactive user). Store password once:
-`security add-generic-password -s mainframe-lab-tso -a HERC02 -w`.
-Logon flow (verified): connect → keyboard locked on Hercules logo → `Clear` makes VTAM send USS screen → `Logon ===>` row 22.
-Disconnecting mid-logon leaves `IKT108I ... WAITING FOR RECONNECT` (times out).
+## TSO credentials (macOS Keychain)
+Store once (prompts for the password; it never appears in shell history, argv or env):
+```sh
+security add-generic-password -U -s mainframe-lab-tso -a HERC02 -w
+```
+`tso.py` reads it with `security find-generic-password -s mainframe-lab-tso -a HERC02 -w` (the item is in the login
+keychain; `security` is in its access list, so no GUI prompt), passes it to s3270 over a pipe, and never prints it —
+TSO password fields are non-display, error messages name only the s3270 action. Rotate: change it in TSO, then rerun
+the `add-generic-password -U` command. Remove: `security delete-generic-password -s mainframe-lab-tso -a HERC02`.
+Never put the password in files, environment variables, prompts to Claude, or command lines.
+Default TK5 passwords are documented publicly; change them in TSO/RAKF before relying on TSO access.
+Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
 ## Troubleshooting
-- Job "timeout": check `/d a,l`, `/$DU,PRT1` (PRINTER1 must be class A, started), `/$DQ`.
-- `IEF452I JOB NOT RUN - JCL ERROR`: read the JCL listing + IEFC messages in the evidence file.
-- RC=0 but no output: look for `IKF999I` (missing DD). Parser flags it as failure.
+- `timeout: JES2 did not read NAME` → reader 00C / JES2 (`devlist 00C`, `/$DU,RDR1`).
+- `timeout: ... is JES2 job n but its output was not complete` → `console.py "/$DJn"`, `"/$DU,PRT1"` (must be class A, not halted).
+- `report (SYSOUT=Z) not found on PRINTER2` → `"/$DU,PRT2"`.
+- PRINTER3 (3211, class X) halts with `$HASP190 SETUP` until `$SPRT3` — not used by the tooling.
+- RC=0 but no output: look for `IKF999I` (missing DD); the parser treats it as failure.
 
-## Network exposure (finding, unresolved)
-Hercules binds 35 listeners to `*` (all interfaces) incl. 3270, 3505, 8038 (HTTP console, **no auth**), 8080/2121 (MVS HTTPD/FTPD).
-macOS firewall is off. See DECISIONS.md D-006 for the proposed fix (needs approval + restart).
+## Known IPL noise after hardening
+HTTPD abends S0C1 and FTPD ends with `FTPD056E ... NOT LISTENING ON PORT 2121` at every IPL (TCP/IP disabled).
+Harmless; a clean fix needs an authorised edit of `SYS1.PARMLIB(STARTSTD)` (DECISIONS D-009).

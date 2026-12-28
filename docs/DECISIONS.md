@@ -1,20 +1,31 @@
 # Decisions
 
 - **D-001 Batch over screens.** Submit JCL through the 3505 ASCII socket reader and read PRINTER1's file; s3270 only for
-  TSO-only work. Verified end-to-end; deterministic and fast (20k-record job ≈ 3 s).
-- **D-002 Output correlation by JES2 separator pages** (`****A START/END JOB n NAME`) from a byte offset recorded under a lock.
-  Hardcopy log not needed. Limitation: jobs from other sources with the same name in the same window could collide (names are prefixed).
+  TSO-only work. Verified end-to-end; deterministic and fast (20k-record compile+link+run+capture round-trip 4.1 s).
+- **D-002 Correlate by JES2 job number** taken from `$HASP100 NAME ON READER1` in the hardcopy log (after a recorded
+  offset, under the lock), then match printer separators on name *and* number. Replaces first-name-match (QA finding:
+  stale same-name jobs). Concurrent same-name submissions verified to get distinct numbers.
 - **D-003 No permanent MVS datasets.** Copybooks go into a temporary `&&COPYLIB` per job; source and data are instream.
   Nothing on DASD changes; no approval needed for compiles.
 - **D-004 Success = parsed evidence.** RC alone is insufficient (IKF999I with RC=0 observed). Parser checks RCs, abends,
   JCL errors, skipped steps and IKF9xx.
 - **D-005 Modern implementation in Python Decimal**, ROUND_HALF_UP to mirror COBOL ROUNDED; equivalence proven by byte
   comparison against expected results and actual MVS output.
-- **D-006 (proposed, needs approval) Restrict listeners to loopback.** Options: (a) `CNSLPORT 127.0.0.1:3270` and
-  reader `127.0.0.1:3505` via `local_conf/tk5.parm`-style variables (`CNSLPORT`, `RDRPORT` are already `${...}` symbols in
-  tk5.cnf) — no file edits in the distribution; (b) HTTP `AUTH` user/password (Hercules has no bind address for HTTP in the
-  4.00 docs); (c) enable macOS application firewall to block inbound for hercules (covers all 35 listeners incl. MVS TCP/IP).
-  Recommended: (c) + (a). Unverified until tested after restart.
-- **D-007 IPL via tmux running the existing `mvs_arm64`** rather than unverified daemon mode (`-d`), keeping the panel attachable.
+- **D-006 Loopback-only Hercules (done 2026-12-28, verified by lsof: 31/31 listeners on 127.0.0.1).**
+  Only TK5 local hooks changed (originals kept): `local_conf/tk5.parm` (CNSLPORT/RDRPORT on 127.0.0.1, own optional-device
+  file), `local_conf/tk5_lab.cnf` (= tk5_default.cnf + `lhost=127.0.0.1` on all 3705/2703 lines, MVSDDT CTCTs removed —
+  CTCT has no bind option), `local_conf/01` (`HTTP STOP`; disable `HERC_TCPIP_PROB_STATE` then `HERC_TCPIP_EXTENSION` —
+  the reverse order fails with HHC00890E). Hercules HTTP has no bind address, so it is stopped rather than exposed;
+  it is up for a fraction of a second while the config loads, before IPL. Firewall not relied upon.
+- **D-007 Console channel = tmux + Hercules log.** ipl.py starts Hercules in tmux session `mvs` with `-o log/hercules.log`;
+  commands are typed with `tmux send-keys`, responses read from the log. No listener; tmux socket is user-private.
+  Daemon mode rejected: Hercules shuts down when stdin reaches EOF (observed).
 - **D-008 QA isolation.** QA agent has no Edit/Write and a PreToolUse Bash allowlist hook (`.claude/hooks/qa_bash_guard.py`).
   Frontmatter hooks run only after the workspace trust dialog is accepted.
+- **D-009 (proposed) Stop starting FTPD/HTTPD at IPL** by removing `COM S FTPD` / `COM S HTTPD` from
+  `SYS1.PARMLIB(STARTSTD)` (started via `SYS1.JES2PARM(STARTSTD)` → `F BSPPILOT,SCRIPT=STARTSTD`). Needs an authorised
+  job (HERC01 credentials) and approval; until then HTTPD abends S0C1 and FTPD ends at each IPL (no listener either way).
+- **D-010 Report capture via SYSOUT class Z (PRINTER2).** The single report DD is captured exactly between JES2
+  separators — blank lines, trailing output and missing lines are all compared. Replaces marker extraction (QA findings).
+  Class X/PRINTER3 rejected: 3211 halts for forms setup ($HASP190). Trailing blanks are trimmed by the printer emulation.
+- **D-011 TSO password only in the macOS login Keychain** (`mainframe-lab-tso`); env-var fallback removed.

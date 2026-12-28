@@ -18,3 +18,5 @@ JCL:
 - JCL statements must end by col 71 (col 72 non-blank = continuation). jobs.lint() enforces this.
 - Instream data: `DD DATA,DLM=@@` so data may contain `//` or `/*`. A blank line becomes a blank 80-byte card.
 - Output is collected from PRINTER1 (`MSGCLASS=A`, `SYSOUT=*`). Job cards must use MSGCLASS=A.
+- The single report DD goes to `SYSOUT=Z` (PRINTER2, 1403) and is captured exactly, blank lines included. PRINTER3 (3211, class X) halts
+  for operator forms setup ($HASP190) - do not use class X. The printer trims trailing blanks.

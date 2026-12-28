@@ -54,7 +54,8 @@ class S3270:
     def type_enter(self, text: str = "") -> None:
         self.do("Wait(10,Unlock)")
         if text:
-            self.do(f'String("{text}")')
+            escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+            self.do(f'String("{escaped}")')  # errors report only the action name, never its argument
         self.do("Enter()")
 
     def close(self) -> None:

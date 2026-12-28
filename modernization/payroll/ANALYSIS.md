@@ -18,6 +18,6 @@ salary not positive → salary exceeds limit.
 values (S9(11)V99 COMP-3), not a rounding of summed raw values.
 **Bounds**: validation guarantees annual ≤ 1,199,999.88 and pension ≤ 89,999.99, so no high-order truncation.
 **Compiler warnings** (RC 4): IKF4072I ×2 (paragraphs end in conditional statements — benign);
-IKF5011I at line 117 (MONTHLY 9(7)V99 → ZZ,ZZ9.99; bounded by the ≤ 99,999.99 rule).
+IKF5011I at listing card 117 (source line 110) (MONTHLY 9(7)V99 → ZZ,ZZ9.99; bounded by the ≤ 99,999.99 rule).
 **Dependencies**: copybook EMPREC; proc SYS2.PROCLIB(COBUCLG); runtime SYS1.COBLIB; DDs EMPIN, RPTOUT, SYSOUT.
 **Edge semantics**: a blank card is a record (rejected as invalid ID); an empty file gives zero counts/totals.

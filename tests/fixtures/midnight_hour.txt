@@ -1,0 +1,94 @@
+****A  START  JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45  START  A****
+****A  START  JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45  START  A****
+****A  START  JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45  START  A****
+****A  START  JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45  START  A****
+
+                                                J E S 2   J O B   L O G
+
+
+ 0.07.39 JOB   45  RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+ 0.07.39 JOB   45  $HASP373 LABCLSX  STARTED - INIT  1 - CLASS A - SYS TK5R
+ 0.07.39 JOB   45  IEF403I LABCLSX - STARTED - TIME=00.07.39
+ 0.07.39 JOB   45  IEFACTRT - Stepname  Procstep  Program   Retcode
+ 0.07.39 JOB   45  LABCLSX    P                   IEBGENER  RC= 0000
+ 0.07.39 JOB   45  IEF404I LABCLSX - ENDED - TIME=00.07.39
+ 0.07.39 JOB   45  $HASP395 LABCLSX  ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 29 DEC 26 JOB EXECUTION DATE
+
+
+        12 CARDS READ
+
+
+        37 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+
+    1     //LABCLSX JOB (LAB),'CLASS X TEST',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)    JOB   45
+    2     //P EXEC PGM=IEBGENER
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSIN DD DUMMY
+    5     //SYSUT2 DD SYSOUT=X,DCB=(RECFM=F,LRECL=80,BLKSIZE=80)
+    6     //SYSUT1 DD DATA,DLM=@@
+
+RAKF0011I JOB          STARTED USING DEFAULT PROD ACCOUNT
+IEF236I ALLOC. FOR LABCLSX P
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I DMY  ALLOCATED TO SYSIN
+IEF237I JES2 ALLOCATED TO SYSUT2
+IEF237I JES2 ALLOCATED TO SYSUT1
+IEF142I LABCLSX P - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00045.SO0102                         SYSOUT
+IEF285I   JES2.JOB00045.SO0103                         SYSOUT
+IEF285I   JES2.JOB00045.SI0101                         SYSIN
+IEF373I STEP /P       / START 26363.0007
+IEF374I STEP /P       / STOP  26363.0007 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT    36K SYS   192K
+IEF375I  JOB /LABCLSX / START 26363.0007
+IEF376I  JOB /LABCLSX / STOP  26363.0007 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC
+
+DATA SET UTILITY - GENERATE                                                                       PAGE 0001
+
+
+
+PROCESSING ENDED AT EOD
+                        LL             AAAAAAAAAA   BBBBBBBBBBB    CCCCCCCCCC   LL             SSSSSSSSSS   XX        XX
+                       LL            AAAAAAAAAAAA  BBBBBBBBBBBB  CCCCCCCCCCCC  LL            SSSSSSSSSSSS  XX        XX
+                      LL            AA        AA  BB        BB  CC        CC  LL            SS        SS   XX      XX
+                     LL            AA        AA  BB        BB  CC            LL            SS              XX    XX
+                    LL            AA        AA  BB       BB   CC            LL            SSS              XX  XX
+                   LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL             SSSSSSSSS        XXXX
+                  LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL              SSSSSSSSS       XXXX
+                 LL            AA        AA  BB       BB   CC            LL                     SSS     XX  XX
+                LL            AA        AA  BB        BB  CC            LL                      SS    XX    XX
+               LL            AA        AA  BB        BB  CC        CC  LL            SS        SS   XX      XX
+              LLLLLLLLLLLL  AA        AA  BBBBBBBBBBBB  CCCCCCCCCCCC  LLLLLLLLLLLL  SSSSSSSSSSSS  XX        XX
+             LLLLLLLLLLLL  AA        AA  BBBBBBBBBBB    CCCCCCCCCC   LLLLLLLLLLLL   SSSSSSSSSS   XX        XX
+
+
+
+                    JJJJJJJJJJ        444     555555555555                                             AAAAAAAAAA
+                    JJJJJJJJJJ       4444     555555555555                                            AAAAAAAAAAAA
+                        JJ          44 44     55                                                      AA        AA
+                        JJ         44  44     55                                                      AA        AA
+                        JJ        44   44     55                                                      AA        AA
+                        JJ       44444444444  555555555                                               AAAAAAAAAAAA
+                        JJ      444444444444  5555555555                                              AAAAAAAAAAAA
+                        JJ             44              55                                             AA        AA
+                  JJ    JJ             44               55                                            AA        AA
+                  JJ    JJ             44               55                                            AA        AA
+                  JJJJJJJJ             44     555555555555                                            AA        AA
+                   JJJJJJ              44     55555555555                                             AA        AA
+
+
+****A   END   JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45   END   A****
+****A   END   JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45   END   A****
+****A   END   JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45   END   A****
+****A   END   JOB   45  LABCLSX   CLASS X TEST          ROOM       12.07.39 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB   45   END   A****

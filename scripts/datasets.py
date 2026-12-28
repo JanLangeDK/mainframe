@@ -22,7 +22,7 @@ def listcat_jcl(level: str) -> str:
 
 def show_jcl(dsn: str) -> str:
     return "\n".join([HEAD.format(name="LABSHOW"), "//P EXEC PGM=IEBGENER", "//SYSPRINT DD SYSOUT=*",
-                      "//SYSIN DD DUMMY", f"//SYSUT1 DD DSN={dsn},DISP=SHR", "//SYSUT2 DD SYSOUT=*"])
+                      "//SYSIN DD DUMMY", f"//SYSUT1 DD DSN={dsn},DISP=SHR", "//SYSUT2 DD SYSOUT=Z"])
 
 
 def main() -> int:
@@ -39,15 +39,14 @@ def main() -> int:
     except (OSError, lock.LockTimeout) as e:
         print(f"mainframe unreachable: {e}", file=sys.stderr)
         return jobs.INFRA
-    if run is None:
+    except jobs.JobTimeout as e:
+        print(f"timeout: {e}", file=sys.stderr)
         return jobs.TIMEOUT
     if a.action == "list":
         for kind, dsn in ENTRY.findall(run.job.text):
             print(f"{kind:<12} {dsn}")
     else:
-        text = run.job.text
-        start = text.find("PROCESSING ENDED AT EOD")
-        print(text[start + len("PROCESSING ENDED AT EOD"):].split("\n****A")[0] if start >= 0 else text)
+        print(run.job.report or "", end="")
     print(f"# {jobs.describe(run).splitlines()[0]}  evidence: {run.output}", file=sys.stderr)
     return jobs.exit_code(run)
 

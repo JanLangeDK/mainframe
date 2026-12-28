@@ -21,18 +21,19 @@ def run_case(suite: dict, case: Path, timeout: float) -> dict:
     name = f"R{case.name.upper()}"[:8]
     jcl = cobol.build_jcl(name, src, cobol.load_copybooks(src, config.REPO / "copybooks"),
                           inputs=inputs, outputs=suite["outputs"])
-    run = jobs.submit_and_wait(jcl, timeout)
-    if run is None:
-        return {"case": case.name, "status": "TIMEOUT"}
-    actual = report.extract(run.job.text, suite["begin"], suite["end"])
-    expected = (case / "expected.txt").read_text().splitlines()
-    d = report.diff(expected, actual or [])
-    found = {f"{x['card']}:{x['id']}" for x in run.result.diagnostics}
-    new_warnings = sorted(found - set(suite.get("allowed_warnings", [])))
-    ok = run.result.ok() and actual is not None and not d and not new_warnings
+    try:
+        run = jobs.submit_and_wait(jcl, timeout)
+    except jobs.JobTimeout as e:
+        return {"case": case.name, "status": "TIMEOUT", "error": str(e)}
+    actual = report.lines(run.job.report or "")
+    expected = report.lines((case / "expected.txt").read_text())
+    d = report.diff(expected, actual)
+    new_warnings = run.result.unexpected_diagnostics(suite.get("allowed_warnings", []))
+    ok = run.result.ok() and run.job.report is not None and not d and not new_warnings
     return {"case": case.name, "status": "PASS" if ok else "FAIL", "job": run.job.number,
             "steps": [(s.step, s.proc, s.rc, s.abend) for s in run.result.steps],
-            "runtime_errors": run.result.runtime_errors, "new_warnings": new_warnings, "diff": d, "evidence": str(run.output)}
+            "runtime_errors": run.result.runtime_errors, "new_warnings": new_warnings, "diff": d, "evidence": str(run.output),
+            "report": str(run.output.with_suffix(".report.txt"))}
 
 
 def main() -> int:
@@ -49,7 +50,7 @@ def main() -> int:
             for case in sorted(p for p in (CASES / s).iterdir() if p.is_dir() and (not a.case or p.name == a.case)):
                 r = run_case(suite, case, a.timeout) | {"suite": s}
                 results.append(r)
-                print(f"{r['status']:<7} {s}/{r['case']}  job={r.get('job')}  {r.get('evidence', '')}")
+                print(f"{r['status']:<7} {s}/{r['case']}  job={r.get('job')}  {r.get('evidence', r.get('error', ''))}")
                 for w in r.get("new_warnings", []):
                     print(f"        unexpected compiler diagnostic {w}")
                 for line in r.get("diff", []):

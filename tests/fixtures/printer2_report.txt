@@ -1,0 +1,71 @@
+                        LL             AAAAAAAAAA   BBBBBBBBBBB    CCCCCCCCCC   LL             SSSSSSSSSS   ZZZZZZZZZZZZ
+                       LL            AAAAAAAAAAAA  BBBBBBBBBBBB  CCCCCCCCCCCC  LL            SSSSSSSSSSSS  ZZZZZZZZZZZZ
+                      LL            AA        AA  BB        BB  CC        CC  LL            SS        SS           ZZ
+                     LL            AA        AA  BB        BB  CC            LL            SS                    ZZ
+                    LL            AA        AA  BB       BB   CC            LL            SSS                  ZZ
+                   LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL             SSSSSSSSS       ZZZZZZZ
+                  LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL              SSSSSSSSS      ZZZZZZZ
+                 LL            AA        AA  BB       BB   CC            LL                     SSS      ZZ
+                LL            AA        AA  BB        BB  CC            LL                      SS     ZZ
+               LL            AA        AA  BB        BB  CC        CC  LL            SS        SS    ZZ
+              LLLLLLLLLLLL  AA        AA  BBBBBBBBBBBB  CCCCCCCCCCCC  LLLLLLLLLLLL  SSSSSSSSSSSS   ZZZZZZZZZZZ
+             LLLLLLLLLLLL  AA        AA  BBBBBBBBBBB    CCCCCCCCCC   LLLLLLLLLLLL   SSSSSSSSSS   ZZZZZZZZZZZZ
+
+
+
+                    JJJJJJJJJJ        444      6666666666                                             ZZZZZZZZZZZZ
+                    JJJJJJJJJJ       4444     666666666666                                            ZZZZZZZZZZZZ
+                        JJ          44 44     66        66                                                     ZZ
+                        JJ         44  44     66                                                              ZZ
+                        JJ        44   44     66                                                             ZZ
+                        JJ       44444444444  66666666666                                                ZZZZZZZ
+                        JJ      444444444444  666666666666                                               ZZZZZZZ
+                        JJ             44     66        66                                                ZZ
+                  JJ    JJ             44     66        66                                               ZZ
+                  JJ    JJ             44     66        66                                              ZZ
+                  JJJJJJJJ             44     666666666666                                             ZZZZZZZZZZZ
+                   JJJJJJ              44      6666666666                                             ZZZZZZZZZZZZ
+
+
+****Z  START  JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46  START  Z****
+****Z  START  JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46  START  Z****
+****Z  START  JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46  START  Z****
+****Z  START  JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46  START  Z****
+LINE ONE
+
+LINE THREE AFTER BLANK      TRAILING SPACES FOLLOW
+END OF REPORT
+EXTRA LINE AFTER END
+                        LL             AAAAAAAAAA   BBBBBBBBBBB    CCCCCCCCCC   LL             SSSSSSSSSS   ZZZZZZZZZZZZ
+                       LL            AAAAAAAAAAAA  BBBBBBBBBBBB  CCCCCCCCCCCC  LL            SSSSSSSSSSSS  ZZZZZZZZZZZZ
+                      LL            AA        AA  BB        BB  CC        CC  LL            SS        SS           ZZ
+                     LL            AA        AA  BB        BB  CC            LL            SS                    ZZ
+                    LL            AA        AA  BB       BB   CC            LL            SSS                  ZZ
+                   LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL             SSSSSSSSS       ZZZZZZZ
+                  LL            AAAAAAAAAAAA  BBBBBBBBBB    CC            LL              SSSSSSSSS      ZZZZZZZ
+                 LL            AA        AA  BB       BB   CC            LL                     SSS      ZZ
+                LL            AA        AA  BB        BB  CC            LL                      SS     ZZ
+               LL            AA        AA  BB        BB  CC        CC  LL            SS        SS    ZZ
+              LLLLLLLLLLLL  AA        AA  BBBBBBBBBBBB  CCCCCCCCCCCC  LLLLLLLLLLLL  SSSSSSSSSSSS   ZZZZZZZZZZZ
+             LLLLLLLLLLLL  AA        AA  BBBBBBBBBBB    CCCCCCCCCC   LLLLLLLLLLLL   SSSSSSSSSS   ZZZZZZZZZZZZ
+
+
+
+                    JJJJJJJJJJ        444      6666666666                                             ZZZZZZZZZZZZ
+                    JJJJJJJJJJ       4444     666666666666                                            ZZZZZZZZZZZZ
+                        JJ          44 44     66        66                                                     ZZ
+                        JJ         44  44     66                                                              ZZ
+                        JJ        44   44     66                                                             ZZ
+                        JJ       44444444444  66666666666                                                ZZZZZZZ
+                        JJ      444444444444  666666666666                                               ZZZZZZZ
+                        JJ             44     66        66                                                ZZ
+                  JJ    JJ             44     66        66                                               ZZ
+                  JJ    JJ             44     66        66                                              ZZ
+                  JJJJJJJJ             44     666666666666                                             ZZZZZZZZZZZ
+                   JJJJJJ              44      6666666666                                             ZZZZZZZZZZZZ
+
+
+****Z   END   JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46   END   Z****
+****Z   END   JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46   END   Z****
+****Z   END   JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46   END   Z****
+****Z   END   JOB   46  LABCLSZ   CLASS X TEST          ROOM       12.08.26 AM 29 DEC 26  PRINTER2  SYS TK5R  JOB   46   END   Z****

@@ -6,9 +6,11 @@ Usage: uv run scripts/compare.py [SUITE] [--volume N] [--timeout SECS]
 Writes results/compare/<timestamp>.json. Exit: 0 all equivalent | 2 any difference | 3 timeout | 4 unreachable
 """
 import argparse
+import importlib.util
 import json
 import random
 import re
+import resource
 import subprocess
 import sys
 import time
@@ -16,14 +18,41 @@ from pathlib import Path
 
 from mflib import cobol, config, jobs, lock, report
 
-CPU = re.compile(r"IEF374I STEP /(\S+)\s*/ STOP .*?CPU\s+(\d+)MIN (\d+\.\d+)SEC")
+# IEFACTRT accounting box: "Stepname: GO ..." / "elapsed time  00:00:00,08" / "CPU time  00:00:00,05"
+STEPBOX = re.compile(r"Stepname: (\S+).*\n\*\s+elapsed time\s+(\d+):(\d+):(\d+),(\d+).*\n"
+                     r"\*\s+CPU time\s+(\d+):(\d+):(\d+),(\d+)")
 
 
-def modern(suite: dict, data: Path) -> tuple[list[str], float]:
-    t = time.perf_counter()
+def seconds(h: str, m: str, s: str, cs: str) -> float:
+    return int(h) * 3600 + int(m) * 60 + int(s) + int(cs) / 100
+
+
+IEF374I = re.compile(r"IEF374I STEP /(\S+)\s*/ STOP .*?CPU\s+(\d+)MIN (\d+)\.(\d+)SEC")
+
+
+def mvs_step_times(text: str) -> dict[str, dict[str, float | None]]:
+    """Per-step elapsed + CPU from the IEFACTRT box; when the box is not printed, CPU only from IEF374I."""
+    times = {s: {"elapsed_s": None, "cpu_s": seconds("0", m, sec, cs)} for s, m, sec, cs in IEF374I.findall(text)}
+    times |= {g[0]: {"elapsed_s": seconds(*g[1:5]), "cpu_s": seconds(*g[5:9])} for g in STEPBOX.findall(text)}
+    return times
+
+
+def modern(suite: dict, data: Path) -> tuple[list[str], dict[str, float]]:
+    """Run the modern CLI (output for equivalence) and time its core in-process (CPU vs elapsed)."""
+    cpu0, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.perf_counter()
     out = subprocess.run(["uv", "run", "-q", str(config.REPO / suite["modern"]), str(data)],
                          capture_output=True, text=True, check=True).stdout
-    return out.splitlines(), time.perf_counter() - t
+    wall, cpu1 = time.perf_counter() - t0, resource.getrusage(resource.RUSAGE_CHILDREN)
+    spec = importlib.util.spec_from_file_location("modern", config.REPO / suite["modern"])
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    records = data.read_text().splitlines()
+    c, t = time.process_time(), time.perf_counter()
+    mod.report(records)
+    return out.splitlines(), {
+        "process_elapsed_s": round(wall, 3),
+        "process_cpu_s": round(cpu1.ru_utime + cpu1.ru_stime - cpu0.ru_utime - cpu0.ru_stime, 3),
+        "compute_elapsed_s": round(time.perf_counter() - t, 4), "compute_cpu_s": round(time.process_time() - c, 4)}
 
 
 def mvs_report(suite: dict, case: str) -> list[str] | None:
@@ -31,7 +60,7 @@ def mvs_report(suite: dict, case: str) -> list[str] | None:
     for summary in reversed(runs):
         for r in json.loads(summary.read_text()):
             if r["case"] == case and r["status"] == "PASS":
-                return report.extract(Path(r["evidence"]).read_text(), suite["begin"], suite["end"])
+                return report.lines(Path(r["report"]).read_text()) if "report" in r else None
     return None
 
 
@@ -51,18 +80,22 @@ def volume(suite: dict, n: int, timeout: float) -> dict:
     jcl = cobol.build_jcl("RVOLUME", src, cobol.load_copybooks(src, config.REPO / "copybooks"),
                           inputs={dd: data.read_text() for dd in suite["inputs"]}, outputs=suite["outputs"])
     t = time.perf_counter()
-    run = jobs.submit_and_wait(jcl, timeout)
+    try:
+        run = jobs.submit_and_wait(jcl, timeout)
+    except jobs.JobTimeout as e:
+        return {"case": f"volume-{n}", "status": "TIMEOUT", "error": str(e)}
     elapsed = time.perf_counter() - t
-    if run is None:
-        return {"case": f"volume-{n}", "status": "TIMEOUT"}
-    cobol_out = report.extract(run.job.text, suite["begin"], suite["end"]) or []
-    modern_out, modern_s = modern(suite, data)
-    cpu = {s: int(m) * 60 + float(sec) for s, m, sec in CPU.findall(run.job.text)}
+    cobol_out = report.lines(run.job.report or "")
+    modern_out, modern_t = modern(suite, data)
+    go = mvs_step_times(run.job.text).get("GO", {})
     d = report.diff(cobol_out, modern_out)
-    return {"case": f"volume-{n}", "status": "EQUIVALENT" if run.result.ok() and not d else "DIFFERENT",
-            "records": n, "report_lines": len(cobol_out), "mvs_job_wallclock_s": round(elapsed, 2),
-            "mvs_go_step_cpu_s": cpu.get("GO"), "modern_wallclock_s": round(modern_s, 3),
-            "diff": d[:40], "evidence": str(run.output)}
+    new_warnings = run.result.unexpected_diagnostics(suite.get("allowed_warnings", []))
+    ok = run.result.ok() and run.job.report is not None and not d and not new_warnings
+    return {"case": f"volume-{n}", "status": "EQUIVALENT" if ok else "DIFFERENT", "new_warnings": new_warnings,
+            "records": n, "report_lines": len(cobol_out),
+            "mvs_go_step_elapsed_s": go.get("elapsed_s"), "mvs_go_step_cpu_s": go.get("cpu_s"),
+            "mvs_job_roundtrip_elapsed_s": round(elapsed, 2),
+            **{f"modern_{k}": v for k, v in modern_t.items()}, "diff": d[:40], "evidence": str(run.output)}
 
 
 def main() -> int:
@@ -76,14 +109,14 @@ def main() -> int:
     (config.RESULTS / "compare").mkdir(parents=True, exist_ok=True)
     results = []
     for case in sorted(p for p in base.iterdir() if p.is_dir()):
-        out, secs = modern(suite, case / "input.dat")
-        expected = (case / "expected.txt").read_text().splitlines()
+        out, times = modern(suite, case / "input.dat")
+        expected = report.lines((case / "expected.txt").read_text())
         mvs = mvs_report(suite, case.name)
         same = out == expected and mvs == out
         results.append({"case": case.name, "status": "EQUIVALENT" if same else "DIFFERENT",
                         "modern_vs_expected": report.diff(expected, out),
                         "modern_vs_mvs": report.diff(mvs, out) if mvs else "no passing MVS run found",
-                        "modern_wallclock_s": round(secs, 3)})
+                        **{f"modern_{k}": v for k, v in times.items()}})
     try:
         if a.volume:
             results.append(volume(suite, a.volume, a.timeout))

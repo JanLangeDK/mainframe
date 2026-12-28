@@ -2,8 +2,6 @@
   "source": "cobol/PAYROLL.cbl",
   "inputs": {"EMPIN": "input.dat"},
   "outputs": ["RPTOUT"],
-  "begin": "PAYROLL REPORT",
-  "end": "END OF REPORT",
   "allowed_warnings": ["87:IKF4072I", "107:IKF4072I", "117:IKF5011I"],
   "modern": "modernization/payroll/payroll.py"
 }

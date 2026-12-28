@@ -1,6 +1,6 @@
 """Graceful MVS shutdown + Hercules power-off using TK5's own scripts/shutdown sequence.
 
-Sequence (TK5): F BSPPILOT,SHUTNOW -> $PJES2 -> Z EOD -> QUIESCE -> stopall/sysclear/quit.
+Sent through the tmux console channel (scripts/ipl.py). Sequence (TK5): F BSPPILOT,SHUTNOW -> $PJES2 -> Z EOD -> QUIESCE -> stopall/sysclear/quit.
 Usage: uv run scripts/shutdown.py --confirm [--allow-tso-users] [--timeout SECS]
 Never kills the process: on timeout it reports and leaves Hercules running for a human to inspect.
 Exit:  0 Hercules exited cleanly | 3 timeout | 4 not running / console unreachable | 5 refused
@@ -13,7 +13,7 @@ import time
 from mflib import console, jobs, lock
 from status import hercules_pids
 
-USER_LINE = re.compile(r"^/\s+([A-Z0-9#@$]{1,7})\s+\S*$")
+USER_LINE = re.compile(r"^/?\s+([A-Z0-9#@$]{1,7})\s+\S*$")
 
 
 def tso_users() -> list[str]:
@@ -41,7 +41,7 @@ def main() -> int:
                   file=sys.stderr)
             return jobs.USAGE
         with lock.mainframe_lock(timeout=60):
-            console.syslog("script scripts/shutdown", msgcount=1)
+            console.send("script scripts/shutdown")
     except (OSError, lock.LockTimeout) as e:
         print(f"console unreachable: {e}", file=sys.stderr)
         return jobs.INFRA
