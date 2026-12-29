@@ -49,5 +49,21 @@
    "dotnet",
    "modernization/banking/csharp/semantic/bin/out/Bank.dll"
   ]
+ },
+ "java-semantic": {
+  "language": "Java (OpenJDK 27)",
+  "strategy": "semantic",
+  "source": "modernization/banking/java/semantic",
+  "build": [
+   "sh",
+   "-c",
+   "rm -rf modernization/banking/java/semantic/out && /opt/homebrew/opt/openjdk/bin/javac -Xlint:all -Werror -d modernization/banking/java/semantic/out modernization/banking/java/semantic/src/bank/*.java"
+  ],
+  "run": [
+   "/opt/homebrew/opt/openjdk/bin/java",
+   "-cp",
+   "modernization/banking/java/semantic/out",
+   "bank.Main"
+  ]
  }
 }

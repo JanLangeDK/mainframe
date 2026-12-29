@@ -1,0 +1,135 @@
+package bank;
+
+import bank.Domain.Account;
+import bank.Domain.SysCtl;
+import bank.Domain.Transaction;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Business rules as pure functions (BR-xxx ids from docs/banking/REQUIREMENTS.md). */
+public final class Rules {
+    static final BigDecimal FEE = new BigDecimal("25.00");
+    static final BigDecimal MAX_AMOUNT = new BigDecimal("50000.00");
+    static final BigDecimal MAX_ATM_WITHDRAWAL = new BigDecimal("1000.00");
+    private static final Set<String> TYPES = Set.of("DEP", "WDL", "XFR");
+    private static final Set<String> CHANNELS = Set.of("BR", "AT", "ON");
+    private static final int[] DAYS = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    static final Map<String, String> REASON_TEXT = Map.ofEntries(
+            Map.entry("V01", "TRANSACTION ID BLANK"), Map.entry("V02", "WRONG OR INVALID DATE"),
+            Map.entry("V03", "INVALID TYPE"), Map.entry("V04", "INVALID ACCOUNT"),
+            Map.entry("V05", "INVALID TO-ACCOUNT"), Map.entry("V06", "INVALID AMOUNT"),
+            Map.entry("V07", "INVALID CHANNEL OR LIMIT"), Map.entry("V08", "DUPLICATE TRANSACTION ID"),
+            Map.entry("P01", "ACCOUNT NOT FOUND"), Map.entry("P02", "ACCOUNT NOT ACTIVE"),
+            Map.entry("P03", "INSUFFICIENT FUNDS"));
+
+    private Rules() {}
+
+    record BusinessDate(boolean valid, boolean monthEnd) {}
+
+    static boolean leap(int y) {
+        return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    }
+
+    /** Validity and month end of a business date YYYYMMDD; year 0000 follows the Gregorian rule. */
+    static BusinessDate businessDate(String date) {
+        if (date.length() != 8 || !Text.numeric(date)) return new BusinessDate(false, false);
+        int year = Integer.parseInt(date.substring(0, 4));
+        int month = Integer.parseInt(date.substring(4, 6));
+        int day = Integer.parseInt(date.substring(6));
+        if (month < 1 || month > 12 || day < 1) return new BusinessDate(false, false);
+        int last = month == 2 && leap(year) ? 29 : DAYS[month - 1];
+        return new BusinessDate(day <= last, day == last);
+    }
+
+    /** BR-O02/O03 guards: empty when allowed, else the reason. */
+    static String operationsRefusal(String function, String date, SysCtl ctl) {
+        if (ctl.last().isBlank()) return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+        return switch (function) {
+            case "VALIDATE", "OPEN" -> {
+                if (!ctl.open().isBlank()) yield "A DAY IS IN PROGRESS: RESTART OR COMMIT IT";
+                yield Text.COLLATION.compare(date, ctl.last()) <= 0 ? "NOT AFTER LAST COMPLETED DATE" : "";
+            }
+            case "RESTART", "COMMIT" -> ctl.open().equals(date) ? "" : "DATE IS NOT THE DAY IN PROGRESS";
+            default -> "UNKNOWN FUNCTION";
+        };
+    }
+
+    private static boolean accountNo(String s) {
+        return Text.numeric(s) && s.chars().anyMatch(c -> c != '0');
+    }
+
+    /** BR-V01..V07: the first failing rule's reason code, empty when valid. */
+    static String validationReason(Transaction t, String date) {
+        if (t.id().isBlank()) return "V01";
+        if (!Text.numeric(t.date()) || !t.date().equals(date)) return "V02";
+        if (!TYPES.contains(t.type())) return "V03";
+        if (!accountNo(t.account())) return "V04";
+        boolean toOk = t.type().equals("XFR") ? accountNo(t.toAccount()) && !t.toAccount().equals(t.account())
+                : t.toAccount().isBlank();
+        if (!toOk) return "V05";
+        if (!Text.numeric(t.amountText()) || t.amount().signum() == 0 || t.amount().compareTo(MAX_AMOUNT) > 0) return "V06";
+        boolean atmLimit = t.channel().equals("AT") && t.type().equals("WDL") && t.amount().compareTo(MAX_ATM_WITHDRAWAL) > 0;
+        if (!CHANNELS.contains(t.channel()) || atmLimit) return "V07";
+        return "";
+    }
+
+    /** BR-V08: every later occurrence of a transaction id is a duplicate. */
+    static void markDuplicates(List<Transaction> transactions) {
+        Set<String> seen = new HashSet<>();
+        for (Transaction t : transactions) t.duplicate = !seen.add(t.id());
+    }
+
+    /** BR-P01..P04: both accounts of a transfer are checked before either is updated. */
+    static String postingReason(Transaction t, Account main, Account to) {
+        boolean transfer = t.type().equals("XFR");
+        if (main == null || (transfer && to == null)) return "P01";
+        if (!main.active() || (transfer && !to.active())) return "P02";
+        if (t.type().equals("DEP")) return "";
+        BigDecimal available = main.type.equals("S") ? main.balance : main.balance.add(main.overdraftLimit);
+        return t.amount().compareTo(available) > 0 ? "P03" : "";
+    }
+
+    /** BR-P05: a debit taking a current account from >= 0 to < 0 costs 25.00, once per day. */
+    static BigDecimal overdraftFee(Account a, BigDecimal oldBalance, String date) {
+        boolean crossed = oldBalance.signum() >= 0 && a.balance.signum() < 0;
+        return a.type.equals("C") && crossed && !a.feeDate.equals(date) ? FEE : BigDecimal.ZERO;
+    }
+
+    /** R1: amount x rate / 365, rounded half up to 6 decimals (exact quotient). */
+    static BigDecimal dailyAccrual(BigDecimal amount, BigDecimal rate) {
+        return amount.multiply(rate).divide(BigDecimal.valueOf(365), 6, RoundingMode.HALF_UP);
+    }
+
+    /** R2: round half up to the cent. */
+    static BigDecimal cents(BigDecimal v) {
+        return v.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    record Interest(BigDecimal credit, BigDecimal debit, BigDecimal remainder, boolean accrued) {}
+
+    /** BR-I01..I03 on one account. */
+    static Interest applyInterest(Account a, boolean monthEnd) {
+        BigDecimal zero = BigDecimal.ZERO;
+        if (!a.active()) return new Interest(zero, zero, zero, false);
+        boolean accrued = false;
+        if (a.type.equals("S") && a.balance.signum() > 0) {
+            a.accruedCredit = a.accruedCredit.add(dailyAccrual(a.balance, a.creditRate));
+            accrued = true;
+        }
+        if (a.type.equals("C") && a.balance.signum() < 0) {
+            a.accruedDebit = a.accruedDebit.add(dailyAccrual(a.balance.negate(), a.overdraftRate));
+            accrued = true;
+        }
+        if (!monthEnd) return new Interest(zero, zero, zero, accrued);
+        BigDecimal credit = cents(a.accruedCredit), debit = cents(a.accruedDebit);
+        BigDecimal remainder = a.accruedCredit.subtract(credit).add(a.accruedDebit).subtract(debit);
+        a.balance = a.balance.add(credit).subtract(debit);
+        a.accruedCredit = zero;
+        a.accruedDebit = zero;
+        return new Interest(credit, debit, remainder, accrued);
+    }
+}
