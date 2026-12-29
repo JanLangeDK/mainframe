@@ -95,5 +95,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
   checks depending on the agent's load modules); all fixed except M4, which only a real run can settle. Details: HANDOFF, JOURNAL.
   M4 settled by the Phase H runs.
 - Phase H: scope D-021 done, 8 of 8 runs passed (evaluation/RESULTS.md).
+- Online pilot (D-022): KICKS 1.5.0 proof of concept finished 2026-12-29, QA PASS WITH FINDINGS (docs/qa/online-pilot-review.md).
+  The complete interactive application is not started; it needs a decision.
 - Phase I: final QA PASS WITH FINDINGS, nothing critical or high; findings fixed or listed in HANDOFF. New case
   tests/banking/fee_days (fee on two dates, debit half-cent tie) closes the two test gaps it confirmed.

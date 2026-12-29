@@ -27,7 +27,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - QA reviews: docs/qa/ and JOURNAL.md.
 - IBM CICS: investigated, not feasible at present (no legal media): docs/CICS-FEASIBILITY.md.
 - Online banking options (INTERCOMM, KICKS, native TSO): KICKS proof of concept approved (D-022,
-  docs/online/POC.md); analysis: docs/TP-MONITOR-FEASIBILITY.md.
+  docs/online/POC.md) and finished, see below; analysis: docs/TP-MONITOR-FEASIBILITY.md.
 
 ## Phase G (2026-12-29)
 - `uv run scripts/evaluate.py run TASK --variant V [--model M]` / `validate [TASK...]` / `probe` / `report`; method,
@@ -38,11 +38,24 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Commit first, then validate or probe: runs export the base commit (default HEAD), not the working tree.
 - Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
 
+## Online pilot on KICKS (2026-12-29)
+- Proof of concept finished (D-022); waiting for the decision to adopt KICKS. Not pushed. Operate it: docs/online/DEMO.md;
+  results, limits and risks: docs/online/POC.md; installation: docs/online/INSTALL.md; QA: docs/qa/online-pilot-review.md.
+- Final run at 1f9c598: online 104/104 (results/online/20261229-195831). Banking 12/12 (results/banktest/20261229-195132.json) and payroll 6/6
+  (results/regression/20261229-195151.json) ran at 6cc7490; the core batch did not change after that.
+- KICKS package: `~/mainframe/thirdparty/kicks-1.5.0/`. Backup from before the installation:
+  `~/mainframe/backups/tk5-20261229-172903.tar.gz` (restore not rehearsed). There is no backup with KICKS in it.
+- Tests log on as HERC01 and HERC02 (both in the Keychain) and reset the data of HERC02.OBANK.*. A session left over by a
+  failed test: log on with `USERID RECONNECT`, end it with F3 and LOGOFF.
+
 ## Phase H (2026-12-29)
 - Scope D-021 done: 8 runs (T02, T03, T06, T09 x single, director-skills-qa; Sonnet 5.6), all passed, 5.49 USD estimated
   including one failed pilot. Results and limits: evaluation/RESULTS.md. More runs need a new decision.
 
 ## Needs a human
+- Decide on KICKS for the complete banking application, and on pushing the pilot commits.
+- Core batch: BKPOST run twice by hand should post transfers twice and reconciliation would pass (QA R3-2, by reading). A
+  fix changes accepted programs and golden masters.
 - `a private draft` is an unfinished draft with placeholders: finish or remove it.
 - D-009: HTTPD abends S0C1 and FTPD ends at each IPL (no listener, harmless). Clean fix needs a STARTSTD edit.
 - SYS1.DUMP datasets are full (IEA994E); clearing them needs an operator command.

@@ -142,3 +142,13 @@
 - Found: the only backup predates the hardening. Restore warning in RUNBOOK; a new backup needs approval.
 - New cold backup taken with approval (tk5-20261229-164928.tar.gz, 292 MB, checksum OK); IPL 96 s; afterwards 31/31
   listeners on loopback, banktest posting and payroll 6/6 pass.
+
+## 2026-12-29 Online pilot on KICKS 1.5.0
+- Installed in own datasets, no system library changed. Four COBOL/BMS screens; a transfer is one pending record, posted by the
+  unchanged batch. KICKS has no rollback, so nothing online needs one.
+- QA round 1 FAIL (double posting, permanent block by a mistyped date, amount overflow). Rounds 2 and 3 found three more
+  ways to mix up single jobs; each was reproduced first. Root cause of most: input validated earlier could still be posted
+  after a newer extract. OBEXTR now empties it, OBDAYCK checks before a day is opened.
+- Two users (HERC01, HERC02): a held task makes the other wait; the same id is recorded once.
+- Test driver lessons: `READY` also matches ALREADY; TSO ignores Clear just after a full-screen program; a session left on
+  another terminal survives for 60 minutes and can only be reached with RECONNECT.
