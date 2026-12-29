@@ -21,7 +21,8 @@ Measures how well an AI configuration does representative mainframe engineering 
    run (one MVS experiment at a time: they share HERC02.BANK.* data and the load library); every job submission
    also takes the global reader/printer lock. Offline tasks may run in parallel.
 4. Checks, files changed, diff; teardown (MVS tasks rebuild the shared load library from the main checkout).
-5. `results/eval/<run>/run.json` (+ agent stdout/stderr, check logs, diff.patch); the worktree is removed.
+5. `results/eval/<run>/run.json` (+ agent stdout/stderr, check logs, diff.patch, and `worktree-results/`: the
+   evidence written inside the worktree, e.g. MVS job output); the worktree is removed.
 
 ## What a run records
 Task id/version/title and a hash of the task folder; variant and its definition; requested model and the models the

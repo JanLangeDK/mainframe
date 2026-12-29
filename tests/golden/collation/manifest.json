@@ -1,0 +1,31 @@
+{
+ "case": "collation",
+ "commit": "c15c20b2de85dd8183b35e0e11429fb9ad91e97c",
+ "source": "results/banktest/20261229-133447.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 2462,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "d922b2e4f622512cea9254e7146cd9fe7b5aa5d108ffc142fa6187efadcde2a7"
+  },
+  {
+   "job": "BKPOST",
+   "number": 2463,
+   "max_rc": 0,
+   "abends": [],
+   "file": "02-BKPOST.txt",
+   "sha256": "72254f73d505b80e985b353298a9e8e2ef8334c5ae993b7a07dee27e86232a79"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2464,
+   "max_rc": 0,
+   "abends": [],
+   "file": "03-BKEXC.txt",
+   "sha256": "152e48e5a41c5d2760a0c04ffb0e2d93e40d7594238c8549b491d7f68c982e7d"
+  }
+ ]
+}

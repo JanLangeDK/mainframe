@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 import uuid
@@ -168,6 +169,8 @@ def run(task_id: str, variant_name: str, model: str, base: str = "HEAD", keep: b
             if t := task.get("teardown"):  # e.g. rebuild the shared MVS load library from the main checkout
                 r = timed(fill(t["cmd"], folder), config.REPO if t.get("cwd") == "repo" else tree)
                 (run_dir / "teardown.log").write_text(r["stdout"] + r["stderr"])
+            if (tree / "results").is_dir():  # evidence written in the worktree (MVS job output, banktest runs)
+                shutil.copytree(tree / "results", run_dir / "worktree-results")
             if not keep:
                 git("worktree", "remove", "--force", str(tree))
     (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
