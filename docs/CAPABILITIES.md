@@ -33,7 +33,8 @@ Evidence: `results/jobs/PRB*` (generated, not in git). Unverified items are list
 | Sequential copy (IEBGENER) | verified | probe `utils`: member to SYSOUT=Z, captured exactly |
 | VSAM KSDS (IDCAMS DEFINE/REPRO/PRINT/DELETE) | verified | probe `vsam`. Must be `UNIQUE` on `TSO001`: SYS1.UCAT.TSO has no suballocation space (IDC3025I) |
 | COBOL random READ / REWRITE / INVALID KEY on KSDS | verified | probe `ksds`, via the ISAM interface (`ASSIGN TO DA-I-dd`, NOMINAL KEY). ANS COBOL has no native VSAM syntax. ISAM rule: key may not start at byte 0 of an unblocked record (IKF2180I) -> keys start at offset 1 |
-| COBOL sequential read, random WRITE (insert) on KSDS | not tested | needed for Phase C; probe before use |
+| COBOL sequential read of a KSDS | verified | BKDUMP (job 206) reads ACCTMAST and CUSTMAST in key order |
+| COBOL random WRITE (insert) on KSDS | not tested | not needed in v1 (no account opening) |
 | VSAM ESDS, RRDS, alternate indexes | not tested | |
 | Generation data groups | verified | probe `gdg`: needs a model DSCB named like the base on TSO001; `(+1)`/`(+2)` within one job. `DELETE GDG FORCE` does NOT scratch generations: delete them by relative number (DISP=(OLD,DELETE)) first |
 | SORT / MERGE (OS/360 Sort/Merge 1.06) | verified | probe `sort`: `SORTLIB DD DSN=SORT.MVS38.SORTLIB`; SORTWK allocated dynamically; MERGE needs SORTOUT DCB |

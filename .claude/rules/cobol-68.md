@@ -9,6 +9,10 @@ Verified on this system (evidence: tests/fixtures/, results/jobs/):
 - `DISPLAY` needs a `SYSOUT` DD in the GO step (compile.py adds it). Without it: `IKF999I UNSUCCESSFUL OPEN FOR SYSOUT`
   and the step still ends RC=0 — never trust RC alone.
 - Files: `SELECT F ASSIGN TO UT-S-DDNAME.` FD with `LABEL RECORDS ARE OMITTED`, `RECORD CONTAINS 80 CHARACTERS`.
+- Blocked disk files need `BLOCK CONTAINS n RECORDS` matching the JCL BLKSIZE: without it the FD is unblocked and
+  reading a blocked dataset abends S001-4 (wrong length). Lab convention: disk files blocked 10.
+- KSDS via the ISAM interface: `ASSIGN TO DA-I-dd`, `RECORD KEY` in the FD record (not at byte 0); sequential
+  READ ... AT END and random READ/REWRITE with NOMINAL KEY are verified.
 - COMP-3 arithmetic, `COMPUTE ... ROUNDED` (half-up) and numeric editing (`Z,ZZZ,ZZ9.99-`) work as expected.
 - Invalid packed data -> S0C7 abend (`AB S0C7` in IEFACTRT line). Validate with class test `NUMERIC` before arithmetic.
 - Diagnostic format: `<card>  IKFnnnnI-<W|C|E|D> message`; card = listing sequence number. W=RC4, C=RC8, E=RC12.
