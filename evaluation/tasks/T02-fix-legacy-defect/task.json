@@ -5,11 +5,22 @@
  "category": "defect fix",
  "mvs": true,
  "prompt": "prompt.md",
- "setup": ["uv", "run", "python", "{task}/setup.py"],
+ "setup": [
+  "uv",
+  "run",
+  "python",
+  "{task}/setup.py"
+ ],
  "agent_timeout": 3600,
  "checks": [
-  {"name": "posting-on-mvs", "timeout": 1800,
-   "cmd": ["sh", "-c", "uv run scripts/bank.py build BKPFEE BKPOST && uv run scripts/banktest.py posting daily"]}
- ],
- "teardown": {"cwd": "repo", "cmd": ["uv", "run", "scripts/bank.py", "build", "BKPFEE", "BKPOST"]}
+  {
+   "name": "posting-on-mvs",
+   "timeout": 1800,
+   "cmd": [
+    "sh",
+    "-c",
+    "uv run scripts/bank.py build BKPFEE BKPOST && uv run scripts/banktest.py posting daily"
+   ]
+  }
+ ]
 }

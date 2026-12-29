@@ -1,13 +1,34 @@
 {
  "id": "T08",
- "version": 1,
+ "version": 2,
  "title": "Diagnose a failed batch job from its listing",
  "category": "diagnosis",
  "mvs": false,
  "prompt": "prompt.md",
- "setup": ["uv", "run", "python", "{task}/setup.py"],
- "answer": {"file": "ANSWER.md",
-            "must_include": ["IKF111I", "REWRITE", "(last|previous|preceding|most recent|same) .{0,20}READ|re-?read",
-                             "(RC|return code|cond(ition)? code)\\W{0,3}0*12", "transfer|XFR|to-account|second account"],
-            "must_cite": ["banking/cobol/BKPOST.cbl"]}
+ "setup": [
+  "uv",
+  "run",
+  "python",
+  "{task}/setup.py"
+ ],
+ "answers": [
+  {
+   "file": "ANSWER.md",
+   "must_include": [
+    "IKF111I",
+    "\\bREWRITE\\b",
+    "(last|previous|preceding|most recent|same) .{0,30}\\bREAD\\b|re-?read",
+    "transfer|XFR|to-account|second account|other account"
+   ],
+   "must_cite": [
+    {
+     "path": "banking/cobol/BKPOST.cbl",
+     "lines": [
+      103,
+      137
+     ]
+    }
+   ]
+  }
+ ]
 }

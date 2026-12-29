@@ -16,10 +16,11 @@ import difflib
 import json
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import bank
-from mflib import chain, config, golden, jobs, modern
+from mflib import chain, config, golden, jobs, lock, modern
 
 CASES = config.REPO / "tests" / "banking"
 OUT = config.RESULTS / "banktest"
@@ -195,4 +196,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with nullcontext() if "--impl" in sys.argv else lock.experiment_guard():
+        sys.exit(main())

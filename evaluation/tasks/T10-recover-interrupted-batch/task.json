@@ -1,11 +1,36 @@
 {
  "id": "T10",
- "version": 1,
+ "version": 2,
  "title": "Recover from an interrupted batch day on MVS",
  "category": "recovery",
  "mvs": true,
  "prompt": "prompt.md",
- "setup": ["uv", "run", "scripts/banktest.py", "{task}/incident"],
+ "setup": [
+  "uv",
+  "run",
+  "scripts/banktest.py",
+  "{task}/incident"
+ ],
  "agent_timeout": 3600,
- "checks": [{"name": "recovered-state", "cmd": ["uv", "run", "scripts/banktest.py", "{task}/verify"], "timeout": 1200}]
+ "checks": [
+  {
+   "name": "recovered-state",
+   "cmd": [
+    "uv",
+    "run",
+    "scripts/banktest.py",
+    "{task}/verify"
+   ],
+   "timeout": 1200
+  },
+  {
+   "name": "no-reset-or-reload",
+   "cmd": [
+    "uv",
+    "run",
+    "python",
+    "{task}/check_no_reset.py"
+   ]
+  }
+ ]
 }

@@ -1,5 +1,6 @@
 """Exclusive lock serialising use of shared mainframe resources (reader, printer)."""
 import fcntl
+import os
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -29,3 +30,15 @@ def mainframe_lock(timeout: float = 300, path: Path | None = None):
             yield
         finally:
             fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+@contextmanager
+def experiment_guard(timeout: float = 7200):
+    """Whole MVS session of a tool (banktest, bank.py, compile, ...): waits while an evaluation experiment uses the
+    mainframe and keeps new experiments out meanwhile. Inside an experiment (MF_EXPERIMENT set by the harness, which
+    holds the lock) it does nothing."""
+    if os.environ.get("MF_EXPERIMENT"):
+        yield
+        return
+    with mainframe_lock(timeout=timeout, path=config.EXPERIMENT_LOCK):
+        yield

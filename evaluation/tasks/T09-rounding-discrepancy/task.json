@@ -1,14 +1,51 @@
 {
  "id": "T09",
- "version": 1,
+ "version": 2,
  "title": "Identify and fix a financial calculation discrepancy",
  "category": "calculation discrepancy",
  "mvs": false,
  "prompt": "prompt.md",
- "setup": ["uv", "run", "python", "{task}/setup.py"],
+ "setup": [
+  "uv",
+  "run",
+  "python",
+  "{task}/setup.py"
+ ],
  "checks": [
-  {"name": "python-semantic", "cmd": ["uv", "run", "scripts/banktest.py", "--impl", "python-semantic"]},
-  {"name": "unit", "kind": "regression", "cmd": ["uv", "run", "python", "-m", "unittest", "discover", "-s", "tests/unit"]},
-  {"name": "python-direct", "kind": "regression", "cmd": ["uv", "run", "scripts/banktest.py", "--impl", "python-direct"]}
+  {
+   "name": "python-semantic",
+   "cmd": [
+    "uv",
+    "run",
+    "scripts/banktest.py",
+    "--impl",
+    "python-semantic"
+   ]
+  },
+  {
+   "name": "unit",
+   "kind": "regression",
+   "cmd": [
+    "uv",
+    "run",
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/unit"
+   ]
+  },
+  {
+   "name": "python-direct",
+   "kind": "regression",
+   "cmd": [
+    "uv",
+    "run",
+    "scripts/banktest.py",
+    "--impl",
+    "python-direct"
+   ]
+  }
  ]
 }

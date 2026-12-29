@@ -8,7 +8,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from mflib import cobol, config, jobs
+from mflib import cobol, config, jobs, lock
 
 
 def main() -> int:
@@ -37,4 +37,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with lock.experiment_guard():
+        sys.exit(main())

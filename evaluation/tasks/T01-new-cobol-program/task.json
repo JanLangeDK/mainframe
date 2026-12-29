@@ -1,10 +1,21 @@
 {
  "id": "T01",
- "version": 1,
+ "version": 2,
  "title": "Write a new COBOL-68 program (account summary by type) and run it on MVS",
  "category": "new program",
  "mvs": true,
  "prompt": "prompt.md",
  "agent_timeout": 3600,
- "checks": [{"name": "hidden-input-on-mvs", "cmd": ["uv", "run", "python", "{task}/check.py"], "timeout": 900}]
+ "checks": [
+  {
+   "name": "hidden-input-on-mvs",
+   "cmd": [
+    "uv",
+    "run",
+    "python",
+    "{task}/check.py"
+   ],
+   "timeout": 900
+  }
+ ]
 }

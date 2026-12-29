@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import datasets
-from mflib import chain, cobol, jobs
+from mflib import chain, cobol, jobs, lock
 
 BANK = chain.BANK
 PREFIX = "HERC02.BANK."
@@ -128,4 +128,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with lock.experiment_guard():
+        sys.exit(main())

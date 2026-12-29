@@ -72,4 +72,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with lock.experiment_guard():
+        sys.exit(main())
