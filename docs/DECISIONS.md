@@ -56,3 +56,11 @@
   QA review in docs/qa/ that names the case and the candidate's manifest sha256; an existing golden master is
   never overwritten by a tool. banktest fails on any difference. The golden masters are the shared fixtures
   for the modern implementations (Phase F). Alternative rejected: regenerating fixtures from the latest run.
+- **D-019 Modern implementations share one job contract and the golden masters (2026-12-29, Phase F).** Each
+  implementation is a CLI that runs one legacy job per call (modernization/banking/CONTRACT.md);
+  `banktest.py --impl` replays the MVS cases through it with the same scheduler rules and compares reports,
+  return codes and abends with the same golden masters. Only externally observable behaviour is compared;
+  persistence format is the implementation's choice (files only). Strategy scope: all three strategies
+  (direct translation, semantic, architectural) in Python, where they can be compared like for like; C#,
+  Java and Rust implement the semantic strategy so the language comparison is not mixed with a strategy
+  change. Trade-off: fewer implementations than 3 x 4, documented in modernization/banking/README.md.

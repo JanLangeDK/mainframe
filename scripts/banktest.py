@@ -1,6 +1,8 @@
 """Banking test cases on MVS: tests/banking/<case>/case.json, reports compared with hand-derived expected files.
 
-Usage: uv run scripts/banktest.py [CASE ...]     (default: every case with a case.json)
+Usage: uv run scripts/banktest.py [--impl NAME] [CASE ...]     (default: every case with a case.json)
+--impl runs a modern implementation locally instead of MVS (modernization/banking/implementations.json,
+contract in modernization/banking/CONTRACT.md); same cases, expected files and golden masters.
 Each case starts from clean data: bank.py reset, BKINIT, BKLOADM with the case's (or base) masters. Steps:
   {"job": "BKVAL", "date": "...", "set": {...}, "files": {"K": "file"}, "expect": "file"}   one job
   {"day": "YYYYMMDD", "transactions": "file", "restart": false, "exit": 0, "expect": {"BKINT": "file"}}  chain
@@ -16,7 +18,7 @@ import time
 from pathlib import Path
 
 import bank
-from mflib import chain, config, golden, jobs
+from mflib import chain, config, golden, jobs, modern
 
 CASES = config.REPO / "tests" / "banking"
 OUT = config.RESULTS / "banktest"
@@ -33,6 +35,48 @@ def compare(case: Path, expected: str, report: str | None) -> list[str]:
     return list(difflib.unified_diff(want, got, expected, "MVS report", lineterm="", n=1))
 
 
+def setup_steps(case: Path, spec: dict) -> list[dict]:
+    """BKINIT, then BKLOADM with the case's (or base) masters."""
+    masters = case / spec.get("masters", "../base")
+    return [{"job": "BKINIT"},
+            {"job": "BKLOADM", "files": {"ACCOUNTS": masters / "accounts.txt", "CUSTOMERS": masters / "customers.txt"}}]
+
+
+def expected_reports(step: dict) -> dict:
+    """Job -> expected file of one step."""
+    if "day" in step:
+        return step.get("expect", {})
+    return {step["job"]: step["expect"]} if "expect" in step else {}
+
+
+class Local:
+    """Backend for a modern implementation: a fresh data directory per case, same step semantics as MVS."""
+
+    def __init__(self, impl: str, out: Path):
+        self.impl, self.out, self.runner = impl, out, None
+
+    def setup(self, case: Path, spec: dict) -> list[str]:
+        self.runner = modern.Runner(self.impl, self.out / case.name / "data", self.out / case.name)
+        problems = []
+        for step in setup_steps(case, spec):
+            o = self.runner.job(step["job"], files=step.get("files"))
+            if o.exit_code():
+                problems.append(f"{step['job']} not OK: {o.diagnostics}")
+        return problems
+
+    def step(self, case: Path, step: dict) -> tuple[int, list[dict]]:
+        if "day" in step:
+            tran = case / step["transactions"] if "transactions" in step else None
+            code, done = self.runner.day(step["day"], tran, step.get("restart", False))
+            return code, [o.entry() for o in done]
+        o = self.runner.job(step["job"], step.get("date", ""), step.get("set"),
+                            {k: case / f for k, f in step.get("files", {}).items()})
+        return o.exit_code(), [o.entry()]
+
+
+LOCAL: Local | None = None
+
+
 def run_job(case: Path, step: dict) -> tuple[jobs.Run, list[dict]]:
     values = {"DATE": step.get("date", "")} | step.get("set", {})
     values |= {k: (case / f).read_text().rstrip("\n") for k, f in step.get("files", {}).items()}
@@ -43,10 +87,10 @@ def run_job(case: Path, step: dict) -> tuple[jobs.Run, list[dict]]:
 
 
 def setup(case: Path, spec: dict) -> list[str]:
-    masters = case / spec.get("masters", "../base")
+    if LOCAL:
+        return LOCAL.setup(case, spec)
     problems = [] if bank.reset() == jobs.OK else ["reset failed"]
-    for step in ({"job": "BKINIT"}, {"job": "BKLOADM", "files": {"ACCOUNTS": masters / "accounts.txt",
-                                                                 "CUSTOMERS": masters / "customers.txt"}}):
+    for step in setup_steps(case, spec):
         run, _ = run_job(case, step)
         if jobs.exit_code(run):
             problems.append(f"{step['job']} not OK: {run.output}")
@@ -57,13 +101,16 @@ def run_step(case: Path, step: dict) -> tuple[int, int, list[dict], dict]:
     """One job or one chain day: (exit code, expected exit, reports {job, number, report} in job order,
     job -> expected file)."""
     want_exit = step.get("exit", jobs.OK)
+    expects = expected_reports(step)
+    if LOCAL:
+        code, made = LOCAL.step(case, step)
+        return code, want_exit, made, expects
     if "day" in step:
         text = (case / step["transactions"]).read_text().rstrip("\n") if "transactions" in step else ""
         code, record = chain.run_day(step["day"], text, step.get("restart", False))
         made = [{k: j[k] for k in ("job", "number", "max_rc", "abends", "report")} for j in record["jobs"]]
-        return code, want_exit, made, step.get("expect", {})
+        return code, want_exit, made, expects
     run, made = run_job(case, step)
-    expects = {step["job"]: step["expect"]} if "expect" in step else {}
     return jobs.exit_code(run), want_exit, made, expects
 
 
@@ -96,8 +143,8 @@ def check_golden(case: str, result: dict) -> list[str]:
 
 def run_case(case: Path) -> dict:
     spec = json.loads((case / "case.json").read_text())
-    result = {"case": case.name, "commit": chain.git_head(), "problems": setup(case, spec), "checks": [],
-              "reports": []}
+    result = {"case": case.name, "commit": chain.git_head(), "impl": LOCAL.impl if LOCAL else "mvs",
+              "problems": setup(case, spec), "checks": [], "reports": []}
     steps = [] if result["problems"] else spec["steps"]
     for step in steps:
         code, want_exit, made, expects = run_step(case, step)
@@ -116,7 +163,14 @@ def run_case(case: Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="*")
+    ap.add_argument("--impl", help="modern implementation name (local run, no MVS)")
     a = ap.parse_args()
+    global LOCAL
+    out_dir = OUT
+    if a.impl:
+        out_dir = OUT / a.impl / time.strftime("%Y%m%d-%H%M%S")
+        modern.build(a.impl)
+        LOCAL = Local(a.impl, out_dir)
     names = a.cases or sorted(p.parent.name for p in CASES.glob("*/case.json"))
     results = []
 
@@ -128,11 +182,11 @@ def main() -> int:
                 print(f"  PROBLEM {p}")
         return jobs.OK
 
-    code = jobs.guarded(run_all)
+    code = run_all() if LOCAL else jobs.guarded(run_all)
     if code:
         return code
-    OUT.mkdir(parents=True, exist_ok=True)
-    out = OUT / f"{time.strftime('%Y%m%d-%H%M%S')}.json"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / ("results.json" if LOCAL else f"{time.strftime('%Y%m%d-%H%M%S')}.json")
     out.write_text(json.dumps(results, indent=2) + "\n")
     passed = sum(r["ok"] for r in results)
     print(f"{passed}/{len(results)} cases pass  evidence: {out}")
