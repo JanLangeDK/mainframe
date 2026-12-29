@@ -95,6 +95,9 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
 - **BR-O02** A business date that completed successfully is never processed again (prevents double posting).
 - **BR-O03** Restart after a failure in or after BKPOST: restore both masters from the BKBKUP backup, then rerun
   from BKPOST. Validation output is reused. Restart after a failure in BKVAL: rerun from BKVAL.
+  Clarified 2026-12-29 (QA finding H1): SYSCTL holds the last completed date and the day in progress (set
+  by BKBKUP after a good backup, cleared by BKCOMIT). A new day is refused while a day is in progress;
+  restart and commit are refused unless the date is the day in progress (BKORULE, RC 16).
 - **BR-O04** All money results after a restart equal those of an uninterrupted run.
 - Implementation (decision D-016): the day's history is kept in WORK.HIST until the last job, BKCOMIT, copies it
   to a new history generation and records the date as completed. A failed day therefore leaves no permanent

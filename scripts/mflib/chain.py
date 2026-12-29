@@ -17,6 +17,8 @@ CHAIN_DIR = config.RESULTS / "bank"
 DAILY = ["BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKSTM", "BKEXC", "BKCOMIT"]
 RESTART_FROM = "BKPOST"
 MONTH_END_ONLY = {"BKSTM"}
+# Highest acceptable step RC per job (default 4). BKREST must restore cleanly: CC 4 there means a REPRO was skipped.
+MAX_RC = {"BKREST": 0}
 # Production values of placeholders that tests may override (e.g. a small HISTSPC to force an out-of-space abend).
 DEFAULTS = {"HISTSPC": "(TRK,(30,30))"}
 
@@ -47,9 +49,13 @@ def plan(day: str, restart: bool) -> list[str]:
     return ["BKREST", *chain[chain.index(RESTART_FROM):]] if restart else chain
 
 
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=config.REPO).stdout.strip()
+
+
 def git_head() -> str:
-    return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                          cwd=config.REPO).stdout.strip()
+    """HEAD commit, with '-dirty' when tracked files differ from it (the run used uncommitted code)."""
+    return _git("rev-parse", "HEAD") + ("-dirty" if _git("status", "--porcelain", "--untracked-files=no") else "")
 
 
 def save(record: dict) -> Path:
@@ -66,7 +72,7 @@ def run_day(day: str, transactions: str, restart: bool = False) -> tuple[int, di
     code = jobs.OK
     for job in plan(day, restart):
         run = jobs.submit_and_wait(job_jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
-        code = jobs.exit_code(run)
+        code = jobs.exit_code(run, MAX_RC.get(job, 4))
         print(jobs.describe(run))
         record["jobs"].append({"job": job, "number": run.job.number, "max_rc": run.result.max_rc, "exit": code,
                                "evidence": run.summary.name, "report": report_path(run)})

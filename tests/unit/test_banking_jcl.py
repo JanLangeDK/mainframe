@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from mflib import chain, jobs
+import bank
 
 VALUES = {"DATE": "20270131", "TRANSACTIONS": "", "HIST": "HIST(0)", "ACCOUNTS": "X", "CUSTOMERS": "X"}
 
@@ -29,6 +30,17 @@ class BankingJclTest(unittest.TestCase):
         self.assertEqual(chain.plan("20270130", True)[:2], ["BKREST", "BKPOST"])
         self.assertTrue(chain.month_end("20280229"))
         self.assertFalse(chain.month_end("20270130"))
+
+
+class ResetTest(unittest.TestCase):
+    def test_reset_never_touches_other_datasets(self):
+        jcl = bank.reset_jcl([("NONVSAM", "HERC02.BANK.WORK.HIST"), ("NONVSAM", "HERC02.BANKX.DATA"),
+                              ("NONVSAM", "SYS1.PARMLIB"), ("NONVSAM", bank.LOADLIB),
+                              ("CLUSTER", "HERC02.BANK.ACCTMAST"), ("GDG BASE", "HERC02.BANK.HIST")])
+        self.assertIn("HERC02.BANK.WORK.HIST", jcl)
+        self.assertIn("DELETE HERC02.BANK.ACCTMAST CLUSTER", jcl)
+        for other in ("HERC02.BANKX.DATA", "SYS1.PARMLIB", bank.LOADLIB):
+            self.assertNotIn(other, jcl)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+       01  SYS-CTL.
+      *    SYSTEM CONTROL RECORD (80 BYTES, ONE RECORD; EMPTY FILE =
+      *    NOTHING DONE YET). BR-O02 AND THE RESTART GUARDS.
+           05  SC-LAST-DATE            PIC X(8).
+      *        LAST COMPLETED (COMMITTED) BUSINESS DATE
+           05  SC-OPEN-DATE            PIC X(8).
+      *        DAY IN PROGRESS: MASTERS BACKED UP, NOT YET COMMITTED
+           05  FILLER                  PIC X(64).

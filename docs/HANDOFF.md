@@ -32,6 +32,10 @@
   independent model in tests/banking/volume/cases.py. Evidence: results/banktest/20261229-100302.json.
 - COBOL-68 findings recorded in .claude/rules/cobol-68.md and docs/CAPABILITIES.md (REWRITE after another READ,
   no OPEN EXTEND, SORT with 0 records, GDG all-generations read).
+- Phase C QA (PASS WITH FINDINGS): H1 restart/rerun guards, M1 BKREST VERIFY, M3 single-step BKCOMIT, L4 reset
+  prefix filter, L6 BKVAL outputs kept on refusal, L1 '-dirty' commit marker: fixed (D-017, banktest 9/9,
+  results/banktest/20261229-104207.json). Open: M2 failure-path tests (BR-S02, R02/R03, non-zero R04, invalid date,
+  leap years), L2 BKVAL total not reconciled, L3 skipped business dates, L5 fee edge cases.
 - Not tested: BR-S02 mismatch path (closing != master); customer status X has no effect in v1.
 - Next: independent QA of Phase C, then Phase D (golden masters reviewed against the requirements).
 

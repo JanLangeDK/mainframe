@@ -1,0 +1,16 @@
+{"about": "Restart and rerun guards (BR-O02, BR-O03, QA finding H1): every unsafe operator action is refused (RC 16) and the day ends exactly as one correct posting (same results as the restart case).",
+ "masters": "../base",
+ "steps": [
+  {"day": "20270101", "restart": true, "exit": 2, "about": "restart with no day in progress: BKREST refused"},
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "../restart/transactions.txt"}},
+  {"job": "BKBKUP", "date": "20270101", "about": "backup done: 20270101 is the day in progress"},
+  {"job": "BKPOST", "date": "20270101", "about": "posted once (1001 -> 1600.00), then the day stops"},
+  {"day": "20270101", "exit": 1, "expect": {"BKVAL": "expected_bkval_in_progress.txt"},
+   "about": "plain rerun of a day in progress: BKVAL refused (would back up the half-posted master)"},
+  {"day": "20270102", "restart": true, "exit": 2, "about": "restart of another date: BKREST refused"},
+  {"day": "20270101", "restart": true, "expect": {"BKREC": "../restart/expected_bkrec_ok.txt"},
+   "about": "correct restart: restore, post once, commit"},
+  {"day": "20270101", "restart": true, "exit": 2, "about": "restart of a completed date: BKREST refused"},
+  {"job": "BKDUMP", "expect": "../restart/expected_dump.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "../restart/expected_history.txt"}
+ ]}

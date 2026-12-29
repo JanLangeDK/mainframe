@@ -75,3 +75,11 @@
   job cards over column 71 after date substitution (now unit-tested); a 25-byte literal in a 26-byte header field.
 - Design change: commit at the end of the day (D-016) after job 224 left a partial history generation with RC 12.
 - Interrupted run proven real: SD37 on WORK.HIST mid-posting (job 594); restart reproduced the uninterrupted results.
+
+## 2026-12-29 Phase C QA findings
+- QA verdict PASS WITH FINDINGS. H1: restart/rerun relied on the operator; three scenarios could lose or double-post a day.
+  Fixed with a day-in-progress date in SYSCTL and guards (D-017). The new guards case found a second problem at once:
+  a refused BKVAL had already deleted and recreated empty validation outputs (QA L6), so the restart reconciled against
+  empty totals (R02/R03 FAIL, job 804). BKVAL now rewrites BKINIT-created outputs with DISP=OLD.
+- M1 proven: after SD37 the cluster stays open, REPRO ends CC 4 and IF LASTCC skipped the customer restore (job 710).
+  With VERIFY first both REPROs run, RC 0 (job 987).

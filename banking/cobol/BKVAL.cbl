@@ -8,7 +8,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT DATE-IN  ASSIGN TO UT-S-BKDATE.
-           SELECT SYS-CTL  ASSIGN TO UT-S-SYSCTL.
+           SELECT SYSCTL-F ASSIGN TO UT-S-SYSCTL.
            SELECT WORK-IN  ASSIGN TO UT-S-WORKIN.
            SELECT VALID-OUT ASSIGN TO UT-S-VALID.
            SELECT REJ-OUT  ASSIGN TO UT-S-VALREJ.
@@ -21,12 +21,10 @@
        01  DATE-CARD.
            05  DC-DATE                 PIC X(8).
            05  FILLER                  PIC X(72).
-       FD  SYS-CTL  LABEL RECORDS ARE STANDARD
+       FD  SYSCTL-F LABEL RECORDS ARE STANDARD
            BLOCK CONTAINS 10 RECORDS
            RECORD CONTAINS 80 CHARACTERS.
-       01  SYS-CTL-REC.
-           05  SC-LAST-DATE            PIC X(8).
-           05  FILLER                  PIC X(72).
+       01  SYSCTL-REC                  PIC X(80).
        FD  WORK-IN  LABEL RECORDS ARE STANDARD
            BLOCK CONTAINS 10 RECORDS
            RECORD CONTAINS 90 CHARACTERS.
@@ -53,19 +51,29 @@
        01  WS-BUS-DATE                 PIC X(8).
        01  WS-VALID-DATE               PIC X.
        01  WS-MONTH-END                PIC X.
-       01  WS-LAST-DATE                PIC X(8) VALUE SPACES.
+       01  SYS-CTL COPY SYSCTL.
+       01  WS-OK                       PIC X.
+       01  WS-REASON                   PIC X(44).
+       01  WS-FUNCTION                 PIC X(8) VALUE 'VALIDATE'.
        01  WS-EOF                      PIC X VALUE 'N'.
        01  WS-READ                     PIC 9(7) VALUE ZERO.
        01  WS-VALID                    PIC 9(7) VALUE ZERO.
        01  WS-REJECTED                 PIC 9(7) VALUE ZERO.
        01  WS-AMOUNT                   PIC S9(13)V99 COMP-3 VALUE ZERO.
        01  RPT-REFUSED.
-           05  RF-TEXT                 PIC X(45).
-           05  FILLER                  PIC X(6) VALUE ' DATE '.
+           05  FILLER                  PIC X(15)
+               VALUE 'BKVAL REFUSED: '.
+           05  RF-REASON               PIC X(44).
+           05  FILLER                  PIC X(21) VALUE SPACES.
+       01  RPT-REFUSED-DATES.
+           05  FILLER                  PIC X(5) VALUE 'DATE '.
            05  RF-DATE                 PIC X(8).
-           05  FILLER                  PIC X(6) VALUE ' LAST '.
+           05  FILLER                  PIC X(16)
+               VALUE ' LAST COMPLETED '.
            05  RF-LAST                 PIC X(8).
-           05  FILLER                  PIC X(7) VALUE SPACES.
+           05  FILLER                  PIC X(13) VALUE ' IN PROGRESS '.
+           05  RF-OPEN                 PIC X(8).
+           05  FILLER                  PIC X(22) VALUE SPACES.
        01  RPT-HEAD.
            05  FILLER                  PIC X(32)
                VALUE 'BKVAL VALIDATION  BUSINESS DATE '.
@@ -81,22 +89,20 @@
            05  FILLER                  PIC X(39) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-LOGIC.
-           OPEN INPUT DATE-IN SYS-CTL.
+           OPEN INPUT DATE-IN SYSCTL-F.
            READ DATE-IN AT END MOVE SPACES TO DC-DATE.
            MOVE DC-DATE TO WS-BUS-DATE.
-           READ SYS-CTL AT END MOVE SPACES TO SC-LAST-DATE.
-           IF SC-LAST-DATE NOT = SPACES
-               MOVE SC-LAST-DATE TO WS-LAST-DATE.
-           CLOSE DATE-IN SYS-CTL.
+           READ SYSCTL-F INTO SYS-CTL AT END MOVE SPACES TO SYS-CTL.
+           CLOSE DATE-IN SYSCTL-F.
            CALL 'BKDATE' USING WS-BUS-DATE WS-VALID-DATE WS-MONTH-END.
            OPEN OUTPUT RPT-OUT.
            IF WS-VALID-DATE NOT = 'Y'
-               MOVE 'BKVAL REFUSED: INVALID BUSINESS DATE' TO RF-TEXT
+               MOVE 'INVALID BUSINESS DATE' TO RF-REASON
                PERFORM REFUSE.
-           IF WS-LAST-DATE NOT = SPACES
-               AND WS-BUS-DATE NOT > WS-LAST-DATE
-               MOVE 'BKVAL REFUSED: NOT AFTER LAST COMPLETED DATE'
-                   TO RF-TEXT
+           CALL 'BKORULE' USING WS-FUNCTION WS-BUS-DATE SYS-CTL WS-OK
+               WS-REASON.
+           IF WS-OK NOT = 'Y'
+               MOVE WS-REASON TO RF-REASON
                PERFORM REFUSE.
            OPEN INPUT WORK-IN OUTPUT VALID-OUT REJ-OUT CTL-OUT.
            READ WORK-IN INTO WORK-TRAN AT END MOVE 'Y' TO WS-EOF.
@@ -108,8 +114,10 @@
        REFUSE.
       *    BR-O02 / INVALID DATE: REPORT THE REASON, RC 16, NO OUTPUT.
            MOVE WS-BUS-DATE TO RF-DATE.
-           MOVE WS-LAST-DATE TO RF-LAST.
+           MOVE SC-LAST-DATE TO RF-LAST.
+           MOVE SC-OPEN-DATE TO RF-OPEN.
            WRITE RPT-LINE FROM RPT-REFUSED.
+           WRITE RPT-LINE FROM RPT-REFUSED-DATES.
            CLOSE RPT-OUT.
            MOVE 16 TO RETURN-CODE.
            STOP RUN.

@@ -55,11 +55,16 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
 - Build programs: `uv run scripts/bank.py build BKPOST [...]` (subprograms before their callers).
 - Run a business day: `uv run scripts/bank.py day YYYYMMDD --transactions FILE`. Evidence: results/bank/DATE-*.json
   (JES2 job numbers, RCs, report paths). A completed date is refused by BKVAL (RC 16, reason in its report).
-- Failure in BKVAL: fix the input, rerun the day. Failure in BKBKUP: rerun the day.
-- Failure in or after BKPOST (abend, RC 8 from BKREC or BKSTM): find the cause first, then
-  `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
-- Failure inside BKCOMIT: list `bank.py run BKHLIST --set HIST='HIST(0)'`. If HIST(0) already holds this date,
-  only the SYSCTL step is missing: rerun BKCOMIT's DONE step alone (copy the job, drop the HIST step). Otherwise rerun BKCOMIT.
+- SYSCTL records the last completed date and the day in progress (set by BKBKUP, cleared by BKCOMIT).
+  The guards refuse unsafe actions with RC 16 and say why (BKVAL report, or BKCTL lines in the job output).
+- Failure in BKVAL (before BKBKUP): fix the input, rerun `bank.py day YYYYMMDD`.
+- Failure in or after BKBKUP's backup (abend, RC 8 from BKREC or BKSTM, BKCOMIT abend): find the cause first,
+  then `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
+  A plain `day` for that date is refused while the day is in progress.
+- BKBKUP failed in its backup step (day not yet in progress): rerun `bank.py day YYYYMMDD`.
+- BKCOMIT abending while it rewrites SYSCTL (tiny window, untested) could leave SYSCTL empty, which reads as
+  "nothing done yet": check SYSCTL by hand (`datasets.py print HERC02.BANK.SYSCTL`) before the next day.
+- Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
 - Tests: `uv run scripts/banktest.py [case]` (about 5 minutes for all cases).
 
 ## Troubleshooting

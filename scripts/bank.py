@@ -19,7 +19,8 @@ import datasets
 from mflib import chain, cobol, jobs
 
 BANK = chain.BANK
-LOADLIB = "HERC02.BANK.LOADLIB"
+PREFIX = "HERC02.BANK."
+LOADLIB = PREFIX + "LOADLIB"
 CARD = "//{name:<8} JOB (BANK),'{text}',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),\n//             USER=HERC02"
 
 
@@ -31,7 +32,8 @@ def setup_jcl() -> str:
 
 def reset_jcl(entries: list[tuple[str, str]]) -> str:
     """Scratch catalogued non-VSAM data (GDG generations included), then clusters and GDG bases, then the GDG
-    model DSCBs on TSO001. LOADLIB is kept."""
+    model DSCBs on TSO001. LOADLIB is kept; names outside HERC02.BANK. are never touched."""
+    entries = [(kind, dsn) for kind, dsn in entries if dsn.startswith(PREFIX)]
     nonvsam = [dsn for kind, dsn in entries if kind == "NONVSAM" and dsn != LOADLIB]
     clusters = [dsn for kind, dsn in entries if kind == "CLUSTER"]
     gdgs = [dsn for kind, dsn in entries if kind == "GDG BASE"]

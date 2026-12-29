@@ -45,3 +45,7 @@
   abend, so conditional disposition does not delete a partial generation (job 224 left one); with the commit at the
   end, a restart (BKREST + rerun from BKPOST) cannot leave or duplicate permanent history. Trade-off: a failure
   inside BKCOMIT itself (between its two steps) needs the manual check in the runbook.
+- **D-017 Restart and rerun guards (decided 2026-12-29, after Phase C QA finding H1).** SYSCTL gains a
+  day-in-progress date. BKVAL refuses a new day while one is in progress, BKREST and BKCOMIT refuse any
+  other date (BKORULE via BKCTL, RC 16). BKCOMIT becomes one COBOL step so an abend deletes the new history
+  generation and the job can be rerun. Alternative rejected: trusting the operator to choose day vs restart.
