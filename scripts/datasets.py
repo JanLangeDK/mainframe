@@ -47,8 +47,10 @@ def main() -> int:
             print(f"{kind:<12} {dsn}")
     else:
         print(run.job.report or "", end="")
-    print(f"# {jobs.describe(run).splitlines()[0]}  evidence: {run.output}", file=sys.stderr)
-    return jobs.exit_code(run)
+    code = jobs.exit_code(run)
+    summary = jobs.describe(run) if code else f"{jobs.describe(run).splitlines()[0]}  evidence: {run.output}"
+    print("\n".join("# " + line for line in summary.splitlines()), file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":

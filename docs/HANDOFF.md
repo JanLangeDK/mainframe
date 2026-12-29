@@ -18,6 +18,13 @@
 - `D TS,L` STARTING entry: a c3270 window left at the TSO user-ID prompt; count went to 0 when it closed
   (single observation, not re-provoked).
 
+## Phase B (2026-12-29)
+- Capabilities: docs/CAPABILITIES.md; re-run with `uv run scripts/probe.py` (11 probes, hand-written expectations).
+- Batch jobs that write datasets use `USER=HERC02` (password from Keychain at submit). Lab HLQ `HERC02.BANK.*`.
+- Untested and needed for Phase C: COBOL sequential read and random WRITE (insert) on a KSDS.
+- probe.py creates catalogued datasets, so it is not in the QA allowlist; QA reviews probe evidence instead.
+- SYS1.DUMP datasets are full (lab job 97, IEF174I); clearing them needs an approved operator command.
+
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).
 - HTTPD abends S0C1 / FTPD ends at each IPL (no listener). Clean fix D-009 needs approval (HERC01 password is set).

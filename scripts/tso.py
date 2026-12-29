@@ -10,22 +10,14 @@ Exit:  0 ok | 2 logon/command failure | 3 timeout | 4 unreachable | 5 no credent
 """
 import argparse
 import os
-import subprocess
 import sys
 
-from mflib import jobs
+from mflib import credentials, jobs
 from mflib.terminal import S3270, TerminalError
 
 USER = os.environ.get("MF_TSO_USER", "HERC02").upper()
-SERVICE = "mainframe-lab-tso"
 MORE = "***"
 ISPF = "ISPF primary option menu"  # HERC02's logon proc ISPLOGON starts ISPF; X exits to READY
-
-
-def password() -> str | None:
-    r = subprocess.run(["security", "find-generic-password", "-s", SERVICE, "-a", USER, "-w"],
-                       capture_output=True, text=True)
-    return r.stdout.strip() or None
 
 
 def to_ready(t: S3270, timeout: float = 60) -> str:
@@ -65,9 +57,9 @@ def main() -> int:
     a = ap.parse_args()
     pw = None
     if a.action == "run":
-        pw = password()
+        pw = credentials.password(USER)
         if not pw:
-            print(f"no Keychain password for {USER} (service {SERVICE}); see --help", file=sys.stderr)
+            print(f"no Keychain password for {USER} (service {credentials.SERVICE}); see --help", file=sys.stderr)
             return jobs.USAGE
     try:
         t = S3270()

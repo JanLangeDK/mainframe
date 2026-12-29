@@ -1,0 +1,8 @@
+//PRBCAT  JOB (LAB),'CATALOG INFO',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)
+//* Which user catalog owns HERC02, and which volumes has it VSAM space on
+//IDC     EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD *
+  LISTCAT ENTRIES(HERC02) ALL
+  LISTCAT USERCATALOG ALL
+/*

@@ -34,3 +34,8 @@
 - **D-013 Batch chain runner (approved 2026-12-29, A3).** JES2 3.8 has no inter-job dependency scheduling; a
   deterministic script submits each job only after the previous one's verified result, with restart from a named job.
 - **D-014 Java in scope (decided 2026-12-29, A1).** `brew install openjdk` at the start of the Java step (Phase F).
+- **D-015 Batch user HERC02 (decided 2026-12-29).** Least privilege; its password is already in Keychain. Replaces the
+  HLQ in D-012: lab datasets are `HERC02.BANK.*`. VSAM clusters and GDG model DSCBs go on TSO001 (the volume of
+  SYS1.UCAT.TSO, which owns HERC02); other data on UNIT=SYSDA = TSO001-TSO003. Amends A2 ("WORK volumes"):
+  approved by the user 2026-12-29 after QA flagged the deviation.
+  Password injected at submit time from Keychain; never in JCL files or saved JCL.

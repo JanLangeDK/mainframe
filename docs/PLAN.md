@@ -76,4 +76,5 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 
 ### Status
 - Phase A: done (QA PASS WITH FINDINGS, findings closed). Approvals A1-A3 given (D-012..D-014).
-- Phase B: in progress.
+- Phase B: done (QA PASS WITH FINDINGS, findings closed; probes 11/11 twice).
+- Phase C: requirements approved (docs/banking/REQUIREMENTS.md); in progress.

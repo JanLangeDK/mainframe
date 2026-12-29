@@ -9,7 +9,7 @@ STEP = re.compile(
     re.M,
 )
 NOT_RUN = re.compile(r"^IEF272I \S+ (?P<step>.+?) - STEP WAS NOT EXECUTED", re.M)
-JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
+JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEF722I\s.*|IEF174I\s.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
 IKF = re.compile(r"^\s*(?P<card>\d+)?\s+(?P<id>IKF\d{4}I)-(?P<sev>[WCEDU])\s+(?P<msg>.*?)\s*$", re.M)
 RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?)\s*$", re.M)
 SEVERITY = {"W": 4, "C": 8, "E": 12, "D": 16, "U": 16}
@@ -46,6 +46,10 @@ class Result:
             bool(self.steps) and not self.abends and not self.jcl_errors and not self.not_executed
             and not self.runtime_errors and (self.max_rc or 0) <= max_rc
         )
+
+    def completed(self) -> bool:
+        """Steps ran with no abend and no JCL error (output datasets such as a report may exist)."""
+        return bool(self.steps) and not self.abends and not self.jcl_errors
 
     def unexpected_diagnostics(self, allowed: list[str]) -> list[str]:
         """Compiler diagnostics ('card:IKFnnnnI') not in the suite's accepted baseline."""

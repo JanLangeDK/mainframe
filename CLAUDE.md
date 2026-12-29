@@ -14,6 +14,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Submit JCL | `uv run scripts/submit.py jcl/x.jcl` |
 | Compile/run COBOL | `uv run scripts/compile.py cobol/PAYROLL.cbl --input EMPIN=tests/cases/payroll/basic/input.dat --output RPTOUT` |
 | Regression (MVS) | `uv run scripts/regress.py [suite]` |
+| Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |
@@ -26,7 +27,7 @@ Exit codes (all scripts): 0 ok, 1 RC>4 (status.py: MVS not responding), 2 failur
 ## Conventions
 - Python stdlib only; library code in `scripts/mflib/`, thin CLIs in `scripts/`.
 - Job success = parsed MVS evidence (IEFACTRT RCs, no abends, no IKF9xx), never JCL acceptance.
-- Job cards: `MSGCLASS=A`; JCL ends by col 71. Synthetic data only. No passwords in files or logs.
+- Job cards: `MSGCLASS=A`; JCL ends by col 71. Jobs that write datasets code `USER=HERC02` on its own card; never `PASSWORD=`. Synthetic data only. No passwords in files or logs.
 - Expected test results are derived by hand from the spec, never copied from program output.
 - Hercules is loopback-only (D-006). Start MVS only via `scripts/ipl.py` (tmux console channel); `status.py` exit 2 = exposure regression.
 - Reports: one `SYSOUT=Z` DD per job, captured exactly. TSO password: macOS Keychain only.

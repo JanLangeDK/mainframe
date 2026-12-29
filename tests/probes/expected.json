@@ -1,0 +1,143 @@
+{
+ "_doc": "Hand-derived expectations per probe job in jcl/probes/. steps: step -> RC=nnnn | NOT RUN. lines: an output line must start with each string (listings start with sequence numbers, so source text cannot match). absent: must not occur. report: exact SYSOUT=Z dataset.",
+ "cond": {
+  "steps": {
+   "S1": "RC=0008",
+   "S2": "NOT RUN",
+   "S3": "RC=0000",
+   "S4": "RC=0000",
+   "S5": "ABEND S806",
+   "S6": "NOT RUN",
+   "S7": "RC=0000"
+  }
+ },
+ "sort": {
+  "steps": {
+   "SORTA": "RC=0000",
+   "SORTB": "RC=0000",
+   "MERGE": "RC=0000"
+  },
+  "report": "0001 ALPHA\n0002 BRAVO\n0003 CHARLIE\n0004 DELTA\n0005 ECHO\n"
+ },
+ "asm": {
+  "steps": {
+   "ASM": "RC=0000",
+   "LKED": "RC=0000",
+   "GO": "RC=0007"
+  },
+  "lines": [
+   "PRBASM HELLO FROM IFOX00"
+  ]
+ },
+ "hlq": {
+  "steps": {
+   "ALLOC": "RC=0000",
+   "DEL": "RC=0000"
+  },
+  "lines": [
+   "IEF285I   HERC02.BANK.PROBE.SEQ                        CATALOGED",
+   "IEF285I   HERC02.BANK.PROBE.SEQ                        DELETED"
+  ],
+  "absent": [
+   "DEFAULT PROD ACCOUNT"
+  ]
+ },
+ "user": {
+  "steps": {
+   "STEP1": "RC=0000"
+  },
+  "absent": [
+   "DEFAULT PROD ACCOUNT"
+  ]
+ },
+ "catinfo": {
+  "steps": {
+   "IDC": "RC=0000"
+  },
+  "lines": [
+   "       USERCAT--SYS1.UCAT.TSO",
+   "       VOLSER------------TSO001"
+  ]
+ },
+ "vsam": {
+  "steps": {
+   "IDC": "RC=0000"
+  },
+  "lines": [
+   "KEY OF RECORD - 00000001",
+   "KEY OF RECORD - 00000003",
+   "00000002BRAVO",
+   "IDC0550I ENTRY (C) HERC02.BANK.PROBE.KSDS DELETED"
+  ],
+  "absent": [
+   "DEFAULT PROD ACCOUNT"
+  ]
+ },
+ "data": {
+  "steps": {
+   "COBMAIN": "RC=0000",
+   "COBSUB": "RC=0000",
+   "LKED": "RC=0000",
+   "GO": "RC=0000",
+   "DUMP": "RC=0000"
+  },
+  "lines": [
+   "000000  D7C1C3D2 1234567C 005D012C FFFFFFFE   C1E9F0F9 00000001 251C",
+   "000000  E2C8D6D9 E3D9C5C3 F0F1 ",
+   "000000  D3D6D5C7 40D9C5C3 D6D9C440 D6C640E3   C8C9D9E3 E840C2E8 E3C5E240 F3F0 "
+  ]
+ },
+ "utils": {
+  "steps": {
+   "UPDTE": "RC=0000",
+   "COPY": "RC=0000",
+   "PRINT": "RC=0000",
+   "GENER": "RC=0000"
+  },
+  "lines": [
+   "IEB154I  MEMA     HAS BEEN SUCCESSFULLY  COPIED",
+   "MEMBER NAME  MEMB"
+  ],
+  "report": "MEMBER A LINE 1\nMEMBER A LINE 2\n"
+ },
+ "ksds": {
+  "steps": {
+   "DEF": "RC=0000",
+   "COB": "RC=0000",
+   "LKED": "RC=0000",
+   "GO": "RC=0000",
+   "CHK": "RC=0000"
+  },
+  "lines": [
+   "KSDSRD FOUND 00000002 BRAVO",
+   "KSDSRD NOTFOUND 00000009",
+   " 00000002BRAVO-UPD",
+   "IDC0550I ENTRY (C) HERC02.BANK.PROBE.KSDS DELETED"
+  ],
+  "absent": [
+   "DEFAULT PROD ACCOUNT"
+  ]
+ },
+ "gdg": {
+  "steps": {
+   "DEF": "RC=0000",
+   "CLEAN": "RC=0000",
+   "MODEL": "RC=0000",
+   "GEN1": "RC=0000",
+   "GEN2": "RC=0000",
+   "LIST": "RC=0000",
+   "DELMOD": "RC=0000",
+   "DELGEN": "RC=0000",
+   "DELBASE": "RC=0000"
+  },
+  "lines": [
+   "NONVSAM ------- HERC02.BANK.PROBE.GDG.G0001V00",
+   "NONVSAM ------- HERC02.BANK.PROBE.GDG.G0002V00",
+   "IEF285I   HERC02.BANK.PROBE.GDG.G0001V00               DELETED",
+   "IEF285I   HERC02.BANK.PROBE.GDG.G0002V00               DELETED"
+  ],
+  "absent": [
+   "DEFAULT PROD ACCOUNT"
+  ]
+ }
+}

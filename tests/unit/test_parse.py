@@ -120,5 +120,17 @@ class JobNumber(unittest.TestCase):
                 self.assertIsNone(spool.wait_for_number("LABCLS", 0, 1))  # prefix of a name must not match
 
 
+class Completed(unittest.TestCase):
+    """A report is awaited only for jobs whose steps ran without abend or JCL error."""
+    def test_states(self):
+        self.assertTrue(parse.parse(job("iebgener_ok.txt", "DISC02").text).completed())
+        self.assertFalse(parse.parse((FIX / "abend_s0c7.txt").read_text()).completed())
+        bad_pw = parse.parse((FIX / "invalid_password.txt").read_text())
+        self.assertFalse(bad_pw.completed())
+        self.assertIn("IEF722I PRBPWM   - FAILED - INVALID PASSWORD GIVEN", bad_pw.jcl_errors)
+        crash = parse.parse((FIX / "system_error.txt").read_text())  # first USER= job after an IEF722I
+        self.assertIn("IEF174I SYSTEM ERROR BEFORE JOB INITIATION", crash.jcl_errors)
+
+
 if __name__ == "__main__":
     unittest.main()

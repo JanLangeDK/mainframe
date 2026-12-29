@@ -45,3 +45,24 @@
   tallies (4/10, 1/12, 2/12 no pause; 0/20 with pause) were console output of scratch trace scripts, not saved.
   QA Phase A: PASS WITH FINDINGS (no critical/high); findings fixed or recorded here and in HANDOFF.
 - `D TS,L` STARTING entry: a c3270 left at the TSO user-ID prompt; gone (0 users) after the window closed.
+
+## 2026-12-29 — Phase B: capability probes
+- RAKF: card-reader jobs run as PROD and may not create HERC0x datasets (RAKF0005) or read SYS1.SECURE (S913).
+  JES2 blanks PASSWORD= in listings (dummy value checked in all outputs). User chose HERC02 for batch (D-015).
+- Keychain password has lower case; TSO folds input, JCL does not -> IEF722I. Fix: upper-case when injecting.
+- IEF722I followed by a valid USER= job -> IEF174I SYSTEM ERROR BEFORE JOB INITIATION + SVC dump; reproduced (97, 103);
+  the following job is fine. Parser now reports IEF722I/IEF174I.
+- datasets.py waited 60 s for a report after an abend and reported "timeout": report wait now only when steps ran
+  without abend/JCL error (`Result.completed`), and failures print the full step summary.
+- Probe mistakes fixed in my own JCL/source (not capability gaps): WTO needs a base register (IFO209); SORT needs
+  SORTLIB=SORT.MVS38.SORTLIB; MERGE needs SORTOUT DCB (IER043A); REPRO needs key order; GDG needs model DSCB and (+2).
+- VSAM: SYS1.UCAT.TSO has no suballocation space (IDC3025I) -> DEFINE ... UNIQUE on TSO001.
+- ANS COBOL reaches a KSDS only through the ISAM interface; key must not start at byte 0 (IKF2180I).
+- Result: 11/11 probes match hand-written expectations; mutating two expectations makes the runner fail (exit 2).
+- Wrong claim corrected: I checked only TSO001 after the GDG probe. QA found the generations on TSO001-003:
+  DELETE GDG FORCE uncatalogues but does not scratch them, and UNIT=SYSDA spreads over TSO001-003. User approved
+  deleting the 6 leftovers (job 168, all IEF285I DELETED) and TSO001-003 as lab volumes. gdg.jcl now deletes
+  generations by relative number; 2 consecutive full probe runs then left nothing (VTOC job 192).
+- QA Phase B: PASS WITH FINDINGS (1 high, 2 medium, 5 low). Fixed: GDG repeatability, volume approval, anchored
+  checks (line start), absent-PROD check, runtime errors fail a probe, COND=EVEN after a real abend (S806),
+  probe.py removed from the QA allowlist, IEF174I wording. Recorded: one job per deck for credentials.

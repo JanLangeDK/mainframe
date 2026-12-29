@@ -6,12 +6,13 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import config, lock, parse, reader, spool
+from . import config, credentials, lock, parse, reader, spool
 
 # Exit codes shared by all CLI scripts.
 OK, RC_HIGH, FAILED, TIMEOUT, INFRA, USAGE = 0, 1, 2, 3, 4, 5
 
 JOBCARD = re.compile(r"^//([A-Z@#$][A-Z0-9@#$]{0,7})\s+JOB\b")
+USER = re.compile(r"\bUSER=([A-Z@#$][A-Z0-9@#$]{0,7})")
 
 
 @dataclass
@@ -49,6 +50,22 @@ def jobname(jcl: str) -> str:
     return m.group(1)
 
 
+def with_credentials(jcl: str, lookup=credentials.password) -> str:
+    """Deck to submit: `USER=name` on the job card gets `,PASSWORD=` from Keychain (JES2 blanks it in listings)."""
+    if "PASSWORD=" in jcl.upper():
+        raise ValueError("JCL must not contain PASSWORD=; it is added at submit time from Keychain")
+    m = USER.search(job_statement(jcl))
+    if not m:
+        return jcl
+    pw = lookup(m[1])
+    if not pw:
+        raise ValueError(f"no Keychain password for {m[1]} (service {credentials.SERVICE})")
+    deck = jcl.replace(m[0], f"{m[0]},PASSWORD={pw.upper()}", 1)  # TSO folds input to upper case; JCL does not
+    if any(len(c.rstrip()) > 71 for c in deck.splitlines() if "PASSWORD=" in c):
+        raise ValueError("job card with password would exceed column 71; put USER= on its own short card")
+    return deck
+
+
 class JobTimeout(Exception):
     pass
 
@@ -71,7 +88,7 @@ def submit_and_wait(jcl: str, timeout: float = 300) -> Run:
     name, wants_report = jobname(jcl), report_dds(jcl)
     with lock.mainframe_lock(timeout=timeout):
         offsets = [spool.size(p) for p in (config.HARDCOPY, config.PRINTER1, config.PRINTER2)]
-        reader.submit(jcl)
+        reader.submit(with_credentials(jcl))
         number = spool.wait_for_number(name, offsets[0], READ_TIMEOUT)
         if number is None:
             raise JobTimeout(f"JES2 did not read {name} within {READ_TIMEOUT}s (reader 00C / JES2 down?)")
@@ -79,7 +96,7 @@ def submit_and_wait(jcl: str, timeout: float = 300) -> Run:
         if job is None:
             raise JobTimeout(f"{name} is JES2 job {number} but its output was not complete on PRINTER1 within "
                              f"{timeout:.0f}s; check: uv run scripts/console.py '/$DJ{number}'")
-        if wants_report:
+        if wants_report and parse.parse(job.text).completed():
             job.report = spool.wait_for_report(name, number, offsets[2], 60)
             if job.report is None:
                 raise JobTimeout(f"{name} (job {number}) report (SYSOUT=Z) not found on PRINTER2")

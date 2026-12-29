@@ -18,7 +18,7 @@ class Guard(unittest.TestCase):
 
     def test_blocks(self):
         for c in ["rm -rf cobol", "echo x > cobol/PAYROLL.cbl", "sed -i '' s/a/b/ cobol/PAYROLL.cbl",
-                  "uv run scripts/submit.py x.jcl", "uv run scripts/shutdown.py --confirm", "cp a b",
+                  "uv run scripts/submit.py x.jcl", "uv run scripts/probe.py", "uv run scripts/shutdown.py --confirm", "cp a b",
                   "cat x | tee cobol/y", "find . -delete", "python3 -c 'open(\"x\",\"w\")'", "ls; rm x",
                   "uv run scripts/console.py --force '/$PJES2'", "echo $(rm x)",
                   "sed -n 'w cobol/x' README.md", "sed -n '1,5w cobol/x' README.md"]:

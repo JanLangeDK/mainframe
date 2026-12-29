@@ -1,0 +1,77 @@
+****A  START  JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103  START  A****
+****A  START  JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103  START  A****
+****A  START  JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103  START  A****
+****A  START  JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103  START  A****
+
+                                                J E S 2   J O B   L O G
+
+
+ 8.20.44 JOB  103  S DUMPFULL
+ 8.20.44 JOB  103 *IEA994A ALL SYS1.DUMP DATA SETS ARE FULL AND NO SVC DUMPS CAN BE TAKEN
+ 8.20.44 JOB  103  IEF174I SYSTEM ERROR BEFORE JOB INITIATION
+ 8.20.44 JOB  103  $HASP373 PRBHLQ   STARTED - INIT  1 - CLASS A - SYS TK5R
+ 8.20.44 JOB  103  $HASP396 PRBHLQ   TERMINATED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 29 DEC 26 JOB EXECUTION DATE
+
+
+         9 CARDS READ
+
+
+        17 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+
+    1     //PRBHLQ  JOB (LAB),'HLQ ACCESS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),     JOB  103
+          //             USER=HERC02,PASSWORD=
+          *** Can a batch job create and delete a catalogued HERC02.BANK dataset?
+    2     //ALLOC   EXEC PGM=IEFBR14
+    3     //NEW      DD DSN=HERC02.BANK.PROBE.SEQ,DISP=(NEW,CATLG),
+          //            UNIT=SYSDA,SPACE=(TRK,(1,1)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)
+    4     //DEL     EXEC PGM=IEFBR14
+    5     //OLD      DD DSN=HERC02.BANK.PROBE.SEQ,DISP=(OLD,DELETE)
+
+IEF174I SYSTEM ERROR BEFORE JOB INITIATION
+
+                               PPPPPPPPPPP   RRRRRRRRRRR   BBBBBBBBBBB   HH        HH  LL             QQQQQQQQQQ
+                              PPPPPPPPPPPP  RRRRRRRRRRRR  BBBBBBBBBBBB  HH        HH  LL            QQQQQQQQQQQQ
+                             PP        PP  RR        RR  BB        BB  HH        HH  LL            QQ        QQ
+                            PP        PP  RR        RR  BB        BB  HH        HH  LL            QQ        QQ
+                           PP        PP  RR        RR  BB       BB   HH        HH  LL            QQ        QQ
+                          PPPPPPPPPPPP  RRRRRRRRRRRR  BBBBBBBBBB    HHHHHHHHHHHH  LL            QQ        QQ
+                         PPPPPPPPPPP   RRRRRRRRRRR   BBBBBBBBBB    HHHHHHHHHHHH  LL            QQ        QQ
+                        PP            RR    RR      BB       BB   HH        HH  LL            QQ    QQ  QQ
+                       PP            RR     RR     BB        BB  HH        HH  LL            QQ     QQ QQ
+                      PP            RR      RR    BB        BB  HH        HH  LL            QQ      QQQQ
+                     PP            RR       RR   BBBBBBBBBBBB  HH        HH  LLLLLLLLLLLL  QQQQQQQQQQQ
+                    PP            RR        RR  BBBBBBBBBBB   HH        HH  LLLLLLLLLLLL   QQQQQQQQ QQ
+
+
+
+                    JJJJJJJJJJ       11         00000000     3333333333                                AAAAAAAAAA
+                    JJJJJJJJJJ      111        0000000000   333333333333                              AAAAAAAAAAAA
+                        JJ         1111       00      0000  33        33                              AA        AA
+                        JJ           11       00     00 00            33                              AA        AA
+                        JJ           11       00    00  00            33                              AA        AA
+                        JJ           11       00   00   00         3333                               AAAAAAAAAAAA
+                        JJ           11       00  00    00         3333                               AAAAAAAAAAAA
+                        JJ           11       00 00     00            33                              AA        AA
+                  JJ    JJ           11       0000      00            33                              AA        AA
+                  JJ    JJ           11       000       00  33        33                              AA        AA
+                  JJJJJJJJ       1111111111    0000000000   333333333333                              AA        AA
+                   JJJJJJ        1111111111     00000000     3333333333                               AA        AA
+
+
+****A   END   JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103   END   A****
+****A   END   JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103   END   A****
+****A   END   JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103   END   A****
+****A   END   JOB  103  PRBHLQ    HLQ ACCESS            ROOM        8.20.44 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  103   END   A****

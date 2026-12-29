@@ -40,6 +40,12 @@ applies it), log off, then rerun the `add-generic-password -U` command with the 
 HERC02's logon proc starts ISPF; tso.py exits it with `X` to reach READY. One logon per user: a stale session gives
 IKJ56425I IN USE - `LOGOFF` it, or cancel with `console.py --force "/c u=herc02"` (human-run). Remove: `security delete-generic-password -s mainframe-lab-tso -a HERC02`.
 Never put the password in files, environment variables, prompts to Claude, or command lines.
+Batch jobs: RAKF runs card-reader jobs as PROD (no dataset writes). A job card with `USER=HERC02` (own continuation
+card) gets `,PASSWORD=` from the same Keychain item at submit time (`jobs.with_credentials`, upper-cased). JCL files
+containing `PASSWORD=` are refused. JES2 prints `PASSWORD=` blank in the listing; a dummy value was found in none of
+job output, prt00e/prt00f, hardcopy or hercules.log. The value does pass through the JES2 spool (MVS DASD, outside git).
+After a job fails with IEF722I (bad password) the next USER= job fails IEF174I once (observed twice; cause not
+identified), then OK. SYS1.DUMP is full since then (IEA994E); clearing it needs an approved operator command.
 TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; only HERC02 is in Keychain.
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
