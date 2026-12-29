@@ -34,9 +34,11 @@
   no OPEN EXTEND, SORT with 0 records, GDG all-generations read).
 - Phase C QA (PASS WITH FINDINGS): H1 restart/rerun guards, M1 BKREST VERIFY, M3 single-step BKCOMIT, L4 reset
   prefix filter, L6 BKVAL outputs kept on refusal, L1 '-dirty' commit marker: fixed (D-017, banktest 9/9,
-  results/banktest/20261229-104207.json). Open: M2 failure-path tests (BR-S02, R02/R03, non-zero R04, invalid date,
-  leap years), L2 BKVAL total not reconciled, L3 skipped business dates, L5 fee edge cases.
-- Not tested: BR-S02 mismatch path (closing != master); customer status X has no effect in v1.
+  results/banktest/20261229-104207.json). M2 failure paths: tests/banking/failures (dates incl. leap
+  years, BR-S02 and R01 after a double posting, skipped BKPOST, skipped BKINT, non-zero R04, restarts),
+  results/banktest/20261229-104720.json. Open: L2 BKVAL total not reconciled, L3 skipped business dates,
+  L5 fee edge cases.
+- Not tested: customer status X has no effect in v1.
 - Next: independent QA of Phase C, then Phase D (golden masters reviewed against the requirements).
 
 ## Open (low / needs human)
