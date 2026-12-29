@@ -1,0 +1,8 @@
+{"about": "Full daily chain with the posting transactions: reconciliation passes, interest accrues, day committed.",
+ "steps": [
+  {"day": "20270101", "transactions": "../posting/transactions.txt",
+   "expect": {"BKVAL": "../posting/expected_bkval.txt", "BKPOST": "../posting/expected_bkpost.txt",
+              "BKREC": "expected_bkrec.txt", "BKEXC": "expected_bkexc.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "../posting/expected_history.txt"}
+ ]}

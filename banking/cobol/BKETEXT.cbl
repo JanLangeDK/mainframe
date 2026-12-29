@@ -1,0 +1,39 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BKETEXT.
+      * BUSINESS RULE SUBPROGRAM: TEXT FOR A REJECT REASON CODE
+      * (BR-V01..V08, BR-P01..P03). UNKNOWN CODES GIVE 'UNKNOWN REASON'.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TABLE.
+           05  FILLER PIC X(28) VALUE 'V01TRANSACTION ID BLANK     '.
+           05  FILLER PIC X(28) VALUE 'V02WRONG OR INVALID DATE    '.
+           05  FILLER PIC X(28) VALUE 'V03INVALID TYPE             '.
+           05  FILLER PIC X(28) VALUE 'V04INVALID ACCOUNT          '.
+           05  FILLER PIC X(28) VALUE 'V05INVALID TO-ACCOUNT       '.
+           05  FILLER PIC X(28) VALUE 'V06INVALID AMOUNT           '.
+           05  FILLER PIC X(28) VALUE 'V07INVALID CHANNEL OR LIMIT '.
+           05  FILLER PIC X(28) VALUE 'V08DUPLICATE TRANSACTION ID '.
+           05  FILLER PIC X(28) VALUE 'P01ACCOUNT NOT FOUND        '.
+           05  FILLER PIC X(28) VALUE 'P02ACCOUNT NOT ACTIVE       '.
+           05  FILLER PIC X(28) VALUE 'P03INSUFFICIENT FUNDS       '.
+       01  WS-ENTRIES REDEFINES WS-TABLE.
+           05  WS-ENTRY OCCURS 11 TIMES.
+               10  WS-CODE             PIC X(3).
+               10  WS-TEXT             PIC X(25).
+       01  WS-I                        PIC 99.
+       LINKAGE SECTION.
+       01  LK-REASON                   PIC X(3).
+       01  LK-TEXT                     PIC X(25).
+       PROCEDURE DIVISION USING LK-REASON LK-TEXT.
+       MAIN-LOGIC.
+           MOVE 'UNKNOWN REASON' TO LK-TEXT.
+           MOVE 1 TO WS-I.
+           PERFORM FIND-ONE UNTIL WS-I > 11.
+           GOBACK.
+       FIND-ONE.
+           IF WS-CODE (WS-I) = LK-REASON
+               MOVE WS-TEXT (WS-I) TO LK-TEXT
+               MOVE 12 TO WS-I
+           ELSE
+               ADD 1 TO WS-I.

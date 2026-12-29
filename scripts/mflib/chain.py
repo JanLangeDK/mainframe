@@ -14,7 +14,7 @@ from . import config, jobs
 
 BANK = config.REPO / "banking"
 CHAIN_DIR = config.RESULTS / "bank"
-DAILY = ["BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKCOMIT"]
+DAILY = ["BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"]
 RESTART_FROM = "BKPOST"
 MONTH_END_ONLY = {"BKSTM"}
 

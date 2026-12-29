@@ -1,4 +1,6 @@
-{"about": "BR-V01..V08: every reject reason, limits, duplicates (first occurrence wins).",
+{"about": "BR-V01..V08: every reject reason, limits, duplicates (first occurrence wins); valid ones posted; BR-E01 exception report of both.",
  "steps": [
-  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}, "expect": "expected_bkval.txt"}
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}, "expect": "expected_bkval.txt"},
+  {"job": "BKPOST", "date": "20270101"},
+  {"job": "BKEXC", "date": "20270101", "expect": "expected_bkexc.txt"}
  ]}
