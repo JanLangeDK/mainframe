@@ -63,7 +63,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 
 ### Decisions needing your approval
 - A1: Java is in scope (decided). Install a JDK with `brew install openjdk` (~300 MB) at the start of the Java step in Phase F.
-- A2: MVS dataset allocations on WORK volumes; HLQ HERC01.BANK.*; changes to the system catalog only.
+- A2: MVS dataset allocations on WORK volumes; HLQ HERC02.BANK.* (batch user HERC02, approved 2026-12-29; VSAM on TSO001); changes to the system catalog only.
 - A3: deterministic batch chain runner in place of a real scheduler.
 - A4: D-009 (STARTSTD edit), only if needed.
 - A5: running real model and orchestration experiments, which spend AI inference tokens (Phase H).
@@ -77,5 +77,6 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 ### Status
 - Phase A: done (QA PASS WITH FINDINGS, findings closed). Approvals A1-A3 given (D-012..D-014).
 - Phase B: done (QA PASS WITH FINDINGS, findings closed; probes 11/11 twice).
-- Phase C: built and tested on MVS (banktest 8/8, 2026-12-29); architecture docs/banking/ARCHITECTURE.md;
-  restart via backup + end-of-day commit (D-016) instead of a checkpoint dataset. Awaiting QA review.
+- Phase C: accepted after QA (two reviews, PASS WITH FINDINGS, no open critical/high/medium). banktest 10/10;
+  docs/banking/ARCHITECTURE.md; restart via backup + end-of-day commit and guards (D-016, D-017) instead of a
+  checkpoint dataset. Open low findings: see docs/HANDOFF.md. Next: Phase D.

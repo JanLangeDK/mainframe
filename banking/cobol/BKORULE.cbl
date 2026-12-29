@@ -22,7 +22,11 @@
        MAIN-LOGIC.
            MOVE 'Y' TO LK-OK.
            MOVE SPACES TO LK-REASON.
-           IF LK-FUNCTION = 'VALIDATE' OR LK-FUNCTION = 'OPEN'
+           IF SC-LAST-DATE = SPACES
+               MOVE 'N' TO LK-OK
+               MOVE 'SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND'
+                   TO LK-REASON
+           ELSE IF LK-FUNCTION = 'VALIDATE' OR LK-FUNCTION = 'OPEN'
                PERFORM CHECK-START
            ELSE IF LK-FUNCTION = 'RESTART' OR LK-FUNCTION = 'COMMIT'
                PERFORM CHECK-IN-PROGRESS
@@ -35,8 +39,7 @@
                MOVE 'N' TO LK-OK
                MOVE 'A DAY IS IN PROGRESS: RESTART OR COMMIT IT'
                    TO LK-REASON
-           ELSE IF SC-LAST-DATE NOT = SPACES
-               AND LK-DATE NOT > SC-LAST-DATE
+           ELSE IF LK-DATE NOT > SC-LAST-DATE
                MOVE 'N' TO LK-OK
                MOVE 'NOT AFTER LAST COMPLETED DATE' TO LK-REASON.
        CHECK-IN-PROGRESS.

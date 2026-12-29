@@ -5,6 +5,8 @@
   {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "../restart/transactions.txt"}},
   {"job": "BKBKUP", "date": "20270101", "about": "backup done: 20270101 is the day in progress"},
   {"job": "BKPOST", "date": "20270101", "about": "posted once (1001 -> 1600.00), then the day stops"},
+  {"job": "BKBKUP", "date": "20270101", "exit": 2,
+   "about": "manual backup while the day is in progress: refused before the backup (QA N1), restart point kept"},
   {"day": "20270101", "exit": 1, "expect": {"BKVAL": "expected_bkval_in_progress.txt"},
    "about": "plain rerun of a day in progress: BKVAL refused (would back up the half-posted master)"},
   {"day": "20270102", "restart": true, "exit": 2, "about": "restart of another date: BKREST refused"},

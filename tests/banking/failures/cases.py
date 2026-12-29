@@ -27,7 +27,7 @@ from cases import amt, card, CUSTOMER, NAMES  # noqa: E402
 
 
 def bkval_refused(day):
-    return f"BKVAL REFUSED: INVALID BUSINESS DATE\nDATE {day} LAST COMPLETED          IN PROGRESS\n"
+    return f"BKVAL REFUSED: INVALID BUSINESS DATE\nDATE {day} LAST COMPLETED 00000000 IN PROGRESS\n"
 
 
 def bkval_empty(day):

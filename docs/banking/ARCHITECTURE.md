@@ -24,7 +24,7 @@ Daily input: TRANIN instream cards (TRANREC, 80 bytes, EBCDIC). COBOL reaches VS
 | Job | Programs (rule subprograms) | Purpose |
 |---|---|---|
 | BKVAL | BKVSEQ, SORT, BKVDUP, SORT, BKVAL (BKVRULE, BKDATE, BKORULE) | number, mark duplicates, validate; refuse a completed date or a day in progress (RC 16) |
-| BKBKUP | IDCAMS REPRO, BKCTL OPEN | back up both masters (restart point), then record the day in progress |
+| BKBKUP | BKCTL VALIDATE, IDCAMS REPRO, BKCTL OPEN | guard (read-only), back up both masters (restart point), record the day in progress |
 | BKPOST | BKPOST (BKPRULE, BKPFEE) | post in input order; WORK.HIST, rejects, control totals |
 | BKINT | BKINT (BKIRULE, BKDATE) | accrual; month end: capitalise INT/ODI |
 | BKREC | BKREC (BKRRULE) | reconciliation gate, RC 8 stops the chain |
@@ -39,10 +39,11 @@ restart and commit are refused for any other date. Tested by tests/banking/guard
 
 ## Utilities and test support
 BKLOADM (load masters from readable cards), BKDUMP (masters at full precision), BKHLIST (history listing),
-BKINIT (GDG bases, model DSCBs, empty SYSCTL, day-0 history). `scripts/banktest.py` runs tests/banking/*/case.json.
+BKINIT (GDG bases, model DSCBs, SYSCTL with last date 00000000, empty validation outputs, day-0 history). `scripts/banktest.py` runs tests/banking/*/case.json.
 
 ## Known limitations (v1)
 - Accounts and customers are never added or removed (BKREST relies on this: REPRO REPLACE).
-- BKCOMIT abending while it rewrites SYSCTL (after the history copy closed) would leave SYSCTL unreadable; not tested.
+- An abend while BKCOMIT or BKCTL OPEN rewrites SYSCTL could leave it empty; all guards then refuse (fail safe), not tested.
+- BKCOMIT does not check that BKREC/BKSTM passed (the chain does); a day in progress cannot be abandoned, only restarted.
 - Reconciliation checks totals, not individual records; a compensating pair of errors would pass.
 - Reject records written before an abend have no end-of-file mark; the restart recreates them (CLEAN steps).

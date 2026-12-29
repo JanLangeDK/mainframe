@@ -54,8 +54,8 @@ def _git(*args: str) -> str:
 
 
 def git_head() -> str:
-    """HEAD commit, with '-dirty' when tracked files differ from it (the run used uncommitted code)."""
-    return _git("rev-parse", "HEAD") + ("-dirty" if _git("status", "--porcelain", "--untracked-files=no") else "")
+    """HEAD commit, with '-dirty' when code or tests differ from it, new files included (uncommitted code)."""
+    return _git("rev-parse", "HEAD") + ("-dirty" if _git("status", "--porcelain", "--", "banking", "scripts", "tests") else "")
 
 
 def save(record: dict) -> Path:

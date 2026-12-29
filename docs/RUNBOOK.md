@@ -62,8 +62,12 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
   then `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
   A plain `day` for that date is refused while the day is in progress.
 - BKBKUP failed in its backup step (day not yet in progress): rerun `bank.py day YYYYMMDD`.
-- BKCOMIT abending while it rewrites SYSCTL (tiny window, untested) could leave SYSCTL empty, which reads as
-  "nothing done yet": check SYSCTL by hand (`datasets.py print HERC02.BANK.SYSCTL`) before the next day.
+- BKCOMIT or BKBKUP (OPEN step) abending while it rewrites SYSCTL (tiny window, untested) could leave SYSCTL
+  empty. Every guard then refuses ("SYSCTL EMPTY OR DAMAGED"): rebuild the record by hand from the last committed
+  history generation (`bank.py run BKHLIST --set HIST='HIST(0)'`) and the backups, with approval.
+- Never run BKCOMIT on its own: its guard checks only the day in progress, not that BKREC/BKSTM passed.
+- A day in progress cannot be abandoned (for example a wrong but valid transaction file): it can only be restarted
+  and completed. Reversing it needs a manual procedure (BKREST, then clear the in-progress date) - not provided in v1.
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
 - Tests: `uv run scripts/banktest.py [case]` (about 5 minutes for all cases).
 

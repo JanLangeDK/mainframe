@@ -20,6 +20,13 @@ class BankingJclTest(unittest.TestCase):
                 self.assertNotIn("PASSWORD=", jcl)
                 self.assertIn("\n//             USER=HERC02\n", jcl)
 
+    def test_source_widths(self):
+        """Comment cards too: JCL ends by col 71, COBOL code and comments by col 72 (lint skips //*)."""
+        for pattern, width in (("jcl/*.jcl", 71), ("cobol/*.cbl", 72), ("copybooks/*.cpy", 72)):
+            for path in sorted(chain.BANK.glob(pattern)):
+                for n, line in enumerate(path.read_text().splitlines(), 1):
+                    self.assertLessEqual(len(line), width, f"{path.name}:{n}")
+
     def test_empty_placeholder_line_is_removed(self):
         jcl = chain.job_jcl("BKVAL", VALUES)
         self.assertIn("DLM=@@\n@@\n", jcl)

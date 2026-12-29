@@ -39,6 +39,11 @@
   years, BR-S02 and R01 after a double posting, skipped BKPOST, skipped BKINT, non-zero R04, restarts),
   results/banktest/20261229-104720.json. Open: L2 BKVAL total not reconciled, L3 skipped business dates,
   L5 fee edge cases.
+- Phase C QA re-review (PASS WITH FINDINGS): all earlier findings confirmed fixed. N1 (medium, manual BKBKUP during a day
+  in progress replaced the restart point) fixed with a read-only guard step; N4 SYSCTL initial record 00000000, empty
+  refused; N5 dirty marker counts untracked files; N7 plan updated; source-width unit test. Open low: N2 BKCOMIT does
+  not check reconciliation, N3 no abandon-day procedure (both documented), N6 guard tests check exit codes only,
+  no BKDUMP after the failures-case restarts, no unit tests for MAX_RC / git_head.
 - Not tested: customer status X has no effect in v1.
 - Next: independent QA of Phase C, then Phase D (golden masters reviewed against the requirements).
 
