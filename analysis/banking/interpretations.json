@@ -1,24 +1,183 @@
 {
  "about": "Hand-written analysis of the generated facts (AI interpretation, Phase E). Each entry points at facts by source location; analyse.py fails if a referenced location is no longer a generated fact. Requirements are hypothesised links to docs/banking/REQUIREMENTS.md, not extracted.",
  "interpretations": [
-  {"id": "I01", "text": "Overdraft fee: a current account whose balance goes from zero or positive to negative pays a flat 25.00, at most once per business date (AC-FEE-DATE remembers the day it was charged).", "requirements": ["BR-P05"], "about": ["banking/cobol/BKPFEE.cbl:18", "banking/cobol/BKPFEE.cbl:20"]},
-  {"id": "I02", "text": "Funds check: savings accounts may never go below zero; current accounts may go down to minus their overdraft limit. Deposits are never checked.", "requirements": ["BR-P03"], "about": ["banking/cobol/BKPRULE.cbl:33", "banking/cobol/BKPRULE.cbl:37", "banking/cobol/BKPRULE.cbl:40"]},
-  {"id": "I03", "text": "Daily interest accrues only on active accounts: credit interest on savings in credit, overdraft interest on current accounts in debit. Every other combination accrues nothing.", "requirements": ["BR-I01", "BR-I02"], "about": ["banking/cobol/BKIRULE.cbl:32", "banking/cobol/BKIRULE.cbl:33", "banking/cobol/BKIRULE.cbl:35"]},
-  {"id": "I04", "text": "Daily accrual = balance x annual rate / 365, rounded half-up to 6 decimals (actual/365 fixed, including leap years). At month end the accrued amounts are rounded half-up to cents and capitalised.", "requirements": ["BR-I01", "BR-I02", "BR-I03"], "about": ["banking/cobol/BKIRULE.cbl:42", "banking/cobol/BKIRULE.cbl:47", "banking/cobol/BKIRULE.cbl:51", "banking/cobol/BKIRULE.cbl:52"]},
-  {"id": "I05", "text": "Capitalisation happens only on the last calendar day of the month, as computed by BKDATE (Gregorian leap years).", "requirements": ["BR-I03"], "about": ["banking/cobol/BKIRULE.cbl:37", "banking/cobol/BKDATE.cbl:35", "banking/cobol/BKDATE.cbl:43"]},
-  {"id": "I06", "text": "Business-date validity: a numeric YYYYMMDD with a real calendar day; an invalid date makes BKVAL and BKINT refuse the whole run (RC 16) instead of rejecting records.", "requirements": ["BR-V02"], "about": ["banking/cobol/BKDATE.cbl:28", "banking/cobol/BKDATE.cbl:33", "banking/cobol/BKVAL.cbl:99", "banking/cobol/BKINT.cbl:83"]},
-  {"id": "I07", "text": "Operations state machine kept in SYSCTL: a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress. Refusals end the job with RC 16.", "requirements": ["BR-O02", "BR-O03"], "about": ["banking/cobol/BKORULE.cbl:25", "banking/cobol/BKORULE.cbl:38", "banking/cobol/BKORULE.cbl:42", "banking/cobol/BKORULE.cbl:46", "banking/cobol/BKCTL.cbl:40", "banking/cobol/BKVAL.cbl:104"]},
-  {"id": "I08", "text": "Statement control: if any statement's closing balance (opening + the month's history) differs from the master, the job ends RC 8 and the scheduler stops before commit.", "requirements": ["BR-S02"], "about": ["banking/cobol/BKSTM.cbl:121"]},
-  {"id": "I09", "text": "Transaction limits are hard-coded: 50,000.00 per transaction, 1,000.00 per ATM withdrawal; changing them needs a code change and recompile.", "requirements": ["BR-V06", "BR-V07"], "about": ["banking/cobol/BKVRULE.cbl:33", "banking/cobol/BKVRULE.cbl:39"]},
-  {"id": "I10", "text": "The reason-text lookup ends its loop by moving 12 to the index (one past the table) when the code is found; an unknown code leaves the caller's text unchanged.", "requirements": ["BR-E01"], "about": ["banking/cobol/BKETEXT.cbl:35", "banking/cobol/BKETEXT.cbl:39"]},
-  {"id": "I11", "text": "Return codes are the integration contract with the scheduler: 0 ok, 8 a failed control check (BKREC, BKSTM), 12 bad load data (BKLOAD), 16 a refused operation (BKVAL, BKINT, BKCTL). Modern versions must reproduce them.", "requirements": ["BR-O01"], "about": ["banking/cobol/BKREC.cbl:92", "banking/cobol/BKSTM.cbl:121", "banking/cobol/BKLOAD.cbl:52", "banking/cobol/BKVAL.cbl:122", "banking/cobol/BKINT.cbl:87", "banking/cobol/BKCTL.cbl:45"]}
+  {
+   "id": "I01",
+   "text": "Overdraft fee: a current account whose balance goes from zero or positive to negative pays a flat 25.00, at most once per business date (AC-FEE-DATE remembers the day it was charged).",
+   "requirements": [
+    "BR-P05"
+   ],
+   "about": [
+    "banking/cobol/BKPFEE.cbl:18#be202dee",
+    "banking/cobol/BKPFEE.cbl:20#5d6c098b"
+   ]
+  },
+  {
+   "id": "I02",
+   "text": "Funds check: savings accounts may never go below zero; current accounts may go down to minus their overdraft limit. Deposits are never checked.",
+   "requirements": [
+    "BR-P03"
+   ],
+   "about": [
+    "banking/cobol/BKPRULE.cbl:33#4c434124",
+    "banking/cobol/BKPRULE.cbl:37#aaca01c1",
+    "banking/cobol/BKPRULE.cbl:40#544e1824"
+   ]
+  },
+  {
+   "id": "I03",
+   "text": "Daily interest accrues only on active accounts: credit interest on savings in credit, overdraft interest on current accounts in debit. Every other combination accrues nothing.",
+   "requirements": [
+    "BR-I01",
+    "BR-I02"
+   ],
+   "about": [
+    "banking/cobol/BKIRULE.cbl:32#436302b1",
+    "banking/cobol/BKIRULE.cbl:33#dbeaa7b0",
+    "banking/cobol/BKIRULE.cbl:35#d9c40535"
+   ]
+  },
+  {
+   "id": "I04",
+   "text": "Daily accrual = balance x annual rate / 365, rounded half-up to 6 decimals (actual/365 fixed, including leap years). At month end the accrued amounts are rounded half-up to cents and capitalised.",
+   "requirements": [
+    "BR-I01",
+    "BR-I02",
+    "BR-I03"
+   ],
+   "about": [
+    "banking/cobol/BKIRULE.cbl:42#2ae9cc55",
+    "banking/cobol/BKIRULE.cbl:47#2ae9cc55",
+    "banking/cobol/BKIRULE.cbl:51#83359181",
+    "banking/cobol/BKIRULE.cbl:52#9d8caeaa"
+   ]
+  },
+  {
+   "id": "I05",
+   "text": "Capitalisation happens only on the last calendar day of the month, as computed by BKDATE (Gregorian leap years).",
+   "requirements": [
+    "BR-I03"
+   ],
+   "about": [
+    "banking/cobol/BKIRULE.cbl:37#906b572a",
+    "banking/cobol/BKDATE.cbl:35#97fd8fa4",
+    "banking/cobol/BKDATE.cbl:43#840bd9d3"
+   ]
+  },
+  {
+   "id": "I06",
+   "text": "Run-date validity: the business date must be a numeric YYYYMMDD with a month 01-12 and a day that exists in that month (Gregorian leap years; any year, 0000 included). An invalid run date makes BKVAL and BKINT refuse the whole run (RC 16) instead of rejecting records; the requirements only define the per-transaction date check (BR-V02).",
+   "requirements": [
+    "BR-V02"
+   ],
+   "about": [
+    "banking/cobol/BKDATE.cbl:28#a5e2f637",
+    "banking/cobol/BKDATE.cbl:33#1d8953fd",
+    "banking/cobol/BKVAL.cbl:99#b10e3e50",
+    "banking/cobol/BKINT.cbl:83#b10e3e50"
+   ]
+  },
+  {
+   "id": "I07",
+   "text": "Operations state machine kept in SYSCTL: a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress. Refusals end the job with RC 16.",
+   "requirements": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "about": [
+    "banking/cobol/BKORULE.cbl:25#6d431356",
+    "banking/cobol/BKORULE.cbl:38#f2fc4d8f",
+    "banking/cobol/BKORULE.cbl:42#7d094193",
+    "banking/cobol/BKORULE.cbl:46#f6b721ef",
+    "banking/cobol/BKCTL.cbl:40#adb7a0ef",
+    "banking/cobol/BKVAL.cbl:104#adb7a0ef"
+   ]
+  },
+  {
+   "id": "I08",
+   "text": "Statement control: if any statement's closing balance (opening + the month's history) differs from the master, the job ends RC 8 and the scheduler stops before commit.",
+   "requirements": [
+    "BR-S02"
+   ],
+   "about": [
+    "banking/cobol/BKSTM.cbl:146#70e4efde",
+    "banking/cobol/BKSTM.cbl:121#44212bb7"
+   ]
+  },
+  {
+   "id": "I09",
+   "text": "Transaction limits are hard-coded: 50,000.00 per transaction, 1,000.00 per ATM withdrawal; changing them needs a code change and recompile.",
+   "requirements": [
+    "BR-V06",
+    "BR-V07"
+   ],
+   "about": [
+    "banking/cobol/BKVRULE.cbl:33#c4f818c4",
+    "banking/cobol/BKVRULE.cbl:39#a149f7d4"
+   ]
+  },
+  {
+   "id": "I10",
+   "text": "Reason texts come from a fixed table of the 11 reason codes; the lookup stops by moving 12 (one past the table) to the index when the code is found. An unknown code prints 'UNKNOWN REASON' (set before the search).",
+   "requirements": [
+    "BR-E01"
+   ],
+   "about": [
+    "banking/cobol/BKETEXT.cbl:35#6558ddc5",
+    "banking/cobol/BKETEXT.cbl:39#53e97035"
+   ]
+  },
+  {
+   "id": "I11",
+   "text": "Return codes are the integration contract with the scheduler: 0 ok, 8 a failed control check (BKREC, BKSTM), 12 bad load data (BKLOAD), 16 a refused operation (BKVAL, BKINT, BKCTL). Modern versions must reproduce them.",
+   "requirements": [
+    "BR-O01"
+   ],
+   "about": [
+    "banking/cobol/BKREC.cbl:92#59265020",
+    "banking/cobol/BKSTM.cbl:121#44212bb7",
+    "banking/cobol/BKLOAD.cbl:52#6e91e833",
+    "banking/cobol/BKVAL.cbl:122#206edc2b",
+    "banking/cobol/BKINT.cbl:87#c4fb0b7c",
+    "banking/cobol/BKCTL.cbl:45#c4fb0b7c"
+   ]
+  },
+  {
+   "id": "I12",
+   "text": "Duplicate rule: after sorting by transaction id and sequence, every record whose id equals the previous record's id is marked D; BKVAL rejects a marked record V08 only when no other rule failed first, so the first occurrence in input order is kept.",
+   "requirements": [
+    "BR-V08"
+   ],
+   "about": [
+    "banking/cobol/BKVDUP.cbl:35#707bf0fb"
+   ]
+  }
  ],
  "questions": [
-  {"id": "Q01", "text": "The overdraft fee is applied after the funds check: can a fee take a current account below its overdraft limit, and is that intended? (No test covers it.)", "about": ["banking/cobol/BKPFEE.cbl:18", "banking/cobol/BKPRULE.cbl:40"]},
-  {"id": "Q02", "text": "Interest divides by 365 also in leap years (366 days): is a fixed actual/365 day count the bank's rule, or a simplification?", "about": ["banking/cobol/BKIRULE.cbl:42", "banking/cobol/BKIRULE.cbl:47"]},
-  {"id": "Q03", "text": "Frozen and closed accounts (any status other than A) neither accrue nor capitalise: is interest already accrued when an account is frozen meant to be kept forever?", "about": ["banking/cobol/BKIRULE.cbl:32"]},
-  {"id": "Q04", "text": "Nothing in the code requires consecutive business dates: a skipped date is accepted and its day of interest is never accrued. Is that the bank's intent?", "about": ["banking/cobol/BKORULE.cbl:42"]},
-  {"id": "Q05", "text": "BKLOAD only counts errors and ends RC 12; which load errors are possible, and should a partially bad load be allowed to define the masters?", "about": ["banking/cobol/BKLOAD.cbl:52"]},
-  {"id": "Q06", "text": "Several steps have no COND (they run whatever the previous step returned), relying on the previous step being a cleanup. Intended?", "about": ["banking/jcl/BKPOST.jcl:14", "banking/jcl/BKINT.jcl:8", "banking/jcl/BKVAL.jcl:22"]}
+  {
+   "id": "Q01",
+   "text": "Check, not a doubt: BR-P05 says the fee is not limited by the overdraft limit, and the code applies it after the funds check. Is there a test where the fee takes a current account below its limit? (none found in tests/banking).",
+   "about": [
+    "banking/cobol/BKPFEE.cbl:18#be202dee",
+    "banking/cobol/BKPRULE.cbl:40#544e1824"
+   ]
+  },
+  {
+   "id": "Q04",
+   "text": "Nothing in the code requires consecutive business dates: a skipped date is accepted and its day of interest is never accrued. Is that the bank's intent? (Not covered by the requirements.)",
+   "about": [
+    "banking/cobol/BKORULE.cbl:42#7d094193"
+   ]
+  },
+  {
+   "id": "Q06",
+   "text": "Steps without COND run whatever the previous step returned (BKPOST.POST, BKINT.INT and BKVAL.SEQ after cleanup or initialisation steps, BKLOADM.LOAD after its two SORT steps). Intended, given that a failing SORT would then feed LOAD an incomplete file?",
+   "about": [
+    "banking/jcl/BKPOST.jcl:14#e4c00922",
+    "banking/jcl/BKINT.jcl:8#4f62f9ba",
+    "banking/jcl/BKVAL.jcl:22#8b9d1a89",
+    "banking/jcl/BKLOADM.jcl:27#68d36887"
+   ]
+  }
  ]
 }

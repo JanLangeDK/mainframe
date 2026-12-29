@@ -3,18 +3,33 @@ definition and requirements). Every entry carries its source location. Tags:
   fact     - extracted deterministically from code (what the source does)
   comment  - a claim made by a source comment (what the source says it does; not verified by extraction)
 Interpretations and open questions are hand-written separately (analysis/<app>/interpretations.json)."""
+import hashlib
+import importlib
 import re
 from pathlib import Path
 
-from . import chain, cobolscan, jclscan, config
+from . import cobolscan, jclscan, config
 
 VERBS = {"MOVE", "PERFORM", "ADD", "SUBTRACT", "COMPUTE", "DIVIDE", "MULTIPLY", "WRITE", "READ", "REWRITE",
          "CALL", "GO", "STOP", "GOBACK", "DISPLAY", "OPEN", "CLOSE", "IF", "ELSE"}
-RULE_PROGRAMS = re.compile(r"^BK[A-Z]RULE$|^BKDATE$|^BKPFEE$|^BKETEXT$")
+WRITES = {"write", "create", "create-empty", "append", "update", "read+write", "read+conditional-write"}
+READS = {"read", "update", "read+write", "read+conditional-write"}
 
 
 def rel(path) -> str:
     return str(Path(path).resolve().relative_to(config.REPO))
+
+
+def line_stamp(location: str) -> str:
+    """Short hash of the source line at 'file:line' (an interpretation is stale when it changes)."""
+    path, _, n = location.rpartition(":")
+    text = (config.REPO / path).read_text().splitlines()[int(n) - 1]
+    code = text[6:72] if path.endswith((".cbl", ".cpy")) else text  # COBOL: skip sequence columns
+    return hashlib.sha256(code.strip().encode()).hexdigest()[:8]
+
+
+def requirement_ids(text: str) -> list[str]:
+    return sorted(set(re.findall(r"\*\*(BR-[A-Z]\d{2})\*\*", text)))
 
 
 def requirement_codes(text: str) -> dict[str, str]:
@@ -35,6 +50,12 @@ def scan(app: Path) -> tuple[dict, dict]:
 
 # ---------- inventory ----------
 
+def is_local(item: cobolscan.Item, p: cobolscan.Program) -> bool:
+    """Record defined in the program itself (not expanded from a copybook)."""
+    name = Path(p.path).name
+    return item.source == name and all(c.source == name for c in item.children)
+
+
 def program_entry(p: cobolscan.Program) -> dict:
     modes = {}
     for o in p.opens:
@@ -44,12 +65,15 @@ def program_entry(p: cobolscan.Program) -> dict:
         "kind": "subprogram" if p.using else "main",
         "using": p.using,
         "copybooks": sorted({m for m, _ in p.copies}),
-        "calls": [{"program": c["program"], "line": c["line"], "paragraph": c["paragraph"]} for c in p.calls],
+        "calls": [{"program": c["program"], "using": c["using"], "line": c["line"], "paragraph": c["paragraph"]}
+                  for c in p.calls],
         "files": [{"fd": fd, "dd": f["dd"], "organisation": f["org"], "line": f["line"],
                    "record_key": f.get("record_key"), "nominal_key": f.get("nominal_key"),
                    "record_size": p.fd_sizes.get(fd), "blocking": p.fd_blocking.get(fd),
                    "open_modes": sorted(modes.get(fd, []))} for fd, f in p.files.items()],
         "paragraphs": p.paragraphs,
+        "local_layouts": {sec: [{"name": r.name, "size": r.size, "line": r.line, "fields": cobolscan.layout_rows(r)}
+                                for r in roots if is_local(r, p)] for sec, roots in p.records.items()},
         "return_codes": p.return_codes,
         "go_to": p.gotos,
     }
@@ -79,27 +103,32 @@ def job_entries(jobs: dict, programs: dict) -> list[dict]:
 
 
 def dataset_entries(job_list: list[dict]) -> list[dict]:
-    """Permanent datasets (temporaries && excluded) with every access, and whether a GDG base is defined."""
+    """Permanent datasets (temporaries && excluded) with every access, and whether a GDG base is defined.
+    A GDG base name on a DD (no generation) is marked generation 'all' in the step entries too."""
+    steps = [(j, s, a) for j in job_list for s in j["steps"] for a in s["datasets"]
+             if not a["dsn"].startswith("&&") and "{" not in a["dsn"]]
+    gdgs = {a["dsn"] for _, _, a in steps if a["how"] == "IDCAMS DEFINE GDG" or a["generation"] is not None}
     sets: dict[str, dict] = {}
-    for j in job_list:
-        for s in j["steps"]:
-            for a in s["datasets"]:
-                if a["dsn"].startswith("&&") or "{" in a["dsn"]:
-                    continue
-                d = sets.setdefault(a["dsn"], {"dsn": a["dsn"], "gdg": False, "access": []})
-                d["gdg"] |= a["how"] == "IDCAMS DEFINE GDG" or a["generation"] is not None
-                d["access"].append({"job": j["name"], "step": s["name"], "access": a["access"],
-                                    "generation": a["generation"], "deleted": a["deleted"],
-                                    "source": f"{j['source']}:{a['line']}"})
+    for j, s, a in steps:
+        if a["dsn"] in gdgs and a["dd"] and a["generation"] is None and a["access"] == "read":
+            a["generation"] = "all"
+        d = sets.setdefault(a["dsn"], {"dsn": a["dsn"], "gdg": a["dsn"] in gdgs, "access": []})
+        d["access"].append({"job": j["name"], "step": s["name"], "access": a["access"],
+                            "generation": a["generation"], "deleted": a["deleted"],
+                            "source": f"{j['source']}:{a['line']}"})
     return sorted(sets.values(), key=lambda d: d["dsn"])
 
 
-def flow() -> dict:
-    """Operational dependencies from the scheduler definition (scripts/mflib/chain.py), not from JCL."""
-    return {"source": "scripts/mflib/chain.py", "daily": chain.DAILY, "month_end_only": sorted(chain.MONTH_END_ONLY),
-            "restart": {"first_job": "BKREST", "then_from": chain.RESTART_FROM},
-            "stop_rule": "next job only if the previous one is verified (highest RC <= limit, no abend)",
-            "max_rc": {"default": 4} | chain.MAX_RC}
+def flow(cfg: dict) -> dict:
+    """Operational dependencies from the scheduler definition named in the app config, not from JCL."""
+    sc = cfg.get("scheduler")
+    if not sc:
+        return {}
+    mod = importlib.import_module(sc["module"])
+    return {"source": rel(mod.__file__), "daily": getattr(mod, sc["daily"]),
+            "month_end_only": sorted(getattr(mod, sc["month_end_only"])),
+            "restart": {"first_job": sc["restart_job"], "then_from": getattr(mod, sc["restart_from"])},
+            "max_rc": {"default": 4} | getattr(mod, sc["max_rc"])}
 
 
 def dataset_edges(datasets: list[dict], order: list[str]) -> list[dict]:
@@ -107,8 +136,8 @@ def dataset_edges(datasets: list[dict], order: list[str]) -> list[dict]:
     earlier in the chain than its producer reads the previous business day's data."""
     edges = []
     for d in datasets:
-        writers = {a["job"] for a in d["access"] if a["access"] in ("write", "create", "append", "update")}
-        readers = {a["job"] for a in d["access"] if a["access"] in ("read", "update", "read+write")}
+        writers = {a["job"] for a in d["access"] if a["access"] in WRITES}
+        readers = {a["job"] for a in d["access"] if a["access"] in READS}
         for w in sorted(writers):
             for r in sorted(readers - {w}):
                 same = (order.index(w) < order.index(r)) if w in order and r in order else None
@@ -148,39 +177,71 @@ def header_claims(p: cobolscan.Program) -> list[str]:
 
 
 def links(text: str, codes: dict[str, str]) -> list[str]:
-    found = {codes[c] for c in re.findall(r"'([A-Z]\d{2})'", text) if c in codes}
-    found |= {f"BR-R0{n}" for n in re.findall(r"RT-R0(\d)", text)}
+    """Requirements derived from reason-code literals in the code itself."""
+    return sorted({codes[c] for c in re.findall(r"'([A-Z]\d{2})'", text) if c in codes})
+
+
+def declared(text: str, cfg: dict) -> list[str]:
+    """Requirements linked through field names declared in the app config (a human-made mapping)."""
+    found = set()
+    for pattern, req in cfg.get("declared_links", {}).items():
+        found |= {m.expand(req) for m in re.finditer(pattern, text)}
     return sorted(found)
 
 
-def program_rules(p: cobolscan.Program, codes: dict[str, str]) -> list[dict]:
-    """Decision branches of rule subprograms, and branches elsewhere that set a reason code, a check flag, or RC."""
-    src, claims, rule_program = rel(p.path), header_claims(p), RULE_PROGRAMS.match(p.name)
+def is_rule_program(p: cobolscan.Program, cfg: dict) -> bool:
+    return re.match(cfg.get("rule_programs", "$^"), p.name) is not None
+
+
+def program_rules(p: cobolscan.Program, codes: dict[str, str], cfg: dict) -> list[dict]:
+    """Every IF branch. category: rule (rule subprogram), decision (elsewhere), control (end-of-file loop logic)."""
+    src, claims = rel(p.path), header_claims(p)
+    rule_program = is_rule_program(p, cfg)
     out = []
     for para, s in p.procedure:
         if s.words[0] != "IF":
             continue
         for b in branches(s.tokens):
-            decisive = re.search(r"MOVE '([A-Z]\d{2}|F|N)' TO|RETURN-CODE|PERFORM REFUSE", b["actions"])
-            if not (rule_program or decisive):
-                continue
-            out.append({"program": p.name, "paragraph": para, "source": f"{src}:{b['line']}",
+            text = b["condition"] + " " + b["actions"]
+            category = "control" if "EOF" in b["condition"] else "rule" if rule_program else "decision"
+            out.append({"program": p.name, "paragraph": para, "source": f"{src}:{b['line']}", "category": category,
                         "condition": b["condition"], "action": b["actions"], "tag": "fact",
-                        "requirements": links(b["condition"] + " " + b["actions"], codes),
+                        "requirements": links(text, codes), "declared_requirements": declared(text, cfg),
                         "program_comment_claims": claims})
     return out
 
 
-def arithmetic_rules(p: cobolscan.Program) -> list[dict]:
-    """COMPUTE / DIVIDE / MULTIPLY statements with ROUNDED (rounding points) as facts."""
+def statement(words: list[str], i: int) -> str:
+    stop = next((j for j in range(i + 1, len(words)) if words[j] in VERBS), len(words))
+    return " ".join(words[i:stop])
+
+
+def computations(p: cobolscan.Program) -> list[dict]:
+    """Data transformations: every COMPUTE, and ADD/SUBTRACT/DIVIDE/MULTIPLY with ROUNDED or GIVING."""
     out = []
-    for _, s in p.procedure:
+    for para, s in p.procedure:
         w = s.words
         for i, k in enumerate(w):
-            if k in ("COMPUTE", "DIVIDE", "MULTIPLY", "ADD", "SUBTRACT") and "ROUNDED" in w[i:i + 12]:
-                stop = next((j for j in range(i + 1, len(w)) if w[j] in VERBS), len(w))
-                out.append({"program": p.name, "source": f"{rel(p.path)}:{s.tokens[i].line}",
-                            "statement": " ".join(w[i:stop]), "tag": "fact", "kind": "rounding"})
+            window = w[i + 1:i + 12]
+            if k == "COMPUTE" or (k in ("ADD", "SUBTRACT", "DIVIDE", "MULTIPLY") and
+                                  ("ROUNDED" in window or "GIVING" in window)):
+                text = statement(w, i)
+                out.append({"program": p.name, "paragraph": para, "source": f"{rel(p.path)}:{s.tokens[i].line}",
+                            "statement": text, "rounded": "ROUNDED" in text.split(), "tag": "fact"})
+    return out
+
+
+def error_handling(p: cobolscan.Program) -> list[dict]:
+    """I/O exception clauses (AT END, INVALID KEY) with the statements they run (to the end of the sentence)."""
+    out = []
+    for para, s in p.procedure:
+        w = s.words
+        for i in range(len(w) - 1):
+            if (w[i], w[i + 1]) in (("AT", "END"), ("INVALID", "KEY")):
+                verb = next((j for j in range(i, -1, -1) if w[j] in ("READ", "WRITE", "REWRITE", "START")), i)
+                out.append({"program": p.name, "paragraph": para, "source": f"{rel(p.path)}:{s.tokens[i].line}",
+                            "statement": " ".join(w[verb:i]), "clause": f"{w[i]} {w[i + 1]}",
+                            "action": " ".join(w[i + 2:]), "tag": "fact"})
     return out
 
 
@@ -190,9 +251,9 @@ def comment_claims(p: cobolscan.Program) -> list[dict]:
             for n, t in p.comments if re.search(r"BR-[A-Z]\d{2}|\bR[123]\b", t)]
 
 
-def literals(p: cobolscan.Program) -> list[dict]:
+def literals(p: cobolscan.Program, cfg: dict) -> list[dict]:
     """Numeric literals with a decimal point or >= 100 in procedure code of rule programs (limits, fees, days)."""
-    if not RULE_PROGRAMS.match(p.name):
+    if not is_rule_program(p, cfg):
         return []
     out = []
     for _, s in p.procedure:
@@ -205,6 +266,54 @@ def literals(p: cobolscan.Program) -> list[dict]:
 
 # ---------- risks ----------
 
+def reread_before(p: cobolscan.Program, index: int, fd: str) -> int | None:
+    """Line of a READ of `fd` directly before procedure statement `index` (itself, or in a PERFORMed paragraph)."""
+    para, _ = p.procedure[index]
+    if index == 0 or p.procedure[index - 1][0] != para:
+        return None
+    prev = p.procedure[index - 1][1]
+    if prev.words[0] == "READ" and prev.words[1:2] == [fd]:
+        return prev.line
+    if prev.words[0] == "PERFORM" and len(prev.words) == 2:
+        for q, s in p.procedure:
+            if q == prev.words[1] and s.words[:2] == ["READ", fd]:
+                return s.line
+    return None
+
+
+def program_risks(p: cobolscan.Program, add) -> None:
+    src = rel(p.path)
+    updated = {o["file"] for o in p.opens if o["mode"] == "I-O"}
+    for g in p.gotos:
+        add("go-to", "low", f"{src}:{g['line']}", f"GO TO {g['target']} in {g['paragraph']}")
+    for q in p.paragraphs:
+        if q["end_line"] - q["line"] > 30:
+            add("long-paragraph", "low", f"{src}:{q['line']}", f"{q['name']}: {q['end_line'] - q['line'] + 1} lines")
+    for fd, f in p.files.items():
+        if f["org"] == "DA-I":
+            add("isam-interface", "medium", f"{src}:{f['line']}",
+                f"{fd}: VSAM KSDS reached through the ISAM interface (DA-I); key {f.get('record_key')} must not "
+                "start at byte 0" + ("; REWRITE updates only the record of the last READ" if fd in updated else ""))
+    for i, (para, s) in enumerate(p.procedure):
+        for k, w in enumerate(s.words[:-1]):
+            if w != "REWRITE":
+                continue
+            rec, line = s.words[k + 1], s.tokens[k].line
+            fd = p.fd_records.get(rec, rec)
+            before = reread_before(p, i, fd) if k == 0 else None
+            if before:
+                add("rewrite-last-read", "low", f"{src}:{line}",
+                    f"REWRITE {rec}: re-reads {fd} just before (line {before}); keep that READ when changing it")
+            else:
+                add("rewrite-last-read", "medium", f"{src}:{line}",
+                    f"REWRITE {rec} in {para}: relies on the last READ of {fd} being the same key")
+    for x in p.return_codes:
+        add("return-code-contract", "medium", f"{src}:{x['line']}",
+            f"RETURN-CODE {x['value']} in {x['paragraph']}: callers (JCL COND, scheduler) depend on it")
+    for c in p.displays:
+        add("display-output", "low", f"{src}:{c['line']}", "DISPLAY to SYSOUT: operator-visible text")
+
+
 def risks(programs: dict, job_list: list[dict]) -> list[dict]:
     out = []
 
@@ -212,25 +321,7 @@ def risks(programs: dict, job_list: list[dict]) -> list[dict]:
         out.append({"kind": kind, "severity": severity, "source": source, "detail": detail, "tag": "fact"})
 
     for p in programs.values():
-        src = rel(p.path)
-        for g in p.gotos:
-            add("go-to", "low", f"{src}:{g['line']}", f"GO TO {g['target']} in {g['paragraph']}")
-        for q in p.paragraphs:
-            if q["end_line"] - q["line"] > 30:
-                add("long-paragraph", "low", f"{src}:{q['line']}", f"{q['name']}: {q['end_line'] - q['line'] + 1} lines")
-        for fd, f in p.files.items():
-            if f["org"] == "DA-I":
-                add("isam-interface", "medium", f"{src}:{f['line']}",
-                    f"{fd}: VSAM KSDS reached through the ISAM interface (DA-I); key {f.get('record_key')} must not "
-                    "start at byte 0; REWRITE updates only the record of the last READ")
-        for r in (x for x in p.io if x["verb"] == "REWRITE"):
-            add("rewrite-last-read", "medium", f"{src}:{r['line']}",
-                f"REWRITE {r['target']}: correctness depends on the preceding READ of the same key")
-        for x in p.return_codes:
-            add("return-code-contract", "medium", f"{src}:{x['line']}",
-                f"RETURN-CODE {x['value']} in {x['paragraph']}: callers (JCL COND, scheduler) depend on it")
-        for c in p.displays:
-            add("display-output", "low", f"{src}:{c['line']}", "DISPLAY to SYSOUT: operator-visible text")
+        program_risks(p, add)
     for j in job_list:
         for s in j["steps"]:
             for a in s["datasets"]:
@@ -244,9 +335,11 @@ def risks(programs: dict, job_list: list[dict]) -> list[dict]:
     return out
 
 
-def build(app: Path, requirements: Path) -> dict:
+def build(cfg: dict) -> dict:
+    app, requirements = config.REPO / cfg["sources"], config.REPO / cfg["requirements"]
     programs, jobs = scan(app)
-    codes = requirement_codes(requirements.read_text())
+    text = requirements.read_text()
+    codes = requirement_codes(text)
     job_list = job_entries(jobs, programs)
     datasets = dataset_entries(job_list)
     progs = [program_entry(p) for p in programs.values()]
@@ -257,15 +350,17 @@ def build(app: Path, requirements: Path) -> dict:
     for p in progs:
         p["called_by"] = sorted(callers.get(p["name"], []))
         p["run_by"] = sorted({f"{j['name']}.{s['name']}" for j in job_list for s in j["steps"] if s["program"] == p["name"]})
-    rules = [r for p in programs.values() for r in program_rules(p, codes)]
+    rules = [r for p in programs.values() for r in program_rules(p, codes, cfg)]
+    fl = flow(cfg)
     return {
         "inventory": {"application": rel(app), "requirements": rel(requirements),
                       "programs": progs, "copybooks": copybook_entries(app, programs), "jobs": job_list,
-                      "datasets": datasets, "flow": flow(), "dataset_edges": dataset_edges(datasets, chain.DAILY)},
-        "rules": {"requirement_codes": codes,
+                      "datasets": datasets, "flow": fl, "dataset_edges": dataset_edges(datasets, fl.get("daily", []))},
+        "rules": {"requirement_ids": requirement_ids(text), "requirement_codes": codes,
                   "decisions": [r | {"id": f"D{i:03d}"} for i, r in enumerate(rules, 1)],
-                  "rounding": [p for prog in programs.values() for p in arithmetic_rules(prog)],
-                  "literals": [x for prog in programs.values() for x in literals(prog)],
+                  "computations": [x for prog in programs.values() for x in computations(prog)],
+                  "error_handling": [x for prog in programs.values() for x in error_handling(prog)],
+                  "literals": [x for prog in programs.values() for x in literals(prog, cfg)],
                   "comment_claims": [c for prog in programs.values() for c in comment_claims(prog)]},
         "risks": risks(programs, job_list),
     }

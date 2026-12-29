@@ -232,7 +232,6 @@ class Program:
     fd_sizes: dict[str, int] = field(default_factory=dict)                  # fd name -> RECORD CONTAINS n
     fd_blocking: dict[str, int] = field(default_factory=dict)               # fd name -> BLOCK CONTAINS n RECORDS
     opens: list[dict] = field(default_factory=list)                         # {file, mode, line}
-    io: list[dict] = field(default_factory=list)                            # {verb, target, line}
     paragraphs: list[dict] = field(default_factory=list)                    # {name, line, end_line}
     performs: list[dict] = field(default_factory=list)                      # {paragraph, target, line, until}
     calls: list[dict] = field(default_factory=list)                         # {program, using, line}
@@ -245,7 +244,6 @@ class Program:
 
 
 OPEN_MODES = ("INPUT", "OUTPUT", "I-O", "EXTEND")
-IO_VERBS = ("READ", "WRITE", "REWRITE", "DELETE", "START")
 
 
 def scan_program(path: Path, copylib: Path) -> Program:
@@ -344,9 +342,8 @@ def scan_statements(prog: Program, s: Sentence, para: str) -> None:
                 elif x in ("OPEN", "READ", "MOVE", "PERFORM", "CLOSE", "IF", "ELSE", "CALL", "WRITE", "STOP"):
                     break
                 elif mode and x in prog.files:
-                    prog.opens.append({"file": x, "mode": mode, "line": line, "paragraph": para})
-        elif k in IO_VERBS and nxt:
-            prog.io.append({"verb": k, "target": nxt, "line": line, "paragraph": para})
+                    prog.opens.append({"file": x, "mode": mode, "line": line, "paragraph": para,
+                                       "conditional": w[0] == "IF"})
         elif k == "MOVE" and i + 3 < len(w) and w[i + 2] == "TO" and w[i + 3] == "RETURN-CODE":
             prog.return_codes.append({"value": nxt, "line": line, "paragraph": para})
         elif k == "DISPLAY":

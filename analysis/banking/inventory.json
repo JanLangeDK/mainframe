@@ -78,6 +78,187 @@
      "end_line": 59
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 20,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 20,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKCOMIT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKCOMIT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "HIST-IN-REC",
+      "size": 80,
+      "line": 26,
+      "fields": [
+       {
+        "name": "HIST-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "HIST-OUT-REC",
+      "size": 80,
+      "line": 30,
+      "fields": [
+       {
+        "name": "HIST-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "SYSCTL-REC",
+      "size": 80,
+      "line": 34,
+      "fields": [
+       {
+        "name": "SYSCTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 34,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-DATE",
+      "size": 8,
+      "line": 37,
+      "fields": [
+       {
+        "name": "WS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 38,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-COPIED",
+      "size": 7,
+      "line": 39,
+      "fields": [
+       {
+        "name": "WS-COPIED",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKCOMIT.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -97,6 +278,13 @@
    "calls": [
     {
      "program": "BKORULE",
+     "using": [
+      "CC-FUNCTION",
+      "CC-DATE",
+      "SYS-CTL",
+      "WS-OK",
+      "WS-REASON"
+     ],
      "line": 38,
      "paragraph": "MAIN-LOGIC"
     }
@@ -137,6 +325,159 @@
      "end_line": 53
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "CTL-CARD-REC",
+      "size": 80,
+      "line": 17,
+      "fields": [
+       {
+        "name": "CTL-CARD-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 17,
+        "source": "BKCTL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "SYSCTL-REC",
+      "size": 80,
+      "line": 21,
+      "fields": [
+       {
+        "name": "SYSCTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKCTL.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "CTL-CARD",
+      "size": 80,
+      "line": 25,
+      "fields": [
+       {
+        "name": "CTL-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKCTL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "CC-FUNCTION",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKCTL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "CC-DATE",
+        "level": 5,
+        "offset": 8,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKCTL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 16,
+        "size": 64,
+        "pic": "X(64)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 28,
+        "source": "BKCTL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "WS-OK",
+      "size": 1,
+      "line": 30,
+      "fields": [
+       {
+        "name": "WS-OK",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKCTL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REASON",
+      "size": 44,
+      "line": 31,
+      "fields": [
+       {
+        "name": "WS-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 44,
+        "pic": "X(44)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKCTL.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "16",
@@ -183,6 +524,278 @@
      "end_line": 44
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-DAYS-TABLE",
+      "size": 24,
+      "line": 9,
+      "fields": [
+       {
+        "name": "WS-DAYS-TABLE",
+        "level": 1,
+        "offset": 0,
+        "size": 24,
+        "pic": "X(24)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 9,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-DAYS-R",
+      "size": 24,
+      "line": 11,
+      "fields": [
+       {
+        "name": "WS-DAYS-R",
+        "level": 1,
+        "offset": 0,
+        "size": 24,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": "WS-DAYS-TABLE",
+        "conditions": [],
+        "line": 11,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       },
+       {
+        "name": "WS-DAYS",
+        "level": 5,
+        "offset": 0,
+        "size": 2,
+        "pic": "99",
+        "usage": "DISPLAY",
+        "occurs": 12,
+        "redefines": null,
+        "conditions": [],
+        "line": 12,
+        "source": "BKDATE.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "WS-LAST",
+      "size": 2,
+      "line": 13,
+      "fields": [
+       {
+        "name": "WS-LAST",
+        "level": 1,
+        "offset": 0,
+        "size": 2,
+        "pic": "99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 13,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-Q",
+      "size": 4,
+      "line": 14,
+      "fields": [
+       {
+        "name": "WS-Q",
+        "level": 1,
+        "offset": 0,
+        "size": 4,
+        "pic": "9(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 14,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-R4",
+      "size": 4,
+      "line": 15,
+      "fields": [
+       {
+        "name": "WS-R4",
+        "level": 1,
+        "offset": 0,
+        "size": 4,
+        "pic": "9(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-R100",
+      "size": 4,
+      "line": 16,
+      "fields": [
+       {
+        "name": "WS-R100",
+        "level": 1,
+        "offset": 0,
+        "size": 4,
+        "pic": "9(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 16,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-R400",
+      "size": 4,
+      "line": 17,
+      "fields": [
+       {
+        "name": "WS-R400",
+        "level": 1,
+        "offset": 0,
+        "size": 4,
+        "pic": "9(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 17,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": [
+     {
+      "name": "LK-DATE",
+      "size": 8,
+      "line": 19,
+      "fields": [
+       {
+        "name": "LK-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       },
+       {
+        "name": "LK-YYYY",
+        "level": 5,
+        "offset": 0,
+        "size": 4,
+        "pic": "9(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 20,
+        "source": "BKDATE.cbl",
+        "depth": 1
+       },
+       {
+        "name": "LK-MM",
+        "level": 5,
+        "offset": 4,
+        "size": 2,
+        "pic": "99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKDATE.cbl",
+        "depth": 1
+       },
+       {
+        "name": "LK-DD",
+        "level": 5,
+        "offset": 6,
+        "size": 2,
+        "pic": "99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKDATE.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "LK-VALID",
+      "size": 1,
+      "line": 23,
+      "fields": [
+       {
+        "name": "LK-VALID",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-MONTH-END",
+      "size": 1,
+      "line": 24,
+      "fields": [
+       {
+        "name": "LK-MONTH-END",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKDATE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [
     {
@@ -276,6 +889,614 @@
      "end_line": 108
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "REPORT-LINE",
+      "size": 120,
+      "line": 25,
+      "fields": [
+       {
+        "name": "REPORT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": "X(120)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 27,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-I",
+      "size": 1,
+      "line": 28,
+      "fields": [
+       {
+        "name": "WS-I",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 28,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "ACCT-LINE",
+      "size": 120,
+      "line": 29,
+      "fields": [
+       {
+        "name": "ACCT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 29,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DL-NO",
+        "level": 5,
+        "offset": 0,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 10,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 32,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-CUST",
+        "level": 5,
+        "offset": 11,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 33,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 19,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 34,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-TYPE",
+        "level": 5,
+        "offset": 20,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 35,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-STATUS",
+        "level": 5,
+        "offset": 21,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 36,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 22,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-BALANCE",
+        "level": 5,
+        "offset": 23,
+        "size": 15,
+        "pic": "+9(11).99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 38,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-OD-LIMIT",
+        "level": 5,
+        "offset": 39,
+        "size": 10,
+        "pic": "9(7).99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 40,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 49,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 41,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-CR-RATE",
+        "level": 5,
+        "offset": 50,
+        "size": 6,
+        "pic": ".9(5)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 56,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 43,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-OD-RATE",
+        "level": 5,
+        "offset": 57,
+        "size": 6,
+        "pic": ".9(5)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 44,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 63,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 45,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-LAST-ACT",
+        "level": 5,
+        "offset": 64,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 46,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 72,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 47,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DL-FEE-DATE",
+        "level": 5,
+        "offset": 73,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 48,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 81,
+        "size": 39,
+        "pic": "X(39)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "ACCR-LINE",
+      "size": 120,
+      "line": 50,
+      "fields": [
+       {
+        "name": "ACCR-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 50,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DR-NO",
+        "level": 5,
+        "offset": 0,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 10,
+        "size": 4,
+        "pic": "X(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 53,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 14,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 54,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DR-ACC-CR",
+        "level": 5,
+        "offset": 15,
+        "size": 17,
+        "pic": "+9(9).9(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 55,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 32,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 56,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DR-ACC-DR",
+        "level": 5,
+        "offset": 33,
+        "size": 17,
+        "pic": "+9(9).9(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 50,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 58,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DR-STMT-OPEN",
+        "level": 5,
+        "offset": 51,
+        "size": 15,
+        "pic": "+9(11).99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 66,
+        "size": 54,
+        "pic": "X(54)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "CUST-LINE",
+      "size": 120,
+      "line": 61,
+      "fields": [
+       {
+        "name": "CUST-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKDUMP.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-ID",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 63,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DC-STATUS",
+        "level": 5,
+        "offset": 9,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 10,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 65,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "DC-TEXT",
+        "level": 5,
+        "offset": 11,
+        "size": 30,
+        "pic": "X(30)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 41,
+        "size": 79,
+        "pic": "X(79)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKDUMP.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -308,6 +1529,313 @@
      "end_line": 39
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-TABLE",
+      "size": 308,
+      "line": 8,
+      "fields": [
+       {
+        "name": "WS-TABLE",
+        "level": 1,
+        "offset": 0,
+        "size": 308,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 8,
+        "source": "BKETEXT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 9,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 28,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 10,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 56,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 11,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 84,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 12,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 112,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 13,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 140,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 14,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 168,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 196,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 16,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 224,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 17,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 252,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 280,
+        "size": 28,
+        "pic": "X(28)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "WS-ENTRIES",
+      "size": 308,
+      "line": 20,
+      "fields": [
+       {
+        "name": "WS-ENTRIES",
+        "level": 1,
+        "offset": 0,
+        "size": 308,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": "WS-TABLE",
+        "conditions": [],
+        "line": 20,
+        "source": "BKETEXT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "WS-ENTRY",
+        "level": 5,
+        "offset": 0,
+        "size": 28,
+        "pic": null,
+        "usage": null,
+        "occurs": 11,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKETEXT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "WS-CODE",
+        "level": 10,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKETEXT.cbl",
+        "depth": 2
+       },
+       {
+        "name": "WS-TEXT",
+        "level": 10,
+        "offset": 3,
+        "size": 25,
+        "pic": "X(25)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKETEXT.cbl",
+        "depth": 2
+       }
+      ]
+     },
+     {
+      "name": "WS-I",
+      "size": 2,
+      "line": 24,
+      "fields": [
+       {
+        "name": "WS-I",
+        "level": 1,
+        "offset": 0,
+        "size": 2,
+        "pic": "99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKETEXT.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": [
+     {
+      "name": "LK-REASON",
+      "size": 3,
+      "line": 26,
+      "fields": [
+       {
+        "name": "LK-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKETEXT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-TEXT",
+      "size": 25,
+      "line": 27,
+      "fields": [
+       {
+        "name": "LK-TEXT",
+        "level": 1,
+        "offset": 0,
+        "size": 25,
+        "pic": "X(25)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKETEXT.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -327,11 +1855,19 @@
    "calls": [
     {
      "program": "BKETEXT",
+     "using": [
+      "WT-REASON",
+      "RD-TEXT"
+     ],
      "line": 77,
      "paragraph": "LIST-ONE"
     },
     {
      "program": "BKETEXT",
+     "using": [
+      "WS-PREV",
+      "RG-TEXT"
+     ],
      "line": 85,
      "paragraph": "WRITE-GROUP"
     }
@@ -394,6 +1930,551 @@
      "end_line": 88
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 17,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 17,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "REJ-IN-REC",
+      "size": 90,
+      "line": 23,
+      "fields": [
+       {
+        "name": "REJ-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 120,
+      "line": 26,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": "X(120)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 29,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 29,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-PREV",
+      "size": 3,
+      "line": 30,
+      "fields": [
+       {
+        "name": "WS-PREV",
+        "level": 1,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-GROUP",
+      "size": 7,
+      "line": 31,
+      "fields": [
+       {
+        "name": "WS-GROUP",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-TOTAL",
+      "size": 7,
+      "line": 32,
+      "fields": [
+       {
+        "name": "WS-TOTAL",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 32,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 120,
+      "line": 33,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 33,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 32,
+        "pic": "X(32)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 34,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-DATE",
+        "level": 5,
+        "offset": 32,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 36,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 40,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-DETAIL",
+      "size": 120,
+      "line": 38,
+      "fields": [
+       {
+        "name": "RPT-DETAIL",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RD-REASON",
+        "level": 5,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 3,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 40,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RD-TEXT",
+        "level": 5,
+        "offset": 4,
+        "size": 25,
+        "pic": "X(25)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 41,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 29,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RD-SEQ",
+        "level": 5,
+        "offset": 30,
+        "size": 6,
+        "pic": "9(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 43,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 36,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 44,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RD-RECORD",
+        "level": 5,
+        "offset": 37,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 45,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 117,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 46,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-GROUP",
+      "size": 120,
+      "line": 47,
+      "fields": [
+       {
+        "name": "RPT-GROUP",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 47,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 6,
+        "pic": "X(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 48,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RG-REASON",
+        "level": 5,
+        "offset": 6,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 9,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 50,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RG-TEXT",
+        "level": 5,
+        "offset": 10,
+        "size": 25,
+        "pic": "X(25)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 51,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RG-COUNT",
+        "level": 5,
+        "offset": 35,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 44,
+        "size": 76,
+        "pic": "X(76)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 53,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-TOTAL",
+      "size": 120,
+      "line": 54,
+      "fields": [
+       {
+        "name": "RPT-TOTAL",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 54,
+        "source": "BKEXC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 35,
+        "pic": "X(35)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 55,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RT-COUNT",
+        "level": 5,
+        "offset": 35,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 44,
+        "size": 76,
+        "pic": "X(76)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 58,
+        "source": "BKEXC.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -451,6 +2532,334 @@
      "end_line": 58
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "HIST-IN-REC",
+      "size": 80,
+      "line": 15,
+      "fields": [
+       {
+        "name": "HIST-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKHLIST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LIST-REC",
+      "size": 100,
+      "line": 18,
+      "fields": [
+       {
+        "name": "LIST-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 100,
+        "pic": "X(100)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKHLIST.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 21,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKHLIST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LIST-LINE",
+      "size": 100,
+      "line": 22,
+      "fields": [
+       {
+        "name": "LIST-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 100,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKHLIST.cbl",
+        "depth": 0
+       },
+       {
+        "name": "HL-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-SEQ",
+        "level": 5,
+        "offset": 9,
+        "size": 6,
+        "pic": "9(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 15,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-LEG",
+        "level": 5,
+        "offset": 16,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 17,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 28,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-ACCT",
+        "level": 5,
+        "offset": 18,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 29,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 28,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-TYPE",
+        "level": 5,
+        "offset": 29,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 32,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 32,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-AMOUNT",
+        "level": 5,
+        "offset": 33,
+        "size": 13,
+        "pic": "+9(9).99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 33,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 46,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 34,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-BALANCE",
+        "level": 5,
+        "offset": 47,
+        "size": 15,
+        "pic": "+9(11).99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 35,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 62,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 36,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-TRAN-ID",
+        "level": 5,
+        "offset": 63,
+        "size": 12,
+        "pic": "X(12)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 75,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "HL-TEXT",
+        "level": 5,
+        "offset": 76,
+        "size": 24,
+        "pic": "X(24)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKHLIST.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -472,11 +2881,24 @@
    "calls": [
     {
      "program": "BKDATE",
+     "using": [
+      "WS-BUS-DATE",
+      "WS-VALID-DATE",
+      "WS-MONTH-END"
+     ],
      "line": 81,
      "paragraph": "MAIN-LOGIC"
     },
     {
      "program": "BKIRULE",
+     "using": [
+      "WS-ACCT",
+      "WS-MONTH-END",
+      "WS-INT",
+      "WS-ODI",
+      "WS-REMAINDER",
+      "WS-ACCRUED"
+     ],
      "line": 99,
      "paragraph": "INTEREST-ONE"
     }
@@ -585,6 +3007,698 @@
      "end_line": 168
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 21,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKINT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKINT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "HIST-OUT-REC",
+      "size": 80,
+      "line": 30,
+      "fields": [
+       {
+        "name": "HIST-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "CTL-OUT-REC",
+      "size": 80,
+      "line": 34,
+      "fields": [
+       {
+        "name": "CTL-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 34,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 80,
+      "line": 37,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-BUS-DATE",
+      "size": 8,
+      "line": 42,
+      "fields": [
+       {
+        "name": "WS-BUS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-VALID-DATE",
+      "size": 1,
+      "line": 43,
+      "fields": [
+       {
+        "name": "WS-VALID-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 43,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-MONTH-END",
+      "size": 1,
+      "line": 44,
+      "fields": [
+       {
+        "name": "WS-MONTH-END",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 44,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-INT",
+      "size": 6,
+      "line": 45,
+      "fields": [
+       {
+        "name": "WS-INT",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 45,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ODI",
+      "size": 6,
+      "line": 46,
+      "fields": [
+       {
+        "name": "WS-ODI",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 46,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REMAINDER",
+      "size": 7,
+      "line": 47,
+      "fields": [
+       {
+        "name": "WS-REMAINDER",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(7)V9(6)",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 47,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ACCRUED",
+      "size": 1,
+      "line": 48,
+      "fields": [
+       {
+        "name": "WS-ACCRUED",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 48,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 49,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-READ",
+      "size": 7,
+      "line": 50,
+      "fields": [
+       {
+        "name": "WS-READ",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 50,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ACCRUALS",
+      "size": 7,
+      "line": 51,
+      "fields": [
+       {
+        "name": "WS-ACCRUALS",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 51,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-HISTORY",
+      "size": 7,
+      "line": 52,
+      "fields": [
+       {
+        "name": "WS-HISTORY",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-INT-TOTAL",
+      "size": 8,
+      "line": 53,
+      "fields": [
+       {
+        "name": "WS-INT-TOTAL",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 53,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ODI-TOTAL",
+      "size": 8,
+      "line": 54,
+      "fields": [
+       {
+        "name": "WS-ODI-TOTAL",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 54,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REM-TOTAL",
+      "size": 7,
+      "line": 55,
+      "fields": [
+       {
+        "name": "WS-REM-TOTAL",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(7)V9(6)",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 55,
+        "source": "BKINT.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 80,
+      "line": 56,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 56,
+        "source": "BKINT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 32,
+        "pic": "X(32)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-DATE",
+        "level": 5,
+        "offset": 32,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 40,
+        "size": 12,
+        "pic": "X(12)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-MONTH-END",
+        "level": 5,
+        "offset": 52,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 53,
+        "size": 27,
+        "pic": "X(27)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKINT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-COUNT",
+      "size": 80,
+      "line": 63,
+      "fields": [
+       {
+        "name": "RPT-COUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 63,
+        "source": "BKINT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RC-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RC-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 65,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 29,
+        "size": 51,
+        "pic": "X(51)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKINT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-AMOUNT",
+      "size": 80,
+      "line": 67,
+      "fields": [
+       {
+        "name": "RPT-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKINT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RA-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 68,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RA-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 21,
+        "pic": "-Z,ZZZ,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 69,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 41,
+        "size": 39,
+        "pic": "X(39)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 70,
+        "source": "BKINT.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-REMAINDER",
+      "size": 80,
+      "line": 71,
+      "fields": [
+       {
+        "name": "RPT-REMAINDER",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 71,
+        "source": "BKINT.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RR-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 72,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RR-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 17,
+        "pic": "-Z,ZZZ,ZZ9.999999",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 73,
+        "source": "BKINT.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 37,
+        "size": 43,
+        "pic": "X(43)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 74,
+        "source": "BKINT.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "16",
@@ -643,6 +3757,159 @@
      "end_line": 56
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-PRODUCT",
+      "size": 10,
+      "line": 18,
+      "fields": [
+       {
+        "name": "WS-PRODUCT",
+        "level": 1,
+        "offset": 0,
+        "size": 10,
+        "pic": "S9(11)V9(7)",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ACCRUAL",
+      "size": 8,
+      "line": 19,
+      "fields": [
+       {
+        "name": "WS-ACCRUAL",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(9)V9(6)",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": [
+     {
+      "name": "LK-MONTH-END",
+      "size": 1,
+      "line": 22,
+      "fields": [
+       {
+        "name": "LK-MONTH-END",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-INT",
+      "size": 6,
+      "line": 23,
+      "fields": [
+       {
+        "name": "LK-INT",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-ODI",
+      "size": 6,
+      "line": 24,
+      "fields": [
+       {
+        "name": "LK-ODI",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-REMAINDER",
+      "size": 7,
+      "line": 25,
+      "fields": [
+       {
+        "name": "LK-REMAINDER",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(7)V9(6)",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-ACCRUED",
+      "size": 1,
+      "line": 26,
+      "fields": [
+       {
+        "name": "LK-ACCRUED",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKIRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [
     {
@@ -765,6 +4032,243 @@
      "end_line": 115
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "ACCT-IN-REC",
+      "size": 80,
+      "line": 18,
+      "fields": [
+       {
+        "name": "ACCT-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "CUST-IN-REC",
+      "size": 80,
+      "line": 22,
+      "fields": [
+       {
+        "name": "CUST-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "ACCT-OUT-REC",
+      "size": 120,
+      "line": 26,
+      "fields": [
+       {
+        "name": "ACCT-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": "X(120)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "CUST-OUT-REC",
+      "size": 200,
+      "line": 30,
+      "fields": [
+       {
+        "name": "CUST-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 200,
+        "pic": "X(200)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 36,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 36,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-PREV-KEY",
+      "size": 10,
+      "line": 37,
+      "fields": [
+       {
+        "name": "WS-PREV-KEY",
+        "level": 1,
+        "offset": 0,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-PREV-CUST",
+      "size": 8,
+      "line": 38,
+      "fields": [
+       {
+        "name": "WS-PREV-CUST",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-HAVE-CUST",
+      "size": 1,
+      "line": 39,
+      "fields": [
+       {
+        "name": "WS-HAVE-CUST",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ERRORS",
+      "size": 5,
+      "line": 40,
+      "fields": [
+       {
+        "name": "WS-ERRORS",
+        "level": 1,
+        "offset": 0,
+        "size": 5,
+        "pic": "9(5)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 40,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ACCTS",
+      "size": 7,
+      "line": 41,
+      "fields": [
+       {
+        "name": "WS-ACCTS",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 41,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-CUSTS",
+      "size": 7,
+      "line": 42,
+      "fields": [
+       {
+        "name": "WS-CUSTS",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKLOAD.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "12",
@@ -812,6 +4316,94 @@
      "end_line": 48
     }
    ],
+   "local_layouts": {
+    "LINKAGE": [
+     {
+      "name": "LK-FUNCTION",
+      "size": 8,
+      "line": 15,
+      "fields": [
+       {
+        "name": "LK-FUNCTION",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKORULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-DATE",
+      "size": 8,
+      "line": 16,
+      "fields": [
+       {
+        "name": "LK-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 16,
+        "source": "BKORULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-OK",
+      "size": 1,
+      "line": 18,
+      "fields": [
+       {
+        "name": "LK-OK",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKORULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-REASON",
+      "size": 44,
+      "line": 19,
+      "fields": [
+       {
+        "name": "LK-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 44,
+        "pic": "X(44)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKORULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -843,6 +4435,73 @@
      "end_line": 21
     }
    ],
+   "local_layouts": {
+    "LINKAGE": [
+     {
+      "name": "LK-OLD-BALANCE",
+      "size": 7,
+      "line": 11,
+      "fields": [
+       {
+        "name": "LK-OLD-BALANCE",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(11)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 11,
+        "source": "BKPFEE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-BUS-DATE",
+      "size": 8,
+      "line": 12,
+      "fields": [
+       {
+        "name": "LK-BUS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 12,
+        "source": "BKPFEE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-FEE",
+      "size": 6,
+      "line": 13,
+      "fields": [
+       {
+        "name": "LK-FEE",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 13,
+        "source": "BKPFEE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -866,11 +4525,26 @@
    "calls": [
     {
      "program": "BKPRULE",
+     "using": [
+      "TR-TYPE",
+      "TR-AMOUNT",
+      "WS-MAIN-FOUND",
+      "WS-MAIN",
+      "WS-TO-FOUND",
+      "WS-TO",
+      "WT-REASON"
+     ],
      "line": 107,
      "paragraph": "POST-ONE"
     },
     {
      "program": "BKPFEE",
+     "using": [
+      "WS-MAIN",
+      "WS-OLD-BALANCE",
+      "WS-BUS-DATE",
+      "WS-FEE"
+     ],
      "line": 142,
      "paragraph": "CHARGE-FEE"
     }
@@ -1020,6 +4694,649 @@
      "end_line": 213
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 25,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "VALID-REC",
+      "size": 90,
+      "line": 31,
+      "fields": [
+       {
+        "name": "VALID-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "HIST-OUT-REC",
+      "size": 80,
+      "line": 38,
+      "fields": [
+       {
+        "name": "HIST-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 38,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "REJ-REC",
+      "size": 90,
+      "line": 42,
+      "fields": [
+       {
+        "name": "REJ-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "CTL-OUT-REC",
+      "size": 80,
+      "line": 46,
+      "fields": [
+       {
+        "name": "CTL-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 46,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 80,
+      "line": 49,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-KEY",
+      "size": 10,
+      "line": 57,
+      "fields": [
+       {
+        "name": "WS-KEY",
+        "level": 1,
+        "offset": 0,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-BUS-DATE",
+      "size": 8,
+      "line": 58,
+      "fields": [
+       {
+        "name": "WS-BUS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 58,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-MAIN-FOUND",
+      "size": 1,
+      "line": 59,
+      "fields": [
+       {
+        "name": "WS-MAIN-FOUND",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-TO-FOUND",
+      "size": 1,
+      "line": 60,
+      "fields": [
+       {
+        "name": "WS-TO-FOUND",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-OLD-BALANCE",
+      "size": 7,
+      "line": 61,
+      "fields": [
+       {
+        "name": "WS-OLD-BALANCE",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(11)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-FEE",
+      "size": 6,
+      "line": 62,
+      "fields": [
+       {
+        "name": "WS-FEE",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-MOVE",
+      "size": 6,
+      "line": 63,
+      "fields": [
+       {
+        "name": "WS-MOVE",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "S9(9)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 63,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 64,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-POSTED",
+      "size": 7,
+      "line": 65,
+      "fields": [
+       {
+        "name": "WS-POSTED",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 65,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REJECTED",
+      "size": 7,
+      "line": 66,
+      "fields": [
+       {
+        "name": "WS-REJECTED",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-HISTORY",
+      "size": 7,
+      "line": 67,
+      "fields": [
+       {
+        "name": "WS-HISTORY",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-FEES",
+      "size": 7,
+      "line": 68,
+      "fields": [
+       {
+        "name": "WS-FEES",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 68,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-CREDITS",
+      "size": 8,
+      "line": 69,
+      "fields": [
+       {
+        "name": "WS-CREDITS",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 69,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-DEBITS",
+      "size": 8,
+      "line": 70,
+      "fields": [
+       {
+        "name": "WS-DEBITS",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 70,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 80,
+      "line": 71,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 71,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 32,
+        "pic": "X(32)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 72,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-DATE",
+        "level": 5,
+        "offset": 32,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 74,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 40,
+        "size": 40,
+        "pic": "X(40)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 75,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-COUNT",
+      "size": 80,
+      "line": 76,
+      "fields": [
+       {
+        "name": "RPT-COUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 76,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RC-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 77,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RC-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 78,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 29,
+        "size": 51,
+        "pic": "X(51)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 79,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-AMOUNT",
+      "size": 80,
+      "line": 80,
+      "fields": [
+       {
+        "name": "RPT-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 80,
+        "source": "BKPOST.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RA-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 81,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RA-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 21,
+        "pic": "-Z,ZZZ,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 82,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 41,
+        "size": 39,
+        "pic": "X(39)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 83,
+        "source": "BKPOST.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -1058,6 +5375,138 @@
      "end_line": 43
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-AVAILABLE",
+      "size": 8,
+      "line": 12,
+      "fields": [
+       {
+        "name": "WS-AVAILABLE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 12,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": [
+     {
+      "name": "LK-TYPE",
+      "size": 3,
+      "line": 14,
+      "fields": [
+       {
+        "name": "LK-TYPE",
+        "level": 1,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 14,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-AMOUNT",
+      "size": 11,
+      "line": 15,
+      "fields": [
+       {
+        "name": "LK-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 11,
+        "pic": "9(9)V99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-MAIN-FOUND",
+      "size": 1,
+      "line": 16,
+      "fields": [
+       {
+        "name": "LK-MAIN-FOUND",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 16,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-TO-FOUND",
+      "size": 1,
+      "line": 18,
+      "fields": [
+       {
+        "name": "LK-TO-FOUND",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-REASON",
+      "size": 3,
+      "line": 20,
+      "fields": [
+       {
+        "name": "LK-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 20,
+        "source": "BKPRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -1080,6 +5529,9 @@
    "calls": [
     {
      "program": "BKRRULE",
+     "using": [
+      "REC-TOTALS"
+     ],
      "line": 86,
      "paragraph": "MAIN-LOGIC"
     }
@@ -1247,6 +5699,460 @@
      "end_line": 183
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 24,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKREC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 26,
+        "source": "BKREC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "ACCT-BK-REC",
+      "size": 120,
+      "line": 30,
+      "fields": [
+       {
+        "name": "ACCT-BK-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": "X(120)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 30,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "HIST-IN-REC",
+      "size": 80,
+      "line": 37,
+      "fields": [
+       {
+        "name": "HIST-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 37,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "VAL-CTL-REC",
+      "size": 80,
+      "line": 41,
+      "fields": [
+       {
+        "name": "VAL-CTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 41,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "POST-CTL-REC",
+      "size": 80,
+      "line": 45,
+      "fields": [
+       {
+        "name": "POST-CTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 45,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "INT-CTL-REC",
+      "size": 80,
+      "line": 49,
+      "fields": [
+       {
+        "name": "INT-CTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 80,
+      "line": 52,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 58,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 58,
+        "source": "BKREC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 80,
+      "line": 59,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKREC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 32,
+        "pic": "X(32)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-DATE",
+        "level": 5,
+        "offset": 32,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 40,
+        "size": 40,
+        "pic": "X(40)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 63,
+        "source": "BKREC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-AMOUNT",
+      "size": 80,
+      "line": 64,
+      "fields": [
+       {
+        "name": "RPT-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKREC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RA-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 65,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RA-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 21,
+        "pic": "-Z,ZZZ,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 41,
+        "size": 39,
+        "pic": "X(39)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKREC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-CHECK",
+      "size": 80,
+      "line": 68,
+      "fields": [
+       {
+        "name": "RPT-CHECK",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 68,
+        "source": "BKREC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RK-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 30,
+        "pic": "X(30)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 69,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RK-RESULT",
+        "level": 5,
+        "offset": 30,
+        "size": 4,
+        "pic": "X(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 70,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 34,
+        "size": 46,
+        "pic": "X(46)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 71,
+        "source": "BKREC.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-REMAINDER",
+      "size": 80,
+      "line": 72,
+      "fields": [
+       {
+        "name": "RPT-REMAINDER",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 72,
+        "source": "BKREC.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RR-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 73,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RR-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 17,
+        "pic": "-Z,ZZZ,ZZ9.999999",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 74,
+        "source": "BKREC.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 37,
+        "size": 43,
+        "pic": "X(43)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 75,
+        "source": "BKREC.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "8",
@@ -1280,6 +6186,53 @@
      "end_line": 39
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EXPECTED",
+      "size": 8,
+      "line": 13,
+      "fields": [
+       {
+        "name": "WS-EXPECTED",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 13,
+        "source": "BKRRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-SUM",
+      "size": 8,
+      "line": 14,
+      "fields": [
+       {
+        "name": "WS-SUM",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "9(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 14,
+        "source": "BKRRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": []
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -1403,6 +6356,978 @@
      "end_line": 185
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 27,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-MONTH",
+        "level": 5,
+        "offset": 0,
+        "size": 6,
+        "pic": "X(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 28,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 6,
+        "size": 74,
+        "pic": "X(74)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 29,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "HIST-IN-REC",
+      "size": 80,
+      "line": 33,
+      "fields": [
+       {
+        "name": "HIST-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 33,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 120,
+      "line": 42,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": "X(120)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 42,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-CUST-KEY",
+      "size": 8,
+      "line": 47,
+      "fields": [
+       {
+        "name": "WS-CUST-KEY",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 47,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-MONTH",
+      "size": 6,
+      "line": 48,
+      "fields": [
+       {
+        "name": "WS-MONTH",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "X(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 48,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-HIST-MONTH",
+      "size": 6,
+      "line": 49,
+      "fields": [
+       {
+        "name": "WS-HIST-MONTH",
+        "level": 1,
+        "offset": 0,
+        "size": 6,
+        "pic": "X(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 49,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ACCT-EOF",
+      "size": 1,
+      "line": 50,
+      "fields": [
+       {
+        "name": "WS-ACCT-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 50,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-HIST-EOF",
+      "size": 1,
+      "line": 51,
+      "fields": [
+       {
+        "name": "WS-HIST-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 51,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-RUNNING",
+      "size": 7,
+      "line": 52,
+      "fields": [
+       {
+        "name": "WS-RUNNING",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "S9(11)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-STATEMENTS",
+      "size": 7,
+      "line": 53,
+      "fields": [
+       {
+        "name": "WS-STATEMENTS",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 53,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-S02",
+      "size": 4,
+      "line": 54,
+      "fields": [
+       {
+        "name": "WS-S02",
+        "level": 1,
+        "offset": 0,
+        "size": 4,
+        "pic": "X(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 54,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-I",
+      "size": 1,
+      "line": 55,
+      "fields": [
+       {
+        "name": "WS-I",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 55,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 120,
+      "line": 56,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 56,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 25,
+        "pic": "X(25)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-MONTH",
+        "level": 5,
+        "offset": 25,
+        "size": 6,
+        "pic": "X(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 31,
+        "size": 89,
+        "pic": "X(89)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-ACCOUNT",
+      "size": 120,
+      "line": 61,
+      "fields": [
+       {
+        "name": "RPT-ACCOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 18,
+        "pic": "X(18)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RS-ACCT",
+        "level": 5,
+        "offset": 18,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 28,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 65,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RS-CUST",
+        "level": 5,
+        "offset": 38,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 46,
+        "size": 74,
+        "pic": "X(74)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-TEXT",
+      "size": 120,
+      "line": 68,
+      "fields": [
+       {
+        "name": "RPT-TEXT",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 68,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 4,
+        "pic": "X(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 69,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RX-TEXT",
+        "level": 5,
+        "offset": 4,
+        "size": 30,
+        "pic": "X(30)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 70,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 34,
+        "size": 86,
+        "pic": "X(86)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 71,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-BALANCE",
+      "size": 120,
+      "line": 72,
+      "fields": [
+       {
+        "name": "RPT-BALANCE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 72,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RB-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 74,
+        "pic": "X(74)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 73,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RB-VALUE",
+        "level": 5,
+        "offset": 74,
+        "size": 17,
+        "pic": "-Z,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 74,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 91,
+        "size": 29,
+        "pic": "X(29)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 75,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-MOVE",
+      "size": 120,
+      "line": 76,
+      "fields": [
+       {
+        "name": "RPT-MOVE",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 76,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RM-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 77,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 78,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-SEQ",
+        "level": 5,
+        "offset": 9,
+        "size": 6,
+        "pic": "9(6)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 79,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 15,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 80,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-TYPE",
+        "level": 5,
+        "offset": 16,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 81,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 19,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 82,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-TRAN-ID",
+        "level": 5,
+        "offset": 20,
+        "size": 12,
+        "pic": "X(12)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 83,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 32,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 84,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-TEXT",
+        "level": 5,
+        "offset": 33,
+        "size": 24,
+        "pic": "X(24)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 85,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 57,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 86,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-AMOUNT",
+        "level": 5,
+        "offset": 58,
+        "size": 15,
+        "pic": "-ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 87,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 73,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 88,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RM-RUNNING",
+        "level": 5,
+        "offset": 74,
+        "size": 17,
+        "pic": "-Z,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 89,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 91,
+        "size": 29,
+        "pic": "X(29)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 90,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-MISMATCH",
+      "size": 120,
+      "line": 91,
+      "fields": [
+       {
+        "name": "RPT-MISMATCH",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 91,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 48,
+        "pic": "X(48)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 92,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RZ-MASTER",
+        "level": 5,
+        "offset": 48,
+        "size": 17,
+        "pic": "-Z,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 94,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 65,
+        "size": 55,
+        "pic": "X(55)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 95,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-COUNT",
+      "size": 120,
+      "line": 96,
+      "fields": [
+       {
+        "name": "RPT-COUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 96,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RC-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 97,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RC-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 98,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 29,
+        "size": 91,
+        "pic": "X(91)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 99,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-CHECK",
+      "size": 120,
+      "line": 100,
+      "fields": [
+       {
+        "name": "RPT-CHECK",
+        "level": 1,
+        "offset": 0,
+        "size": 120,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 100,
+        "source": "BKSTM.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 30,
+        "pic": "X(30)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 101,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RK-RESULT",
+        "level": 5,
+        "offset": 30,
+        "size": 4,
+        "pic": "X(4)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 103,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 34,
+        "size": 86,
+        "pic": "X(86)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 104,
+        "source": "BKSTM.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "8",
@@ -1437,16 +7362,33 @@
    "calls": [
     {
      "program": "BKDATE",
+     "using": [
+      "WS-BUS-DATE",
+      "WS-VALID-DATE",
+      "WS-MONTH-END"
+     ],
      "line": 97,
      "paragraph": "MAIN-LOGIC"
     },
     {
      "program": "BKORULE",
+     "using": [
+      "WS-FUNCTION",
+      "WS-BUS-DATE",
+      "SYS-CTL",
+      "WS-OK",
+      "WS-REASON"
+     ],
      "line": 102,
      "paragraph": "MAIN-LOGIC"
     },
     {
      "program": "BKVRULE",
+     "using": [
+      "TRAN-REC",
+      "WS-BUS-DATE",
+      "WT-REASON"
+     ],
      "line": 127,
      "paragraph": "VALIDATE-ONE"
     }
@@ -1571,6 +7513,789 @@
      "end_line": 163
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "DATE-CARD",
+      "size": 80,
+      "line": 21,
+      "fields": [
+       {
+        "name": "DATE-CARD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "DC-DATE",
+        "level": 5,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 22,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 8,
+        "size": 72,
+        "pic": "X(72)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "SYSCTL-REC",
+      "size": 80,
+      "line": 27,
+      "fields": [
+       {
+        "name": "SYSCTL-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 27,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WORK-IN-REC",
+      "size": 90,
+      "line": 31,
+      "fields": [
+       {
+        "name": "WORK-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 31,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "VALID-REC",
+      "size": 90,
+      "line": 35,
+      "fields": [
+       {
+        "name": "VALID-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 35,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "REJ-REC",
+      "size": 90,
+      "line": 39,
+      "fields": [
+       {
+        "name": "REJ-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 39,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "CTL-OUT-REC",
+      "size": 80,
+      "line": 43,
+      "fields": [
+       {
+        "name": "CTL-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 43,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-LINE",
+      "size": 80,
+      "line": 46,
+      "fields": [
+       {
+        "name": "RPT-LINE",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 46,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-BUS-DATE",
+      "size": 8,
+      "line": 51,
+      "fields": [
+       {
+        "name": "WS-BUS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 51,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-VALID-DATE",
+      "size": 1,
+      "line": 52,
+      "fields": [
+       {
+        "name": "WS-VALID-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 52,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-MONTH-END",
+      "size": 1,
+      "line": 53,
+      "fields": [
+       {
+        "name": "WS-MONTH-END",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 53,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-OK",
+      "size": 1,
+      "line": 55,
+      "fields": [
+       {
+        "name": "WS-OK",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 55,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REASON",
+      "size": 44,
+      "line": 56,
+      "fields": [
+       {
+        "name": "WS-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 44,
+        "pic": "X(44)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 56,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-FUNCTION",
+      "size": 8,
+      "line": 57,
+      "fields": [
+       {
+        "name": "WS-FUNCTION",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 57,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 58,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 58,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-READ",
+      "size": 7,
+      "line": 59,
+      "fields": [
+       {
+        "name": "WS-READ",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 59,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-VALID",
+      "size": 7,
+      "line": 60,
+      "fields": [
+       {
+        "name": "WS-VALID",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-REJECTED",
+      "size": 7,
+      "line": 61,
+      "fields": [
+       {
+        "name": "WS-REJECTED",
+        "level": 1,
+        "offset": 0,
+        "size": 7,
+        "pic": "9(7)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-AMOUNT",
+      "size": 8,
+      "line": 62,
+      "fields": [
+       {
+        "name": "WS-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "S9(13)V99",
+        "usage": "COMP-3",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "RPT-REFUSED",
+      "size": 80,
+      "line": 63,
+      "fields": [
+       {
+        "name": "RPT-REFUSED",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 63,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 15,
+        "pic": "X(15)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 64,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RF-REASON",
+        "level": 5,
+        "offset": 15,
+        "size": 44,
+        "pic": "X(44)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 66,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 59,
+        "size": 21,
+        "pic": "X(21)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 67,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-REFUSED-DATES",
+      "size": 80,
+      "line": 68,
+      "fields": [
+       {
+        "name": "RPT-REFUSED-DATES",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 68,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 5,
+        "pic": "X(5)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 69,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RF-DATE",
+        "level": 5,
+        "offset": 5,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 70,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 13,
+        "size": 16,
+        "pic": "X(16)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 71,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RF-LAST",
+        "level": 5,
+        "offset": 29,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 73,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 37,
+        "size": 13,
+        "pic": "X(13)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 74,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RF-OPEN",
+        "level": 5,
+        "offset": 50,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 75,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 58,
+        "size": 22,
+        "pic": "X(22)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 76,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-HEAD",
+      "size": 80,
+      "line": 77,
+      "fields": [
+       {
+        "name": "RPT-HEAD",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 77,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 0,
+        "size": 32,
+        "pic": "X(32)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 78,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RH-DATE",
+        "level": 5,
+        "offset": 32,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 80,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 40,
+        "size": 40,
+        "pic": "X(40)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 81,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-COUNT",
+      "size": 80,
+      "line": 82,
+      "fields": [
+       {
+        "name": "RPT-COUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 82,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RC-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 83,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RC-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 9,
+        "pic": "Z,ZZZ,ZZ9",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 84,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 29,
+        "size": 51,
+        "pic": "X(51)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 85,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     },
+     {
+      "name": "RPT-AMOUNT",
+      "size": 80,
+      "line": 86,
+      "fields": [
+       {
+        "name": "RPT-AMOUNT",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": null,
+        "usage": null,
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 86,
+        "source": "BKVAL.cbl",
+        "depth": 0
+       },
+       {
+        "name": "RA-LABEL",
+        "level": 5,
+        "offset": 0,
+        "size": 20,
+        "pic": "X(20)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 87,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "RA-VALUE",
+        "level": 5,
+        "offset": 20,
+        "size": 21,
+        "pic": "-Z,ZZZ,ZZZ,ZZZ,ZZ9.99",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 88,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       },
+       {
+        "name": "FILLER",
+        "level": 5,
+        "offset": 41,
+        "size": 39,
+        "pic": "X(39)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 89,
+        "source": "BKVAL.cbl",
+        "depth": 1
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [
     {
      "value": "16",
@@ -1635,6 +8360,117 @@
      "end_line": 40
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "WORK-IN-REC",
+      "size": 90,
+      "line": 15,
+      "fields": [
+       {
+        "name": "WORK-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 15,
+        "source": "BKVDUP.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WORK-OUT-REC",
+      "size": 90,
+      "line": 19,
+      "fields": [
+       {
+        "name": "WORK-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 19,
+        "source": "BKVDUP.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-PREV-ID",
+      "size": 12,
+      "line": 23,
+      "fields": [
+       {
+        "name": "WS-PREV-ID",
+        "level": 1,
+        "offset": 0,
+        "size": 12,
+        "pic": "X(12)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 23,
+        "source": "BKVDUP.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-FIRST",
+      "size": 1,
+      "line": 24,
+      "fields": [
+       {
+        "name": "WS-FIRST",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 24,
+        "source": "BKVDUP.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 25,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 25,
+        "source": "BKVDUP.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -1664,6 +8500,75 @@
      "end_line": 41
     }
    ],
+   "local_layouts": {
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-ZERO-ACCT",
+      "size": 10,
+      "line": 9,
+      "fields": [
+       {
+        "name": "WS-ZERO-ACCT",
+        "level": 1,
+        "offset": 0,
+        "size": 10,
+        "pic": "X(10)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 9,
+        "source": "BKVRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "LINKAGE": [
+     {
+      "name": "LK-BUS-DATE",
+      "size": 8,
+      "line": 12,
+      "fields": [
+       {
+        "name": "LK-BUS-DATE",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 12,
+        "source": "BKVRULE.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "LK-REASON",
+      "size": 3,
+      "line": 13,
+      "fields": [
+       {
+        "name": "LK-REASON",
+        "level": 1,
+        "offset": 0,
+        "size": 3,
+        "pic": "X(3)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 13,
+        "source": "BKVRULE.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [
@@ -1721,6 +8626,75 @@
      "end_line": 35
     }
    ],
+   "local_layouts": {
+    "FILE": [
+     {
+      "name": "TRAN-IN-REC",
+      "size": 80,
+      "line": 14,
+      "fields": [
+       {
+        "name": "TRAN-IN-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 80,
+        "pic": "X(80)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 14,
+        "source": "BKVSEQ.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WORK-OUT-REC",
+      "size": 90,
+      "line": 18,
+      "fields": [
+       {
+        "name": "WORK-OUT-REC",
+        "level": 1,
+        "offset": 0,
+        "size": 90,
+        "pic": "X(90)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 18,
+        "source": "BKVSEQ.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ],
+    "WORKING-STORAGE": [
+     {
+      "name": "WS-EOF",
+      "size": 1,
+      "line": 21,
+      "fields": [
+       {
+        "name": "WS-EOF",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 21,
+        "source": "BKVSEQ.cbl",
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
    "return_codes": [],
    "go_to": [],
    "called_by": [],
@@ -3544,8 +10518,8 @@
        "dd": "SYSCTL",
        "dsn": "HERC02.BANK.SYSCTL",
        "generation": null,
-       "access": "read+write",
-       "how": "OPEN INPUT/OUTPUT",
+       "access": "read+conditional-write",
+       "how": "OPEN INPUT/OUTPUT? (? = inside an IF)",
        "line": 15,
        "disp": "SHR",
        "deleted": false
@@ -3614,8 +10588,8 @@
        "dd": "SYSCTL",
        "dsn": "HERC02.BANK.SYSCTL",
        "generation": null,
-       "access": "read+write",
-       "how": "OPEN INPUT/OUTPUT",
+       "access": "read+conditional-write",
+       "how": "OPEN INPUT/OUTPUT? (? = inside an IF)",
        "line": 35,
        "disp": "OLD",
        "deleted": false
@@ -3643,8 +10617,8 @@
        "dd": "SYSCTL",
        "dsn": "HERC02.BANK.SYSCTL",
        "generation": null,
-       "access": "read+write",
-       "how": "OPEN INPUT/OUTPUT",
+       "access": "read+conditional-write",
+       "how": "OPEN INPUT/OUTPUT? (? = inside an IF)",
        "line": 13,
        "disp": "OLD",
        "deleted": false
@@ -3905,8 +10879,8 @@
        "dd": "M1",
        "dsn": "HERC02.BANK.HIST",
        "generation": null,
-       "access": "create",
-       "how": "DISP=NEW (IEFBR14 M1)",
+       "access": "create-empty",
+       "how": "DISP=(NEW,KEEP) IEFBR14",
        "line": 16,
        "disp": "(NEW,KEEP)",
        "deleted": false
@@ -3915,8 +10889,8 @@
        "dd": "M2",
        "dsn": "HERC02.BANK.ACCTBK",
        "generation": null,
-       "access": "create",
-       "how": "DISP=NEW (IEFBR14 M2)",
+       "access": "create-empty",
+       "how": "DISP=(NEW,KEEP) IEFBR14",
        "line": 19,
        "disp": "(NEW,KEEP)",
        "deleted": false
@@ -3925,8 +10899,8 @@
        "dd": "M3",
        "dsn": "HERC02.BANK.CUSTBK",
        "generation": null,
-       "access": "create",
-       "how": "DISP=NEW (IEFBR14 M3)",
+       "access": "create-empty",
+       "how": "DISP=(NEW,KEEP) IEFBR14",
        "line": 22,
        "disp": "(NEW,KEEP)",
        "deleted": false
@@ -4084,7 +11058,7 @@
        "dd": "HIST",
        "dsn": "HERC02.BANK.WORK.HIST",
        "generation": null,
-       "access": "write",
+       "access": "append",
        "how": "OPEN OUTPUT",
        "line": 15,
        "disp": "MOD",
@@ -4532,8 +11506,8 @@
        "dd": "SYSCTL",
        "dsn": "HERC02.BANK.SYSCTL",
        "generation": null,
-       "access": "read+write",
-       "how": "OPEN INPUT/OUTPUT",
+       "access": "read+conditional-write",
+       "how": "OPEN INPUT/OUTPUT? (? = inside an IF)",
        "line": 14,
        "disp": "OLD",
        "deleted": false
@@ -4572,7 +11546,7 @@
        "dd": null,
        "dsn": "HERC02.BANK.ACCTMAST",
        "generation": null,
-       "access": "update",
+       "access": "verify",
        "how": "IDCAMS VERIFY DATASET",
        "line": 15,
        "disp": null,
@@ -4582,7 +11556,7 @@
        "dd": null,
        "dsn": "HERC02.BANK.CUSTMAST",
        "generation": null,
-       "access": "update",
+       "access": "verify",
        "how": "IDCAMS VERIFY DATASET",
        "line": 15,
        "disp": null,
@@ -4650,7 +11624,7 @@
       {
        "dd": "SORTIN",
        "dsn": "HERC02.BANK.HIST",
-       "generation": null,
+       "generation": "all",
        "access": "read",
        "how": "SORT SORTIN convention",
        "line": 16,
@@ -4966,7 +11940,7 @@
     {
      "job": "BKINIT",
      "step": "MODELS",
-     "access": "create",
+     "access": "create-empty",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKINIT.jcl:19"
@@ -5068,7 +12042,7 @@
     {
      "job": "BKREST",
      "step": "RESTORE",
-     "access": "update",
+     "access": "verify",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKREST.jcl:15"
@@ -5114,7 +12088,7 @@
     {
      "job": "BKINIT",
      "step": "MODELS",
-     "access": "create",
+     "access": "create-empty",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKINIT.jcl:22"
@@ -5184,7 +12158,7 @@
     {
      "job": "BKREST",
      "step": "RESTORE",
-     "access": "update",
+     "access": "verify",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKREST.jcl:15"
@@ -5230,7 +12204,7 @@
     {
      "job": "BKINIT",
      "step": "MODELS",
-     "access": "create",
+     "access": "create-empty",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKINIT.jcl:16"
@@ -5247,7 +12221,7 @@
      "job": "BKSTM",
      "step": "SORT",
      "access": "read",
-     "generation": null,
+     "generation": "all",
      "deleted": false,
      "source": "banking/jcl/BKSTM.jcl:16"
     }
@@ -5260,7 +12234,7 @@
     {
      "job": "BKBKUP",
      "step": "CHECK",
-     "access": "read+write",
+     "access": "read+conditional-write",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKBKUP.jcl:15"
@@ -5268,7 +12242,7 @@
     {
      "job": "BKBKUP",
      "step": "OPEN",
-     "access": "read+write",
+     "access": "read+conditional-write",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKBKUP.jcl:35"
@@ -5276,7 +12250,7 @@
     {
      "job": "BKCOMIT",
      "step": "CHECK",
-     "access": "read+write",
+     "access": "read+conditional-write",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKCOMIT.jcl:13"
@@ -5300,7 +12274,7 @@
     {
      "job": "BKREST",
      "step": "CHECK",
-     "access": "read+write",
+     "access": "read+conditional-write",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKREST.jcl:14"
@@ -5330,7 +12304,7 @@
     {
      "job": "BKINT",
      "step": "INT",
-     "access": "write",
+     "access": "append",
      "generation": null,
      "deleted": false,
      "source": "banking/jcl/BKINT.jcl:15"
@@ -5569,7 +12543,6 @@
    "first_job": "BKREST",
    "then_from": "BKPOST"
   },
-  "stop_rule": "next job only if the previous one is verified (highest RC <= limit, no abend)",
   "max_rc": {
    "default": 4,
    "BKREST": 0
@@ -5632,12 +12605,6 @@
   },
   {
    "from": "BKINT",
-   "to": "BKREST",
-   "dsn": "HERC02.BANK.ACCTMAST",
-   "when": "outside the daily chain"
-  },
-  {
-   "from": "BKINT",
    "to": "BKSTM",
    "dsn": "HERC02.BANK.ACCTMAST",
    "when": "same day"
@@ -5669,12 +12636,6 @@
   {
    "from": "BKLOADM",
    "to": "BKREC",
-   "dsn": "HERC02.BANK.ACCTMAST",
-   "when": "outside the daily chain"
-  },
-  {
-   "from": "BKLOADM",
-   "to": "BKREST",
    "dsn": "HERC02.BANK.ACCTMAST",
    "when": "outside the daily chain"
   },
@@ -5713,12 +12674,6 @@
    "to": "BKREC",
    "dsn": "HERC02.BANK.ACCTMAST",
    "when": "same day"
-  },
-  {
-   "from": "BKPOST",
-   "to": "BKREST",
-   "dsn": "HERC02.BANK.ACCTMAST",
-   "when": "outside the daily chain"
   },
   {
    "from": "BKPOST",
@@ -5803,12 +12758,6 @@
    "to": "BKREC",
    "dsn": "HERC02.BANK.ACCTMAST",
    "when": "next day"
-  },
-  {
-   "from": "BKSTM",
-   "to": "BKREST",
-   "dsn": "HERC02.BANK.ACCTMAST",
-   "when": "outside the daily chain"
   },
   {
    "from": "BKBKUP",
@@ -5831,12 +12780,6 @@
   {
    "from": "BKLOADM",
    "to": "BKDUMP",
-   "dsn": "HERC02.BANK.CUSTMAST",
-   "when": "outside the daily chain"
-  },
-  {
-   "from": "BKLOADM",
-   "to": "BKREST",
    "dsn": "HERC02.BANK.CUSTMAST",
    "when": "outside the daily chain"
   },
@@ -5881,6 +12824,24 @@
    "to": "BKSTM",
    "dsn": "HERC02.BANK.HIST",
    "when": "outside the daily chain"
+  },
+  {
+   "from": "BKBKUP",
+   "to": "BKCOMIT",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "same day"
+  },
+  {
+   "from": "BKBKUP",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKBKUP",
+   "to": "BKVAL",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "next day"
   },
   {
    "from": "BKCOMIT",
@@ -5920,6 +12881,24 @@
   },
   {
    "from": "BKINIT",
+   "to": "BKVAL",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKCOMIT",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
    "to": "BKVAL",
    "dsn": "HERC02.BANK.SYSCTL",
    "when": "outside the daily chain"

@@ -8,6 +8,8 @@ import sys
 
 ALLOWED = re.compile(
     r"^(uv run (-q )?(scripts/(regress|compare|status|spool)\.py|modernization/\S+\.py)\b"
+    r"|uv run (-q )?scripts/analyse\.py( --app \w+)? --check$"
+    r"|uv run (-q )?scripts/banktest\.py --impl [\w-]+( [\w-]+)*$"
     r"|uv run (-q )?python -m unittest\b"
     r"|sed -n\b|(cat|head|tail|grep|egrep|ls|wc|diff|cmp|shasum|sort|uniq|cut|awk|file|stat|pwd|echo|od)\b"
     r"|find\b(?!.*(-delete|-exec|-ok|-fprint|-fls))"

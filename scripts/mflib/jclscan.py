@@ -126,7 +126,7 @@ def access(step: Step, program=None) -> list[dict]:
     if program:
         dd_of = {fd: f["dd"] for fd, f in program.files.items()}
         for o in program.opens:
-            modes.setdefault(dd_of.get(o["file"]), set()).add(o["mode"])
+            modes.setdefault(dd_of.get(o["file"]), set()).add(o["mode"] + ("?" if o["conditional"] else ""))
     idcams = " ".join(" ".join(d.instream) for d in step.dds if d.name == "SYSIN") if step.pgm == "IDCAMS" else ""
     for d in step.dds:
         if not d.dsn or d.name == "STEPLIB" or d.dsn.startswith(("SORT.", "SYS1.")):
@@ -138,7 +138,7 @@ def access(step: Step, program=None) -> list[dict]:
                     "disp": d.disp, "deleted": normal == "DELETE"})
     pattern = r"(INDATASET|OUTDATASET|VERIFY DATASET|DELETE|DEFINE GDG|DEFINE CLUSTER)\s*\(?\s*(?:NAME\()?([A-Z0-9.]+)"
     for verb, dsn in re.findall(pattern, idcams):
-        kind = {"INDATASET": "read", "OUTDATASET": "write", "VERIFY DATASET": "update", "DELETE": "delete",
+        kind = {"INDATASET": "read", "OUTDATASET": "write", "VERIFY DATASET": "verify", "DELETE": "delete",
                 "DEFINE GDG": "create", "DEFINE CLUSTER": "create"}[verb]
         out.append({"dd": None, "dsn": dsn, "generation": None, "access": kind, "how": f"IDCAMS {verb}",
                     "line": step.line, "disp": None, "deleted": verb == "DELETE"})
@@ -150,9 +150,14 @@ def disposition_access(pgm, dd, status, normal, modes, idcams) -> tuple[str, str
     DISP=(MOD,DELETE) on an IEFBR14 step is a pure delete (the lab's scratch idiom)."""
     if normal == "DELETE" and pgm == "IEFBR14":
         return f"DISP={status},DELETE", "delete"
+    if pgm == "IEFBR14" and status == "NEW":
+        return f"DISP=(NEW,{normal}) IEFBR14", "create-empty"
     if dd in modes:
         kind = open_access(modes[dd])
-        return f"OPEN {'/'.join(sorted(modes[dd]))}", ("create" if status == "NEW" and kind == "write" else kind)
+        how = f"OPEN {'/'.join(sorted(modes[dd]))}" + (" (? = inside an IF)" if any("?" in m for m in modes[dd]) else "")
+        if kind == "write" and status in ("NEW", "MOD"):
+            kind = {"NEW": "create", "MOD": "append"}[status]
+        return how, kind
     convention = utility_access(pgm, dd, idcams)
     if status == "NEW":
         return f"DISP=NEW ({pgm} {dd})", "create"
@@ -164,7 +169,11 @@ def disposition_access(pgm, dd, status, normal, modes, idcams) -> tuple[str, str
 
 
 def open_access(modes: set[str]) -> str:
-    """Access implied by the OPEN modes a program uses on one file."""
+    """Access implied by the OPEN modes a program uses on one file; a mode ending in '?' is an OPEN inside an IF."""
+    sure = {m for m in modes if not m.endswith("?")}
+    if sure != modes and sure == {"INPUT"}:
+        return "read+conditional-write"
+    modes = {m.rstrip("?") for m in modes}
     if "I-O" in modes:
         return "update"
     if "OUTPUT" in modes and "INPUT" not in modes:

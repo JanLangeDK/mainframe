@@ -52,14 +52,14 @@
   "kind": "isam-interface",
   "severity": "medium",
   "source": "banking/cobol/BKDUMP.cbl:8",
-  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0",
   "tag": "fact"
  },
  {
   "kind": "isam-interface",
   "severity": "medium",
   "source": "banking/cobol/BKDUMP.cbl:11",
-  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0; REWRITE updates only the record of the last READ",
+  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0",
   "tag": "fact"
  },
  {
@@ -73,7 +73,7 @@
   "kind": "rewrite-last-read",
   "severity": "medium",
   "source": "banking/cobol/BKINT.cbl:106",
-  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "detail": "REWRITE ACCT-REC in INTEREST-ONE: relies on the last READ of ACCT-MAST being the same key",
   "tag": "fact"
  },
  {
@@ -141,23 +141,23 @@
  },
  {
   "kind": "rewrite-last-read",
-  "severity": "medium",
+  "severity": "low",
   "source": "banking/cobol/BKPOST.cbl:139",
-  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "detail": "REWRITE ACCT-REC: re-reads ACCT-MAST just before (line 168); keep that READ when changing it",
   "tag": "fact"
  },
  {
   "kind": "rewrite-last-read",
-  "severity": "medium",
+  "severity": "low",
   "source": "banking/cobol/BKPOST.cbl:164",
-  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "detail": "REWRITE ACCT-REC: re-reads ACCT-MAST just before (line 168); keep that READ when changing it",
   "tag": "fact"
  },
  {
   "kind": "isam-interface",
   "severity": "medium",
   "source": "banking/cobol/BKREC.cbl:12",
-  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0",
   "tag": "fact"
  },
  {
@@ -185,14 +185,14 @@
   "kind": "isam-interface",
   "severity": "medium",
   "source": "banking/cobol/BKSTM.cbl:18",
-  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0; REWRITE updates only the record of the last READ",
+  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0",
   "tag": "fact"
  },
  {
   "kind": "rewrite-last-read",
   "severity": "medium",
   "source": "banking/cobol/BKSTM.cbl:133",
-  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "detail": "REWRITE ACCT-REC in ONE-ACCOUNT: relies on the last READ of ACCT-MAST being the same key",
   "tag": "fact"
  },
  {
@@ -207,6 +207,13 @@
   "severity": "medium",
   "source": "banking/cobol/BKVAL.cbl:122",
   "detail": "RETURN-CODE 16 in REFUSE: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "append-disp-mod",
+  "severity": "medium",
+  "source": "banking/jcl/BKINT.jcl:15",
+  "detail": "BKINT.INT appends to HERC02.BANK.WORK.HIST (DISP=MOD): a rerun appends twice",
   "tag": "fact"
  },
  {

@@ -1,4 +1,5 @@
 """Phase E analysers: COBOL layouts, JCL dataset access, rule links, interpretation checks, freshness."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -59,17 +60,42 @@ class JclScanTest(unittest.TestCase):
         self.assertIn(("HERC02.BANK.ACCTBK", "0", "read"), self.access("BKREST", "RESTORE"))
         self.assertIn(("HERC02.BANK.WORK.HIST", None, "delete"), self.access("BKPOST", "CLEAN"))
 
+    def test_open_output_on_disp_mod_is_an_append(self):
+        self.assertIn(("HERC02.BANK.WORK.HIST", None, "append"), self.access("BKINT", "INT"))
+
+    def test_open_inside_if_is_a_conditional_write(self):
+        self.assertIn(("HERC02.BANK.SYSCTL", None, "read+conditional-write"), self.access("BKBKUP", "CHECK"))
+
 
 class InventoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = inventory.build(REPO / "banking", REPO / "docs" / "banking" / "REQUIREMENTS.md")
+        cls.cfg = json.loads((analyse.OUT / "config.json").read_text())
+        cls.data = inventory.build(cls.cfg)
+
+    def decision(self, location):
+        return next(d for d in self.data["rules"]["decisions"] if d["source"] == location)
 
     def test_reason_codes_link_rules_to_requirements(self):
         linked = {req for d in self.data["rules"]["decisions"] for req in d["requirements"]}
-        for code in ("V01", "V07", "V08", "P01", "P03"):
-            self.assertIn(f"BR-{code}", linked | set(self.data["rules"]["requirement_codes"].values()))
-        self.assertTrue({"BR-R01", "BR-R02", "BR-R03"} <= linked)
+        self.assertEqual({f"BR-{c}" for c in ("V01", "V02", "V03", "V04", "V05", "V06", "V07", "V08", "P01", "P02",
+                                               "P03")}, linked)
+        self.assertEqual(self.decision("banking/cobol/BKPRULE.cbl:42")["requirements"], ["BR-P03"])
+
+    def test_decisions_outside_rule_programs_are_captured(self):
+        self.assertEqual(self.decision("banking/cobol/BKVDUP.cbl:35")["declared_requirements"], ["BR-V08"])
+        self.assertEqual(self.decision("banking/cobol/BKSTM.cbl:146")["category"], "decision")
+        self.assertEqual(self.decision("banking/cobol/BKCTL.cbl:47")["condition"], "CC-FUNCTION = 'OPEN'")
+
+    def test_sysctl_edges_from_the_backup_job(self):
+        edges = {(e["from"], e["to"], e["when"]) for e in self.data["inventory"]["dataset_edges"]
+                 if e["dsn"] == "HERC02.BANK.SYSCTL"}
+        self.assertIn(("BKBKUP", "BKCOMIT", "same day"), edges)
+        self.assertIn(("BKCOMIT", "BKVAL", "next day"), edges)
+
+    def test_append_risk_is_raised(self):
+        self.assertIn("banking/jcl/BKINT.jcl:15",
+                      {x["source"] for x in self.data["risks"] if x["kind"] == "append-disp-mod"})
 
     def test_every_fact_has_a_source_location(self):
         for x in inventory_md.fact_sources(self.data):
@@ -77,8 +103,13 @@ class InventoryTest(unittest.TestCase):
             self.assertTrue((REPO / path).exists() and int(line) <= len((REPO / path).read_text().splitlines()), x)
 
     def test_interpretations_must_point_at_facts(self):
-        bad = {"interpretations": [{"id": "I99", "about": ["banking/cobol/BKPFEE.cbl:1"], "text": "x"}], "questions": []}
-        self.assertTrue(inventory_md.check_interpretations(bad, self.data))
+        loc = "banking/cobol/BKPFEE.cbl:18"
+        ok = {"id": "I99", "about": [f"{loc}#{inventory.line_stamp(loc)}"], "requirements": ["BR-P05"]}
+        self.assertEqual(inventory_md.check_interpretations({"interpretations": [ok], "questions": []}, self.data), [])
+        for bad in ({"about": ["banking/cobol/BKPFEE.cbl:1#0"]}, {"about": [f"{loc}#00000000"]},
+                    {"requirements": ["BR-X99"]}):
+            entry = {"interpretations": [ok | bad], "questions": []}
+            self.assertTrue(inventory_md.check_interpretations(entry, self.data), bad)
 
     def test_committed_analysis_is_up_to_date(self):
         for name, text in analyse.render().items():
