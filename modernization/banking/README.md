@@ -13,6 +13,7 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 | python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 10/10 cases, golden match |
 | csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 10/10 cases, golden match |
 | java-semantic | Java (OpenJDK 27, `BigDecimal`) | semantic | java/semantic | 10/10 cases, golden match |
+| rust-semantic | Rust (stdlib, `i128` micro-units) | semantic | rust/semantic | 10/10 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
@@ -63,7 +64,8 @@ cost of the work itself. They are not a measure of MVS speed (the payroll COBOL 
 | Architectural | Lowest: steps and work datasets disappear into use cases and a unit of work | Highest | Highest: transactional behaviour differs from MVS on abend; error paths outside the fixtures are redesigned |
 
 ## Behaviour the golden masters cannot see (from the reviews of each implementation)
-- **Field overflow:** COBOL drops high-order digits when storing into a too-small field; the modern versions keep
+- **Field overflow:** COBOL drops high-order digits when storing into a too-small field. The direct translation does
+  the same for record fields (records.py) but widens working variables; the semantic and architectural versions keep
   exact values and only drop digits in edited report fields. Balances beyond the S9(11)V99 fields would differ.
 - **Error paths outside the 10 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
   is a JCL error on MVS but an exception (non-contract exit) in the modern versions.

@@ -1,0 +1,111 @@
+{
+ "noop": {
+  "kind": "scripted",
+  "purpose": "negative control: changes nothing, checks must fail",
+  "command": [
+   "true"
+  ]
+ },
+ "oracle": {
+  "kind": "scripted",
+  "purpose": "positive control: the task's reference solution, checks must pass",
+  "command": [
+   "uv",
+   "run",
+   "python",
+   "{task}/oracle.py"
+  ]
+ },
+ "single": {
+  "kind": "claude",
+  "purpose": "one Claude Code agent, no subagents, no skills",
+  "command": [
+   "claude",
+   "-p",
+   "{prompt}",
+   "--model",
+   "{model}",
+   "--output-format",
+   "json",
+   "--no-session-persistence",
+   "--permission-mode",
+   "dontAsk",
+   "--max-budget-usd",
+   "5",
+   "--allowedTools",
+   "Read,Edit,Write,Glob,Grep,Bash(uv run *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *)",
+   "--disallowedTools",
+   "Agent,Skill",
+   "--append-system-prompt",
+   "Work alone: do not use subagents or skills."
+  ]
+ },
+ "director": {
+  "kind": "claude",
+  "purpose": "director delegating to the specialist agents, no skills",
+  "command": [
+   "claude",
+   "-p",
+   "{prompt}",
+   "--model",
+   "{model}",
+   "--output-format",
+   "json",
+   "--no-session-persistence",
+   "--permission-mode",
+   "dontAsk",
+   "--max-budget-usd",
+   "5",
+   "--allowedTools",
+   "Read,Edit,Write,Glob,Grep,Bash(uv run *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent",
+   "--disallowedTools",
+   "Skill",
+   "--append-system-prompt",
+   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills."
+  ]
+ },
+ "director-skills": {
+  "kind": "claude",
+  "purpose": "director + specialist agents + reusable skills",
+  "command": [
+   "claude",
+   "-p",
+   "{prompt}",
+   "--model",
+   "{model}",
+   "--output-format",
+   "json",
+   "--no-session-persistence",
+   "--permission-mode",
+   "dontAsk",
+   "--max-budget-usd",
+   "5",
+   "--allowedTools",
+   "Read,Edit,Write,Glob,Grep,Bash(uv run *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent,Skill",
+   "--append-system-prompt",
+   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit, review the evidence and report."
+  ]
+ },
+ "director-skills-qa": {
+  "kind": "claude",
+  "purpose": "director + agents + skills + independent read-only QA",
+  "command": [
+   "claude",
+   "-p",
+   "{prompt}",
+   "--model",
+   "{model}",
+   "--output-format",
+   "json",
+   "--no-session-persistence",
+   "--permission-mode",
+   "dontAsk",
+   "--max-budget-usd",
+   "5",
+   "--allowedTools",
+   "Read,Edit,Write,Glob,Grep,Bash(uv run *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent,Skill",
+   "--append-system-prompt",
+   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit. Before finishing, have the qa agent verify the result independently and write its verdict and findings to EVAL-QA.md."
+  ]
+ }
+}

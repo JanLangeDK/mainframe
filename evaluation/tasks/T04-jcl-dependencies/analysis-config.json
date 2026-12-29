@@ -1,0 +1,11 @@
+{
+ "about": "Per-application settings for scripts/analyse.py. Everything application-specific lives here; the analysers are generic COBOL-68/JCL scanners.",
+ "title": "Banking application",
+ "sources": "banking",
+ "requirements": "docs/banking/REQUIREMENTS.md",
+ "dsn_prefix": "HERC02.BANK.",
+ "rule_programs": "^BK[A-Z]RULE$|^BKDATE$|^BKPFEE$|^BKETEXT$",
+ "declared_links": {"RT-R0(\\d)": "BR-R0\\1", "WS-S02": "BR-S02", "WT-DUP": "BR-V08", "LK-FEE|AC-FEE-DATE": "BR-P05"},
+ "scheduler": {"module": "mflib.chain", "daily": "DAILY", "month_end_only": "MONTH_END_ONLY",
+               "restart_from": "RESTART_FROM", "max_rc": "MAX_RC", "restart_job": "BKREST"}
+}

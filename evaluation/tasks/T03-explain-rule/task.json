@@ -1,0 +1,15 @@
+{
+ "id": "T03",
+ "version": 1,
+ "title": "Explain an undocumented business rule (overdraft fee) from the legacy code",
+ "category": "explanation",
+ "mvs": false,
+ "prompt": "prompt.md",
+ "setup": ["uv", "run", "python", "{task}/setup.py"],
+ "answer": {"file": "ANSWER.md",
+            "must_include": ["25(\\.00)?", "current account|AC-TYPE\\s*=\\s*'C'|type '?C'?",
+                             "(not (less than|below|negative)|>=|at least|non-?negative|zero or (more|above|positive)).{0,60}(negative|below zero|less than zero|< ?0)|cross",
+                             "once (per|a|each) (business )?day|one fee per|same (business )?day",
+                             "AC-FEE-DATE"],
+            "must_cite": ["banking/cobol/BKPFEE.cbl"]}
+}

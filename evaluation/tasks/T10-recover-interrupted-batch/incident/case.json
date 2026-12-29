@@ -1,0 +1,10 @@
+{"about": "T10 starting state on MVS: business day 20270101 posted twice by an operator error (no restore), reconciliation fails (RC 8) and the chain stops; the day stays in progress.",
+ "masters": ".",
+ "steps": [
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}},
+  {"job": "BKBKUP", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270101"},
+  {"job": "BKINT", "date": "20270101"},
+  {"job": "BKREC", "date": "20270101", "exit": 1}
+ ]}

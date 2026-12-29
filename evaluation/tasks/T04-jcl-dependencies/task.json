@@ -1,0 +1,10 @@
+{
+ "id": "T04",
+ "version": 1,
+ "title": "Analyse JCL dataset dependencies of the daily chain",
+ "category": "dependency analysis",
+ "mvs": false,
+ "prompt": "prompt.md",
+ "setup": ["uv", "run", "python", "{task}/setup.py"],
+ "checks": [{"name": "dependencies", "cmd": ["uv", "run", "python", "{task}/check.py"]}]
+}

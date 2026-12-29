@@ -18,6 +18,7 @@ from . import chain, config, jobs
 
 MODERN = config.REPO / "modernization" / "banking"
 REGISTRY = MODERN / "implementations.json"
+CONTRACT_RCS = (0, 4, 8, 12, 16)  # return codes a job may give (CONTRACT.md); anything else is a process failure
 
 
 def registry() -> dict:
@@ -44,7 +45,7 @@ class Outcome:
     diagnostics: str = ""
 
     def exit_code(self, max_rc: int = 4) -> int:
-        if self.abends or self.not_executed:
+        if self.abends or self.not_executed or self.max_rc not in CONTRACT_RCS:  # e.g. a crash (traceback: 1)
             return jobs.FAILED
         return jobs.OK if self.max_rc <= max_rc else jobs.RC_HIGH
 
@@ -112,8 +113,10 @@ def source_lines(name: str) -> tuple[int, int]:
 
 
 def latest_results(name: str) -> Path | None:
+    """The newest banktest evidence of an implementation recorded from committed code (not '-dirty')."""
     runs = sorted((config.REPO / "results" / "banktest" / name).glob("*/results.json"))
-    return runs[-1] if runs else None
+    clean = [r for r in runs if not json.loads(r.read_text())[0]["commit"].endswith("-dirty")]
+    return clean[-1] if clean else None
 
 
 def _total(jobs_: list[dict], key: str) -> float:

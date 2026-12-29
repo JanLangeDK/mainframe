@@ -3,7 +3,8 @@
 Usage: uv run scripts/banktest.py [--impl NAME] [CASE ...]     (default: every case with a case.json)
 --impl runs a modern implementation locally instead of MVS (modernization/banking/implementations.json,
 contract in modernization/banking/CONTRACT.md); same cases, expected files and golden masters.
-Each case starts from clean data: bank.py reset, BKINIT, BKLOADM with the case's (or base) masters. Steps:
+Each case starts from clean data: bank.py reset, BKINIT, BKLOADM with the case's (or base) masters, unless the
+case says "continue": true (MVS only: the steps run against the current data, e.g. to verify a recovery). Steps:
   {"job": "BKVAL", "date": "...", "set": {...}, "files": {"K": "file"}, "expect": "file"}   one job
   {"day": "YYYYMMDD", "transactions": "file", "restart": false, "exit": 0, "expect": {"BKINT": "file"}}  chain
 Comparison: exact, trailing blanks ignored (the printer trims them). Every report produced is also compared
@@ -144,7 +145,7 @@ def check_golden(case: str, result: dict) -> list[str]:
 def run_case(case: Path) -> dict:
     spec = json.loads((case / "case.json").read_text())
     result = {"case": case.name, "commit": chain.git_head(), "impl": LOCAL.impl if LOCAL else "mvs",
-              "problems": setup(case, spec), "checks": [], "reports": []}
+              "problems": [] if spec.get("continue") else setup(case, spec), "checks": [], "reports": []}
     steps = [] if result["problems"] else spec["steps"]
     for step in steps:
         code, want_exit, made, expects = run_step(case, step)

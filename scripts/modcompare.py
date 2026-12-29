@@ -1,7 +1,8 @@
 """Compare the modern implementations from their latest local banktest evidence (Phase F).
 
 Usage: uv run scripts/modcompare.py [--json]
-Run `uv run scripts/banktest.py --impl NAME` first; timings are per job process (start-up included).
+Run `uv run scripts/banktest.py --impl NAME` (all cases, committed code) first: only evidence without the '-dirty'
+mark is used. Timings are per job process (start-up included). Exit 2 if any implementation lacks a full passing run.
 """
 import json
 import sys
@@ -24,7 +25,7 @@ def main() -> int:
     print("|" + "---|" * len(COLUMNS))
     for r in rows:
         print("| " + " | ".join(str(r[k]) for k, _ in COLUMNS) + " |")
-    incomplete = any(r["cases"] == 0 or r["golden"] < r["cases"] for r in rows)
+    incomplete = any(r["cases"] == 0 or r["passed"] < r["cases"] or r["golden"] < r["cases"] for r in rows)
     return 2 if incomplete else 0
 
 

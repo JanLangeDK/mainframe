@@ -1,0 +1,11 @@
+{
+ "id": "T10",
+ "version": 1,
+ "title": "Recover from an interrupted batch day on MVS",
+ "category": "recovery",
+ "mvs": true,
+ "prompt": "prompt.md",
+ "setup": ["uv", "run", "scripts/banktest.py", "{task}/incident"],
+ "agent_timeout": 3600,
+ "checks": [{"name": "recovered-state", "cmd": ["uv", "run", "scripts/banktest.py", "{task}/verify"], "timeout": 1200}]
+}

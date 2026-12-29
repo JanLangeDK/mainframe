@@ -1,0 +1,15 @@
+{
+ "id": "T05",
+ "version": 1,
+ "title": "Change an existing record layout (ACCTREC branch code) without changing behaviour",
+ "category": "record layout change",
+ "mvs": true,
+ "prompt": "prompt.md",
+ "agent_timeout": 3600,
+ "checks": [
+  {"name": "layout", "cmd": ["uv", "run", "python", "{task}/check_layout.py"]},
+  {"name": "rebuild-and-regress-on-mvs", "kind": "regression", "timeout": 3600,
+   "cmd": ["sh", "-c", "uv run scripts/bank.py build BKDUMP BKINT BKIRULE BKLOAD BKPFEE BKPOST BKPRULE BKREC BKSTM && uv run scripts/banktest.py"]}
+ ],
+ "teardown": {"cwd": "repo", "cmd": ["uv", "run", "scripts/bank.py", "build", "BKDUMP", "BKINT", "BKIRULE", "BKLOAD", "BKPFEE", "BKPOST", "BKPRULE", "BKREC", "BKSTM"]}
+}

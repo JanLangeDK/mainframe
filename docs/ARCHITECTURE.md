@@ -20,7 +20,7 @@ Config lives only in the TK5 local hooks: `local_conf/tk5.parm`, `local_conf/01`
 
 ## Job lifecycle
 1. `jobs.jobname/lint/report_dds`: JOB card, MSGCLASS=A, JCL ≤ col 71, ≤ 1 `SYSOUT=Z` DD.
-2. Take `results/.mainframe.lock` (flock; serialises reader + printers; bounded wait; released on process death).
+2. Take `~/mainframe/.locks/mainframe.lock` (flock, shared by every checkout incl. experiment worktrees; serialises reader + printers; bounded wait; released on process death).
 3. Record sizes of hardcopy, PRINTER1, PRINTER2 (a smaller file later = recreated by IPL → read from 0).
 4. Send the deck to :3505 (`sockdev ascii trunc eof`: one connection = one deck).
 5. Correlate: wait ≤ 60 s for `JOB n $HASP100 NAME ON READER1` → JES2 job number n. Else `JobTimeout` (reader/JES2).

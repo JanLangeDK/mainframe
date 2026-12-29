@@ -1,0 +1,5 @@
+ACCOUNT SUMMARY BY TYPE
+TYPE  ACCOUNTS          BALANCE
+C            4          200.00-
+S            3    1,237,067.89
+TOTAL        7    1,236,867.89

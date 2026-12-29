@@ -1,0 +1,155 @@
+****A  START  JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224  START  A****
+****A  START  JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224  START  A****
+****A  START  JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224  START  A****
+****A  START  JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224  START  A****
+
+                                                J E S 2   J O B   L O G
+
+
+ 9.06.59 JOB  224  $HASP373 BKPOST   STARTED - INIT  1 - CLASS A - SYS TK5R
+ 9.06.59 JOB  224  IEF403I BKPOST - STARTED - TIME=09.06.59
+ 9.06.59 JOB  224  IEFACTRT - Stepname  Procstep  Program   Retcode
+ 9.06.59 JOB  224  BKPOST     CLEAN               IEFBR14   RC= 0000
+ 9.07.00 JOB  224  +IKF111I EXCEPTIONAL I/O CONDITION SENSED PROCESSING ACCTMAST
+ 9.07.00 JOB  224  BKPOST     POST                BKPOST    RC= 0012
+ 9.07.00 JOB  224  IEF404I BKPOST - ENDED - TIME=09.07.00
+ 9.07.00 JOB  224  $HASP395 BKPOST   ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 29 DEC 26 JOB EXECUTION DATE
+
+
+        28 CARDS READ
+
+
+        96 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+
+    1     //BKPOST  JOB (BANK),'POST 20270101',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1), JOB  224
+          //             USER=HERC02,PASSWORD=
+          *** DAILY STEP 3: POST WORK.VALID TO ACCTMAST (BR-P01..P06).
+          *** OUTPUT: HIST(+1), WORK.POSTREJ, WORK.POSTCTL. RESTART: RESTORE
+          *** MASTERS (BKREST), THEN RERUN THIS JOB - ALL OUTPUTS ARE RECREATED.
+    2     //CLEAN   EXEC PGM=IEFBR14
+    3     //R        DD DSN=HERC02.BANK.WORK.POSTREJ,DISP=(MOD,DELETE),
+          //            UNIT=SYSDA,SPACE=(TRK,0)
+    4     //C        DD DSN=HERC02.BANK.WORK.POSTCTL,DISP=(MOD,DELETE),
+          //            UNIT=SYSDA,SPACE=(TRK,0)
+    5     //POST    EXEC PGM=BKPOST
+    6     //STEPLIB  DD DSN=HERC02.BANK.LOADLIB,DISP=SHR
+    7     //SYSOUT   DD SYSOUT=*
+    8     //BKDATE   DD *
+    9     //VALID    DD DSN=HERC02.BANK.WORK.VALID,DISP=SHR
+   10     //ACCTMAST DD DSN=HERC02.BANK.ACCTMAST,DISP=OLD
+   11     //HIST     DD DSN=HERC02.BANK.HIST(+1),DISP=(NEW,CATLG,DELETE),
+          //            UNIT=SYSDA,SPACE=(TRK,(30,30)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)
+   12     //POSTREJ  DD DSN=HERC02.BANK.WORK.POSTREJ,DISP=(NEW,CATLG),
+          //            UNIT=SYSDA,SPACE=(TRK,(10,10)),
+          //            DCB=(RECFM=FB,LRECL=90,BLKSIZE=900)
+   13     //CTL      DD DSN=HERC02.BANK.WORK.POSTCTL,DISP=(NEW,CATLG),
+          //            UNIT=SYSDA,SPACE=(TRK,(1,1)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)
+   14     //REPORT   DD SYSOUT=Z
+
+IEF236I ALLOC. FOR BKPOST CLEAN
+IEF237I 290  ALLOCATED TO R
+IEF237I 190  ALLOCATED TO SYS00195
+IEF237I 292  ALLOCATED TO C
+IEF142I BKPOST CLEAN - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   HERC02.BANK.WORK.POSTREJ                     DELETED       *--------0
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   SYS1.UCAT.TSO                                KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF285I   HERC02.BANK.WORK.POSTCTL                     DELETED       *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF373I STEP /CLEAN   / START 26363.0906
+IEF374I STEP /CLEAN   / STOP  26363.0906 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     4K SYS   148K
+IEF236I ALLOC. FOR BKPOST POST
+IEF237I 192  ALLOCATED TO STEPLIB
+IEF237I 190  ALLOCATED TO SYS00197
+IEF237I JES2 ALLOCATED TO SYSOUT
+IEF237I JES2 ALLOCATED TO BKDATE
+IEF237I 191  ALLOCATED TO VALID
+IEF237I 190  ALLOCATED TO ACCTMAST
+IEF237I 192  ALLOCATED TO HIST
+IEF237I 191  ALLOCATED TO POSTREJ
+IEF237I 191  ALLOCATED TO CTL
+IEF237I JES2 ALLOCATED TO REPORT
+IKF111I EXCEPTIONAL I/O CONDITION SENSED PROCESSING ACCTMAST
+IEF142I BKPOST POST - STEP WAS EXECUTED - COND CODE 0012
+IEF285I   HERC02.BANK.LOADLIB                          KEPT          *--------0
+IEF285I   VOL SER NOS= TSO003.
+IEF285I   SYS1.UCAT.TSO                                KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF285I   JES2.JOB00224.SO0102                         SYSOUT
+IEF285I   JES2.JOB00224.SI0101                         SYSIN
+IEF285I   HERC02.BANK.WORK.VALID                       KEPT          *--------3
+IEF285I   VOL SER NOS= TSO002.
+IEF285I   HERC02.BANK.ACCTMAST                         KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF285I   HERC02.BANK.HIST.G0001V00                    CATALOGED     *--------1
+IEF285I   VOL SER NOS= TSO003.
+IEF285I   HERC02.BANK.WORK.POSTREJ                     CATALOGED     *--------1
+IEF285I   VOL SER NOS= TSO002.
+IEF285I   HERC02.BANK.WORK.POSTCTL                     CATALOGED     *--------1
+IEF285I   VOL SER NOS= TSO002.
+IEF285I   JES2.JOB00224.SO0103                         SYSOUT
+IEF373I STEP /POST    / START 26363.0906
+IEF374I STEP /POST    / STOP  26363.0907 CPU    0MIN 00.01SEC SRB    0MIN 00.00SEC VIRT   116K SYS   176K
+************************************************************************************************************************************
+*     2. Jobstep of job: BKPOST      Stepname: POST        Program name: BKPOST     Executed on 29.12.26 from 09.06.59 to 09.07.00 *
+*         elapsed time  00:00:00,05                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,01               Virtual Storage used:    116K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,01   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     192.......0 190.......0 DMY.......0 DMY.......0 191.......3 190.......0 192.......1 191.......1 191.......1 DMY.......0      *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,01                                             *
+************************************************************************************************************************************
+IEF375I  JOB /BKPOST  / START 26363.0906
+IEF376I  JOB /BKPOST  / STOP  26363.0907 CPU    0MIN 00.01SEC SRB    0MIN 00.00SEC
+
+                               BBBBBBBBBBB   KK        KK  PPPPPPPPPPP   OOOOOOOOOOOO   SSSSSSSSSS   TTTTTTTTTTTT
+                              BBBBBBBBBBBB  KK       KK   PPPPPPPPPPPP  OOOOOOOOOOOO  SSSSSSSSSSSS  TTTTTTTTTTTT
+                             BB        BB  KK      KK    PP        PP  OO        OO  SS        SS       TT
+                            BB        BB  KK     KK     PP        PP  OO        OO  SS                 TT
+                           BB       BB   KK    KK      PP        PP  OO        OO  SSS                TT
+                          BBBBBBBBBB    KKKKKKK       PPPPPPPPPPPP  OO        OO   SSSSSSSSS         TT
+                         BBBBBBBBBB    KKKKKKK       PPPPPPPPPPP   OO        OO    SSSSSSSSS        TT
+                        BB       BB   KK    KK      PP            OO        OO           SSS       TT
+                       BB        BB  KK     KK     PP            OO        OO            SS       TT
+                      BB        BB  KK      KK    PP            OO        OO  SS        SS       TT
+                     BBBBBBBBBBBB  KK       KK   PP            OOOOOOOOOOOO  SSSSSSSSSSSS       TT
+                    BBBBBBBBBBB   KK        KK  PP            OOOOOOOOOOOO   SSSSSSSSSS        TT
+
+
+
+                    JJJJJJJJJJ   2222222222    2222222222         444                                  AAAAAAAAAA
+                    JJJJJJJJJJ  222222222222  222222222222       4444                                 AAAAAAAAAAAA
+                        JJ      22        22  22        22      44 44                                 AA        AA
+                        JJ                22            22     44  44                                 AA        AA
+                        JJ                22            22    44   44                                 AA        AA
+                        JJ               22            22    44444444444                              AAAAAAAAAAAA
+                        JJ             22            22     444444444444                              AAAAAAAAAAAA
+                        JJ           22            22              44                                 AA        AA
+                  JJ    JJ         22            22                44                                 AA        AA
+                  JJ    JJ       22            22                  44                                 AA        AA
+                  JJJJJJJJ      222222222222  222222222222         44                                 AA        AA
+                   JJJJJJ       222222222222  222222222222         44                                 AA        AA
+
+
+****A   END   JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224   END   A****
+****A   END   JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224   END   A****
+****A   END   JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224   END   A****
+****A   END   JOB  224  BKPOST    POST 20270101         ROOM        9.07.00 AM 29 DEC 26  PRINTER1  SYS TK5R  JOB  224   END   A****

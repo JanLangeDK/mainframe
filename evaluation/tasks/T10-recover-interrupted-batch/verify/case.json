@@ -1,0 +1,6 @@
+{"about": "T10 check: after the recovery the masters and the committed history generation equal an uninterrupted run of 20270101 (expected files of tests/banking/restart, derived by hand in Phase C).",
+ "continue": true,
+ "steps": [
+  {"job": "BKDUMP", "expect": "expected_dump.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "expected_history.txt"}
+ ]}

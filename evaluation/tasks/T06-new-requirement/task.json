@@ -1,0 +1,13 @@
+{
+ "id": "T06",
+ "version": 1,
+ "title": "Implement a new banking requirement (mobile channel limit) in the Python semantic implementation",
+ "category": "new requirement",
+ "mvs": false,
+ "prompt": "prompt.md",
+ "checks": [
+  {"name": "acceptance", "cmd": ["uv", "run", "scripts/banktest.py", "--impl", "python-semantic", "{task}/case"]},
+  {"name": "python-semantic", "kind": "regression", "cmd": ["uv", "run", "scripts/banktest.py", "--impl", "python-semantic"]},
+  {"name": "unit", "kind": "regression", "cmd": ["uv", "run", "python", "-m", "unittest", "discover", "-s", "tests/unit"]}
+ ]
+}

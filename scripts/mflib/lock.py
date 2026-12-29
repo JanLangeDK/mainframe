@@ -2,6 +2,7 @@
 import fcntl
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 from . import config
 
@@ -11,9 +12,10 @@ class LockTimeout(Exception):
 
 
 @contextmanager
-def mainframe_lock(timeout: float = 300):
-    config.RESULTS.mkdir(exist_ok=True)
-    with open(config.LOCK_FILE, "w") as fh:
+def mainframe_lock(timeout: float = 300, path: Path | None = None):
+    path = path or config.LOCK_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as fh:
         deadline = time.monotonic() + timeout
         while True:
             try:
@@ -21,7 +23,7 @@ def mainframe_lock(timeout: float = 300):
                 break
             except BlockingIOError:
                 if time.monotonic() > deadline:
-                    raise LockTimeout(f"mainframe lock busy > {timeout}s: {config.LOCK_FILE}")
+                    raise LockTimeout(f"lock busy > {timeout}s: {path}")
                 time.sleep(1)
         try:
             yield

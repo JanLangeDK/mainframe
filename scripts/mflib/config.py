@@ -18,4 +18,7 @@ TMUX_SESSION = "mvs"
 
 RESULTS = REPO / "results"
 JOBS_DIR = RESULTS / "jobs"
-LOCK_FILE = RESULTS / ".mainframe.lock"
+# Locks are shared by every checkout (git worktrees of experiments included), so they live outside the repo.
+LOCK_DIR = Path(os.environ.get("MF_LOCK_DIR", Path.home() / "mainframe" / ".locks"))
+LOCK_FILE = LOCK_DIR / "mainframe.lock"  # one job submission at a time (reader/printer)
+EXPERIMENT_LOCK = LOCK_DIR / "experiment.lock"  # one MVS-using experiment at a time (shared HERC02.BANK.* data)
