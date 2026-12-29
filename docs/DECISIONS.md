@@ -75,3 +75,12 @@
   estimates reach 40 USD in total. Starts with a T03 `single` pilot; the rest only if the pilot is clean (it then
   counts). Trade-off: one run per cell gives an indication, not proof; more variants, tasks or rounds need a new
   decision.
+- **D-022 Online banking: evaluate KICKS (user, 2026-12-29).** The IBM CICS investigation is closed (no legal media,
+  CICS-FEASIBILITY.md). INTERCOMM is deferred (non-commercial licence, unproven 3270 login, no built application,
+  recovery switched off). KICKS for TSO 1.5.0 is selected for a proof of concept only; MAP3270 stays the fallback
+  (TP-MONITOR-FEASIBILITY.md). Reasons: CICS-style commands and BMS with our COBOL compiler, testable with s3270.
+  Accepted limitations: KICKS has no rollback, journaling or backout and shares VSAM files by opening them one user at a
+  time. Therefore online programs never change balances: a transfer is ONE pending record, and the batch posts it.
+  Licence conditions: free use on the organization's secure computers, no warranty; object code is not modified;
+  redistribution only free of charge and as the complete original package, so no KICKS file enters this repository.
+  Scope, acceptance criteria and stop conditions: docs/online/POC.md. Adopting KICKS needs a new decision.

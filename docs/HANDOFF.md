@@ -26,8 +26,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   allowlist.
 - QA reviews: docs/qa/ and JOURNAL.md.
 - IBM CICS: investigated, not feasible at present (no legal media): docs/CICS-FEASIBILITY.md.
-- Online banking options (INTERCOMM, KICKS, native TSO): KICKS recommended, proof of concept awaits approval:
-  docs/TP-MONITOR-FEASIBILITY.md.
+- Online banking options (INTERCOMM, KICKS, native TSO): KICKS proof of concept approved (D-022,
+  docs/online/POC.md); analysis: docs/TP-MONITOR-FEASIBILITY.md.
 
 ## Phase G (2026-12-29)
 - `uv run scripts/evaluate.py run TASK --variant V [--model M]` / `validate [TASK...]` / `probe` / `report`; method,
