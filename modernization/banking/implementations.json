@@ -20,5 +20,16 @@
    "python",
    "modernization/banking/python/direct/bank.py"
   ]
+ },
+ "python-architectural": {
+  "language": "Python 3",
+  "strategy": "architectural",
+  "source": "modernization/banking/python/architectural",
+  "run": [
+   "uv",
+   "run",
+   "python",
+   "modernization/banking/python/architectural/main.py"
+  ]
  }
 }

@@ -10,6 +10,7 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 |---|---|---|---|---|
 | python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 10/10 cases, golden match |
 | python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 10/10 cases, golden match |
+| python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 10/10 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
@@ -34,7 +35,15 @@ These legacy behaviours are visible in the golden masters and easy to "fix" by a
 - **Rounding:** only R1 (6 decimals) and R2 (cents), both half away from zero; Python's default `round()` is
   half-even and would differ.
 - **Abend state:** on MVS an abend in BKPOST leaves the masters partly updated (completed REWRITEs stay); the
-  direct translation reproduces that, the semantic implementation leaves them unchanged. Both restart to the same results (BR-O04), but an operator inspecting the masters after
+  direct translation reproduces that, the semantic implementation leaves them unchanged, and the architectural one
+  discards the whole job (unit of work: even the CLEAN deletions of the previous day's work files are undone). Both restart to the same results (BR-O04), but an operator inspecting the masters after
   the abend would see different data.
 - **Calendar:** the legacy date check accepts year 0000 (Gregorian leap rule applied to it); Python's `calendar`
   rejects year 0, so the semantic version handles it explicitly.
+
+## Architectural implementation (python/architectural)
+Layers: `domain` (entities with behaviour, ordered policy tables, business calendar, money/rounding),
+`application` (one use case per legacy job, grouped by business process), `infrastructure` (JSON datastore with a
+unit of work: a job's changes are committed together when it ends, discarded when it abends), `reporting`
+(a general COBOL PICTURE formatter with MOVE truncation semantics, report builder), `cli` (the contract adapter).
+Job steps, temporary datasets and the JCL COND logic do not exist here; only their observable effect does.
