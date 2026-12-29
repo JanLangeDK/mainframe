@@ -37,6 +37,8 @@ Evidence: `results/jobs/PRB*` (generated, not in git). Unverified items are list
 | COBOL random WRITE (insert) on KSDS | not tested | not needed in v1 (no account opening) |
 | COBOL REWRITE after reading a different key | fails | IKF111I, RC 12, no abend (BKPOST job 224). REWRITE only the record of the last READ (BKPOST re-reads, job 229) |
 | COBOL sequential READ + REWRITE on KSDS (OPEN I-O) | verified | BKINT, jobs 262/268 |
+| GDG all-generations read (DSN = base name) | verified | BKSTM SORTIN: HIST base + WORK.HIST concatenated (statement case) |
+| Out-of-space abend (secondary 0) | verified | SPACE=(TRK,(1,0)) on WORK.HIST: IEC031I D37-04, ABEND SD37 mid-posting (job 594) |
 | SORT with zero input records | caveat | SORTOUT is never opened: a NEW SORTOUT has no end-of-file mark and the next reader abends S001-4 (job 252). Pre-write SORTOUT empty with IEBGENER from DUMMY, code DISP=OLD (job 257) |
 | COBOL `OPEN EXTEND` | not supported | IKF1017I-E; append via `OPEN OUTPUT` + `DISP=MOD` |
 | VSAM ESDS, RRDS, alternate indexes | not tested | |

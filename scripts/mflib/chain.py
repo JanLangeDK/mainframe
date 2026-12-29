@@ -14,9 +14,11 @@ from . import config, jobs
 
 BANK = config.REPO / "banking"
 CHAIN_DIR = config.RESULTS / "bank"
-DAILY = ["BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"]
+DAILY = ["BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKSTM", "BKEXC", "BKCOMIT"]
 RESTART_FROM = "BKPOST"
 MONTH_END_ONLY = {"BKSTM"}
+# Production values of placeholders that tests may override (e.g. a small HISTSPC to force an out-of-space abend).
+DEFAULTS = {"HISTSPC": "(TRK,(30,30))"}
 
 
 def month_end(day: str) -> bool:
@@ -28,7 +30,7 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
     """banking/jcl/JOB.jcl with each {KEY} replaced; refuses unreplaced placeholders. A placeholder line whose value
     is empty is removed (a blank instream line would be a blank card)."""
     text = (BANK / "jcl" / f"{job}.jcl").read_text()
-    for key, value in values.items():
+    for key, value in (DEFAULTS | values).items():
         text = text.replace("{" + key + "}\n", value + "\n" if value else "").replace("{" + key + "}", value)
     if "{" in text:
         raise ValueError(f"unsubstituted placeholder in {job}.jcl")

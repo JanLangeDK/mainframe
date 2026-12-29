@@ -1,0 +1,46 @@
+BKSTM STATEMENTS  PERIOD 202701
+STATEMENT ACCOUNT 0000001001 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                    1,500.00
+20270130 000001 DEP S00000000001 DEPOSIT                           100.00          1,600.00
+20270130 000003 XFI S00000000003 SAVINGS TO CURRENT              1,000.00          2,600.00
+20270131 000002 WDL S00000000005 INTO OVERDRAFT           -      2,700.00 -          100.00
+20270131 000002 FEE S00000000005 INTO OVERDRAFT           -         25.00 -          125.00
+20270131 999999 ODI INTEREST     OVERDRAFT INTEREST       -          0.06 -          125.06
+CLOSING BALANCE                                                           -          125.06
+
+STATEMENT ACCOUNT 0000001002 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                   25,000.00
+20270130 000003 XFO S00000000003 SAVINGS TO CURRENT       -      1,000.00         24,000.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     3.29         24,003.29
+CLOSING BALANCE                                                                   24,003.29
+
+STATEMENT ACCOUNT 0000002001 CUSTOMER 00000002
+    BEN SYNTHETIC
+    01 DEMO ROAD
+
+
+OPENING BALANCE                                                                       50.00
+20270130 000002 WDL S00000000002 CASH                     -        200.00 -          150.00
+20270130 000002 FEE S00000000002 CASH                     -         25.00 -          175.00
+20270131 000001 DEP S00000000004 SALARY                            300.00            125.00
+20270131 999999 ODI INTEREST     OVERDRAFT INTEREST       -          0.09            124.91
+CLOSING BALANCE                                                                      124.91
+
+STATEMENT ACCOUNT 0000003001 CUSTOMER 00000003
+    CARA FICTIONAL
+    07 MOCK LANE
+
+
+OPENING BALANCE                                                                    1,000.00
+CLOSING BALANCE                                                                    1,000.00
+
+STATEMENTS                  4
+BR-S02 CLOSING = MASTER       PASS

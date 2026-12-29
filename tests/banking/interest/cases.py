@@ -97,7 +97,9 @@ if __name__ == "__main__":
     for day, (accts, hist, accrued, rem) in zip(DAYS, simulate()):
         me = "Y" if day.endswith("31") else "N"
         (HERE / f"expected_bkint_{day}.txt").write_text("\n".join(report(day, me, accrued, hist, rem)) + "\n")
-        (HERE / f"expected_dump_{day}.txt").write_text("\n".join(dump(accts, opening)) + "\n")
+        # month end: BKSTM sets each statement opening balance to the closing (= master) balance (BR-S01)
+        stmt_open = {no: a["bal"] for no, a in accts.items()} if me == "Y" else opening
+        (HERE / f"expected_dump_{day}.txt").write_text("\n".join(dump(accts, stmt_open)) + "\n")
         if hist:
             (HERE / f"expected_history_{day}.txt").write_text("\n".join(
                 f"{day} 999999 {leg} {no:0>10} {t} {sign(amt, 9, 2)} {sign(bal, 11, 2)} INTEREST     {text}"

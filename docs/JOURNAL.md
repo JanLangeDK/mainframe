@@ -66,3 +66,12 @@
 - QA Phase B: PASS WITH FINDINGS (1 high, 2 medium, 5 low). Fixed: GDG repeatability, volume approval, anchored
   checks (line start), absent-PROD check, runtime errors fail a probe, COND=EVEN after a real abend (S806),
   probe.py removed from the QA allowlist, IEF174I wording. Recorded: one job per deck for credentials.
+
+## 2026-12-29 Phase C: banking batch on MVS
+- Built validation, posting, interest, reconciliation, statements, exceptions, backup/restore and commit jobs; chain
+  runner and test runner. Every expected result derived by hand or from a model of the requirements.
+- Failures found on MVS and their proven causes: BKPOST REWRITE after reading another key (IKF111I, RC 12, job 224);
+  no OPEN EXTEND (IKF1017I); SORT never opens SORTOUT for 0 records (S001-4 in the next step, job 252 vs 257);
+  job cards over column 71 after date substitution (now unit-tested); a 25-byte literal in a 26-byte header field.
+- Design change: commit at the end of the day (D-016) after job 224 left a partial history generation with RC 12.
+- Interrupted run proven real: SD37 on WORK.HIST mid-posting (job 594); restart reproduced the uninterrupted results.

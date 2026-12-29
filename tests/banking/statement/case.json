@@ -1,0 +1,6 @@
+{"about": "BR-S01/S02: two business days with transactions, month-end interest and statements; statement opening balances roll forward.",
+ "steps": [
+  {"day": "20270130", "transactions": "transactions_20270130.txt"},
+  {"day": "20270131", "transactions": "transactions_20270131.txt", "expect": {"BKSTM": "expected_bkstm.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"}
+ ]}

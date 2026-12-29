@@ -49,6 +49,19 @@ identified), then OK. SYS1.DUMP is full since then (IEA994E); clearing it needs 
 TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; only HERC02 is in Keychain.
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
+## Banking batch (HERC02.BANK.*)
+- Fresh test environment: `uv run scripts/bank.py reset` (deletes all HERC02.BANK.* data except LOADLIB), then
+  `bank.py run BKINIT`, then `bank.py run BKLOADM --file ACCOUNTS=... --file CUSTOMERS=...`.
+- Build programs: `uv run scripts/bank.py build BKPOST [...]` (subprograms before their callers).
+- Run a business day: `uv run scripts/bank.py day YYYYMMDD --transactions FILE`. Evidence: results/bank/DATE-*.json
+  (JES2 job numbers, RCs, report paths). A completed date is refused by BKVAL (RC 16, reason in its report).
+- Failure in BKVAL: fix the input, rerun the day. Failure in BKBKUP: rerun the day.
+- Failure in or after BKPOST (abend, RC 8 from BKREC or BKSTM): find the cause first, then
+  `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
+- Failure inside BKCOMIT: list `bank.py run BKHLIST --set HIST='HIST(0)'`. If HIST(0) already holds this date,
+  only the SYSCTL step is missing: rerun BKCOMIT's DONE step alone (copy the job, drop the HIST step). Otherwise rerun BKCOMIT.
+- Tests: `uv run scripts/banktest.py [case]` (about 5 minutes for all cases).
+
 ## Troubleshooting
 - `timeout: JES2 did not read NAME` → reader 00C / JES2 (`devlist 00C`, `/$DU,RDR1`).
 - `timeout: ... is JES2 job n but its output was not complete` → `console.py "/$DJn"`, `"/$DU,PRT1"` (must be class A, not halted).

@@ -21,9 +21,19 @@
 ## Phase B (2026-12-29)
 - Capabilities: docs/CAPABILITIES.md; re-run with `uv run scripts/probe.py` (11 probes, hand-written expectations).
 - Batch jobs that write datasets use `USER=HERC02` (password from Keychain at submit). Lab HLQ `HERC02.BANK.*`.
-- Untested and needed for Phase C: COBOL sequential read and random WRITE (insert) on a KSDS.
+- COBOL sequential read/rewrite of a KSDS verified in Phase C; random WRITE (insert) not needed in v1.
 - probe.py creates catalogued datasets, so it is not in the QA allowlist; QA reviews probe evidence instead.
 - SYS1.DUMP datasets are full (lab job 97, IEF174I); clearing them needs an approved operator command.
+
+## Phase C (2026-12-29)
+- Banking batch built and tested: docs/banking/ARCHITECTURE.md (datasets, chain, restart), REQUIREMENTS.md.
+- `uv run scripts/banktest.py`: 8/8 cases (validation, posting, daily, interest, statement, restart,
+  volume 5,000 transactions, volume_restart after an SD37 abend), expected files hand-derived or from the
+  independent model in tests/banking/volume/cases.py. Evidence: results/banktest/20261229-100302.json.
+- COBOL-68 findings recorded in .claude/rules/cobol-68.md and docs/CAPABILITIES.md (REWRITE after another READ,
+  no OPEN EXTEND, SORT with 0 records, GDG all-generations read).
+- Not tested: BR-S02 mismatch path (closing != master); customer status X has no effect in v1.
+- Next: independent QA of Phase C, then Phase D (golden masters reviewed against the requirements).
 
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).

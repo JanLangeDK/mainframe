@@ -24,7 +24,8 @@ class BankingJclTest(unittest.TestCase):
         self.assertIn("DLM=@@\n@@\n", jcl)
 
     def test_plan(self):
-        self.assertEqual(chain.plan("20270130", False), chain.DAILY)
+        self.assertNotIn("BKSTM", chain.plan("20270130", False))
+        self.assertEqual(chain.plan("20270131", False), chain.DAILY)
         self.assertEqual(chain.plan("20270130", True)[:2], ["BKREST", "BKPOST"])
         self.assertTrue(chain.month_end("20280229"))
         self.assertFalse(chain.month_end("20270130"))

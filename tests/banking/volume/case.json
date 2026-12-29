@@ -1,0 +1,7 @@
+{"about": "Volume: 200 accounts, 5,000 transactions through the daily chain; expected results from an independent model of the requirements (cases.py).",
+ "masters": ".",
+ "steps": [
+  {"day": "20270115", "transactions": "transactions.txt",
+   "expect": {"BKVAL": "expected_bkval.txt", "BKPOST": "expected_bkpost.txt", "BKREC": "expected_bkrec.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"}
+ ]}

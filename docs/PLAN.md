@@ -77,4 +77,5 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 ### Status
 - Phase A: done (QA PASS WITH FINDINGS, findings closed). Approvals A1-A3 given (D-012..D-014).
 - Phase B: done (QA PASS WITH FINDINGS, findings closed; probes 11/11 twice).
-- Phase C: requirements approved (docs/banking/REQUIREMENTS.md); in progress.
+- Phase C: built and tested on MVS (banktest 8/8, 2026-12-29); architecture docs/banking/ARCHITECTURE.md;
+  restart via backup + end-of-day commit (D-016) instead of a checkpoint dataset. Awaiting QA review.

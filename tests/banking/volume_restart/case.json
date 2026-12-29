@@ -1,0 +1,10 @@
+{"about": "Interrupted batch: BKPOST runs out of space for WORK.HIST part-way through 5,000 transactions (masters partly updated, abend). Restart (BKREST + rerun from BKPOST) must give exactly the uninterrupted volume results (BR-O03, BR-O04).",
+ "masters": "../volume",
+ "steps": [
+  {"job": "BKVAL", "date": "20270115", "files": {"TRANSACTIONS": "../volume/transactions.txt"}},
+  {"job": "BKBKUP", "date": "20270115"},
+  {"job": "BKPOST", "date": "20270115", "set": {"HISTSPC": "(TRK,(1,0))"}, "exit": 2},
+  {"day": "20270115", "restart": true,
+   "expect": {"BKPOST": "../volume/expected_bkpost.txt", "BKREC": "../volume/expected_bkrec.txt"}},
+  {"job": "BKDUMP", "expect": "../volume/expected_dump.txt"}
+ ]}
