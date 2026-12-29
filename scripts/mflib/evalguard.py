@@ -20,16 +20,20 @@ READERS = {"ls", "cat", "echo", "printf", "pwd", "head", "tail", "grep", "egrep"
            "diff", "stat", "du", "cd", "sort", "uniq", "cut", "tr", "sed", "file", "basename", "dirname", "nl", "od",
            "cmp", "jq", "true", "test", "[", "date", "sleep", "awk", "comm", "column", "fold", "paste", "rev", "tac"}
 GIT_READER = re.compile(
-    r"(--no-pager )?((status|diff|log|show|ls-files|ls-tree|blame|rev-parse|rev-list|describe|shortlog|cat-file|grep"
-    r"|remote -v|stash list)\b|(tag|remote|branch( -a| -v+| --show-current| --list)*)$)")
+    r"(--no-pager |-C \S+ )*((status|diff|log|show|ls-files|ls-tree|blame|rev-parse|rev-list|describe|shortlog"
+    r"|cat-file|grep|merge-base|reflog|for-each-ref|name-rev|check-ignore|config --get\S*|remote -v"
+    r"|stash list)\b|(tag|remote|branch( -a| -v+| --show-current| --list)*)$)")
+# arguments that make a reader write or run something
 WRITING_ARGUMENT = {"find": r"-(exec|ok|delete|fprint|fls)", "sed": r"-[a-zA-Z]*i|--in-place", "sort": r"-o|--output",
-                    "git": r"--output", "awk": r".*(\bsystem\s*\(|print.*>)"}  # makes a reader write or run something
+                    "git": r"--output", "awk": r'.*(\bsystem\s*\(|print[^"\n]*("[^"]*"[^">]*)*>\s*")'}
 RUNS_CODE = re.compile(
     r"((\S*/)?(uvx?|python\S*|perl|ruby|node|\w*sh|make|eval|source|git|curl|wget|nc|scp|osascript|tmux|claude|kill"
-    r"|pkill|launchctl|sudo|hercules|dotnet|cargo|java)|\.|\.{0,2}/.*|\S+\.(sh|py)|(MF_\w*|PATH|CLAUDE\w*)=.*)$", re.S)
+    r"|pkill|launchctl|sudo|hercules|dotnet|cargo|java|security|telnet|s3270"
+    r"|npx|npm|docker|gh|php|open)|\.|\.{0,2}/.*|\S+\.(sh|py)|(MF_\w*|PATH|CLAUDE\w*)=.*)$", re.S)
 PATTERN_FIRST = {"grep", "egrep", "rg", "sed", "awk"}  # their first argument is a pattern or program, not a path
 PATTERN_OPTION = re.compile(r"-\w*[ef]$|--(regexp|files?|expression)\b")  # unless one of these is given
-CHANGES_FILES = {"cp", "ln", "mv", "rm", "tee", "touch", "chmod", "truncate", "mkdir", "rmdir"}
+VERSION_QUERY = ("--version", "-version", "-V", "version")
+CHANGES_FILES = {"mv", "rm", "tee", "touch", "chmod", "truncate", "mkdir", "rmdir"}
 WRAPPERS = {"do", "then", "else", "if", "elif", "while", "until", "!", "{", "time", "nohup", "command", "timeout",
             "nice", "stdbuf", "xargs", "env", "exec", "export"}
 WRAPPER_OPTION = re.compile(r"-.*|\d+(\.\d+)?[smhd]?|\{\}|(SIG)?(KILL|TERM|INT|HUP)")
@@ -113,6 +117,8 @@ def permitted(words: list[str], commands: list[str]) -> bool:
         return True
     if re.match(r"\w+=", words[0]) and not RUNS_CODE.match(words[0]):
         return True
+    if len(words) == 2 and words[1] in VERSION_QUERY:
+        return True
     writing = WRITING_ARGUMENT.get(words[0])
     if writing and any(re.match(writing, w, re.S) for w in words[1:]):
         return False
@@ -154,7 +160,7 @@ def bash_problems(command: str, sandbox: Path, cwd: Path, commands: list[str]) \
         (tool_paths if words[:2] == ["uv", "run"] else problems).extend(paths)
         if words[0] in ("ls", "find", "grep", "rg", "du") and "/" in path_words(words)[1:]:
             problems.append("path outside the sandbox: /")
-        written += [w for w in words[1:] if words[0] in CHANGES_FILES and not w.startswith("-")]
+        written += words[-1:] if words[0] in ("cp", "ln") else words[1:] if words[0] in CHANGES_FILES else []
         if words[0] == "cd":
             cwd = (cwd / os.path.expanduser((words + ["~"])[1])).resolve()
             problems += [] if cwd.is_relative_to(sandbox) else [f"left the sandbox: cd {cwd}"]

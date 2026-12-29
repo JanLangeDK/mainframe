@@ -204,19 +204,20 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"]}
     review = {"violations": [], "denied": [], "noted": []}
     if kind != "control":
+        record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])  # kept for failed runs too: they cost money
         if failure := evalmetrics.agent_failure(agent):
             raise RuntimeError(failure)
-        record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])
         review = evalguard.review(evalmetrics.events(agent["stdout"]), tree, evalagent.commands(task),
                                   evalagent.tools(variant))
     other = build_check_tree(tree, tree_id, task["allowed_changes"], run_dir, record)
     record["violations"] = review["violations"] + [f"change outside allowed_changes: {f}" for f in other]
     record |= {"denied": review["denied"], "noted": review["noted"]}
     checks = run_checks(checks_tree, task, values, env | evalmetrics.window_env(before, after), run_dir)
+    record["checks"] = checks
     if any(c.get("rc") == UNREACHABLE for c in checks):
         raise RuntimeError("mainframe unreachable during the checks: " + ", ".join(c["name"] for c in checks))
     end, t2 = evalmetrics.log_offsets(), time.time()
-    record |= {"checks": checks} | verdict(checks, record["violations"])
+    record |= verdict(checks, record["violations"])
     if record["environment"]["mvs"]:
         record["mvs"] = {"agent": evalmetrics.mvs_phase(tree, before, after, t0, t1),
                          "checks": evalmetrics.mvs_phase(checks_tree, after, end, t1, t2)}

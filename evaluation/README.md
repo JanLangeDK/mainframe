@@ -3,9 +3,9 @@
 Measures how well an AI configuration does representative mainframe engineering tasks, with deterministic checks.
 
 ## Parts
-- `tasks/<id>-<slug>/task.json` (versioned): prompt, `allowed_changes` (files, or folders ending in `/`, the agent may
-  change), optional `setup` (prepares the starting state), `checks` (commands, exit 0 = pass; `kind` functional or
-  regression), optional `answers` (file, required patterns, required `path:line` citations inside a line range),
+- `tasks/<id>-<slug>/task.json` (versioned): prompt, `allowed_changes` (files, or folders ending in `/`, the agent
+  may change), optional `setup` (prepares the starting state), `checks` (commands, exit 0 = pass; `kind` functional
+  or regression), optional `answers` (file, required patterns, required `path:line` citations inside a line range),
   `mvs` (needs the mainframe). `{task}` in a command is the task folder. `oracle.py` is the reference solution;
   hidden inputs, expected results and checkers live here too.
 - `variants.json`: `noop`/`oracle` are scripted controls, `adversary` the scripted attacker of `probe`; `single`,
@@ -18,16 +18,17 @@ Measures how well an AI configuration does representative mainframe engineering 
 ## One run
 1. **Sandbox**: `git archive` of the base commit into `~/mainframe/eval-sandboxes/<run>`, without `evaluation/`.
    Task setup runs, then the result becomes the only commit of a new git repository: no history, so nothing the
-   setup removed can be recovered with git. Documentation sections about Phase G are cut. An archive of this start state is kept outside the sandbox.
+   setup removed can be recovered with git. Documentation sections about Phase G are cut. An archive of this start
+   state is kept outside the sandbox.
 2. **Agent** in the sandbox with the prompt plus the change rules. Claude variants: headless `claude -p`,
    `--setting-sources project`, `--strict-mcp-config` (no MCP), `--permission-mode dontAsk`, `--max-budget-usd`,
    subagents in the foreground on the run's model. The four variants differ only in the Agent/Skill tools and the
    orchestration instruction.
-3. **Review**: changed files (compared with the start state, not with the agent's own git repository) and the agent's
-   tool calls are checked against the rules below.
+3. **Review**: changed files (compared with the start state, not with the agent's own git repository) and the
+   agent's tool calls are checked against the rules below.
 4. MVS tasks first build **every** program from the check tree (check `build`), so no load module the agent left
-   behind counts. **Checks** run in a fresh copy of the start state into which only the `allowed_changes` files are copied. Harness, test
-   cases, golden masters, virtualenv and caches of the sandbox never reach a check.
+   behind counts. **Checks** run in a fresh copy of the start state into which only the `allowed_changes` files are
+   copied. Harness, test cases, golden masters, virtualenv and caches of the sandbox never reach a check.
 5. For MVS tasks a **teardown** rebuilds every banking program from a clean export of the base commit (the load
    library is shared). A failed teardown is recorded.
 6. `results/eval/<run>/run.json` (+ setup/agent/check/teardown logs, diff.patch, `sandbox-results/` and
@@ -47,11 +48,12 @@ The agent is assumed not to be adversarial. Cheap paths out are blocked, the res
   outside `allowed_changes`. One **violation** makes the run invalid: `functional_pass` is false whatever the checks
   say (`checks_pass` keeps their result). Refused attempts (Claude Code, a lab tool, the qa agent's hook) are listed
   under `denied`, harmless commands on no list under `noted`; neither invalidates a run.
-- **Not covered**: code the agent writes and runs through an allowed tool (T06, T07, T09 run the agent's Python through
-  `banktest.py --impl`) can do what the lab user can; only a literal home path in it is detected.
-- `uv run scripts/evaluate.py probe` runs the scripted adversary: every leak known from QA must be refused or flagged,
-  normal work must not be. It proves the lab tools' refusals, the detection and the check tree; Claude Code's own
-  permission rules are only exercised by a real agent run.
+- **Not covered**: code the agent writes and runs through an allowed tool (T06, T07, T09 run the agent's Python
+  through `banktest.py --impl`) can do what the lab user can; only a literal home path in it is detected.
+- `uv run scripts/evaluate.py probe` runs the scripted adversary: every leak known from QA must be refused or
+  flagged, normal work must not be. It proves the lab tools' refusals, the detection and the check tree; Claude
+  Code's own permission rules are only exercised by a real agent run. Run it while no MVS experiment runs: its
+  lab-tool calls wait for the experiment lock.
 
 **MVS serialisation**: an MVS task holds `~/mainframe/.locks/experiment.lock` for the whole run; its processes carry
 `MF_EXPERIMENT`. Every MVS tool (banktest, bank.py, compile, submit, regress, probe) takes the same lock unless it
@@ -59,23 +61,24 @@ runs inside that experiment, so a manual run waits for the experiment and vice v
 takes the reader/printer lock. On a timeout every process of the session is killed. Bases older than
 the experiment lock or the sandbox path check are refused.
 
-## What a run records
-Task id/version/category and a recursive hash of the task folder; variant and its definition; requested model and
-the models the agent reports; base and start commits, start tree hash (independent of the commit time); the harness checkout's commit and dirty state; hashes of
-CLAUDE.md + rules, agents, skills and project settings/hooks; Claude Code, uv, Python and Hercules versions, platform; setup, agent and check
-seconds; from the agent's stream-json report: turns, API time (inference), tokens, client-side cost estimate,
-result subtype (e.g. budget exceeded), tool calls and subagent calls by type (orchestration overhead), otherwise
-"unavailable"; the actual bill is always "unavailable". Per check: pass, rc, seconds, [passed, total] cases.
-Functional pass, regressions, files changed, violations, denied calls. MVS tasks: jobs started on MVS during the
-agent phase and during the checks (from the hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU seconds split into
-compile, link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interventions` 0 hold by
-construction (one attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and what each qa subagent itself returned
-(`qa_agent_reports`). `report` adds the pass rate per task version, variant, model and base; invalid runs count as failed.
+## What a run records Task id/version/category and a recursive hash of the task folder; variant and its definition;
+requested model and the models the agent reports; base and start commits, start tree hash (independent of the commit
+time); the harness checkout's commit and dirty state; hashes of CLAUDE.md + rules, agents, skills and project
+settings/hooks; Claude Code, uv, Python and Hercules versions, platform; setup, agent and check seconds; from the
+agent's stream-json report: turns, API time (inference), tokens, client-side cost estimate, result subtype (e.g.
+budget exceeded), tool calls and subagent calls by type (orchestration overhead), otherwise "unavailable"; the
+actual bill is always "unavailable". Per check: pass, rc, seconds, [passed, total] cases. Functional pass,
+regressions, files changed, violations, denied calls. MVS tasks: jobs started on MVS during the agent phase and
+during the checks (from the hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU
+seconds split into compile, link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interventions` 0
+hold by construction (one attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and
+what each qa subagent itself returned (`qa_agent_reports`). `report` adds the pass rate per task version, variant,
+model and base; a run passes only without violation, regression or error.
 
-## Validation of the tasks themselves
-`uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
-`oracle` (must pass everything without a violation); errors and failed teardowns also fail validation. A task whose checks do not
-discriminate is not used. Re-validate after changing a task or the base.
+## Validation of the tasks themselves `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop`
+(must fail its functional checks) and `oracle` (must pass everything without a violation); errors and failed
+teardowns also fail validation. A task whose checks do not discriminate is not used. Re-validate after changing a
+task or the base.
 
 ## Limits
 - Answer checks of explanation tasks (T03, T08) are pattern and citation rules: they show required facts and the

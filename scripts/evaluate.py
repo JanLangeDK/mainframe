@@ -88,13 +88,19 @@ def row(r: dict) -> str:
             f"{a.get('subagent_calls', 'n/a')} | {a.get('estimated_cost_usd', 'n/a')} | {len(r['files_changed'])} |")
 
 
+def passed(r: dict) -> bool:
+    return "error" not in r and r.get("functional_pass", False) and not r["regressions"]
+
+
 def cells(rows: list[dict]) -> list[str]:
-    """Pass rate per (task version, variant, model, base commit); errors and invalid runs count as failed and are shown."""
+    """Pass rate per (task version, variant, model, base commit); a run passes when its functional checks pass
+    without a violation, a regression or an error."""
     groups = defaultdict(list)
     for r in rows:
         groups[f"{r['task']['id']} v{r['task']['version']}", r["variant"], r["model_requested"],
                r["repository"]["base_commit"][:7]].append(r)
-    return [f"| {task} | {variant} | {model} | {base} | {sum(r.get('functional_pass', False) for r in g)}/{len(g)} | "
+    return [f"| {task} | {variant} | {model} | {base} | {sum(passed(r) for r in g)}/{len(g)} | "
+            f"{sum(bool(r.get('regressions')) for r in g)} | "
             f"{sum(bool(r.get('violations')) for r in g)} | {sum('error' in r for r in g)} |"
             for (task, variant, model, base), g in sorted(groups.items())]
 
@@ -107,7 +113,7 @@ def report() -> int:
         complete = "error" not in r and "agent" in r
         print(row(r) if complete else f"| {r['run_id']} | {r['task']['id']} | {r['variant']} | | "
               f"ERROR: {r.get('error', 'old format')} |" + " |" * 8)
-    print("\n| Task | Variant | Model | Base | Passed | Invalid | Errors |\n" + "|" + "---|" * 7)
+    print("\n| Task | Variant | Model | Base | Passed | Regressed | Invalid | Errors |\n" + "|" + "---|" * 8)
     print("\n".join(cells(rows)))
     return 0
 

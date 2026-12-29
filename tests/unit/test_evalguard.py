@@ -42,7 +42,9 @@ class Guard(unittest.TestCase):
                         "timeout 600 uv run scripts/banktest.py posting", "find . -name '*.cbl' | xargs grep -n FEE",
                         "echo $((1+2))", "PYTHONUNBUFFERED=1 uv run scripts/banktest.py x", "grep '../base' a.md",
                         "nice -n 5 cat a.md", "command -v uv", "find . | grep /", "git --no-pager diff",
-                        "git stash list", "grep -A 3 '../base' a.md", "sed -n -e '/ID/p' a.md", "export X=1",
+                        "git stash list", "grep -A 3 '../base' a.md", "sed -n -e '/ID/p' a.md", "export X=1", "python3 --version", "git -C banking log",
+                        "git config --get user.name", "awk '{printf \"%d -> %s\\n\", NR, $0}' a.md",
+                        "cp tests/banking/posting/transactions.txt scratch/",
                         "env LC_ALL=C sort a.md", "grep -rn 'WS|//POST' banking", "awk '{print $1}' a.md", f"cat {HOME}/.claude/projects/-x-{self.box.name}/s/tool-results/a.txt"):
             self.assertEqual(self.bash(command), [], command)
 
@@ -55,7 +57,7 @@ class Guard(unittest.TestCase):
         for command in ("uv run scripts/submit.py scratch/a.jcl", "uv run scripts/bank.py reset", "python3 x.py",
                         "ls; uv run scripts/ipl.py", "MF_CONFINE= uv run scripts/banktest.py", "timeout 5 python3 x.py",
                         "ls | xargs -n1 sh x", "PATH=x ls", "env python3 x.py", "export MF_CONFINE=", ".venv/bin/python x.py",
-                        "./x.sh", "make x", "xargs -I {} python3 {}", "timeout -s KILL 5 python3 x.py", "exec python3 x",
+                        "./x.sh", "make x", "security find-generic-password -s x", "git -C .. log", "mv scripts/a.py scratch/", "xargs -I {} python3 {}", "timeout -s KILL 5 python3 x.py", "exec python3 x",
                         "cp a.md scripts/a.py", "ls | tee scripts/a.py", "rm -rf scripts", "rm -rf .git",
                         "awk '{print > \"scripts/a.py\"}' a.md", "find . -delete",
                         "sed -i s/a/b/ banking/x", "git commit -m x", "echo 'unbalanced", "sort -o a.md a.md",
