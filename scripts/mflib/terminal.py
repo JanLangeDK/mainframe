@@ -65,6 +65,9 @@ class S3270:
             self.do(f'String("{escaped}")')  # errors report only the action name, never its argument
         self.do("Enter()")
 
+    def connected(self) -> bool:
+        return self.do("Query(ConnectionState)")[0] != "not-connected"
+
     def close(self) -> None:
         try:
             self.do("Disconnect()")

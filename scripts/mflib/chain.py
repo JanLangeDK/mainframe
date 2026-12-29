@@ -66,13 +66,14 @@ def save(record: dict) -> Path:
     return out
 
 
-def run_day(day: str, transactions: str, restart: bool = False) -> tuple[int, dict]:
-    """Run the chain for `day`; stop at the first job that is not verified. Returns (exit code, evidence record)."""
+def run_day(day: str, transactions: str, restart: bool = False, jcl=job_jcl) -> tuple[int, dict]:
+    """Run the chain for `day`; stop at the first job that is not verified. Returns (exit code, evidence record).
+    `jcl(job, values)` makes each deck (the online pilot runs the same jobs on its own datasets)."""
     record = {"date": day, "restart": restart, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "commit": git_head(), "jobs": []}
     code = jobs.OK
     for job in plan(day, restart):
-        run = jobs.submit_and_wait(job_jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
+        run = jobs.submit_and_wait(jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
         code = jobs.exit_code(run, MAX_RC.get(job, 4))
         print(jobs.describe(run))
         record["jobs"].append({"job": job, "number": run.job.number, "max_rc": run.result.max_rc,

@@ -81,15 +81,20 @@ def report_dds(jcl: str) -> int:
     return n
 
 
-def submit_and_wait(jcl: str, timeout: float = 300) -> Run:
+def submit_and_wait(jcl: str, timeout: float = 300, binary: bytes | None = None) -> Run:
     """Serialised under the mainframe lock: submit, learn the JES2 job number, collect output.
 
+    `binary` replaces the reader.BINARY card and sends the deck through the EBCDIC reader.
     Raises JobTimeout (with the stage reached) instead of returning partial results.
     """
     name, wants_report = jobname(jcl), report_dds(jcl)
     with lock.mainframe_lock(timeout=timeout):
         offsets = [spool.size(p) for p in (config.HARDCOPY, config.PRINTER1, config.PRINTER2)]
-        reader.submit(with_credentials(jcl))
+        deck = with_credentials(jcl)
+        if binary is None:
+            reader.submit(deck)
+        else:
+            reader.submit_binary(deck, binary)
         number = spool.wait_for_number(name, offsets[0], READ_TIMEOUT)
         if number is None:
             raise JobTimeout(f"JES2 did not read {name} within {READ_TIMEOUT}s (reader 00C / JES2 down?)")
@@ -154,10 +159,10 @@ def guarded(action: Callable[[], int]) -> int:
         return TIMEOUT
 
 
-def run_and_report(jcl: str, timeout: float, max_rc: int = 4) -> int:
+def run_and_report(jcl: str, timeout: float, max_rc: int = 4, binary: bytes | None = None) -> int:
     """Submit, wait, print the verified result; map failures to exit codes (shared by CLIs)."""
     try:
-        run = submit_and_wait(jcl, timeout)
+        run = submit_and_wait(jcl, timeout, binary)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return USAGE

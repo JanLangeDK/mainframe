@@ -70,11 +70,11 @@ def find_report(raw: bytes, name: str, number: int, cls: str = "Z") -> str | Non
     return body.replace("\f", "")  # remaining form feeds are page ejects, not data
 
 
-READER = r"JOB\s+(\d+)\s+\$HASP100 {name}\s+ON READER1\b"
+READER = r"JOB\s+(\d+)\s+\$HASP100 {name}\s+ON READER[12]\b"
 
 
 def wait_for_number(name: str, offset: int, timeout: float) -> int | None:
-    """JES2 job number from '$HASP100 NAME ON READER1' in the hardcopy log after `offset`."""
+    """JES2 job number from '$HASP100 NAME ON READERn' in the hardcopy log after `offset`."""
     pattern = re.compile(READER.format(name=re.escape(name)))
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:

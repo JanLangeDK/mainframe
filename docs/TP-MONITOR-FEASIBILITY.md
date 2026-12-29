@@ -5,8 +5,8 @@ installation media was downloaded. IBM CICS is covered in [CICS-FEASIBILITY.md](
 
 ## 1. Executive summary
 
-**Recommendation: KICKS for the online screens, with the existing COBOL batch still doing the posting.** Status: awaiting
-a human decision; no proof of concept is approved.
+**Recommendation: KICKS for the online screens, with the existing COBOL batch still doing the posting.** Status:
+proof of concept approved and built (D-022, docs/online/POC.md).
 
 | Option | Verdict | Main reason |
 |---|---|---|
@@ -141,7 +141,7 @@ This is a reading of the licences, not legal advice.
 - Modernization: screens, business rules and posting stay separate, so each can be replaced later.
 - Trade-off: balances are posted by batch. Screens should show "posted balance" and "pending" separately.
 
-## 10. Proposed minimal proof of concept (not approved)
+## 10. Proposed minimal proof of concept (approved later, D-022)
 
 Scope: one menu, one account inquiry and one transfer request, with synthetic data and separate test datasets.
 1. Take a cold backup, then install KICKS in its own datasets.

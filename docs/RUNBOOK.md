@@ -24,7 +24,11 @@ Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/
 Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
-Current backup: `tk5-20261229-164928.tar.gz` (after the hardening, with the banking data).
+Current backup: `tk5-20261229-172903.tar.gz` (293 MB, after the hardening, with the banking data, before KICKS). Checksum
+verified and its 92 files compared with the live installation: no difference. A restore of this archive was not rehearsed.
+To go back to the state before KICKS (approval): `shutdown.py --confirm`, `backup.py verify ARCHIVE`, `backup.py restore
+ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0, all listeners on loopback). Everything created on MVS after it is lost,
+including KICKS and the online pilot; reinstall with docs/online/INSTALL.md.
 **Do not restore the older `tk5-20261228-235816.tar.gz` and IPL without redoing the hardening.** It was taken before it: `local_conf/01` in it is the original and `tk5.parm`, `tk5_lab.cnf` are missing, so listeners open on all
 interfaces; TSO passwords go back to the public TK5 defaults; all HERC02.BANK datasets are lost. Before the IPL, copy
 `local_conf/{01,tk5.parm,tk5_lab.cnf}` and `local_scripts/SCR101A_lab` back from `pre-restore-<ts>/` or the current
@@ -53,6 +57,11 @@ After a job fails with IEF722I (bad password) the next USER= job fails IEF174I o
 identified), then OK. SYS1.DUMP is full since then (IEA994E); clearing it needs an approved operator command.
 TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; only HERC02 is in Keychain.
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
+
+## Online banking pilot (KICKS, HERC02.OBANK.*)
+Operate it: docs/online/DEMO.md (with recovery table). Install: docs/online/INSTALL.md. `uv run scripts/obank.py reset`,
+`day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [concurrent]`. It never touches
+HERC02.BANK.* except to read the programs in its LOADLIB.
 
 ## Banking batch (HERC02.BANK.*)
 - Fresh test environment: `uv run scripts/bank.py reset` (deletes all HERC02.BANK.* data except LOADLIB), then

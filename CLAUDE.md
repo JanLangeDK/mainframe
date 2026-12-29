@@ -18,6 +18,8 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Banking tests (MVS) | `uv run scripts/banktest.py [case]` (tests/banking/*/case.json) |
 | Banking tests (modern, offline) | `uv run scripts/banktest.py --impl NAME [case]` (names: modernization/banking/implementations.json) |
 | Modern versions compared | `uv run scripts/modcompare.py` |
+| Online pilot (KICKS, MVS) | `uv run scripts/obank.py build [NAME]` / `reset` / `day YYYYMMDD [--restart]` / `run OBLIST` (docs/online/DEMO.md) |
+| Online pilot tests (MVS, 3270) | `uv run scripts/onlinetest.py [main] [concurrent]` |
 | Golden masters | `uv run scripts/golden.py status` / `capture RUN.json` / `accept CASE --review docs/qa/F.md` |
 | Legacy analysis (offline) | `uv run scripts/analyse.py [--check]` -> analysis/banking/ (facts) + interpretations.json |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |

@@ -7,6 +7,7 @@ MVS_HOME = Path(os.environ.get("MF_HOME", Path.home() / "mainframe/tk5/mvs-tk5")
 HOST = "127.0.0.1"
 TSO_PORT = int(os.environ.get("MF_TSO_PORT", 3270))
 READER_PORT = int(os.environ.get("MF_READER_PORT", 3505))
+EBCDIC_READER_PORT = int(os.environ.get("MF_EBCDIC_READER_PORT", 3506))  # JES2 READER2 (10C): binary decks
 
 PRINTER1 = MVS_HOME / "prt/prt00e.txt"  # JES2 PRINTER1, SYSOUT class A (job output)
 PRINTER2 = MVS_HOME / "prt/prt00f.txt"  # JES2 PRINTER2, SYSOUT class Z (report DD)

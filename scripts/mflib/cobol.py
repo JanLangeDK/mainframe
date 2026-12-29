@@ -16,6 +16,14 @@ def copy_members(source: str) -> list[str]:
     return names
 
 
+def update_sysin(members: dict[str, str]) -> list[str]:
+    """IEBUPDTE SYSIN that adds or replaces `members`."""
+    cards = ["//SYSIN    DD DATA,DLM=@@"]
+    for name, text in members.items():
+        cards += [f"./ ADD NAME={name}", *text.rstrip("\n").splitlines()]
+    return cards + ["./ ENDUP", "@@"]
+
+
 def copylib_step(members: dict[str, str]) -> list[str]:
     """IEBUPDTE step that loads `members` into the temporary PDS &&COPYLIB (passed to later steps)."""
     cards = [
@@ -24,11 +32,8 @@ def copylib_step(members: dict[str, str]) -> list[str]:
         "//SYSUT2   DD DSN=&&COPYLIB,DISP=(NEW,PASS),UNIT=SYSDA,",
         "//            SPACE=(TRK,(10,5,10)),",
         "//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)",
-        "//SYSIN    DD DATA,DLM=@@",
     ]
-    for name, text in members.items():
-        cards += [f"./ ADD NAME={name}", *text.rstrip("\n").splitlines()]
-    return cards + ["./ ENDUP", "@@"]
+    return cards + update_sysin(members)
 
 
 def build_jcl(jobname: str, source: str, copybooks: dict[str, str], run: bool = True,

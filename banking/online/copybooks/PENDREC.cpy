@@ -1,0 +1,23 @@
+       01  PEND-REC.
+      *    ONLINE TRANSFER REQUEST (VSAM KSDS, 120 BYTES, KEY PN-ID AT
+      *    OFFSET 1). ONE RECORD PER REQUEST, NEVER DELETED.
+           05  PN-FLAG                 PIC X.
+           05  PN-ID                   PIC X(12).
+           05  PN-STATUS               PIC X.
+      *        P PENDING (RECORDED ONLINE, NOT YET TAKEN BY A BATCH)
+      *        E EXTRACTED INTO THE BUSINESS DAY PN-BUS-DATE
+      *        A POSTED ON PN-BUS-DATE
+      *        R REJECTED ON PN-BUS-DATE, RULE IN PN-REASON
+      *        C CONTROL RECORD (KEY 000000000000): LAST NUMBER ISSUED
+           05  PN-ACCT                 PIC X(10).
+           05  PN-TO-ACCT              PIC X(10).
+           05  PN-AMOUNT               PIC 9(9)V99.
+           05  PN-TEXT                 PIC X(24).
+           05  PN-USER                 PIC X(8).
+           05  PN-TERM                 PIC X(4).
+           05  PN-SUB-DATE             PIC X(8).
+           05  PN-SUB-TIME             PIC X(6).
+           05  PN-BUS-DATE             PIC X(8).
+           05  PN-REASON               PIC X(3).
+           05  PN-LAST-NO              PIC 9(10).
+           05  FILLER                  PIC X(4).

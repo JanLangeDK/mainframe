@@ -30,11 +30,11 @@ def setup_jcl() -> str:
                       "//            SPACE=(TRK,(30,10,20)),DCB=(RECFM=U,BLKSIZE=6144)"]) + "\n"
 
 
-def reset_jcl(entries: list[tuple[str, str]]) -> str:
+def reset_jcl(entries: list[tuple[str, str]], prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,)) -> str:
     """Scratch catalogued non-VSAM data (GDG generations included), then clusters and GDG bases, then the GDG
-    model DSCBs on TSO001. LOADLIB is kept; names outside HERC02.BANK. are never touched."""
-    entries = [(kind, dsn) for kind, dsn in entries if dsn.startswith(PREFIX)]
-    nonvsam = [dsn for kind, dsn in entries if kind == "NONVSAM" and dsn != LOADLIB]
+    model DSCBs on TSO001. `keep` is kept (default LOADLIB); names outside `prefix` are never touched."""
+    entries = [(kind, dsn) for kind, dsn in entries if dsn.startswith(prefix)]
+    nonvsam = [dsn for kind, dsn in entries if kind == "NONVSAM" and dsn not in keep]
     clusters = [dsn for kind, dsn in entries if kind == "CLUSTER"]
     gdgs = [dsn for kind, dsn in entries if kind == "GDG BASE"]
     cards = [CARD.format(name="BKRESET", text="RESET")]
@@ -51,18 +51,16 @@ def reset_jcl(entries: list[tuple[str, str]]) -> str:
     return "\n".join(cards) + "\n"
 
 
-def reset() -> int:
-    run = jobs.submit_and_wait(datasets.listcat_jcl("HERC02.BANK"), 120)
+def reset(prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,)) -> int:
+    run = jobs.submit_and_wait(datasets.listcat_jcl(prefix.rstrip(".")), 120)
     if jobs.exit_code(run):
         print(jobs.describe(run), file=sys.stderr)
         return jobs.exit_code(run)
-    return jobs.run_and_report(reset_jcl(datasets.ENTRY.findall(run.job.text)), 300)
+    return jobs.run_and_report(reset_jcl(datasets.ENTRY.findall(run.job.text), prefix, keep), 300)
 
 
-def build_jcl(name: str) -> str:
-    """Compile with a temporary copybook PDS; link into LOADLIB(name); autocall finds subprograms in LOADLIB."""
-    source = (BANK / "cobol" / f"{name}.cbl").read_text()
-    copybooks = cobol.load_copybooks(source, BANK / "copybooks")
+def build_jcl(name: str, source: str, copybooks: dict[str, str], loadlib: str = LOADLIB) -> str:
+    """Compile with a temporary copybook PDS; link into loadlib(name); autocall finds subprograms in loadlib."""
     cards = [CARD.format(name=f"BB{name[2:8]}", text=name)]
     if copybooks:
         cards += cobol.copylib_step(copybooks)
@@ -76,8 +74,8 @@ def build_jcl(name: str) -> str:
               "//LKED    EXEC PGM=IEWL,PARM='LIST,XREF,LET',COND=(4,LT)",
               "//SYSLIN   DD DSN=&&OBJ,DISP=(OLD,DELETE)",
               "//SYSLIB   DD DSN=SYS1.COBLIB,DISP=SHR",
-              f"//         DD DSN={LOADLIB},DISP=SHR",
-              f"//SYSLMOD  DD DSN={LOADLIB}({name}),DISP=SHR",
+              f"//         DD DSN={loadlib},DISP=SHR",
+              f"//SYSLMOD  DD DSN={loadlib}({name}),DISP=SHR",
               "//SYSUT1   DD UNIT=SYSDA,SPACE=(1024,(50,20))",
               "//SYSPRINT DD SYSOUT=*"]
     return "\n".join(cards) + "\n"
@@ -109,8 +107,10 @@ def main() -> int:
         return jobs.guarded(reset)
     if a.action == "build":
         worst = 0
-        for name in a.names:
-            worst = max(worst, jobs.run_and_report(build_jcl(name.upper()), 300))
+        for name in map(str.upper, a.names):
+            source = (BANK / "cobol" / f"{name}.cbl").read_text()
+            jcl = build_jcl(name, source, cobol.load_copybooks(source, BANK / "copybooks"))
+            worst = max(worst, jobs.run_and_report(jcl, 300))
         return worst
     if a.action == "day":
         return day(a)

@@ -1,0 +1,56 @@
+"""Offline tests of the KICKS tooling: binary deck, generated jobs, screen parsing."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
+import bank
+import obank
+import onlinetest
+from mflib import jobs, reader
+
+
+class BinaryDeckTest(unittest.TestCase):
+    def test_binary_cards_replace_the_marker_unchanged(self):
+        data = bytes(range(160))
+        deck = reader.binary_deck("//X JOB\n//I DD DATA,DLM=##\n" + reader.BINARY + "\n##\n", data)
+        self.assertEqual(len(deck) % 80, 0)
+        self.assertEqual(deck[160:320], data)
+        self.assertEqual(deck[:3], "//X".encode("cp037"))
+        self.assertEqual(deck[320:322], "##".encode("cp037"))
+
+
+class PilotJobsTest(unittest.TestCase):
+    def test_batch_jobs_use_only_pilot_datasets_and_the_program_library(self):
+        for job in ("BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT", "BKREST"):
+            text = obank.job_jcl(job, {"DATE": "20261202"})
+            used = {word for word in text.replace(",", " ").replace("(", " ").split() if bank.PREFIX in word}
+            self.assertEqual({w for w in used if bank.LOADLIB not in w}, set(), job)
+            jobs.lint(text)
+
+    def test_bkval_reads_the_extract(self):
+        text = obank.job_jcl("BKVAL", {"DATE": "20261202"})
+        self.assertIn(f"//TRANIN   DD DSN={obank.PREFIX}TRANIN,DISP=SHR", text)
+        self.assertNotIn("DLM=@@", text)
+
+    def test_reset_never_leaves_the_pilot_prefix(self):
+        entries = [("CLUSTER", "HERC02.BANK.ACCTMAST"), ("NONVSAM", obank.LOADLIB), ("CLUSTER", "HERC02.OBANK.PENDING")]
+        text = bank.reset_jcl(entries, obank.PREFIX, (obank.LOADLIB, obank.CLIST))
+        self.assertIn("HERC02.OBANK.PENDING", text)
+        self.assertNotIn("HERC02.BANK.", text)
+        self.assertNotIn(obank.LOADLIB, text)
+
+    def test_online_sources_fit_the_card(self):
+        for name in [*obank.MAPS, *obank.PROGRAMS]:
+            jcl = obank.map_jcl(name) if name in obank.MAPS else obank.program_jcl(name)
+            jobs.lint(jcl)
+
+
+class ScreenTest(unittest.TestCase):
+    def test_request_id(self):
+        self.assertEqual(onlinetest.request_id("  REQUEST ID . . . .  ON0000000012  WRITE IT"), "ON0000000012")
+
+
+if __name__ == "__main__":
+    unittest.main()

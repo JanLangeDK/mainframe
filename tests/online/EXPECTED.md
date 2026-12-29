@@ -1,0 +1,31 @@
+# Online pilot: expected results, derived by hand
+
+Source: docs/requirements (posting rules P01-P03, overdraft fee 25.00 when a current account goes from >= 0 to < 0) and the
+test masters in tests/banking/base. Not copied from program output. Posting order = request id order.
+
+Opening balances: 1001 1500.00 (overdraft limit 500), 1002 25000.00 (limit 0), 2001 50.00 (limit 1000), 3001 1000.00
+(frozen). Total 27550.00.
+
+## Day 20261202
+| Request | From -> to | Amount | Result | 1001 | 1002 | 2001 |
+|---|---|---|---|---|---|---|
+| R1 normal | 1001 -> 1002 | 100.50 | posted | 1399.50 | 25100.50 | 50.00 |
+| R2 abend before the write, then finished | 1001 -> 2001 | 20.00 | posted | 1379.50 | 25100.50 | 70.00 |
+| R3 abend after the write | 1002 -> 1001 | 300.25 | posted | 1679.75 | 24800.25 | 70.00 |
+| R4 line dropped at submission | 1001 -> 1002 | 40.00 | posted | 1639.75 | 24840.25 | 70.00 |
+| R5 too large: 70 - 5000 < -1000 | 2001 -> 1001 | 5000.00 | rejected P03 | 1639.75 | 24840.25 | 70.00 |
+| R6 crosses zero: fee 25.00 | 2001 -> 1002 | 120.00 | posted | 1639.75 | 24960.25 | -75.00 |
+
+Total 1639.75 + 24960.25 - 75.00 + 1000.00 = 27525.00 = 27550.00 - 25.00 fee.
+
+## Day 20261203 (interrupted after BKPOST, restarted)
+R7 1002 -> 2001 75.00 posted once: 1002 24885.25, 2001 0.00. R8 (1001 -> 1002 10.00) is submitted during the interruption
+and stays pending: 1001 stays 1639.75. Total 27525.00.
+
+## Day 20261204
+R8 posted: 1001 1629.75, 1002 24895.25. Total 27525.00.
+
+## Concurrent submission (own data, day 20261202)
+Two sessions, five transfers each, 1002 -> 1001: session A 1.01 to 1.05 (sum 5.15), session B 2.01 to 2.05 (sum 10.15);
+then both sessions submit one request id with the same content (3.00). Eleven records, 18.30 moved:
+1001 1518.30, 1002 24981.70. Total 27550.00.

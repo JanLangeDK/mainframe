@@ -1,0 +1,384 @@
+"""Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14), through real 3270 sessions.
+
+Usage: uv run scripts/onlinetest.py [main] [concurrent]     (default: both; resets the HERC02.OBANK.* test data)
+main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
+concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
+Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
+tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
+"""
+import argparse
+import json
+import re
+import sys
+import threading
+import time
+
+import obank
+import tso
+from mflib import chain, config, jobs, lock, online
+from mflib.terminal import TerminalError
+
+OUT = config.RESULTS / "online" / time.strftime("%Y%m%d-%H%M%S")
+CLIST = f"{obank.CLIST}(OBANK)"
+A, B, C, FROZEN = "0000001001", "0000001002", "0000002001", "0000003001"
+RESULTS: list[dict] = []
+
+
+def check(criterion: str, what: str, got, want) -> None:
+    ok = got == want
+    RESULTS.append({"criterion": criterion, "check": what, "ok": ok, "got": str(got), "want": str(want)})
+    print(f"  {'PASS' if ok else 'FAIL'} {criterion} {what}" + ("" if ok else f"\n       got  {got}\n       want {want}"))
+
+
+def shows(criterion: str, what: str, screen: str, *texts: str) -> None:
+    """Every text appears on the screen (runs of blanks compared as one)."""
+    flat = re.sub(r"\s+", " ", screen)
+    check(criterion, what, [t for t in texts if t in flat], list(texts))
+
+
+# --- the application, as a user operates it ---
+
+def session(**options) -> online.Session:
+    return online.Session(evidence=OUT, **options)
+
+
+def start(s: online.Session) -> str:
+    return s.start_kicks(CLIST, "MAIN MENU")
+
+
+def menu(s: online.Session, option: str, request: str = "") -> str:
+    s.fill(option, request)
+    return s.key("Enter()")
+
+
+def inquiry(s: online.Session, account: str) -> str:
+    menu(s, "1")
+    s.fill(account)
+    s.key("Enter()")
+    screen = s.snap(f"inquiry-{account}")
+    s.key("PF(3)")
+    return screen
+
+
+def request_id(screen: str) -> str:
+    return re.search(r"REQUEST ID[ .]+(ON\d{10})", screen).group(1)
+
+
+def transfer(s: online.Session, source: str, target: str, amount: str, text: str) -> tuple[str, str]:
+    """New transfer from the menu; returns (request id, answer screen) and stays on that screen."""
+    number = request_id(menu(s, "2"))
+    s.fill(source, target, amount, text)
+    s.key("Enter()")
+    return number, s.snap(f"transfer-{number}")
+
+
+def step_to(s: online.Session, status: str, command: str) -> None:
+    """With KEDF on: continue to `status` of `command`."""
+    for _ in range(60):
+        screen = s.screen()
+        if status in screen and f"EXEC KICKS {command}" in screen:
+            return
+        s.key("Enter()")
+    raise TerminalError(f"KEDF never reached {status} {command}")
+
+
+def abend_at(s: online.Session, criterion: str, status: str, request: tuple[str, ...]) -> str:
+    """Submit a new transfer and abend its task before or after the WRITE; returns the request id."""
+    number = request_id(menu(s, "2"))
+    s.key("PF(3)")
+    s.leave_application()
+    s.transaction("KEDF ON")
+    s.key("Clear()")
+    s.transaction("OBMN")
+    for values in (("3", number), request):  # menu form, then transfer form
+        while "KICKS 1.5.0" in s.screen():
+            s.key("Enter()")
+        s.fill(*values)
+        s.key("Enter()")
+    step_to(s, status, "WRITE FILE(PENDING )")
+    s.snap(f"kedf-{number}")
+    shows(criterion, f"task abended: {status}", s.key("PF(18)"),
+          "Transaction Abend Code KEDF")
+    s.snap(f"abend-{number}")
+    s.leave_application()
+    s.transaction("KEDF OFF")
+    s.key("Clear()")
+    s.transaction("OBMN")
+    return number
+
+
+# --- the files, read by batch jobs that do not depend on the online programs ---
+
+def report(job: str) -> str:
+    run = jobs.submit_and_wait(obank.job_jcl(job, {}), 300)
+    if jobs.exit_code(run):
+        raise RuntimeError(jobs.describe(run))
+    return open(chain.report_path(run)).read()
+
+
+def requests() -> dict[str, str]:
+    """Request id -> 'status from to amount [business date] [reason]' for every record in PENDING."""
+    return {line[:12]: " ".join(line[13:63].split()) for line in report("OBLIST").splitlines() if line.startswith("ON")}
+
+
+def balances() -> dict[str, float]:
+    found = re.findall(r"^(\d{10}) \d{8} \S+ ([+-]\d{11}\.\d\d)", report("BKDUMP"), re.M)
+    return {account: float(value) for account, value in found}
+
+
+def row(status: str, source: str, target: str, amount: str, *rest: str) -> str:
+    return " ".join([status, source, target, f"{float(amount):012.2f}", *rest])
+
+
+# --- scenarios ---
+
+REFUSED = [  # from, to, amount, message
+    ("123", B, "1.00", "FROM ACCOUNT: TYPE 10 DIGITS."),
+    (A, "", "1.00", "TO ACCOUNT: TYPE 10 DIGITS."),
+    (A, A, "1.00", "FROM AND TO ACCOUNT MUST DIFFER."),
+    (A, B, "12,50", "AMOUNT: TYPE IT LIKE 1250.00."),
+    (A, B, "1.005", "AMOUNT: TYPE IT LIKE 1250.00."),
+    (A, B, "0.00", "AMOUNT MUST BE MORE THAN 0."),
+    (A, B, "50000.01", "AMOUNT MAY BE AT MOST 50000.00."),
+    (A, B, "999999999999", "AMOUNT MAY BE AT MOST 50000.00."),
+    ("9999999999", B, "1.00", "FROM ACCOUNT NOT FOUND."),
+    (A, "9999999999", "1.00", "TO ACCOUNT NOT FOUND."),
+    (FROZEN, B, "1.00", "FROM ACCOUNT IS NOT ACTIVE."),
+    (A, FROZEN, "1.00", "TO ACCOUNT IS NOT ACTIVE."),
+]
+
+
+def navigation_and_refusals(s: online.Session) -> None:
+    shows("A01", "menu", start(s), "ONLINE BANKING PILOT - MAIN MENU")
+    s.snap("menu")
+    shows("A01", "wrong option", menu(s, "7"), "MAIN MENU", "OPTION")
+    shows("A02", "inquiry 1001", inquiry(s, A), "CURRENT", "ACTIVE", "POSTED BALANCE . . 1,500.00",
+          "OVERDRAFT LIMIT .. 500.00", "PENDING OUT. . . . 0.00", "PENDING IN . . . . 0.00")
+    shows("A03", "unknown account", inquiry(s, "9999999999"), "ACCOUNT NOT FOUND")
+    shows("A03", "account not numeric", inquiry(s, "12AB"), "TYPE A 10 DIGIT ACCOUNT NUMBER.")
+    shows("A03", "unknown request id", menu(s, "3", "ON9999999999"), "NEVER ISSUED")
+    menu(s, "2")
+    for source, target, amount, message in REFUSED:
+        s.fill(source or " ", target or " ", amount)
+        shows("A05", message, s.key("Enter()"), message)
+        s.snap("refused")
+    s.key("PF(3)")
+
+
+def dropped_line(ids: dict[str, str]) -> None:
+    """R4: the line breaks at the moment of submission; the user reconnects and asks for the request id."""
+    s = session().__enter__()
+    start(s)
+    number = ids["R4"] = request_id(menu(s, "2"))
+    s.fill(A, B, "40.00", "R4 LINE DROPPED")
+    s.t.do("Enter()")
+    s.drop_line()
+    s.t.close()
+    time.sleep(3)
+    with session(reconnect=True) as s:
+        s.leave_application()
+        s.transaction("OBMN")
+        screen = menu(s, "3", number)
+        s.snap("after-reconnect")
+        print(f"       after reconnect: {'recorded' if 'IS RECORDED' in screen else 'not recorded'}")
+        if "NOT RECORDED YET" in screen:
+            s.fill(A, B, "40.00", "R4 LINE DROPPED")
+            screen = s.key("Enter()")
+        shows("A09", "outcome known after a dropped line", screen, "RECORDED", number, "PENDING")
+
+
+def online_part(ids: dict[str, str]) -> None:
+    with session() as s:
+        navigation_and_refusals(s)
+        ids["R1"], screen = transfer(s, A, B, "100.50", "R1 NORMAL")
+        shows("A04", "confirmation", screen, "RECORDED. THE NEXT BATCH DAY POSTS IT.", ids["R1"], "PENDING", "100.50")
+        s.key("PF(3)")
+        shows("A02", "posted and pending shown apart", inquiry(s, A), "POSTED BALANCE . . 1,500.00",
+              "PENDING OUT. . . . 100.50")
+        shows("A06", "known id is shown, not submitted again", menu(s, "3", ids["R1"]), "THIS REQUEST IS RECORDED.")
+        s.key("Enter()")
+        s.key("PF(3)")
+        ids["R2"] = abend_at(s, "A08", "ABOUT TO EXECUTE", (A, C, "20.00", "R2 ABEND BEFORE"))
+        shows("A08", "no record after an abend before the write", menu(s, "3", ids["R2"]), "NOT RECORDED YET")
+        s.fill(A, C, "20.00", "R2 ABEND BEFORE")
+        shows("A08", "finished under the same id", s.key("Enter()"), "RECORDED. THE NEXT", ids["R2"])
+        s.key("PF(3)")
+        ids["R3"] = abend_at(s, "A09", "COMMAND EXECUTION COMPLETE", (B, A, "300.25", "R3 ABEND AFTER"))
+        shows("A09", "record found after an abend after the write", menu(s, "3", ids["R3"]), "THIS REQUEST IS RECORDED.",
+              "300.25")
+        s.key("PF(3)")
+    dropped_line(ids)
+    with session() as s:
+        start(s)
+        shows("A10", "R1 still there after logoff and logon", menu(s, "3", ids["R1"]), "THIS REQUEST IS RECORDED.", "100.50")
+        s.key("PF(3)")
+        ids["R5"], _ = transfer(s, C, A, "5000.00", "R5 TOO LARGE")
+        s.key("PF(3)")
+        ids["R6"], _ = transfer(s, C, B, "120.00", "R6 FEE")
+        batch_waits(s)
+    check("A04", "each request exactly one record", requests(), {
+        ids["R1"]: row("P", A, B, "100.50"), ids["R2"]: row("P", A, C, "20.00"), ids["R3"]: row("P", B, A, "300.25"),
+        ids["R4"]: row("P", A, B, "40.00"), ids["R5"]: row("P", C, A, "5000.00"), ids["R6"]: row("P", C, B, "120.00")})
+    check("A04", "no balance changed by the online programs", balances(), {A: 1500.0, B: 25000.0, C: 50.0, FROZEN: 1000.0})
+
+
+def hold_jcl(seconds: int) -> str:
+    return (config.REPO / "tests" / "online" / "obhold.jcl").read_text().replace("{SECONDS}", str(seconds))
+
+
+def batch_waits(s: online.Session) -> None:
+    """A13: a batch job that needs the files waits for the online session; the session stays usable meanwhile."""
+    done = {}
+
+    def hold() -> None:
+        done["code"] = jobs.exit_code(jobs.submit_and_wait(hold_jcl(1), 120))
+        done["at"] = time.monotonic()
+
+    job = threading.Thread(target=hold)
+    job.start()
+    time.sleep(12)
+    check("A13", "batch job waits while a session has the files", done, {})
+    s.key("PF(3)")
+    shows("A13", "session still works", inquiry(s, C), "POSTED BALANCE . . 50.00")
+    s.key("PF(3)")
+    shows("A01", "PF3 on the menu ends KICKS", tso.to_ready(s.t), "READY")
+    left = time.monotonic()
+    job.join()
+    check("A13", "batch job runs after the session ends", (done["code"], done["at"] > left), (0, True))
+
+
+def online_refused() -> None:
+    """A13: no session can start while a batch job has the files."""
+    with session() as s:
+        job = threading.Thread(target=lambda: jobs.submit_and_wait(hold_jcl(15), 120))
+        job.start()
+        time.sleep(6)
+        screen = s.ready_command(f"EXEC '{CLIST}'")
+        s.snap("closed")
+        shows("A13", "online start refused during batch", screen, "ONLINE BANKING IS CLOSED")
+        job.join()
+
+
+def batch_part(ids: dict[str, str]) -> None:
+    day1 = {A: 1639.75, B: 24960.25, C: -75.0, FROZEN: 1000.0}
+    posted1 = {
+        ids["R1"]: row("A", A, B, "100.50", "20261202"), ids["R2"]: row("A", A, C, "20.00", "20261202"),
+        ids["R3"]: row("A", B, A, "300.25", "20261202"), ids["R4"]: row("A", A, B, "40.00", "20261202"),
+        ids["R5"]: row("R", C, A, "5000.00", "20261202", "P03"), ids["R6"]: row("A", C, B, "120.00", "20261202")}
+    check("A11", "day 20261202 completes", obank.day("20261202", False), jobs.OK)
+    check("A11", "every request has its result and reason", requests(), posted1)
+    check("A14", "balances after day 20261202", balances(), day1)
+    check("A12", "same day again is refused", obank.day("20261202", False), jobs.FAILED)
+    check("A12", "status job again changes nothing", (obank.run("OBDONE", "20261202"), requests()), (jobs.OK, posted1))
+    check("A12", "balances unchanged by the repeats", balances(), day1)
+    interrupted_day(ids, posted1)
+
+
+def interrupted_day(ids: dict[str, str], posted: dict[str, str]) -> None:
+    with session() as s:
+        start(s)
+        shows("A11", "user sees the rejection", menu(s, "3", ids["R5"]), "REJECTED", "NOT ENOUGH FUNDS")
+        s.snap("rejected")
+        s.key("PF(3)")
+        shows("A02", "new balance shown", inquiry(s, A), "POSTED BALANCE . . 1,639.75", "PENDING OUT. . . . 0.00")
+        ids["R7"], _ = transfer(s, B, C, "75.00", "R7 INTERRUPTED")
+    for job in ("OBEXTR", "OBEXTR", "BKVAL", "BKBKUP", "BKPOST"):  # extract twice: allowed until BKBKUP
+        check("A12", f"{job} before the interruption", obank.run(job, "20261203"), jobs.OK)
+    with session() as s:
+        start(s)
+        shows("A12", "during the interruption: in batch", menu(s, "3", ids["R7"]), "IN BATCH")
+        s.key("PF(3)")
+        shows("A12", "during the interruption: old balance", inquiry(s, C), "POSTED BALANCE . . 75.00-",
+              "PENDING IN . . . . 75.00")
+        ids["R8"], _ = transfer(s, A, B, "10.00", "R8 DURING BATCH")
+    check("A12", "restart completes", obank.day("20261203", True), jobs.OK)
+    r7, r8 = {ids["R7"]: row("A", B, C, "75.00", "20261203")}, {ids["R8"]: row("P", A, B, "10.00")}
+    check("A12", "R7 posted, R8 still pending", requests(), posted | r7 | r8)
+    check("A14", "balances after the restart", balances(), {A: 1639.75, B: 24885.25, C: 0.0, FROZEN: 1000.0})
+    check("A12", "next day completes", obank.day("20261204", False), jobs.OK)
+    check("A12", "R8 posted", requests(), posted | r7 | {ids["R8"]: row("A", A, B, "10.00", "20261204")})
+    check("A14", "final balances", balances(), {A: 1629.75, B: 24895.25, C: 0.0, FROZEN: 1000.0})
+
+
+def main_scenario() -> None:
+    ids: dict[str, str] = {}
+    online_part(ids)
+    online_refused()
+    batch_part(ids)
+
+
+def run_together(*actions) -> None:
+    threads = [threading.Thread(target=action) for action in actions]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+
+def concurrent_scenario() -> None:
+    """A07: two users submit at the same time; then both submit the same request id."""
+    first, second = session(), session(user="HERC01")
+    with first, second:
+        start(first)
+        start(second)
+        made: list[tuple[str, str]] = []
+        barrier = threading.Barrier(2)
+
+        def submit(s: online.Session, base: int) -> None:
+            barrier.wait()
+            for i in range(1, 6):
+                made.append(transfer(s, B, A, f"{base}.0{i}", f"{s.user} NUMBER {i}"))
+                s.key("PF(3)")
+
+        run_together(lambda: submit(first, 1), lambda: submit(second, 2))
+        check("A07", "ten confirmations with ten different ids",
+              (len({n for n, _ in made}), all("RECORDED. THE NEXT" in screen for _, screen in made)), (10, True))
+        same_id_twice(first, second)
+    amounts = sorted(value.split()[-1] for value in requests().values())
+    want = [f"{base}.0{i}" for base in (1, 2) for i in range(1, 6)] + ["3.00"]
+    check("A07", "eleven records, none lost or duplicated", amounts, sorted(f"{float(w):012.2f}" for w in want))
+    check("A07", "day completes", obank.day("20261202", False), jobs.OK)
+    check("A14", "balances after concurrent requests", balances(), {A: 1518.3, B: 24981.7, C: 50.0, FROZEN: 1000.0})
+
+
+def same_id_twice(first: online.Session, second: online.Session) -> None:
+    """A06: both users submit the same request id at the same time."""
+    shared = request_id(menu(first, "2"))
+    menu(second, "3", shared)
+    for s in (first, second):
+        s.fill(B, A, "3.00", "SAME REQUEST")
+    run_together(lambda: first.key("Enter()"), lambda: second.key("Enter()"))
+    answers = sorted("ALREADY" if "ALREADY RECORDED BEFORE" in s.snap("same-id") else
+                     "RECORDED" if "RECORDED. THE NEXT" in s.screen() else "OTHER" for s in (first, second))
+    check("A06", "same id from two sessions: recorded once", answers, ["ALREADY", "RECORDED"])
+
+
+SCENARIOS = {"main": main_scenario, "concurrent": concurrent_scenario}
+
+
+def run_scenarios(names: list[str]) -> int:
+    for name in names:
+        print(f"== {name}")
+        try:
+            if obank.reset(obank.BASE / "accounts.txt"):
+                raise RuntimeError("reset failed")
+            SCENARIOS[name]()
+        except (TerminalError, RuntimeError, AttributeError) as e:
+            check("-", f"{name} ran to the end", repr(e), "")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "results.json").write_text(json.dumps({"commit": chain.git_head(), "checks": RESULTS}, indent=2) + "\n")
+    passed = sum(r["ok"] for r in RESULTS)
+    print(f"{passed}/{len(RESULTS)} checks pass  evidence: {OUT}")
+    return jobs.OK if passed == len(RESULTS) else jobs.FAILED
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("scenarios", nargs="*", choices=[*SCENARIOS, []])
+    a = ap.parse_args()
+    return jobs.guarded(lambda: run_scenarios(a.scenarios or list(SCENARIOS)))
+
+
+if __name__ == "__main__":
+    with lock.experiment_guard():
+        sys.exit(main())

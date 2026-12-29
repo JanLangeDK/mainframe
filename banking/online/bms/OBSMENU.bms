@@ -1,0 +1,71 @@
+         PRINT NOGEN
+OBSMENU  DFHMSD TYPE=&SYSPARM,                                         X
+               LANG=COBOL,                                             X
+               MODE=INOUT,                                             X
+               TERM=3270-2,                                            X
+               CTRL=FREEKB,                                            X
+               STORAGE=AUTO,                                           X
+               TIOAPFX=YES
+***********************************************************************
+* MAIN MENU (TRANSACTION OBMN)                                        *
+***********************************************************************
+OBMMENU  DFHMDI SIZE=(24,80),                                          X
+               LINE=1,                                                 X
+               COLUMN=1
+         DFHMDF POS=(1,1),                                             X
+               LENGTH=7,                                               X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='OBMMENU'
+         DFHMDF POS=(1,24),                                            X
+               LENGTH=32,                                              X
+               ATTRB=(BRT,PROT),                                       X
+               INITIAL='ONLINE BANKING PILOT - MAIN MENU'
+         DFHMDF POS=(4,5),                                             X
+               LENGTH=32,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='TEST DATA ONLY - NOT A REAL BANK'
+         DFHMDF POS=(7,10),                                            X
+               LENGTH=18,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='1  ACCOUNT INQUIRY'
+         DFHMDF POS=(8,10),                                            X
+               LENGTH=23,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='2  NEW TRANSFER REQUEST'
+         DFHMDF POS=(9,10),                                            X
+               LENGTH=42,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='3  FIND OR FINISH A TRANSFER REQUEST (TYPE'
+         DFHMDF POS=(9,53),                                            X
+               LENGTH=15,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='ITS REQUEST ID)'
+         DFHMDF POS=(12,10),                                           X
+               LENGTH=14,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='OPTION . . . .'
+OPT      DFHMDF POS=(12,26),                                           X
+               LENGTH=1,                                               X
+               ATTRB=(NORM,UNPROT,IC)
+         DFHMDF POS=(12,28),                                           X
+               LENGTH=1,                                               X
+               ATTRB=ASKIP
+         DFHMDF POS=(14,10),                                           X
+               LENGTH=14,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='REQUEST ID . .'
+MREQ     DFHMDF POS=(14,26),                                           X
+               LENGTH=12,                                              X
+               ATTRB=(NORM,UNPROT)
+         DFHMDF POS=(14,39),                                           X
+               LENGTH=1,                                               X
+               ATTRB=ASKIP
+MMSG     DFHMDF POS=(22,2),                                            X
+               LENGTH=76,                                              X
+               ATTRB=(BRT,PROT)
+         DFHMDF POS=(24,2),                                            X
+               LENGTH=22,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='ENTER=SELECT   PF3=END'
+         DFHMSD TYPE=FINAL
+         END

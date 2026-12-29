@@ -37,9 +37,9 @@ def to_ready(t: S3270, timeout: float = 60) -> str:
     raise TerminalError("never reached READY")
 
 
-def logon(t: S3270, pw: str) -> str:
+def logon(t: S3270, pw: str, user: str = USER) -> str:
     t.connect()
-    t.type_enter(USER)
+    t.type_enter(user)
     t.wait_for(["PASSWORD"], 30)
     t.type_enter(pw)
     return to_ready(t)
