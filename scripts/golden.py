@@ -21,7 +21,7 @@ def capture(run: Path, cases: list[str]) -> int:
         raise golden.Refused(f"cases not in {run}: {sorted(unknown)}")
     for r in results:
         target = golden.capture(r, str(run))
-        print(f"{r['case']}: {len(r['reports'])} reports -> {target}  digest {golden.digest(target / 'manifest.json')}")
+        print(f"{r['case']}: {len(r['reports'])} jobs -> {target}  digest {golden.digest(target / 'manifest.json')}")
     return jobs.OK
 
 
@@ -29,7 +29,7 @@ def status() -> int:
     for kind, root in (("golden", golden.GOLDEN), ("candidate", golden.CANDIDATES)):
         for m in sorted(root.glob("*/manifest.json")):
             d = json.loads(m.read_text())
-            print(f"{kind:9} {d['case']:16} {len(d['files']):3} reports  commit {d['commit'][:7]}  digest {golden.digest(m)}")
+            print(f"{kind:9} {d['case']:16} {len(d['jobs']):3} jobs  commit {d['commit'][:7]}  digest {golden.digest(m)}")
     return jobs.OK
 
 

@@ -15,8 +15,9 @@ class GoldenTest(unittest.TestCase):
         self.cand, self.gold = self.tmp / "cand", self.tmp / "gold"
         (self.tmp / "r1.txt").write_text("BKVAL VALIDATION   \nRECORDS READ  3\n")
         (self.tmp / "r2.txt").write_text("BKPOST POSTING\n")
-        self.reports = [{"job": "BKVAL", "number": 11, "report": str(self.tmp / "r1.txt")},
-                        {"job": "BKPOST", "number": 12, "report": str(self.tmp / "r2.txt")}]
+        self.reports = [{"job": "BKVAL", "number": 11, "max_rc": 4, "report": str(self.tmp / "r1.txt")},
+                        {"job": "BKBKUP", "number": 12, "max_rc": 0, "report": None},
+                        {"job": "BKPOST", "number": 13, "max_rc": 0, "report": str(self.tmp / "r2.txt")}]
         self.result = {"case": "posting", "ok": True, "commit": "abc", "reports": self.reports}
 
     def captured(self):
@@ -29,12 +30,12 @@ class GoldenTest(unittest.TestCase):
 
     def test_capture_normalises_and_lists_files(self):
         manifest = json.loads((self.captured() / "manifest.json").read_text())
-        self.assertEqual([f["file"] for f in manifest["files"]], ["01-BKVAL.txt", "02-BKPOST.txt"])
+        self.assertEqual([j["file"] for j in manifest["jobs"]], ["01-BKVAL.txt", None, "03-BKPOST.txt"])
         self.assertEqual((self.cand / "posting" / "01-BKVAL.txt").read_text(), "BKVAL VALIDATION\nRECORDS READ  3\n")
 
     def test_capture_refuses_failed_or_dirty_runs(self):
-        no_report = [{"job": "BKVAL", "number": 11, "report": None}]
-        for change in ({"ok": False}, {"commit": "abc-dirty"}, {"reports": no_report}):
+        lost = [{"job": "BKVAL", "number": 11, "max_rc": 0, "report": None}]
+        for change in ({"ok": False}, {"commit": "abc-dirty"}, {"reports": lost}):
             with self.assertRaises(golden.Refused):
                 golden.capture(self.result | change, "run.json", self.cand)
 
@@ -43,7 +44,7 @@ class GoldenTest(unittest.TestCase):
         with self.assertRaises(golden.Refused):
             golden.accept("posting", self.review("posting looks fine"), self.cand, self.gold)
         golden.accept("posting", self.review(f"posting {golden.digest(manifest)} PASS"), self.cand, self.gold)
-        self.assertTrue((self.gold / "posting" / "02-BKPOST.txt").exists())
+        self.assertTrue((self.gold / "posting" / "03-BKPOST.txt").exists())
 
     def test_accept_never_overwrites(self):
         manifest = self.captured() / "manifest.json"
@@ -58,8 +59,11 @@ class GoldenTest(unittest.TestCase):
         self.assertEqual(golden.compare("posting", self.reports, self.gold), [])
         self.assertIsNone(golden.compare("other", self.reports, self.gold))
         (self.tmp / "r2.txt").write_text("BKPOST POSTING CHANGED\n")
-        self.assertEqual(golden.compare("posting", self.reports, self.gold), ["02-BKPOST.txt differs from the golden master"])
+        self.assertEqual(golden.compare("posting", self.reports, self.gold),
+                         ["job 3 BKPOST: report differs from the golden master"])
         self.assertTrue(golden.compare("posting", self.reports[:1], self.gold))
+        changed_rc = [self.reports[0] | {"max_rc": 16}] + self.reports[1:]
+        self.assertIn("job 1 BKVAL: RC 16, golden 4", golden.compare("posting", changed_rc, self.gold))
 
 
 if __name__ == "__main__":
