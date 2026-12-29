@@ -1,0 +1,71 @@
+{
+ "case": "volume",
+ "commit": "29f4aac147964e9db18b233606a85f83050b7e6e",
+ "source": "results/banktest/20261229-115244.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 2251,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "ea6a437badd29c73fc2d153ea61acacb45e8e96f3ab7c8839010299f65607d37"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 2252,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2253,
+   "max_rc": 0,
+   "abends": [],
+   "file": "03-BKPOST.txt",
+   "sha256": "a5f12e91a7f18d68d0c691d760bab3e02e49184bfd7a698084bcf6aba9939b4c"
+  },
+  {
+   "job": "BKINT",
+   "number": 2254,
+   "max_rc": 0,
+   "abends": [],
+   "file": "04-BKINT.txt",
+   "sha256": "e6962723886e55d4bc47ccb0376b5d6b28419f4f8be170f5cab667816f98f941"
+  },
+  {
+   "job": "BKREC",
+   "number": 2255,
+   "max_rc": 0,
+   "abends": [],
+   "file": "05-BKREC.txt",
+   "sha256": "e6e8f97cbc3e66aac817b8ed0f45d5fd4fb9568d98c05c241f583b969bea113c"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2256,
+   "max_rc": 0,
+   "abends": [],
+   "file": "06-BKEXC.txt",
+   "sha256": "a434ed1dba3a063b33c281fea0752da2d0430e7465f3ad8d9ab0bd07f7fe44b6"
+  },
+  {
+   "job": "BKCOMIT",
+   "number": 2257,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKDUMP",
+   "number": 2258,
+   "max_rc": 0,
+   "abends": [],
+   "file": "08-BKDUMP.txt",
+   "sha256": "1ddcb850c8023ea8fed071af4e3247dd0eb51ee89627439de3a6364fc0404915"
+  }
+ ]
+}

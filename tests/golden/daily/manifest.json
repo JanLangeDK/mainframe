@@ -1,0 +1,79 @@
+{
+ "case": "daily",
+ "commit": "29f4aac147964e9db18b233606a85f83050b7e6e",
+ "source": "results/banktest/20261229-115244.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 2100,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "dafeab7feea1519dfbfcf6d897c33701b266757fe95d42b507ee95e197c585c0"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 2101,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2102,
+   "max_rc": 0,
+   "abends": [],
+   "file": "03-BKPOST.txt",
+   "sha256": "8e2431544d6ecdab7938ad14c70871129e100d6416ebc6b89b8f659ffd9ca5a8"
+  },
+  {
+   "job": "BKINT",
+   "number": 2103,
+   "max_rc": 0,
+   "abends": [],
+   "file": "04-BKINT.txt",
+   "sha256": "6d71d79f02e29ab44ac87892e83a53ab3b16733e7db6e2e9398b5ed47dd6ebb4"
+  },
+  {
+   "job": "BKREC",
+   "number": 2104,
+   "max_rc": 0,
+   "abends": [],
+   "file": "05-BKREC.txt",
+   "sha256": "bbaff5c743a829ee325bf1126cde7d5b2818732352da47ade4c6986e7a78548d"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2105,
+   "max_rc": 0,
+   "abends": [],
+   "file": "06-BKEXC.txt",
+   "sha256": "e314d50d05dd845be078f036a48400705d70863808b23522f7e006a033f4fadc"
+  },
+  {
+   "job": "BKCOMIT",
+   "number": 2106,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKDUMP",
+   "number": 2107,
+   "max_rc": 0,
+   "abends": [],
+   "file": "08-BKDUMP.txt",
+   "sha256": "9712711f972a4b07aeb5be3c48535b3c786db9171c37266a89b50c0c8d5dea62"
+  },
+  {
+   "job": "BKHLIST",
+   "number": 2108,
+   "max_rc": 0,
+   "abends": [],
+   "file": "09-BKHLIST.txt",
+   "sha256": "7f018d17c5f59457f21e356d53d40358c1c22bc1a1f9178d37fa48218f65ad23"
+  }
+ ]
+}

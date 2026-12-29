@@ -83,6 +83,7 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
    needs a requirements change, a human removing the old golden master, and a new review.
 `uv run scripts/golden.py status` lists golden masters and candidates.
 Commit an accepted golden master before the next capture: uncommitted files under tests/ mark runs `-dirty`.
+Only banking/, scripts/ and tests/ count for `-dirty`; a requirements change alone does not mark a run.
 
 ## Troubleshooting
 - `timeout: JES2 did not read NAME` → reader 00C / JES2 (`devlist 00C`, `/$DU,RDR1`).

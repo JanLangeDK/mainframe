@@ -1,0 +1,39 @@
+{
+ "case": "posting",
+ "commit": "29f4aac147964e9db18b233606a85f83050b7e6e",
+ "source": "results/banktest/20261229-115244.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 2198,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "dafeab7feea1519dfbfcf6d897c33701b266757fe95d42b507ee95e197c585c0"
+  },
+  {
+   "job": "BKPOST",
+   "number": 2199,
+   "max_rc": 0,
+   "abends": [],
+   "file": "02-BKPOST.txt",
+   "sha256": "8e2431544d6ecdab7938ad14c70871129e100d6416ebc6b89b8f659ffd9ca5a8"
+  },
+  {
+   "job": "BKDUMP",
+   "number": 2200,
+   "max_rc": 0,
+   "abends": [],
+   "file": "03-BKDUMP.txt",
+   "sha256": "becf4af6368c6f58f08d0b8b67fec9405ba4130c9cd97e3bbd07d4de5ebaf2f9"
+  },
+  {
+   "job": "BKHLIST",
+   "number": 2201,
+   "max_rc": 0,
+   "abends": [],
+   "file": "04-BKHLIST.txt",
+   "sha256": "7f018d17c5f59457f21e356d53d40358c1c22bc1a1f9178d37fa48218f65ad23"
+  }
+ ]
+}

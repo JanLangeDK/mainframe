@@ -1,0 +1,81 @@
+BKSTM STATEMENTS  PERIOD 202701
+STATEMENT ACCOUNT 0000004001 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                   10,000.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     1.37         10,001.37
+CLOSING BALANCE                                                                   10,001.37
+
+STATEMENT ACCOUNT 0000004002 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                    1,234.56
+20270131 999999 INT INTEREST     CREDIT INTEREST                     0.12          1,234.68
+CLOSING BALANCE                                                                    1,234.68
+
+STATEMENT ACCOUNT 0000004003 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                           -          500.00
+20270131 999999 ODI INTEREST     OVERDRAFT INTEREST       -          0.49 -          500.49
+CLOSING BALANCE                                                           -          500.49
+
+STATEMENT ACCOUNT 0000004004 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                    5,000.00
+CLOSING BALANCE                                                                    5,000.00
+
+STATEMENT ACCOUNT 0000004006 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                      100.00
+CLOSING BALANCE                                                                      100.00
+
+STATEMENT ACCOUNT 0000004007 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                    3,650.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     1.43          3,651.43
+CLOSING BALANCE                                                                    3,651.43
+
+STATEMENT ACCOUNT 0000004008 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                      365.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     0.01            365.01
+CLOSING BALANCE                                                                      365.01
+
+STATEMENT ACCOUNT 0000004009 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                                    3,650.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     0.01          3,650.01
+CLOSING BALANCE                                                                    3,650.01
+
+STATEMENT ACCOUNT 0000004010 CUSTOMER 00000004
+    DORA TESTCASE
+    1 INTEREST ROAD
+
+
+OPENING BALANCE                                                           -            0.01
+CLOSING BALANCE                                                           -            0.01
+
+STATEMENTS                  9
+BR-S02 CLOSING = MASTER       PASS

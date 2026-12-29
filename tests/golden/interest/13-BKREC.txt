@@ -1,0 +1,9 @@
+BKREC RECONCILE   BUSINESS DATE 20270131
+BALANCES BEFORE                 23,499.55
+CREDITS                              2.94
+DEBITS                               0.49
+BALANCES AFTER                  23,502.00
+BR-R01 BALANCES               PASS
+BR-R02 RECORD COUNTS          PASS
+BR-R03 CONTROL TOTALS         PASS
+BR-R04 DISCARDED             0.000420

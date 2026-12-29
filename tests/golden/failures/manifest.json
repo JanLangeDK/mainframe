@@ -1,0 +1,311 @@
+{
+ "case": "failures",
+ "commit": "29f4aac147964e9db18b233606a85f83050b7e6e",
+ "source": "results/banktest/20261229-115244.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 2113,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "908ef5c901a7b4b0a20cb500dd7a23253fec1a006aed0f19b4142d6bc7498547"
+  },
+  {
+   "job": "BKVAL",
+   "number": 2114,
+   "max_rc": 0,
+   "abends": [],
+   "file": "02-BKVAL.txt",
+   "sha256": "0fc737d8761e7d4378aa4f66f08609785bdf87fe20052cffca978a8305dd9019"
+  },
+  {
+   "job": "BKVAL",
+   "number": 2115,
+   "max_rc": 16,
+   "abends": [],
+   "file": "03-BKVAL.txt",
+   "sha256": "75c4b06cb3e3ff6017c3e88b54414a96fa4956c3ccdf25d15dc0cadba2999679"
+  },
+  {
+   "job": "BKVAL",
+   "number": 2116,
+   "max_rc": 16,
+   "abends": [],
+   "file": "04-BKVAL.txt",
+   "sha256": "ff69b116f227d9dd42f737e9263ebf88a6d6573b79b155fbe3fece4d2300febf"
+  },
+  {
+   "job": "BKVAL",
+   "number": 2117,
+   "max_rc": 0,
+   "abends": [],
+   "file": "05-BKVAL.txt",
+   "sha256": "7e68f0e5a832232cbd2055e9eef83526e926faa9f805925305b2fac293910b45"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 2118,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2119,
+   "max_rc": 0,
+   "abends": [],
+   "file": "07-BKPOST.txt",
+   "sha256": "826bb449cecf65824e361b53ca99ddd909dbbaad31753197fb521712a76baba7"
+  },
+  {
+   "job": "BKPOST",
+   "number": 2120,
+   "max_rc": 0,
+   "abends": [],
+   "file": "08-BKPOST.txt",
+   "sha256": "826bb449cecf65824e361b53ca99ddd909dbbaad31753197fb521712a76baba7"
+  },
+  {
+   "job": "BKINT",
+   "number": 2121,
+   "max_rc": 0,
+   "abends": [],
+   "file": "09-BKINT.txt",
+   "sha256": "c32c87c24a84c56e57b9f8386e12d831969837748fb413c67e2c12aeeb4f81c4"
+  },
+  {
+   "job": "BKREC",
+   "number": 2122,
+   "max_rc": 8,
+   "abends": [],
+   "file": "10-BKREC.txt",
+   "sha256": "f69a9edc92a030f442b07ac19b019a3afc11b6b0c5705e5b1ce319e1b043e537"
+  },
+  {
+   "job": "BKSTM",
+   "number": 2123,
+   "max_rc": 8,
+   "abends": [],
+   "file": "11-BKSTM.txt",
+   "sha256": "e52089d7836c9e75e8a2ed1d1f690c54155488d99843806ee3dd1b4cc42a5166"
+  },
+  {
+   "job": "BKREST",
+   "number": 2124,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2125,
+   "max_rc": 0,
+   "abends": [],
+   "file": "13-BKPOST.txt",
+   "sha256": "826bb449cecf65824e361b53ca99ddd909dbbaad31753197fb521712a76baba7"
+  },
+  {
+   "job": "BKINT",
+   "number": 2126,
+   "max_rc": 0,
+   "abends": [],
+   "file": "14-BKINT.txt",
+   "sha256": "c32c87c24a84c56e57b9f8386e12d831969837748fb413c67e2c12aeeb4f81c4"
+  },
+  {
+   "job": "BKREC",
+   "number": 2127,
+   "max_rc": 0,
+   "abends": [],
+   "file": "15-BKREC.txt",
+   "sha256": "24a6374cf0a98e781b2c0630afb5753c91aa34f8fd9bbcf6a4aa53262587dbd6"
+  },
+  {
+   "job": "BKSTM",
+   "number": 2128,
+   "max_rc": 0,
+   "abends": [],
+   "file": "16-BKSTM.txt",
+   "sha256": "b390467832b4ada212e791d31750574522a2e6ce9b9419ef4561b723e729ad80"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2129,
+   "max_rc": 0,
+   "abends": [],
+   "file": "17-BKEXC.txt",
+   "sha256": "2cc014718d8f28beed27d0a976017e3711802d21edf14709c5ec16d445a0f9b2"
+  },
+  {
+   "job": "BKCOMIT",
+   "number": 2130,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKVAL",
+   "number": 2131,
+   "max_rc": 0,
+   "abends": [],
+   "file": "19-BKVAL.txt",
+   "sha256": "8631368118776a6f9e74095fd94713a5679f3a9b64b838d255a4d95ee49c42ae"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 2132,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKINT",
+   "number": 2133,
+   "max_rc": 0,
+   "abends": [],
+   "file": "21-BKINT.txt",
+   "sha256": "cd3bc12cc4037a5471bd15c5d64a60cb8fc5a30b0b02d9287053b1c32f008088"
+  },
+  {
+   "job": "BKREC",
+   "number": 2134,
+   "max_rc": 8,
+   "abends": [],
+   "file": "22-BKREC.txt",
+   "sha256": "2c57d0155a0e2c45804a62d493d8d620d59a3fb08e5e46e46cd0e91f0f4d5e89"
+  },
+  {
+   "job": "BKREST",
+   "number": 2135,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2136,
+   "max_rc": 0,
+   "abends": [],
+   "file": "24-BKPOST.txt",
+   "sha256": "7e5d1817c6f158ce79eb320f942b3692f5dd0b725cffe1606f9d8e430d754cf6"
+  },
+  {
+   "job": "BKINT",
+   "number": 2137,
+   "max_rc": 0,
+   "abends": [],
+   "file": "25-BKINT.txt",
+   "sha256": "cd3bc12cc4037a5471bd15c5d64a60cb8fc5a30b0b02d9287053b1c32f008088"
+  },
+  {
+   "job": "BKREC",
+   "number": 2138,
+   "max_rc": 0,
+   "abends": [],
+   "file": "26-BKREC.txt",
+   "sha256": "379636c337d93fe772bf1ad3ceaeaf69806a56e742a8e1d36edf4b6f93db9a60"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2139,
+   "max_rc": 0,
+   "abends": [],
+   "file": "27-BKEXC.txt",
+   "sha256": "b33360aad4a5ecbad97621e88662a5d3d61654f4a72da294a2ee99fe71e0e735"
+  },
+  {
+   "job": "BKCOMIT",
+   "number": 2140,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKVAL",
+   "number": 2141,
+   "max_rc": 0,
+   "abends": [],
+   "file": "29-BKVAL.txt",
+   "sha256": "2ac7dc7870d094a545161832546a7fca8739b90e92b7222da43d461e3b6372f7"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 2142,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2143,
+   "max_rc": 0,
+   "abends": [],
+   "file": "31-BKPOST.txt",
+   "sha256": "ed99d13d8623db3d1ed0cf2582c083984cd500da2b498dc48166376f7e5f1deb"
+  },
+  {
+   "job": "BKREC",
+   "number": 2144,
+   "max_rc": 8,
+   "abends": [],
+   "file": "32-BKREC.txt",
+   "sha256": "cce8445dffeee6b7960c623c551b64dd0892eca050585af90885c0fe5ea2dec3"
+  },
+  {
+   "job": "BKREST",
+   "number": 2145,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 2146,
+   "max_rc": 0,
+   "abends": [],
+   "file": "34-BKPOST.txt",
+   "sha256": "ed99d13d8623db3d1ed0cf2582c083984cd500da2b498dc48166376f7e5f1deb"
+  },
+  {
+   "job": "BKINT",
+   "number": 2147,
+   "max_rc": 0,
+   "abends": [],
+   "file": "35-BKINT.txt",
+   "sha256": "5367c2cc1d5a1db2b737bd7bbc19f921bebf8934f39b94c9235cb02d330948e4"
+  },
+  {
+   "job": "BKREC",
+   "number": 2148,
+   "max_rc": 0,
+   "abends": [],
+   "file": "36-BKREC.txt",
+   "sha256": "0b0fc3e99144baa8355ae1ccf087016193797bb8001431de75628fbd5b271c0d"
+  },
+  {
+   "job": "BKEXC",
+   "number": 2149,
+   "max_rc": 0,
+   "abends": [],
+   "file": "37-BKEXC.txt",
+   "sha256": "eaa27ac4ea25f39dc23f9741c1582a5a9a8265ced7ca39e502956aaaba0b0143"
+  },
+  {
+   "job": "BKCOMIT",
+   "number": 2150,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  }
+ ]
+}
