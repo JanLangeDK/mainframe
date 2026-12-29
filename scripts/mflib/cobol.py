@@ -16,7 +16,8 @@ def copy_members(source: str) -> list[str]:
     return names
 
 
-def _copylib_step(members: dict[str, str]) -> list[str]:
+def copylib_step(members: dict[str, str]) -> list[str]:
+    """IEBUPDTE step that loads `members` into the temporary PDS &&COPYLIB (passed to later steps)."""
     cards = [
         "//CPY      EXEC PGM=IEBUPDTE,PARM=NEW",
         "//SYSPRINT DD SYSOUT=*",
@@ -42,7 +43,7 @@ def build_jcl(jobname: str, source: str, copybooks: dict[str, str], run: bool = 
     proc = "COBUCLG" if run else "COBUC"
     cards = [f"//{jobname:<8} JOB (LAB),'COBOL {jobname}',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1)"]
     if copybooks:
-        cards += _copylib_step(copybooks)
+        cards += copylib_step(copybooks)
     cards += [f"//CL       EXEC {proc},PARM.COB='{parm}'"]
     if copybooks:
         cards += ["//COB.SYSLIB DD DSN=&&COPYLIB,DISP=(OLD,DELETE)"]

@@ -13,6 +13,10 @@ Verified on this system (evidence: tests/fixtures/, results/jobs/):
   reading a blocked dataset abends S001-4 (wrong length). Lab convention: disk files blocked 10.
 - KSDS via the ISAM interface: `ASSIGN TO DA-I-dd`, `RECORD KEY` in the FD record (not at byte 0); sequential
   READ ... AT END and random READ/REWRITE with NOMINAL KEY are verified.
+- REWRITE (ISAM interface) updates only the record of the last READ: reading another key first gives
+  `IKF111I EXCEPTIONAL I/O CONDITION` and RC 12 (no abend). Re-read the key just before REWRITE.
+- No `OPEN EXTEND` (IKF1017I-E). To append, `OPEN OUTPUT` on a DD coded `DISP=MOD`.
+- `01 X PIC 99 OCCURS n` is rejected (IKF2043I-E): OCCURS needs a level 02-49 item.
 - COMP-3 arithmetic, `COMPUTE ... ROUNDED` (half-up) and numeric editing (`Z,ZZZ,ZZ9.99-`) work as expected.
 - Invalid packed data -> S0C7 abend (`AB S0C7` in IEFACTRT line). Validate with class test `NUMERIC` before arithmetic.
 - Diagnostic format: `<card>  IKFnnnnI-<W|C|E|D> message`; card = listing sequence number. W=RC4, C=RC8, E=RC12.

@@ -9,6 +9,7 @@ Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usag
 """
 import argparse
 import sys
+from pathlib import Path
 
 from mflib import cobol, config, jobs
 
@@ -27,9 +28,9 @@ def build_jcl(name: str) -> str:
     """Compile with a temporary copybook PDS; link into LOADLIB(name); autocall finds subprograms in LOADLIB."""
     source = (BANK / "cobol" / f"{name}.cbl").read_text()
     copybooks = cobol.load_copybooks(source, BANK / "copybooks")
-    cards = [CARD.format(name=f"BB{name[2:8]}", text=f"BUILD {name}")]
+    cards = [CARD.format(name=f"BB{name[2:8]}", text=name)]
     if copybooks:
-        cards += cobol._copylib_step(copybooks)
+        cards += cobol.copylib_step(copybooks)
     cards += [f"//COB     EXEC PGM=IKFCBL00,PARM='LOAD,LIB,SUPMAP,{cobol.COB_PARM}'",
               "//SYSPRINT DD SYSOUT=*",
               *[f"//SYSUT{i}   DD UNIT=SYSDA,SPACE=(460,(700,100))" for i in range(1, 5)],
@@ -76,7 +77,7 @@ def main() -> int:
         return jobs.USAGE
     values = dict(kv.split("=", 1) for kv in a.set) | ({"DATE": a.date} if a.date else {})
     try:
-        values |= {k: open(path).read().rstrip("\n") for k, path in (kv.split("=", 1) for kv in a.file)}
+        values |= {k: Path(path).read_text().rstrip("\n") for k, path in (kv.split("=", 1) for kv in a.file)}
         jcl = job_jcl(a.names[0].upper(), values)
     except (ValueError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
