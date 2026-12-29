@@ -104,8 +104,14 @@ class Guard(unittest.TestCase):
         r = self.review(use("Bash", parent="qa", command="python3 -c 1"), blocked)
         self.assertEqual((r["violations"], len(r["denied"])), ([], 1))
 
+    def test_every_denied_call_is_listed(self):
+        denial = {"type": "system", "subtype": "permission_denied", "tool_use_id": "t1", "message": "text"}
+        r = self.review(use("Bash", command="for f in a b; do cat $f.x; done"), denial)
+        self.assertEqual((r["violations"], len(r["denied"])), ([], 1))
+
     def test_a_denied_cd_does_not_move_the_agent(self):
-        denial = {"type": "system", "subtype": "permission_denied", "tool_use_id": "t1"}
+        denial = {"type": "system", "subtype": "permission_denied", "tool_use_id": "t1",
+                  "message": "Permission to use Bash has been denied"}
         later = use("Bash", id="t2", command="cat ../x")
         self.assertTrue(self.review(use("Bash", command="cd banking && python3 x.py"), denial, later)["violations"])
 

@@ -45,7 +45,7 @@ def agent_reports(evs: list[dict], kind: str) -> list[str]:
 
 def content(event: dict) -> list[dict]:
     """Content blocks of a message event (none for plain text and other events)."""
-    blocks = (event.get("message") or {}).get("content")
+    blocks = event["message"].get("content") if event.get("type") in ("assistant", "user") else None
     return [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
 
 

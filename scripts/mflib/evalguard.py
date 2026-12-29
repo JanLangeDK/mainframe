@@ -220,6 +220,8 @@ def review(events: list[dict], sandbox: Path, commands: list[str], tools: list[s
             problems = [f"tool not allowed: {name}"]
         else:
             problems = file_problems(name, args, sandbox, cwd)
+        if c["id"] in denied and not problems + tool_paths + noted:
+            problems = [f"refused: {str(args.get('command') or args)[:120]}"]
         if c["id"] not in denied and not who:
             main_cwd = cwd
         out["denied" if c["id"] in denied else "noted"] += [f"{name}: {n}" for n in noted]
