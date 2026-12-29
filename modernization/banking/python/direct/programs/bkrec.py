@@ -1,0 +1,84 @@
+"""BKREC: reconcile balances, history and control totals of the day (BR-R01..R04); RC 8 when a check fails."""
+from decimal import Decimal
+
+import records
+from programs import bkrrule
+from programs.bkval import amount_line, line
+from programs.bkint import remainder_line
+
+
+class Unset:
+    """A numeric field holding spaces (control record missing): using it in a comparison is a data exception."""
+
+    def _fail(self, other):
+        raise records.Abend("S0C7")
+
+    __eq__ = __ne__ = __lt__ = __gt__ = _fail
+    __hash__ = None
+
+
+def ctl_value(rec, name):
+    """MOVE of a numeric control field; spaces stay spaces (compared later)."""
+    return Unset() if rec.raw(name).strip() == "" else rec[name]
+
+
+def main(io) -> int:
+    rt = {"DATE": io.bus_date()}
+    acct, hist = records.new("ACCTREC"), records.new("HISTREC")
+    rt["BAL-BEFORE"] = sum_balances(io, "ACCTBK", acct)
+    rt["BAL-AFTER"] = sum_balances(io, "ACCTMAST", acct)
+    sum_history(io, hist, rt)
+    read_controls(io, rt)
+    bkrrule.call(rt)
+    w = io.write
+    io.output("REPORT")
+    w("REPORT", line("BKREC RECONCILE   BUSINESS DATE ", rt["DATE"]))
+    w("REPORT", amount_line("BALANCES BEFORE", rt["BAL-BEFORE"]))
+    w("REPORT", amount_line("CREDITS", rt["HP-CREDITS"] + rt["HI-CREDITS"]))
+    w("REPORT", amount_line("DEBITS", rt["HP-DEBITS"] + rt["HI-DEBITS"]))
+    w("REPORT", amount_line("BALANCES AFTER", rt["BAL-AFTER"]))
+    for label, key in (("BR-R01 BALANCES", "R01"), ("BR-R02 RECORD COUNTS", "R02"),
+                       ("BR-R03 CONTROL TOTALS", "R03")):
+        w("REPORT", line(label.ljust(30), "PASS" if rt[key] == "P" else "FAIL"))
+    w("REPORT", remainder_line("BR-R04 DISCARDED", rt["INT-REMAINDER"]))
+    return 8 if "F" in (rt["R01"], rt["R02"], rt["R03"]) else 0
+
+
+def sum_balances(io, dd, acct) -> Decimal:
+    total = Decimal(0)
+    for rec in io.input(dd):
+        acct.buf[:] = rec
+        total += acct["AC-BALANCE"]
+    return total
+
+
+def sum_history(io, hist, rt) -> None:
+    for k in ("HP", "HI"):
+        rt[f"{k}-COUNT"], rt[f"{k}-CREDITS"], rt[f"{k}-DEBITS"] = 0, Decimal(0), Decimal(0)
+    for rec in io.input("HIST"):
+        hist.buf[:] = rec
+        k = "HI" if hist["HI-SEQ"] == 999999 else "HP"
+        rt[f"{k}-COUNT"] += 1
+        if hist["HI-AMOUNT"] > 0:
+            rt[f"{k}-CREDITS"] += hist["HI-AMOUNT"]
+        else:
+            rt[f"{k}-DEBITS"] -= hist["HI-AMOUNT"]
+
+
+def control(io, dd):
+    return records.new("CTLREC", io.first(dd))
+
+
+def read_controls(io, rt) -> None:
+    ct = control(io, "VALCTL")
+    rt["VAL-DATE"] = ct["CT-DATE"]
+    rt["VAL-READ"], rt["VAL-VALID"], rt["VAL-REJECTED"] = (ctl_value(ct, f"CT-COUNT-{i}") for i in (1, 2, 3))
+    ct = control(io, "POSTCTL")
+    rt["POST-DATE"] = ct["CT-DATE"]
+    rt["POST-POSTED"], rt["POST-REJECTED"], rt["POST-HISTORY"] = (ctl_value(ct, f"CT-COUNT-{i}") for i in (1, 2, 3))
+    rt["POST-CREDITS"], rt["POST-DEBITS"] = ctl_value(ct, "CT-AMOUNT-1"), ctl_value(ct, "CT-AMOUNT-2")
+    ct = control(io, "INTCTL")
+    rt["INT-DATE"] = ct["CT-DATE"]
+    rt["INT-HISTORY"] = ctl_value(ct, "CT-COUNT-3")
+    rt["INT-CREDITS"], rt["INT-DEBITS"] = ctl_value(ct, "CT-AMOUNT-1"), ctl_value(ct, "CT-AMOUNT-2")
+    rt["INT-REMAINDER"] = ctl_value(ct, "CT-REMAINDER")

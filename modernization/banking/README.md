@@ -9,6 +9,7 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 | Name | Language | Strategy | Source | Status |
 |---|---|---|---|---|
 | python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 10/10 cases, golden match |
+| python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 10/10 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
@@ -32,8 +33,8 @@ These legacy behaviours are visible in the golden masters and easy to "fix" by a
   a negative remainder prints `-        0.004383`.
 - **Rounding:** only R1 (6 decimals) and R2 (cents), both half away from zero; Python's default `round()` is
   half-even and would differ.
-- **Abend state:** on MVS an abend in BKPOST leaves the masters partly updated; the semantic implementation
-  leaves them unchanged. Both restart to the same results (BR-O04), but an operator inspecting the masters after
+- **Abend state:** on MVS an abend in BKPOST leaves the masters partly updated (completed REWRITEs stay); the
+  direct translation reproduces that, the semantic implementation leaves them unchanged. Both restart to the same results (BR-O04), but an operator inspecting the masters after
   the abend would see different data.
 - **Calendar:** the legacy date check accepts year 0000 (Gregorian leap rule applied to it); Python's `calendar`
   rejects year 0, so the semantic version handles it explicitly.

@@ -1,4 +1,24 @@
 {
- "python-semantic": {"language": "Python 3", "strategy": "semantic", "source": "modernization/banking/python/semantic",
-                     "run": ["uv", "run", "python", "modernization/banking/python/semantic/bank.py"]}
+ "python-semantic": {
+  "language": "Python 3",
+  "strategy": "semantic",
+  "source": "modernization/banking/python/semantic",
+  "run": [
+   "uv",
+   "run",
+   "python",
+   "modernization/banking/python/semantic/bank.py"
+  ]
+ },
+ "python-direct": {
+  "language": "Python 3",
+  "strategy": "direct",
+  "source": "modernization/banking/python/direct",
+  "run": [
+   "uv",
+   "run",
+   "python",
+   "modernization/banking/python/direct/bank.py"
+  ]
+ }
 }
