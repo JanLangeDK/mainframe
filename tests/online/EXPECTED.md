@@ -27,11 +27,13 @@ R8 posted: 1001 1629.75, 1002 24895.25. Total 27525.00.
 
 ## Concurrent submission (own data, day 20261202)
 Two sessions, five transfers each, 1002 -> 1001: session A 1.01 to 1.05 (sum 5.15), session B 2.01 to 2.05 (sum 10.15);
-then both sessions submit one request id with the same content (3.00). Eleven records, 18.30 moved:
-1001 1518.30, 1002 24981.70. Total 27550.00.
+then both sessions submit one request id with the same content (3.00). The same again (4.00), one task
+held by the debugger just before its WRITE while the other submits. Twelve records, 22.30 moved:
+1001 1522.30, 1002 24977.70. Total 27550.00.
 
 ## Guards (own data)
 Two transfers 1001 -> 1002, 10.00 on 20261202 and 20.00 on 20261203, each posted once whatever extra or mistaken jobs
 run in between: 1001 1470.00, 1002 25030.00. Total 27550.00.
-Then 40.00 on 20261205, whose extract is taken over by 20261206 before 20261205 is posted: also posted once,
-1001 1430.00, 1002 25070.00.
+Then the jobs of two days are mixed up (QA N1, N2). 40.00 is extracted for 20261205, then again for 20261206; only 20261206
+may post it: 1001 1430.00, 1002 25070.00. 50.00 is extracted for 20261208, then with a new 60.00 for the earlier 20261207;
+20261207 posts both: 1001 1320.00, 1002 25180.00.

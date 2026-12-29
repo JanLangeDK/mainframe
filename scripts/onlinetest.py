@@ -84,28 +84,41 @@ def step_to(s: online.Session, status: str, command: str) -> None:
     raise TerminalError(f"KEDF never reached {status} {command}")
 
 
-def abend_at(s: online.Session, criterion: str, status: str, request: tuple[str, ...]) -> str:
-    """Submit a new transfer and abend its task before or after the WRITE; returns the request id."""
-    number = request_id(menu(s, "2"))
-    s.key("PF(3)")
+def hold_at(s: online.Session, number: str, request: tuple[str, ...], status: str) -> None:
+    """Submit request `number` from the menu with the debugger on; the task stops at `status` of its WRITE."""
     s.leave_application()
     s.transaction("KEDF ON")
     s.key("Clear()")
     s.transaction("OBMN")
     for values in (("3", number), request):  # menu form, then transfer form
-        while "KICKS 1.5.0" in s.screen():
-            s.key("Enter()")
+        release(s)
         s.fill(*values)
         s.key("Enter()")
     step_to(s, status, "WRITE FILE(PENDING )")
     s.snap(f"kedf-{number}")
-    shows(criterion, f"task abended: {status}", s.key("PF(18)"),
-          "Transaction Abend Code KEDF")
-    s.snap(f"abend-{number}")
+
+
+def release(s: online.Session) -> None:
+    while "KICKS 1.5.0" in s.screen():
+        s.key("Enter()")
+
+
+def debugger_off(s: online.Session) -> None:
     s.leave_application()
     s.transaction("KEDF OFF")
     s.key("Clear()")
     s.transaction("OBMN")
+
+
+def abend_at(s: online.Session, criterion: str, status: str, request: tuple[str, ...]) -> str:
+    """Submit a new transfer and abend its task before or after the WRITE; returns the request id."""
+    number = request_id(menu(s, "2"))
+    s.key("PF(3)")
+    hold_at(s, number, request, status)
+    shows(criterion, f"task abended: {status}", s.key("PF(18)"),
+          "Transaction Abend Code KEDF")
+    s.snap(f"abend-{number}")
+    debugger_off(s)
     return number
 
 
@@ -338,19 +351,38 @@ def guards_scenario() -> None:
 
 
 def crossed_days(posted: dict[str, str]) -> None:
-    """The extract for one day is taken over by a later one, but the first day is posted after all."""
+    """QA N1 and N2: jobs of two days mixed up, refusals ignored, status job forgotten."""
     with session() as s:
         start(s)
-        third, _ = transfer(s, A, B, "40.00", "G3 CROSSED DAYS")
-    for job, day in (("OBEXTR", "20261205"), ("BKVAL", "20261205"), ("OBEXTR", "20261206"), ("BKBKUP", "20261205"),
-                     ("BKPOST", "20261205"), ("BKINT", "20261205"), ("BKREC", "20261205"), ("BKEXC", "20261205"),
-                     ("BKCOMIT", "20261205")):
+        third, _ = transfer(s, A, B, "40.00", "N1 LATER DAY")
+    for job, day in (("OBEXTR", "20261205"), ("BKVAL", "20261205"), ("OBEXTR", "20261206")):
         obank.run(job, day)
-    check("A12", "status job reports the crossing (RC 8, refresh skipped)", obank.run("OBDONE", "20261205"), jobs.FAILED)
-    check("A12", "history decides: posted", requests(), posted | {third: row("A", A, B, "40.00", "20261205")})
-    check("A12", "status job repeated, now clean", obank.run("OBDONE", "20261205"), jobs.OK)
-    check("A12", "later day completes", obank.day("20261206", False), jobs.OK)
-    check("A14", "posted once in spite of crossed days", balances(), {A: 1430.0, B: 25070.0, C: 50.0, FROZEN: 1000.0})
+    run_batch_ignoring_errors("20261205")
+    check("A12", "day completes after the extract of an earlier day was replaced", obank.day("20261206", False), jobs.OK)
+    posted = posted | {third: row("A", A, B, "40.00", "20261206")}
+    check("A12", "posted by the later day only", requests(), posted)
+    check("A14", "posted once in spite of mixed days", balances(), {A: 1430.0, B: 25070.0, C: 50.0, FROZEN: 1000.0})
+
+    with session() as s:
+        start(s)
+        fourth, _ = transfer(s, A, B, "50.00", "N2 EARLIER DAY")
+    for job in ("OBEXTR", "BKVAL"):
+        obank.run(job, "20261208")
+    with session() as s:
+        start(s)
+        fifth, _ = transfer(s, A, B, "60.00", "N2 NEW REQUEST")
+    obank.run("OBEXTR", "20261207")
+    run_batch_ignoring_errors("20261208")
+    obank.run("OBDONE", "20261208")
+    check("A12", "earlier day still completes", obank.day("20261207", False), jobs.OK)
+    check("A12", "no request is stuck", requests(), posted | {fourth: row("A", A, B, "50.00", "20261207"),
+                                                              fifth: row("A", A, B, "60.00", "20261207")})
+    check("A14", "each posted once", balances(), {A: 1320.0, B: 25180.0, C: 50.0, FROZEN: 1000.0})
+
+
+def run_batch_ignoring_errors(day: str) -> None:
+    for job in ("BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
+        obank.run(job, day)
 
 
 def run_together(*actions) -> None:
@@ -380,11 +412,12 @@ def concurrent_scenario() -> None:
         check("A07", "ten confirmations with ten different ids",
               (len({n for n, _ in made}), all("RECORDED. THE NEXT" in screen for _, screen in made)), (10, True))
         same_id_twice(first, second)
+        same_id_held_before_write(first, second)
     amounts = sorted(value.split()[-1] for value in requests().values())
-    want = [f"{base}.0{i}" for base in (1, 2) for i in range(1, 6)] + ["3.00"]
-    check("A07", "eleven records, none lost or duplicated", amounts, sorted(f"{float(w):012.2f}" for w in want))
+    want = [f"{base}.0{i}" for base in (1, 2) for i in range(1, 6)] + ["3.00", "4.00"]
+    check("A07", "twelve records, none lost or duplicated", amounts, sorted(f"{float(w):012.2f}" for w in want))
     check("A07", "day completes", obank.day("20261202", False), jobs.OK)
-    check("A14", "balances after concurrent requests", balances(), {A: 1518.3, B: 24981.7, C: 50.0, FROZEN: 1000.0})
+    check("A14", "balances after concurrent requests", balances(), {A: 1522.3, B: 24977.7, C: 50.0, FROZEN: 1000.0})
 
 
 def same_id_twice(first: online.Session, second: online.Session) -> None:
@@ -397,6 +430,30 @@ def same_id_twice(first: online.Session, second: online.Session) -> None:
     answers = sorted("ALREADY" if "ALREADY RECORDED BEFORE" in s.snap("same-id") else
                      "RECORDED" if "RECORDED. THE NEXT" in s.screen() else "OTHER" for s in (first, second))
     check("A06", "same id from two sessions: recorded once", answers, ["ALREADY", "RECORDED"])
+
+
+def same_id_held_before_write(first: online.Session, second: online.Session) -> None:
+    """A06: the debugger stops one user just before the WRITE while the other user submits the same id."""
+    for s in (first, second):
+        s.key("PF(3)")
+    request = (B, A, "4.00", "HELD REQUEST")
+    shared = request_id(menu(first, "2"))
+    first.key("PF(3)")
+    menu(second, "3", shared)
+    second.fill(*request)
+    hold_at(first, shared, request, "ABOUT TO EXECUTE")
+    other = threading.Thread(target=lambda: second.key("Enter()"))
+    other.start()
+    other.join(3)
+    print(f"  while the first task is held, the second user {'waits' if other.is_alive() else 'gets an answer'}")
+    release(first)
+    other.join()
+    answers = sorted("ALREADY" if "ALREADY RECORDED BEFORE" in s.snap("held-id") else
+                     "RECORDED" if "RECORDED. THE NEXT" in s.screen() else "OTHER" for s in (first, second))
+    check("A06", "same id while the other task is just before its WRITE: recorded once", answers, ["ALREADY", "RECORDED"])
+    while not first.at_ready():  # the debugger ends with KICKS
+        first.key("PF(3)")
+        release(first)
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario}

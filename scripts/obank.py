@@ -26,7 +26,7 @@ LOADLIB, CLIST = PREFIX + "LOADLIB", PREFIX + "CLIST"
 KIK, KIKSYS = f"{kicks.HLQ}.KICKS.V1R5M0", f"{kicks.HLQ}.KICKSSYS.V1R5M0"
 PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
-BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST"]
+BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK"]
 MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES"]
 PROGRAMS = ["OBMENU", "OBINQ", "OBXFR"]
 TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR"}
@@ -132,6 +132,18 @@ def build(names: list[str]) -> int:
     return jobs.OK
 
 
+def day_check(date: str) -> str:
+    """Extra step of BKBKUP: never open a day whose validated input belongs to another extract."""
+    return f"""//DAYCHECK EXEC PGM=OBDAYCK,COND=(0,NE)
+//STEPLIB  DD DSN={LOADLIB},DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//BKDATE   DD *
+{date}
+/*
+//VALCTL   DD DSN={PREFIX}WORK.VALCTL,DISP=SHR
+"""
+
+
 def job_jcl(job: str, values: dict[str, str]) -> str:
     """An online job, or a batch job pointed at the pilot's datasets with TRANIN from the extract."""
     path = ONLINE / "jcl" / f"{job}.jcl"
@@ -139,6 +151,8 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
         return path.read_text().replace("{DATE}", values.get("DATE", ""))
     text = chain.job_jcl(job, {"TRANSACTIONS": ""} | values)
     text = re.sub(rf"{re.escape(bank.PREFIX)}(?!LOADLIB)", PREFIX, text)
+    if job == "BKBKUP":
+        text = text.replace("//BACKUP  EXEC", day_check(values["DATE"]) + "//BACKUP  EXEC")
     return text.replace(INSTREAM_TRANIN, f"//TRANIN   DD DSN={PREFIX}TRANIN,DISP=SHR\n")
 
 
@@ -153,11 +167,16 @@ def reset(accounts: Path) -> int:
     return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT")
 
 
+def valid_date(date: str) -> bool:
+    try:
+        return time.strftime("%Y%m%d", time.strptime(date, "%Y%m%d")) == date
+    except ValueError:
+        return False
+
+
 def day(date: str, restart: bool) -> int:
     """OBEXTR (not on a restart: the day's input is fixed), the daily chain, OBDONE. Stops at the first failure."""
-    try:
-        time.strptime(date, "%Y%m%d")
-    except ValueError:
+    if not valid_date(date):
         print(f"error: {date} is not a date (YYYYMMDD)", file=sys.stderr)
         return jobs.USAGE
     code = jobs.OK if restart else run("OBEXTR", date)

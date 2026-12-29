@@ -34,6 +34,14 @@ class PilotJobsTest(unittest.TestCase):
         self.assertIn(f"//TRANIN   DD DSN={obank.PREFIX}TRANIN,DISP=SHR", text)
         self.assertNotIn("DLM=@@", text)
 
+    def test_day_is_checked_before_it_is_opened(self):
+        text = obank.job_jcl("BKBKUP", {"DATE": "20261202"})
+        self.assertLess(text.index("PGM=OBDAYCK"), text.index("//BACKUP  EXEC"))
+
+    def test_only_real_dates_are_accepted(self):
+        for date, valid in (("20261202", True), ("20261399", False), ("2026123", False), ("20260229", False)):
+            self.assertEqual(obank.valid_date(date), valid, date)
+
     def test_reset_never_leaves_the_pilot_prefix(self):
         entries = [("CLUSTER", "HERC02.BANK.ACCTMAST"), ("NONVSAM", obank.LOADLIB), ("CLUSTER", "HERC02.OBANK.PENDING")]
         text = bank.reset_jcl(entries, obank.PREFIX, (obank.LOADLIB, obank.CLIST))

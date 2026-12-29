@@ -38,7 +38,7 @@ evidence in results/online/ (local). Numbers of the final run: docs/HANDOFF.md.
 | Id | Result | How it was tested |
 |---|---|---|
 | A01-A06 | pass | s3270 sessions; also operated once through the real c3270 program |
-| A07 | pass | HERC01 and HERC02: 5 transfers each in parallel (10 records), then both submit one id (1 record) |
+| A07 | pass | HERC01 and HERC02: 5 transfers each, interleaved (10 records); both submit one id (1 record); the same while one task is held by the debugger just before its WRITE (1 record) |
 | A08, A09 | pass | task abended by the KICKS debugger just before and just after the WRITE; terminal line dropped at submission |
 | A10 | pass | logoff, logon, record still shown |
 | A11, A12, A14 | pass | 6 requests incl. a rejection and an overdraft fee; batch interrupted after BKPOST and restarted; day, extract and status job repeated or run at the wrong moment |
@@ -47,11 +47,14 @@ evidence in results/online/ (local). Numbers of the final run: docs/HANDOFF.md.
 
 QA round 1 found three real errors, each reproduced on MVS before the fix (scenario `guards`): a transfer posted twice when
 OBDONE for a day was repeated after the extract for the next day; a mistyped date blocked all transfers; a 12-digit amount
-could be recorded as a small one.
+could be recorded as a small one. Round 2 found two more by reading, both only with single jobs of two days mixed up
+(double posting; a request stuck for good). Cause: input validated before a newer extract could still be posted. OBEXTR now
+empties it, and the pilot's BKBKUP refuses to open a day whose validated input is not of that day (OBDAYCK).
 
 ### Not tested
 - A KICKS session killed from outside (operator cancel, MVS crash) while a file is open. The jobs run IDCAMS VERIFY first,
-  but its effect in that situation is unproven. The attention key does not kill KICKS.
+  but its effect in that situation is unproven. In one manual try the
+  attention key did not end KICKS (no saved evidence).
 - Abends inside OBEXTR, OBSTAT or the refresh step; PENDING full; control record damaged; more than two users.
 - Restore of the backup taken before KICKS; installation from zero with INSTALL.md.
 
@@ -62,8 +65,10 @@ could be recorded as a small one.
 - Online use and batch exclude each other. A forgotten session holds the batch up. If `obank.py` stops after 600 s the
   job is still queued and runs later: end the session, wait for the job, only then continue.
 - Balances shown are those of the last completed batch day; funds are checked when posting.
-- The inquiry reads every request ever made: 1.8 s for 30,000. KICKS stops a task after 5 s, by extrapolation at about
+- The inquiry reads every request ever made: 0.2 s for 3,000, 0.8 s for 12,000, 1.8 s for 30,000 (measured by hand with
+  tests/online/OBVOLG.cbl, times not saved). KICKS stops a task after 5 s, by extrapolation at about
   80,000 requests. Needs an archive or an index before real volumes.
+- Use `obank.py day`, not single jobs. BKPOST itself does not check that its day was opened (as in the core batch).
 - No authorisation: any TSO user who can start the application can request a transfer from any account. User and terminal
   are recorded.
 - KICKS is a one-person product from 2014 without warranty or known updates.
