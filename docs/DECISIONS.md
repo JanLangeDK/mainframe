@@ -70,3 +70,8 @@
   Chosen: assume non-adversarial agents, block the cheap paths and detect the rest from the agent's stream-json
   tool calls; a run with a violation is invalid (counted failed, reported). Rejected for now: a separate macOS
   user + printer purge between runs (stronger, needs system and MVS config changes).
+- **D-021 Phase H scope: small first (user, 2026-12-29; approval A5).** Tasks T02, T03, T06, T09 with variants `single` and
+  `director-skills-qa`, model Sonnet 5.6, one run each (8 runs), claude.ai team login, stop when the recorded cost
+  estimates reach 40 USD in total. Starts with a T03 `single` pilot; the rest only if the pilot is clean (it then
+  counts). Trade-off: one run per cell gives an indication, not proof; more variants, tasks or rounds need a new
+  decision.

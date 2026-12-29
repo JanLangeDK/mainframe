@@ -78,12 +78,13 @@
   evidence results/eval/<run>/ (run.json with violations, denied, noted, inconclusive; logs; diff.patch).
 - MVS: experiment lock ~/mainframe/.locks/experiment.lock for a whole MVS task; every MVS tool waits for it. All
   programs are built from the check tree before the checks and from the base commit at teardown.
-- QA round 3: PASS WITH FINDINGS; H1-H3, M1-M3 and the lows fixed afterwards. VALIDATION_LINE
+- QA round 3 and its re-check: PASS WITH FINDINGS, nothing critical or high open; all fixed except M4 (below).
+- Validation: all 10 tasks discriminate. MVS tasks results/eval/20261229-152310-T10-noop-9fe9ae .. 154609-T05-oracle-37953e
+  (ccd5800/5fb5819, teardowns rc 0), offline tasks and probe 20261229-1556* (f99da49).
 - Commit first, then validate or probe: runs export the base commit (default HEAD), not the working tree.
 - Open: M4 (does Claude Code hand agents paths outside the sandbox, e.g. saved long output?) and whether the CLI
-  options work as documented can only be settled by a real run. No claude variant has run yet: Phase H needs approval A5
-  (models, runs per cell, budget). Start with one `T03 --variant single` pilot; read its violations, denied and noted
-  by hand. Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
+  options work as documented can only be settled by a real run: the `T03 --variant single` pilot. Read its violations,
+  denied and noted by hand. Phase H scope and budget: D-021. Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
 
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).

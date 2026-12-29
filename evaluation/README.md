@@ -18,7 +18,7 @@ Measures how well an AI configuration does representative mainframe engineering 
 ## One run
 1. **Sandbox**: `git archive` of the base commit into `~/mainframe/eval-sandboxes/<run>`, without `evaluation/`.
    Task setup runs, then the result becomes the only commit of a new git repository: no history, so nothing the
-   setup removed can be recovered with git. Documentation sections about Phase G are cut. An archive of this start
+   setup removed can be recovered with git. Documentation sections about Phases G and H are cut. An archive of this start
    state is kept outside the sandbox.
 2. **Agent** in the sandbox with the prompt plus the change rules. Claude variants: headless `claude -p`,
    `--setting-sources project`, `--strict-mcp-config` (no MCP), `--permission-mode dontAsk`, `--max-budget-usd`,

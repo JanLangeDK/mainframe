@@ -30,7 +30,7 @@ class Trees(TempDir):
         for f in ("evaluation/tasks/oracle.py", "scripts/check.py", "src/a.txt", "src/old.txt", ".gitignore", "docs/H.md"):
             (self.repo / f).parent.mkdir(parents=True, exist_ok=True)
             (self.repo / f).write_text("*.pyc\n" if f == ".gitignore" else f)
-        (self.repo / "docs/H.md").write_text("## Phase F\nkeep\n## Phase G (x)\noracle\n### more\n## Open\nkeep\n- Phase G: oracle\n  oracle\n- keep\n")
+        (self.repo / "docs/H.md").write_text("## Phase F\nkeep\n## Phase G (x)\noracle\n### more\n## Open\nkeep\n- Phase G: oracle\n  oracle\n- **D-021 oracle** x\n- keep\n")
         base = evaltree.commit_all(self.repo, "base")[0]
         with mock.patch.object(config, "REPO", self.repo):
             evaltree.export(base, self.box)

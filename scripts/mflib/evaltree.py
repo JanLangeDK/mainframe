@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import config
 
-ABOUT_EVALUATION = re.compile(r"^##+ [^\n]*Phase G.*?(?=^##|\Z)|^- (Phase G|\*\*D-020).*?(?=^- |^#|\Z)", re.S | re.M)
+ABOUT_EVALUATION = re.compile(r"^##+ [^\n]*Phase [GH].*?(?=^##|\Z)|^- (Phase [GH]|\*\*D-02[01]).*?(?=^- |^#|\Z)", re.S | re.M)
 EXCLUDED = ["evaluation"]  # task data, reference solutions and checkers stay outside the agent's tree
 UNCHECKED = ["results/", "scratch/", "EVAL-QA.md"]  # evidence, the agent's working files, the QA variant's report
 GIT_ID = ["-c", "user.name=evaluate", "-c", "user.email=evaluate@localhost"]

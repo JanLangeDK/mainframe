@@ -90,6 +90,6 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
   modernization/banking/README.md for trade-offs and risks). Accepted 2026-12-29 after QA (PASS WITH FINDINGS,
   docs/qa/phase-f-review.md; M1 dirty stamp and M2 EBCDIC collation case fixed, golden 11/11).
 - Phase G: framework built (evaluation/README.md). QA round 1 and 2 FAIL (reachable task data, editable harness,
-  open allowlist), round 3 PASS WITH FINDINGS (false violations, infrastructure failures scored as results, MVS
-  checks depending on the agent's load modules); all high and medium findings fixed. Details: HANDOFF, JOURNAL.
-  Next: Phase H (needs A5), starting with one cheap pilot run.
+  open allowlist), round 3 and re-check PASS WITH FINDINGS (false violations, infrastructure failures scored as results, MVS
+  checks depending on the agent's load modules); all fixed except M4, which only a real run can settle. Details: HANDOFF, JOURNAL.
+  Next: Phase H as decided in D-021 (A5 given), starting with the pilot.
