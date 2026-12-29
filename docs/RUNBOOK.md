@@ -34,8 +34,11 @@ security add-generic-password -U -s mainframe-lab-tso -a HERC02 -w
 ```
 `tso.py` reads it with `security find-generic-password -s mainframe-lab-tso -a HERC02 -w` (the item is in the login
 keychain; `security` is in its access list, so no GUI prompt), passes it to s3270 over a pipe, and never prints it —
-TSO password fields are non-display, error messages name only the s3270 action. Rotate: change it in TSO, then rerun
-the `add-generic-password -U` command. Remove: `security delete-generic-password -s mainframe-lab-tso -a HERC02`.
+TSO password fields are non-display, error messages name only the s3270 action. Rotate (verified 2026-12-29): log on
+in c3270 and answer `ENTER CURRENT PASSWORD` with `current/new` (RAKF PTF RRKF002; 1-8 chars A-Z 0-9 @ # $; RAKFPWUP
+applies it), log off, then rerun the `add-generic-password -U` command with the new password.
+HERC02's logon proc starts ISPF; tso.py exits it with `X` to reach READY. One logon per user: a stale session gives
+IKJ56425I IN USE - `LOGOFF` it, or cancel with `console.py --force "/c u=herc02"` (human-run). Remove: `security delete-generic-password -s mainframe-lab-tso -a HERC02`.
 Never put the password in files, environment variables, prompts to Claude, or command lines.
 Default TK5 passwords are documented publicly; change them in TSO/RAKF before relying on TSO access.
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.

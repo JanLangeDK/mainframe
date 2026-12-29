@@ -17,21 +17,28 @@ from mflib import jobs
 from mflib.terminal import S3270, TerminalError
 
 USER = os.environ.get("MF_TSO_USER", "HERC02").upper()
+SERVICE = "mainframe-lab-tso"
 MORE = "***"
+ISPF = "ISPF primary option menu"  # HERC02's logon proc ISPLOGON starts ISPF; X exits to READY
 
 
 def password() -> str | None:
-    r = subprocess.run(["security", "find-generic-password", "-s", "mainframe-lab-tso", "-a", USER, "-w"],
+    r = subprocess.run(["security", "find-generic-password", "-s", SERVICE, "-a", USER, "-w"],
                        capture_output=True, text=True)
     return r.stdout.strip() or None
 
 
 def to_ready(t: S3270, timeout: float = 60) -> str:
-    """Press Enter through '***' broadcast/more prompts until READY."""
+    """Press Enter through '***' prompts and exit ISPF until READY."""
     for _ in range(20):
-        hit, screen = t.wait_for(["READY", MORE, "IKJ56"], timeout)
+        hit, screen = t.wait_for(["READY", MORE, "IKJ56", "INVALID", ISPF], timeout)
         if hit == "READY":
             return screen
+        if hit == ISPF:
+            t.type_enter("X")
+            continue
+        if hit == "INVALID":
+            raise TerminalError(f"logon rejected:\n{screen}")
         if hit == "IKJ56" and MORE not in screen:
             raise TerminalError(f"TSO message:\n{screen}")
         t.type_enter()
@@ -46,6 +53,11 @@ def logon(t: S3270, pw: str) -> str:
     return to_ready(t)
 
 
+def logoff(t: S3270) -> None:
+    t.do("Clear()")
+    t.type_enter("LOGOFF")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["probe", "run"])
@@ -55,7 +67,7 @@ def main() -> int:
     if a.action == "run":
         pw = password()
         if not pw:
-            print(f"no Keychain password for {USER} (service mainframe-lab-tso); see --help", file=sys.stderr)
+            print(f"no Keychain password for {USER} (service {SERVICE}); see --help", file=sys.stderr)
             return jobs.USAGE
     try:
         t = S3270()
@@ -71,8 +83,7 @@ def main() -> int:
             t.do("Clear()")
             t.type_enter(cmd)
             print(f"--- {cmd}\n{to_ready(t)}")
-        t.do("Clear()")
-        t.type_enter("LOGOFF")
+        logoff(t)
         return jobs.OK
     except TerminalError as e:
         print(f"TSO failure: {e}", file=sys.stderr)
