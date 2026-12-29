@@ -59,6 +59,13 @@
        01  WS-VALID                    PIC 9(7) VALUE ZERO.
        01  WS-REJECTED                 PIC 9(7) VALUE ZERO.
        01  WS-AMOUNT                   PIC S9(13)V99 COMP-3 VALUE ZERO.
+       01  RPT-REFUSED.
+           05  RF-TEXT                 PIC X(45).
+           05  FILLER                  PIC X(6) VALUE ' DATE '.
+           05  RF-DATE                 PIC X(8).
+           05  FILLER                  PIC X(6) VALUE ' LAST '.
+           05  RF-LAST                 PIC X(8).
+           05  FILLER                  PIC X(7) VALUE SPACES.
        01  RPT-HEAD.
            05  FILLER                  PIC X(32)
                VALUE 'BKVAL VALIDATION  BUSINESS DATE '.
@@ -82,22 +89,29 @@
                MOVE SC-LAST-DATE TO WS-LAST-DATE.
            CLOSE DATE-IN SYS-CTL.
            CALL 'BKDATE' USING WS-BUS-DATE WS-VALID-DATE WS-MONTH-END.
+           OPEN OUTPUT RPT-OUT.
            IF WS-VALID-DATE NOT = 'Y'
-               DISPLAY 'BKVAL INVALID BUSINESS DATE ' WS-BUS-DATE
-               MOVE 16 TO RETURN-CODE
-               STOP RUN.
+               MOVE 'BKVAL REFUSED: INVALID BUSINESS DATE' TO RF-TEXT
+               PERFORM REFUSE.
            IF WS-LAST-DATE NOT = SPACES
                AND WS-BUS-DATE NOT > WS-LAST-DATE
-               DISPLAY 'BKVAL DATE ' WS-BUS-DATE
-                   ' NOT AFTER LAST COMPLETED ' WS-LAST-DATE
-               MOVE 16 TO RETURN-CODE
-               STOP RUN.
-           OPEN INPUT WORK-IN OUTPUT VALID-OUT REJ-OUT CTL-OUT RPT-OUT.
+               MOVE 'BKVAL REFUSED: NOT AFTER LAST COMPLETED DATE'
+                   TO RF-TEXT
+               PERFORM REFUSE.
+           OPEN INPUT WORK-IN OUTPUT VALID-OUT REJ-OUT CTL-OUT.
            READ WORK-IN INTO WORK-TRAN AT END MOVE 'Y' TO WS-EOF.
            PERFORM VALIDATE-ONE UNTIL WS-EOF = 'Y'.
            PERFORM WRITE-CONTROL.
            PERFORM WRITE-SUMMARY.
            CLOSE WORK-IN VALID-OUT REJ-OUT CTL-OUT RPT-OUT.
+           STOP RUN.
+       REFUSE.
+      *    BR-O02 / INVALID DATE: REPORT THE REASON, RC 16, NO OUTPUT.
+           MOVE WS-BUS-DATE TO RF-DATE.
+           MOVE WS-LAST-DATE TO RF-LAST.
+           WRITE RPT-LINE FROM RPT-REFUSED.
+           CLOSE RPT-OUT.
+           MOVE 16 TO RETURN-CODE.
            STOP RUN.
        VALIDATE-ONE.
            ADD 1 TO WS-READ.

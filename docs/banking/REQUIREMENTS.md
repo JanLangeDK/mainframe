@@ -67,6 +67,10 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
   posted as INT (credit), debit interest as ODI (debit, not limited by the overdraft limit); accruals reset to 0.
   Accrual for the month-end day is added before capitalisation.
 - Frozen and closed accounts neither accrue nor capitalise (accruals are kept unchanged).
+- Clarification (2026-12-29, implementation): a capitalised amount of 0.00 is not posted (no history record),
+  but the accrual is still reset and its value counts as discarded (R2). Interest records have sequence 999999
+  (after the day's transactions) and set the last activity date. The discarded total is signed: accrued minus
+  capitalised, so half-up rounding can make it negative.
 
 ## 7. Reconciliation (job BKREC) — gate before statements
 - **BR-R01** Σ balances after = Σ balances before + credits − debits, over all accounts.
@@ -92,6 +96,9 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
 - **BR-O03** Restart after a failure in or after BKPOST: restore both masters from the BKBKUP backup, then rerun
   from BKPOST. Validation output is reused. Restart after a failure in BKVAL: rerun from BKVAL.
 - **BR-O04** All money results after a restart equal those of an uninterrupted run.
+- Implementation (decision D-016): the day's history is kept in WORK.HIST until the last job, BKCOMIT, copies it
+  to a new history generation and records the date as completed. A failed day therefore leaves no permanent
+  history; a restart restores the masters and recreates every WORK dataset.
 
 ## 11. Out of scope (v1)
 Account opening/closing transactions, currencies, holidays (every calendar day is a business date), cheques,

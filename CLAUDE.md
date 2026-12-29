@@ -14,6 +14,8 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Submit JCL | `uv run scripts/submit.py jcl/x.jcl` |
 | Compile/run COBOL | `uv run scripts/compile.py cobol/PAYROLL.cbl --input EMPIN=tests/cases/payroll/basic/input.dat --output RPTOUT` |
 | Regression (MVS) | `uv run scripts/regress.py [suite]` |
+| Banking (MVS) | `uv run scripts/bank.py build NAME` / `day YYYYMMDD [--transactions F] [--restart]` / `reset` |
+| Banking tests (MVS) | `uv run scripts/banktest.py [case]` (tests/banking/*/case.json) |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |

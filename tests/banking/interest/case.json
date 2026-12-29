@@ -1,0 +1,10 @@
+{"about": "BR-I01..I03, R1, R2: accrual day, then month-end capitalisation, through the full daily chain.",
+ "masters": ".",
+ "steps": [
+  {"day": "20270130", "expect": {"BKINT": "expected_bkint_20270130.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump_20270130.txt"},
+  {"day": "20270131", "expect": {"BKINT": "expected_bkint_20270131.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump_20270131.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "expected_history_20270131.txt"},
+  {"day": "20270131", "exit": 1, "expect": {"BKVAL": "expected_bkval_rerun.txt"}}
+ ]}

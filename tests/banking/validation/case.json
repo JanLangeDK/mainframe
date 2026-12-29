@@ -1,0 +1,4 @@
+{"about": "BR-V01..V08: every reject reason, limits, duplicates (first occurrence wins).",
+ "steps": [
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}, "expect": "expected_bkval.txt"}
+ ]}

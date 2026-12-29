@@ -39,3 +39,9 @@
   SYS1.UCAT.TSO, which owns HERC02); other data on UNIT=SYSDA = TSO001-TSO003. Amends A2 ("WORK volumes"):
   approved by the user 2026-12-29 after QA flagged the deviation.
   Password injected at submit time from Keychain; never in JCL files or saved JCL.
+- **D-016 Commit the business day at the end of the chain (decided 2026-12-29).** BKPOST and BKINT write the day's
+  history to `WORK.HIST`; the last job, BKCOMIT, copies it to `HIST(+1)` and writes the date to SYSCTL (BR-O02).
+  Each job recreates its own `WORK.*` outputs and control file. Why: a failing COBOL step ends with an RC, not an
+  abend, so conditional disposition does not delete a partial generation (job 224 left one); with the commit at the
+  end, a restart (BKREST + rerun from BKPOST) cannot leave or duplicate permanent history. Trade-off: a failure
+  inside BKCOMIT itself (between its two steps) needs the manual check in the runbook.

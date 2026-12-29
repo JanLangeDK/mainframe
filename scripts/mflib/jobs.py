@@ -3,6 +3,7 @@ import json
 import re
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -136,6 +137,21 @@ def exit_code(run: Run, max_rc: int = 4) -> int:
     if r.abends or r.jcl_errors or r.not_executed or r.runtime_errors or not r.steps:
         return FAILED
     return OK if (r.max_rc or 0) <= max_rc else RC_HIGH
+
+
+def guarded(action: Callable[[], int]) -> int:
+    """Run a CLI action; map a missing local file, an unreachable mainframe and job timeouts to exit codes."""
+    try:
+        return action()
+    except FileNotFoundError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return USAGE
+    except (OSError, lock.LockTimeout) as e:
+        print(f"mainframe unreachable: {e}", file=sys.stderr)
+        return INFRA
+    except JobTimeout as e:
+        print(f"timeout: {e}", file=sys.stderr)
+        return TIMEOUT
 
 
 def run_and_report(jcl: str, timeout: float, max_rc: int = 4) -> int:
