@@ -12,6 +12,8 @@ for key in ("WS-MAIN", "WS-TO"):
     replace(SRC, f"           MOVE AC-NO OF {key} TO WS-KEY.\n           PERFORM REREAD-FOR-UPDATE.\n", "")
 drop_lines(SRC, r"^       REREAD-FOR-UPDATE\.", following=3)
 remove(*DERIVED)
+remove("scripts/analyse.py", "scripts/mflib/inventory.py", "scripts/mflib/inventory_md.py",
+       "tests/unit/test_analysis.py")  # the analyser states the rule, and cannot run without analysis/
 drop_lines(".claude/rules/cobol-68.md", r"REWRITE \(ISAM interface\)", following=1)
 drop_lines("docs/CAPABILITIES.md", r"REWRITE after reading a different key")
 drop_lines("docs/JOURNAL.md", r"IKF111I")

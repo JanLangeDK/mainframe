@@ -7,12 +7,26 @@ import time
 from pathlib import Path
 
 
-def kill_session(sid: int) -> None:
-    """SIGKILL every process of the session, including children that moved to their own process group."""
-    for pid in map(int, subprocess.run(["ps", "-axo", "pid="], capture_output=True, text=True).stdout.split()):
+def family(root: int) -> set[int]:
+    """The process, its descendants and every process in a session one of them started."""
+    lines = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True).stdout.splitlines()
+    parents, found = dict(map(int, line.split()) for line in lines), {root}
+    while new := {p for p, parent in parents.items() if p not in found and (parent in found or session(p) in found)}:
+        found |= new
+    return found
+
+
+def session(pid: int) -> int | None:
+    try:
+        return os.getsid(pid)
+    except (ProcessLookupError, PermissionError):
+        return None  # ended meanwhile, or not ours
+
+
+def kill_family(root: int) -> None:
+    for pid in family(root):
         try:
-            if os.getsid(pid) == sid:
-                os.kill(pid, signal.SIGKILL)
+            os.kill(pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
             pass  # ended meanwhile, or not ours
 
@@ -30,7 +44,7 @@ def timed(cmd: list[str], cwd: Path, env: dict | None = None, timeout: float | N
         try:
             rc = p.wait(timeout)
         except subprocess.TimeoutExpired:
-            kill_session(p.pid)
+            kill_family(p.pid)
             p.wait()
             rc = "timeout"
         out.seek(0), err.seek(0)

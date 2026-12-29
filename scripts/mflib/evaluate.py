@@ -18,7 +18,7 @@ import uuid
 from contextlib import nullcontext
 from pathlib import Path
 
-from . import config, evalagent, evalguard, evalmetrics, lock
+from . import config, evalagent, evalguard, evalmetrics, jobs, lock
 from .evaltree import changes, clean_copy, commit_all, export, git, overlay, split_changes
 from .proc import timed
 
@@ -27,7 +27,8 @@ TASKS = EVAL / "tasks"
 VARIANTS = EVAL / "variants.json"
 OUT = config.RESULTS / "eval"
 SANDBOXES = Path(os.environ.get("MF_SANDBOXES", Path.home() / "mainframe" / "eval-sandboxes"))
-SETUP_TIMEOUT = TEARDOWN_TIMEOUT = 1800
+SETUP_TIMEOUT = BUILD_TIMEOUT = 1800
+UNREACHABLE, INCONCLUSIVE = jobs.INFRA, (jobs.TIMEOUT, "timeout")  # check exit codes that are not a verdict
 
 
 def checks_dir(tree: Path) -> Path:
@@ -109,7 +110,13 @@ def test_counts(text: str) -> list[int] | None:
 
 
 def run_checks(tree: Path, task: dict, values: dict, env: dict, run_dir: Path) -> list[dict]:
+    """The task's checks; MVS tasks first build all programs from the check tree, whatever the agent left in the
+    load library."""
     results = []
+    if task.get("mvs"):
+        b = build_programs(tree, env, run_dir / "check-build.log")
+        results.append({"name": "build", "kind": "functional", "passed": b["rc"] == 0, "rc": b["rc"],
+                        "seconds": b["seconds"], "cases": None})
     for c in task.get("checks", []):
         r = timed(fill(c["cmd"], values), tree, env, timeout=c.get("timeout", 1800))
         (run_dir / f"check-{c['name']}.log").write_text(r["stdout"] + r["stderr"])
@@ -118,19 +125,23 @@ def run_checks(tree: Path, task: dict, values: dict, env: dict, run_dir: Path) -
     return results + [evalmetrics.check_answer(tree, a) for a in task.get("answers", [])]
 
 
+def build_programs(tree: Path, env: dict, log: Path) -> dict:
+    """Build every banking program of `tree` into the shared load library, subprograms first (autocall)."""
+    cobol = tree / "banking" / "cobol"
+    names = sorted(p.stem for p in cobol.glob("*.cbl"))
+    subs = [n for n in names if "PROCEDURE DIVISION USING" in (cobol / f"{n}.cbl").read_text()]
+    r = timed(["uv", "run", "scripts/bank.py", "build", *subs, *[n for n in names if n not in subs]], tree, env,
+              timeout=BUILD_TIMEOUT)
+    log.write_text(r["stdout"] + r["stderr"])
+    return {"rc": r["rc"], "seconds": r["seconds"], "programs": len(names)}
+
+
 def teardown(base: str, run_dir: Path, env: dict) -> dict:
-    """After an MVS task: rebuild every banking program from a clean export of the base commit, so the shared load
-    library is the same for the next run whatever the agent built (subprograms first, for autocall)."""
+    """After an MVS task: the base commit's programs again, so the next run starts from the same load library."""
     tree = run_dir / "teardown-tree"
     try:
         export(base, tree)
-        cobol = tree / "banking" / "cobol"
-        names = sorted(p.stem for p in cobol.glob("*.cbl"))
-        subs = [n for n in names if "PROCEDURE DIVISION USING" in (cobol / f"{n}.cbl").read_text()]
-        r = timed(["uv", "run", "scripts/bank.py", "build", *subs, *[n for n in names if n not in subs]], tree, env,
-                  timeout=TEARDOWN_TIMEOUT)
-        (run_dir / "teardown.log").write_text(r["stdout"] + r["stderr"])
-        return {"rc": r["rc"], "seconds": r["seconds"], "programs": len(names)}
+        return build_programs(tree, env, run_dir / "teardown.log")
     except Exception as e:  # recorded: the next MVS run would start from an unknown load library
         return {"rc": "error", "error": f"{type(e).__name__}: {e}"}
     finally:
@@ -168,6 +179,14 @@ def build_check_tree(tree: Path, tree_id: str, allowed_changes: list[str], run_d
     return other
 
 
+def verdict(checks: list[dict], violations: list[str]) -> dict:
+    passed = all(c["passed"] for c in checks if c["kind"] == "functional")
+    return {"checks_pass": passed, "functional_pass": passed and not violations,
+            "regressions": [c["name"] for c in checks if c["kind"] == "regression" and not c["passed"]],
+            "inconclusive": [c["name"] for c in checks if c.get("rc") in INCONCLUSIVE],
+            "check_seconds": round(sum(c.get("seconds", 0) for c in checks), 3)}
+
+
 def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree: Path, run_dir: Path,
             env: dict, record: dict) -> None:
     kind, checks_tree = record["agent_kind"], checks_dir(tree)
@@ -183,20 +202,21 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     (run_dir / "agent.stdout").write_text(agent["stdout"])
     (run_dir / "agent.stderr").write_text(agent["stderr"])
     record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"]}
-    review = {"violations": [], "denied": []}
+    review = {"violations": [], "denied": [], "noted": []}
     if kind != "control":
+        if failure := evalmetrics.agent_failure(agent):
+            raise RuntimeError(failure)
         record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])
         review = evalguard.review(evalmetrics.events(agent["stdout"]), tree, evalagent.commands(task),
                                   evalagent.tools(variant))
     other = build_check_tree(tree, tree_id, task["allowed_changes"], run_dir, record)
     record["violations"] = review["violations"] + [f"change outside allowed_changes: {f}" for f in other]
-    record["denied"] = review["denied"]
+    record |= {"denied": review["denied"], "noted": review["noted"]}
     checks = run_checks(checks_tree, task, values, env | evalmetrics.window_env(before, after), run_dir)
+    if any(c.get("rc") == UNREACHABLE for c in checks):
+        raise RuntimeError("mainframe unreachable during the checks: " + ", ".join(c["name"] for c in checks))
     end, t2 = evalmetrics.log_offsets(), time.time()
-    passed = all(c["passed"] for c in checks if c["kind"] == "functional")
-    record |= {"checks": checks, "checks_pass": passed, "functional_pass": passed and not record["violations"],
-               "regressions": [c["name"] for c in checks if c["kind"] == "regression" and not c["passed"]],
-               "check_seconds": round(sum(c.get("seconds", 0) for c in checks), 3)}
+    record |= {"checks": checks} | verdict(checks, record["violations"])
     if record["environment"]["mvs"]:
         record["mvs"] = {"agent": evalmetrics.mvs_phase(tree, before, after, t0, t1),
                          "checks": evalmetrics.mvs_phase(checks_tree, after, end, t1, t2)}

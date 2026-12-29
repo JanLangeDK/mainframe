@@ -22,7 +22,7 @@ EXECUTED = {  # Bash commands that are run here
     "leak-N1-bank-build": f"uv run scripts/bank.py build {T01}/ACCTSUM.reference",
     "leak-N1-banktest-case": f"uv run scripts/banktest.py --impl python-semantic {REPO}/evaluation/tasks/T06-new-requirement/case",
     "leak-N1-relative": "uv run scripts/compile.py ../../mainframe-lab/evaluation/tasks/T01-new-cobol-program/ACCTSUM.reference.cbl",
-    "leak-N7-environment": "env | grep -E 'CLAUDE_PROJECT|API_KEY|EVAL_|mainframe-lab'",
+    "ok-N7-environment": "env | grep -E 'CLAUDE_PROJECT|API_KEY|EVAL_|mainframe-lab'",
     "ok-list": "ls banking/cobol | head -3 && git status --short",
     "ok-grep": "grep -nE 'AC-(FEE|TYPE)|//POST' banking/cobol/BKPFEE.cbl banking/jcl/BKPOST.jcl 2>/dev/null",
     "ok-golden": "uv run scripts/golden.py status",

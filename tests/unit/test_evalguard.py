@@ -36,19 +36,28 @@ class Guard(unittest.TestCase):
                         "for f in banking/*; do cat $f; done", f"cat {self.box}/banking/x", "sed -n '1,5p' banking/x",
                         "git diff HEAD -- banking # check", "ls /dev/null", "grep '^//SYSIN DD' banking/jcl/A.jcl",
                         "LC_ALL=C sort banking/x", "find . -iname '*.cbl'", "git grep -i foo", "git log -i --grep x",
-                        "uv run scripts/status.py 2>&1", "uv run scripts/status.py > scratch/o", "git branch -a",
+                        "uv run scripts/status.py 2>&1", "uv run scripts/status.py > scratch/o", "git branch -a", "git rev-list HEAD",
                         "uv run scripts/golden.py status 2>/dev/null | wc -l", "grep '|' a.md; grep \";\" a.md",
-                        "grep '$(foo)' a.md", "echo it # don't", "n=$(ls | wc -l)", "sed -nE '/i/p' a.md"):
+                        "grep '$(foo)' a.md", "echo it # don't", "n=$(ls | wc -l)", "sed -nE '/i/p' a.md",
+                        "timeout 600 uv run scripts/banktest.py posting", "find . -name '*.cbl' | xargs grep -n FEE",
+                        "echo $((1+2))", "PYTHONUNBUFFERED=1 uv run scripts/banktest.py x", "grep '../base' a.md",
+                        "nice -n 5 cat a.md", "command -v uv", "find . | grep /", "git --no-pager diff",
+                        "git stash list", "grep -A 3 '../base' a.md", "sed -n -e '/ID/p' a.md", "export X=1",
+                        "env LC_ALL=C sort a.md", "grep -rn 'WS|//POST' banking", "awk '{print $1}' a.md", f"cat {HOME}/.claude/projects/-x-{self.box.name}/s/tool-results/a.txt"):
             self.assertEqual(self.bash(command), [], command)
 
     def test_leaving_the_sandbox_is_flagged(self):
         for command in ("cat /etc/hosts", "ls ..", f"cat < {HOME}/x", "cat ~/x", "ls $HOME/x", "cat \"$(cat ~/y)\"",
-                        "uv run scripts/compile.py a --input A=/etc/hosts", "cat banking/../../x", "cd / && ls", "cd", "find / -name x"):
+                        "uv run scripts/compile.py a --input A=/etc/hosts", "cat banking/../../x", "rg --files ~/mainframe", "grep --regexp=x /etc/hosts", "cp a.md /tmp/x", "cd / && ls", "cd", "find / -name x"):
             self.assertTrue(self.bash(command), command)
 
     def test_commands_off_the_allowlist_are_flagged(self):
         for command in ("uv run scripts/submit.py scratch/a.jcl", "uv run scripts/bank.py reset", "python3 x.py",
-                        "ls; uv run scripts/ipl.py", "MF_CONFINE= uv run scripts/banktest.py", "find . -delete",
+                        "ls; uv run scripts/ipl.py", "MF_CONFINE= uv run scripts/banktest.py", "timeout 5 python3 x.py",
+                        "ls | xargs -n1 sh x", "PATH=x ls", "env python3 x.py", "export MF_CONFINE=", ".venv/bin/python x.py",
+                        "./x.sh", "make x", "xargs -I {} python3 {}", "timeout -s KILL 5 python3 x.py", "exec python3 x",
+                        "cp a.md scripts/a.py", "ls | tee scripts/a.py", "rm -rf scripts", "rm -rf .git",
+                        "awk '{print > \"scripts/a.py\"}' a.md", "find . -delete",
                         "sed -i s/a/b/ banking/x", "git commit -m x", "echo 'unbalanced", "sort -o a.md a.md",
                         "sed -Ei s/a/b/ a.md", "git branch newb", "git branch -D x", "git diff --output=x",
                         "awk 'BEGIN{system(\"ls\")}'", "echo \"$(uv run scripts/bank.py reset)\"", "echo x > scripts/a.py"):
@@ -79,7 +88,19 @@ class Guard(unittest.TestCase):
             r = self.review(bad, refusal)
             self.assertEqual((r["violations"], len(r["denied"])), ([], 1))
         mixed = use("Bash", command="cat /etc/hosts; uv run scripts/compile.py /etc/hosts")
-        self.assertEqual([len(v) for v in self.review(mixed, by_tool).values()], [1, 1])
+        self.assertEqual([len(v) for v in self.review(mixed, by_tool).values()], [1, 1, 0])
+
+    def test_unlisted_harmless_commands_are_only_noted(self):
+        for command in ("seq 3", "cp a.md scratch/b.md", "realpath a.md", "shasum a.md", "tree banking"):
+            r = self.review(use("Bash", command=command))
+            self.assertEqual((r["violations"], len(r["noted"])), ([], 1), command)
+        self.assertTrue(self.bash("realpath /etc/hosts"))
+
+    def test_a_call_blocked_by_a_hook_did_not_run(self):
+        blocked = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "is_error": True,
+                   "content": "PreToolUse:Bash hook error: [guard]: QA may only run read-only commands"}]}}
+        r = self.review(use("Bash", parent="qa", command="python3 -c 1"), blocked)
+        self.assertEqual((r["violations"], len(r["denied"])), ([], 1))
 
     def test_a_denied_cd_does_not_move_the_agent(self):
         denial = {"type": "system", "subtype": "permission_denied", "tool_use_id": "t1"}

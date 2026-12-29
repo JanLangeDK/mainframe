@@ -1,4 +1,5 @@
 """Isolation of evaluation runs: sandbox export, check tree, environment, permissions, process timeouts, guards."""
+import json
 import os
 import sys
 import tempfile
@@ -8,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from mflib import config, evalagent, evaltree, evaluate, lock, proc  # noqa: E402
+from mflib import config, evalagent, evalmetrics, evaltree, evaluate, lock, proc  # noqa: E402
 
 VARIANT = {"tools": ["Agent"], "instruction": "x"}
 
@@ -26,9 +27,10 @@ class Trees(TempDir):
     def setUp(self):
         super().setUp()
         self.repo, self.box, self.checks = self.dir / "repo", self.dir / "box", self.dir / "checks"
-        for f in ("evaluation/tasks/oracle.py", "scripts/check.py", "src/a.txt", "src/old.txt", ".gitignore"):
+        for f in ("evaluation/tasks/oracle.py", "scripts/check.py", "src/a.txt", "src/old.txt", ".gitignore", "docs/H.md"):
             (self.repo / f).parent.mkdir(parents=True, exist_ok=True)
             (self.repo / f).write_text("*.pyc\n" if f == ".gitignore" else f)
+        (self.repo / "docs/H.md").write_text("## Phase F\nkeep\n## Phase G (x)\noracle\n### more\n## Open\nkeep\n- Phase G: oracle\n  oracle\n- keep\n")
         base = evaltree.commit_all(self.repo, "base")[0]
         with mock.patch.object(config, "REPO", self.repo):
             evaltree.export(base, self.box)
@@ -41,6 +43,8 @@ class Trees(TempDir):
 
     def test_export_has_no_task_data_and_no_history(self):
         self.assertFalse((self.box / "evaluation").exists())
+        self.assertNotIn("oracle", (self.box / "docs/H.md").read_text())
+        self.assertEqual((self.box / "docs/H.md").read_text().count("keep"), 3)
         self.assertEqual(evaltree.git("rev-list", "--all", "--count", cwd=self.box), "1")
 
     def test_only_allowed_changes_reach_the_check_tree(self):
@@ -71,7 +75,7 @@ class Agent(TempDir):
                  "CLAUDE_PROJECT_DIR": str(repo), "ANTHROPIC_API_KEY": "k", "EVAL_BASE": "b"}
         with mock.patch.dict(os.environ, outer, clear=True):
             env = evalagent.agent_env(evalagent.base_env(repo), "model-a", self.dir / "box")
-        self.assertEqual({k: v for k, v in env.items() if not k.startswith("CLAUDE_CODE_")},
+        self.assertEqual({k: v for k, v in env.items() if not k.startswith(("CLAUDE_CODE_", "BASH_"))},
                          {"HOME": "/h", "USER": "u", "PATH": "/usr/bin", "MF_HOME": "/m", "MF_CONFINE": str(self.dir / "box")})
         self.assertEqual(env["CLAUDE_CODE_SUBAGENT_MODEL"], "model-a")
 
@@ -115,10 +119,35 @@ class Tools(TempDir):
             evaluate.require_guards("0" * 40)
 
 
+class Failures(TempDir):
+    def run_failing(self, error):
+        """A run whose execution and teardown both fail: run.json must still tell."""
+        with mock.patch.object(evaluate, "OUT", self.dir), mock.patch.object(evaluate, "SANDBOXES", self.dir / "s"), \
+                mock.patch.object(config, "EXPERIMENT_LOCK", self.dir / "e.lock"), \
+                mock.patch.object(evaluate, "require_guards"), mock.patch.object(evaluate, "export", side_effect=error), \
+                mock.patch.object(evaluate, "load_task", return_value=(self.dir / "t", {
+                    "id": "T0", "version": 1, "title": "t", "mvs": True})):
+            return json.loads((evaluate.run("T0", "noop", "none") / "run.json").read_text())
+
+    def test_run_json_is_written_when_everything_fails(self):
+        r = self.run_failing(OSError("disk"))
+        self.assertEqual((r["error"], r["teardown"]["rc"]), ("OSError: disk", "error"))
+
+    def test_agent_failures_are_not_results(self):
+        def failure(rc, **result):
+            stdout = json.dumps({"type": "result", **result}) if result else ""
+            return evalmetrics.agent_failure({"rc": rc, "stdout": stdout})
+        self.assertIn("without a result", failure(1))
+        self.assertIn("login", failure(1, subtype="success", is_error=True, result="Please run /login"))
+        self.assertIsNone(failure(1, subtype="error_max_budget_usd", is_error=True))
+        self.assertIsNone(failure("timeout"))
+        self.assertIsNone(failure(0, subtype="success", is_error=False))
+
+
 class Timeout(TempDir):
-    def test_every_process_of_the_session_ends(self):
-        """The grandchild has its own process group and keeps stdout open: killpg + communicate would hang on it."""
-        child = "import os,time; os.setpgid(0, 0); open('pid', 'w').write(str(os.getpid())); print('up', flush=True); time.sleep(60)"
+    def test_every_descendant_ends(self):
+        """The grandchild has its own session and keeps stdout open: killpg + communicate would hang on it."""
+        child = "import os,time; os.setsid(); open('pid', 'w').write(str(os.getpid())); print('up', flush=True); time.sleep(60)"
         parent = f"import subprocess,sys,time; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(60)"
         start = time.monotonic()
         r = proc.timed([sys.executable, "-c", parent], self.dir, timeout=2)

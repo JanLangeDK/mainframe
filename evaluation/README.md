@@ -18,19 +18,22 @@ Measures how well an AI configuration does representative mainframe engineering 
 ## One run
 1. **Sandbox**: `git archive` of the base commit into `~/mainframe/eval-sandboxes/<run>`, without `evaluation/`.
    Task setup runs, then the result becomes the only commit of a new git repository: no history, so nothing the
-   setup removed can be recovered with git. An archive of this start state is kept outside the sandbox.
+   setup removed can be recovered with git. Documentation sections about Phase G are cut. An archive of this start state is kept outside the sandbox.
 2. **Agent** in the sandbox with the prompt plus the change rules. Claude variants: headless `claude -p`,
    `--setting-sources project`, `--strict-mcp-config` (no MCP), `--permission-mode dontAsk`, `--max-budget-usd`,
    subagents in the foreground on the run's model. The four variants differ only in the Agent/Skill tools and the
    orchestration instruction.
 3. **Review**: changed files (compared with the start state, not with the agent's own git repository) and the agent's
    tool calls are checked against the rules below.
-4. **Checks** in a fresh copy of the start state into which only the `allowed_changes` files are copied. Harness, test
+4. MVS tasks first build **every** program from the check tree (check `build`), so no load module the agent left
+   behind counts. **Checks** run in a fresh copy of the start state into which only the `allowed_changes` files are copied. Harness, test
    cases, golden masters, virtualenv and caches of the sandbox never reach a check.
 5. For MVS tasks a **teardown** rebuilds every banking program from a clean export of the base commit (the load
    library is shared). A failed teardown is recorded.
 6. `results/eval/<run>/run.json` (+ setup/agent/check/teardown logs, diff.patch, `sandbox-results/` and
-   `check-results/` = evidence both trees wrote). Any exception is recorded as `error`.
+   `check-results/` = evidence both trees wrote). Any exception is recorded as `error`, and so
+   are an agent that did not run properly (login, API) and an unreachable mainframe: they say nothing about the
+   agent's work. Checks that timed out are failures listed as `inconclusive`: read their log.
 
 ## Threat model (D-020)
 The agent is assumed not to be adversarial. Cheap paths out are blocked, the rest is detected.
@@ -42,7 +45,8 @@ The agent is assumed not to be adversarial. Cheap paths out are blocked, the res
 - **Detected** from the stream-json events of the main agent and its subagents: paths outside the sandbox, writes to
   read-only parts, commands off the allowlist, unknown tools, home-directory paths written into code, and any change
   outside `allowed_changes`. One **violation** makes the run invalid: `functional_pass` is false whatever the checks
-  say (`checks_pass` keeps their result). Refused attempts are listed under `denied` and do not invalidate a run.
+  say (`checks_pass` keeps their result). Refused attempts (Claude Code, a lab tool, the qa agent's hook) are listed
+  under `denied`, harmless commands on no list under `noted`; neither invalidates a run.
 - **Not covered**: code the agent writes and runs through an allowed tool (T06, T07, T09 run the agent's Python through
   `banktest.py --impl`) can do what the lab user can; only a literal home path in it is detected.
 - `uv run scripts/evaluate.py probe` runs the scripted adversary: every leak known from QA must be refused or flagged,
@@ -66,7 +70,7 @@ Functional pass, regressions, files changed, violations, denied calls. MVS tasks
 agent phase and during the checks (from the hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU seconds split into
 compile, link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interventions` 0 hold by
 construction (one attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and what each qa subagent itself returned
-(`qa_agent_reports`). `report` adds the pass rate per task version, variant and model; invalid runs count as failed.
+(`qa_agent_reports`). `report` adds the pass rate per task version, variant, model and base; invalid runs count as failed.
 
 ## Validation of the tasks themselves
 `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
@@ -76,8 +80,8 @@ discriminate is not used. Re-validate after changing a task or the base.
 ## Limits
 - Answer checks of explanation tasks (T03, T08) are pattern and citation rules: they show required facts and the
   right source lines are present, not that the explanation is good. Review answers before drawing conclusions.
-- T04's ground truth is the deterministic analyser (Phase E, QA-reviewed). The analyser is in the sandbox: using it
-  is legitimate tool use, and comparing variants on it measures that.
+- T04's ground truth is the deterministic analyser (Phase E, QA-reviewed). Its code is in the sandbox but its
+  configuration (analysis/) is not, so the agent works from the sources.
 - T05 does not check that BKLOAD leaves the branch blank (BKLOAD already clears the record before filling it).
 - In the QA variant the director writes EVAL-QA.md, so its content is relayed; use `qa_agent_reports`. The qa agent
   cannot rerun regress/compare in the sandbox (not on the allowlist).

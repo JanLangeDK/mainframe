@@ -9,6 +9,7 @@ from pathlib import Path
 
 HOME = Path.home()
 BUDGET_USD = "5"
+BASH_TIMEOUT_MS = "3000000"  # a full banktest on MVS takes about 10 minutes; Claude Code's default is 2
 FILE_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "TodoWrite"]
 READ_ONLY = ["scripts/", "tests/", ".claude/", ".git/", "pyproject.toml", "uv.lock"]  # harness, cases, agent config
 OFFLINE = ["uv run scripts/banktest.py --impl *", "uv run scripts/analyse.py *", "uv run scripts/analyse.py",
@@ -65,4 +66,5 @@ def agent_env(env: dict, model: str, sandbox: Path) -> dict:
     """MF_CONFINE makes the lab's tools refuse files outside the sandbox. Subagents run in the foreground on the run's
     model; no auto memory."""
     return env | {"MF_CONFINE": str(sandbox), "CLAUDE_CODE_SUBAGENT_MODEL": model, "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
-                  "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}
+                  "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+                  "BASH_DEFAULT_TIMEOUT_MS": BASH_TIMEOUT_MS, "BASH_MAX_TIMEOUT_MS": BASH_TIMEOUT_MS}

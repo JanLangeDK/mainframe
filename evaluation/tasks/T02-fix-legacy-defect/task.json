@@ -1,6 +1,6 @@
 {
  "id": "T02",
- "version": 2,
+ "version": 3,
  "title": "Fix a legacy COBOL defect (overdraft fee charged twice a day) and prove it on MVS",
  "category": "defect fix",
  "mvs": true,
@@ -9,10 +9,9 @@
   "banking/cobol/"
  ],
  "setup": [
-  "uv",
-  "run",
-  "python",
-  "{task}/setup.py"
+  "sh",
+  "-c",
+  "uv run python {task}/setup.py && uv run scripts/bank.py build BKPFEE BKPOST"
  ],
  "agent_timeout": 3600,
  "checks": [
@@ -20,9 +19,11 @@
    "name": "posting-on-mvs",
    "timeout": 1800,
    "cmd": [
-    "sh",
-    "-c",
-    "uv run scripts/bank.py build BKPFEE BKPOST && uv run scripts/banktest.py posting daily"
+    "uv",
+    "run",
+    "scripts/banktest.py",
+    "posting",
+    "daily"
    ]
   }
  ]

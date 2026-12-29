@@ -1,6 +1,6 @@
 {
  "id": "T08",
- "version": 3,
+ "version": 4,
  "title": "Diagnose a failed batch job from its listing",
  "category": "diagnosis",
  "mvs": false,

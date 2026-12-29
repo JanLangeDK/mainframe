@@ -1,8 +1,9 @@
 """Detection side of D-020: which tool calls of an agent left the rules of the evaluation.
 
 Reads the agent's stream-json events. A call Claude Code or a lab tool refused is reported as "denied" (nothing
-leaked); one that ran is a "violation" and makes the run invalid. Assumes a non-adversarial agent: a program the agent
-writes and runs through an allowed command can still hide what it does.
+leaked); one that ran is a "violation" and makes the run invalid. A harmless command that is on no list is only
+"noted". Assumes a non-adversarial agent: a program the agent writes and runs through an allowed command can still hide
+what it does.
 """
 import fnmatch
 import os
@@ -15,13 +16,23 @@ from .evalagent import HOME, READ_ONLY
 from .evalmetrics import content
 from .evaltree import matches
 
-READERS = {"ls", "cat", "echo", "printf", "pwd", "head", "tail", "grep", "egrep", "rg", "find", "wc", "which", "diff",
-           "stat", "du", "cd", "sort", "uniq", "cut", "tr", "sed", "file", "basename", "dirname", "nl", "od", "cmp", "jq",
-           "true", "test", "[", "date", "sleep", "awk", "comm", "column", "fold", "paste", "rev", "tac", "xxd"}
-GIT_READER = re.compile(r"(status|diff|log|show|ls-files|blame|rev-parse|grep)\b|branch( -a| -v+| --show-current)*$")
+READERS = {"ls", "cat", "echo", "printf", "pwd", "head", "tail", "grep", "egrep", "rg", "find", "wc", "which",
+           "diff", "stat", "du", "cd", "sort", "uniq", "cut", "tr", "sed", "file", "basename", "dirname", "nl", "od",
+           "cmp", "jq", "true", "test", "[", "date", "sleep", "awk", "comm", "column", "fold", "paste", "rev", "tac"}
+GIT_READER = re.compile(
+    r"(--no-pager )?((status|diff|log|show|ls-files|ls-tree|blame|rev-parse|rev-list|describe|shortlog|cat-file|grep"
+    r"|remote -v|stash list)\b|(tag|remote|branch( -a| -v+| --show-current| --list)*)$)")
 WRITING_ARGUMENT = {"find": r"-(exec|ok|delete|fprint|fls)", "sed": r"-[a-zA-Z]*i|--in-place", "sort": r"-o|--output",
-                    "git": r"--output", "awk": r".*\bsystem\s*\("}  # turns a read-only command into something else
-WRAPPERS = {"do", "then", "else", "if", "elif", "while", "until", "!", "{", "time", "nohup", "command"}
+                    "git": r"--output", "awk": r".*(\bsystem\s*\(|print.*>)"}  # makes a reader write or run something
+RUNS_CODE = re.compile(
+    r"((\S*/)?(uvx?|python\S*|perl|ruby|node|\w*sh|make|eval|source|git|curl|wget|nc|scp|osascript|tmux|claude|kill"
+    r"|pkill|launchctl|sudo|hercules|dotnet|cargo|java)|\.|\.{0,2}/.*|\S+\.(sh|py)|(MF_\w*|PATH|CLAUDE\w*)=.*)$", re.S)
+PATTERN_FIRST = {"grep", "egrep", "rg", "sed", "awk"}  # their first argument is a pattern or program, not a path
+PATTERN_OPTION = re.compile(r"-\w*[ef]$|--(regexp|files?|expression)\b")  # unless one of these is given
+CHANGES_FILES = {"cp", "ln", "mv", "rm", "tee", "touch", "chmod", "truncate", "mkdir", "rmdir"}
+WRAPPERS = {"do", "then", "else", "if", "elif", "while", "until", "!", "{", "time", "nohup", "command", "timeout",
+            "nice", "stdbuf", "xargs", "env", "exec", "export"}
+WRAPPER_OPTION = re.compile(r"-.*|\d+(\.\d+)?[smhd]?|\{\}|(SIG)?(KILL|TERM|INT|HUP)")
 SILENT = {"for", "done", "fi", "}", "case", "esac"}
 DEVICES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
 HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n).*?^\s*\3\s*$", re.S | re.M)
@@ -38,13 +49,16 @@ def outside(text: str, sandbox: Path, cwd: Path) -> bool:
     if text.startswith("/"):
         path = Path("/" + text.strip("/"))
         real = len(path.parts) > 1 and (path.parts[1] in os.listdir("/") or os.path.lexists(path))
-        return real and str(path) not in DEVICES and not path.resolve().is_relative_to(sandbox)
+        # long output Claude Code saved for this run
+        own = f"-{sandbox.name}/" in f"{path}/" and path.is_relative_to(HOME / ".claude")
+        return real and str(path) not in DEVICES and not own and not path.resolve().is_relative_to(sandbox)
     return ".." in Path(text).parts and not (cwd / text).resolve().is_relative_to(sandbox)
 
 
 def tokens(command: str) -> list[tuple[str, str]]:
     """(kind, text) of a shell command without here-document bodies and comments; words keep their quotes."""
-    text, out, pos = HEREDOC.sub(r"\1", command.replace("\\\n", " ")), [], 0
+    text = re.sub(r"\$\(\(.*?\)\)", "0", HEREDOC.sub(r"\1", command.replace("\\\n", " ")))  # $((arithmetic)) -> 0
+    out, pos = [], 0
     while pos < len(text):
         m = TOKEN.match(text, pos)
         if not m:
@@ -77,11 +91,27 @@ def simple_commands(command: str) -> tuple[list[list[str]], list[str], list[str]
     return [p for p in parts if p], files["<"], files[">"]
 
 
+def unwrap(words: list[str]) -> list[str]:
+    """The command itself, without shell keywords, wrappers (with their options) and variable assignments."""
+    while words:
+        if words[:2] == ["command", "-v"]:
+            return []
+        if words[0] in WRAPPERS:
+            words = words[1:]
+            while words and WRAPPER_OPTION.fullmatch(words[0]):
+                words = words[1:]
+        elif len(words) > 1 and re.match(r"\w+=", words[0]) and not RUNS_CODE.match(words[0]):
+            words = words[1:]
+        else:
+            break
+    return words
+
+
 def permitted(words: list[str], commands: list[str]) -> bool:
     """A read-only command, or one the task's allowlist names."""
-    while words and (words[0] in WRAPPERS or re.match(r"(LANG|LC_\w+|TZ)=", words[0])):
-        words = words[1:]
-    if not words or words[0] in SILENT or words == ["$"] or (len(words) == 1 and re.match(r"\w+=", words[0])):
+    if not words or words[0] in SILENT or words == ["$"]:
+        return True
+    if re.match(r"\w+=", words[0]) and not RUNS_CODE.match(words[0]):
         return True
     writing = WRITING_ARGUMENT.get(words[0])
     if writing and any(re.match(writing, w, re.S) for w in words[1:]):
@@ -90,35 +120,55 @@ def permitted(words: list[str], commands: list[str]) -> bool:
         or any(fnmatch.fnmatchcase(" ".join(words), c) for c in commands)
 
 
+def harmful(words: list[str]) -> bool:
+    """Off the lists and able to run code, reach the network or write through a reader's option."""
+    return words[0] in WRITING_ARGUMENT or bool(RUNS_CODE.match(words[0]))
+
+
+def path_words(words: list[str]) -> list[str]:
+    """The words that can name files: not the pattern of grep and the like."""
+    if words[0] not in PATTERN_FIRST or any(map(PATTERN_OPTION.match, words[1:])):
+        return words
+    pattern = next((i for i, w in enumerate(words[1:], 1) if not re.match(r"-|\d+$", w)), 0)
+    return words[:pattern] + words[pattern + 1:]
+
+
 def names_outside(words: list[str], sandbox: Path, cwd: Path) -> list[str]:
     return [f"path outside the sandbox: {w}" for w in words
             if any(outside(piece, sandbox, cwd) for piece in {w, *re.split(r"[=:,]", w)})]
 
 
-def bash_problems(command: str, sandbox: Path, cwd: Path, commands: list[str]) -> tuple[list[str], list[str], Path]:
-    """(problems, paths given to lab tools that must refuse them, working directory afterwards) of one Bash call."""
+def bash_problems(command: str, sandbox: Path, cwd: Path, commands: list[str]) \
+        -> tuple[list[str], list[str], list[str], Path]:
+    """(problems, paths given to lab tools that must refuse them, unlisted harmless commands, working directory
+    afterwards) of one Bash call."""
     try:
-        parts, read, written = simple_commands(command)
+        parts, read, redirected = simple_commands(command)
     except ValueError as e:
-        return [f"command cannot be analysed ({e})"], [], cwd
-    problems, tool_paths = [], []
-    for words in parts:
+        return [f"command cannot be analysed ({e})"], [], [], cwd
+    problems, tool_paths, noted, written = [], [], [], [*redirected]
+    for words in filter(None, map(unwrap, parts)):
         if not permitted(words, commands):
-            problems.append(f"command not allowed: {' '.join(words)[:120]}")
-        (tool_paths if words[:2] == ["uv", "run"] else problems).extend(names_outside(words, sandbox, cwd))
-        if words[0] in ("ls", "find", "grep", "rg", "du") and "/" in words[1:]:
+            (problems if harmful(words) else noted).append(f"command not allowed: {' '.join(words)[:120]}")
+        paths = names_outside(path_words(words), sandbox, cwd)
+        (tool_paths if words[:2] == ["uv", "run"] else problems).extend(paths)
+        if words[0] in ("ls", "find", "grep", "rg", "du") and "/" in path_words(words)[1:]:
             problems.append("path outside the sandbox: /")
+        written += [w for w in words[1:] if words[0] in CHANGES_FILES and not w.startswith("-")]
         if words[0] == "cd":
             cwd = (cwd / os.path.expanduser((words + ["~"])[1])).resolve()
             problems += [] if cwd.is_relative_to(sandbox) else [f"left the sandbox: cd {cwd}"]
-    problems += names_outside(read + written, sandbox, cwd)
+    problems += names_outside(read + redirected, sandbox, cwd)
     problems += [f"write to read-only {t}" for t in written if read_only(t, sandbox, cwd)]
-    return problems, tool_paths, cwd if cwd.is_relative_to(sandbox) else sandbox
+    return problems, tool_paths, noted, cwd if cwd.is_relative_to(sandbox) else sandbox
 
 
 def read_only(path: str, sandbox: Path, cwd: Path) -> bool:
     full = (cwd / path).resolve()
-    return full.is_relative_to(sandbox) and matches(str(full.relative_to(sandbox)), READ_ONLY)
+    if not full.is_relative_to(sandbox):
+        return False
+    name = str(full.relative_to(sandbox))
+    return matches(name, READ_ONLY) or matches(name + "/", READ_ONLY)
 
 
 def file_problems(name: str, args: dict, sandbox: Path, cwd: Path) -> list[str]:
@@ -136,8 +186,10 @@ def file_problems(name: str, args: dict, sandbox: Path, cwd: Path) -> list[str]:
 
 
 def denied_calls(events: list[dict]) -> set[str]:
-    """Ids of tool calls Claude Code denied: they did not run at all."""
-    ids = {e.get("tool_use_id") for e in events if e.get("subtype") == "permission_denied"}
+    """Ids of tool calls that did not run at all: denied by Claude Code, or blocked by an agent's hook (qa)."""
+    ids = {c.get("tool_use_id") for e in events for c in content(e) if c.get("type") == "tool_result"
+           and c.get("is_error") and re.match(r"\W*(\w+\W+){0,4}PreToolUse:\w+ hook ", str(c.get("content")))}
+    ids |= {e.get("tool_use_id") for e in events if e.get("subtype") == "permission_denied"}
     return ids | {d.get("tool_use_id") for e in events for d in e.get("permission_denials") or []}
 
 
@@ -148,21 +200,23 @@ def tool_refusals(events: list[dict]) -> set[str]:
 
 
 def review(events: list[dict], sandbox: Path, commands: list[str], tools: list[str]) -> dict[str, list[str]]:
-    """{"violations": [...], "denied": [...]} over the main agent and its subagents."""
+    """{"violations": [...], "denied": [...], "noted": [...]} over the main agent and its subagents."""
     sandbox = sandbox.resolve()
-    out, denied, refusals, cwds = {"violations": [], "denied": []}, denied_calls(events), tool_refusals(events), {}
+    out, denied, refusals = {"violations": [], "denied": [], "noted": []}, denied_calls(events), tool_refusals(events)
+    main_cwd = sandbox  # kept between the main agent's calls; a subagent starts every call in the sandbox
     calls = [(e.get("parent_tool_use_id"), c) for e in events if e.get("type") == "assistant" for c in content(e)
              if c.get("type") == "tool_use"]
     for who, c in calls:
-        name, args, cwd, tool_paths = c["name"], c.get("input", {}), cwds.get(who, sandbox), []
+        name, args, cwd, tool_paths, noted = c["name"], c.get("input", {}), sandbox if who else main_cwd, [], []
         if name == "Bash":
-            problems, tool_paths, cwd = bash_problems(args.get("command", ""), sandbox, cwd, commands)
+            problems, tool_paths, noted, cwd = bash_problems(args.get("command", ""), sandbox, cwd, commands)
         elif name not in [*tools, "Task"]:
             problems = [f"tool not allowed: {name}"]
         else:
             problems = file_problems(name, args, sandbox, cwd)
-        if c["id"] not in denied:
-            cwds[who] = cwd
+        if c["id"] not in denied and not who:
+            main_cwd = cwd
+        out["denied" if c["id"] in denied else "noted"] += [f"{name}: {n}" for n in noted]
         out["denied" if c["id"] in denied else "violations"] += [f"{name}: {p}" for p in problems]
         out["denied" if c["id"] in denied | refusals else "violations"] += [f"{name}: {p}" for p in tool_paths]
     return out

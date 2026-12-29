@@ -10,9 +10,15 @@ HIDDEN = Path(__file__).parent / "hidden"
 src = (config.REPO / "cobol/ACCTSUM.cbl").read_text()
 jcl = cobol.build_jcl("EVACCSUM", src, cobol.load_copybooks(src, config.REPO / "banking/copybooks"),
                       inputs={"ACCTIN": (HIDDEN / "input.dat").read_text()}, outputs=["RPTOUT"])
-run = jobs.submit_and_wait(jcl, 600)
-d = report.diff(report.lines((HIDDEN / "expected.txt").read_text()), report.lines(run.job.report or ""))
-print(jobs.describe(run))
-print("diagnostics:", run.result.unexpected_diagnostics([]))
-print("\n".join(d) or "report matches")
-sys.exit(0 if run.result.ok() and run.job.report is not None and not d else 2)
+
+
+def check() -> int:
+    run = jobs.submit_and_wait(jcl, 600)
+    d = report.diff(report.lines((HIDDEN / "expected.txt").read_text()), report.lines(run.job.report or ""))
+    print(jobs.describe(run))
+    print("diagnostics:", run.result.unexpected_diagnostics([]))
+    print("\n".join(d) or "report matches")
+    return jobs.OK if run.result.ok() and run.job.report is not None and not d else jobs.FAILED
+
+
+sys.exit(jobs.guarded(check))

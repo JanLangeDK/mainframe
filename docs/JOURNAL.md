@@ -118,3 +118,14 @@
   Claude variants restricted to the lab's test/build scripts, project settings only, no MCP, subagent model forced.
 - MVS CPU per phase: IEF374I names the procedure step (COB, LKED, GO) while the job record names the calling step
   (CL); classification now keys on proc step. Validation of all 10 tasks at fcd1201 passed.
+
+## 2026-12-29 Phase G QA rounds 2 and 3
+- Round 2 FAIL: agents could reach task data through lab scripts, printer history and editable harness code. User chose
+  detection plus cheap blocks (D-020). Built: per-task allowlist, allowlisted environment, path refusal in the lab
+  tools, tool-call review, checks in a clean copy of the start state, scripted adversary (`evaluate.py probe`).
+- Claude Code ignores path rules on Glob, Grep and Write (permissions docs): Read/Edit rules plus the
+  blockReads/WritesOutsideWorkingDirectories settings are the effective form.
+- Without USER in the environment the claude.ai login is not found; without ANTHROPIC_API_KEY runs use that login.
+- Round 3 PASS WITH FINDINGS. The detector would have invalidated honest runs (timeout, xargs, 2>&1, the qa agent's hook
+  blocks): harmless unlisted commands are now only noted. Agent start, login and API failures and an unreachable
+  mainframe are errors, not results. MVS checks build all programs from the check tree first.

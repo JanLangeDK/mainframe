@@ -4,12 +4,14 @@ The sandbox is an export of the base commit without evaluation/, after the task'
 repository. The check tree is extracted from an archive of that start commit taken before the agent starts; only the
 paths the task allows to change are copied into it, so nothing else the agent did can influence a check.
 """
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 from . import config
 
+ABOUT_EVALUATION = re.compile(r"^##+ [^\n]*Phase G.*?(?=^##|\Z)|^- (Phase G|\*\*D-020).*?(?=^- |^#|\Z)", re.S | re.M)
 EXCLUDED = ["evaluation"]  # task data, reference solutions and checkers stay outside the agent's tree
 UNCHECKED = ["results/", "scratch/", "EVAL-QA.md"]  # evidence, the agent's working files, the QA variant's report
 GIT_ID = ["-c", "user.name=evaluate", "-c", "user.email=evaluate@localhost"]
@@ -25,6 +27,8 @@ def export(base: str, tree: Path) -> None:
     subprocess.run(["tar", "-x", "-C", str(tree)], input=archive, check=True)
     for p in EXCLUDED:
         shutil.rmtree(tree / p, ignore_errors=True)
+    for doc in (tree / "docs").glob("*.md"):  # sections about the evaluation itself: tasks, checks, open work
+        doc.write_text(ABOUT_EVALUATION.sub("", doc.read_text()))
 
 
 def commit_all(tree: Path, message: str) -> tuple[str, str]:

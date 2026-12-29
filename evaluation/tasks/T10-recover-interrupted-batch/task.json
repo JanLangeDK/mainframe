@@ -1,6 +1,6 @@
 {
  "id": "T10",
- "version": 3,
+ "version": 4,
  "title": "Recover from an interrupted batch day on MVS",
  "category": "recovery",
  "mvs": true,

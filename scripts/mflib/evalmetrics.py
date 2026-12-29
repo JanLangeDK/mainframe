@@ -64,6 +64,19 @@ def claude_metrics(stdout: str) -> dict:
             "qa_agent_reports": agent_reports(evs, "qa")}
 
 
+def agent_failure(agent: dict) -> str | None:
+    """Why the agent's run says nothing about the task (not started, login, API), or None. Running out of budget, turns
+    or time is a result, not a failure."""
+    if agent["rc"] == "timeout":
+        return None
+    result = next((e for e in reversed(events(agent["stdout"])) if e.get("type") == "result"), None)
+    if result is None:
+        return f"agent ended rc={agent['rc']} without a result"
+    if result.get("is_error") and not str(result.get("subtype")).startswith("error_max"):
+        return f"agent failed: {result.get('subtype')} {str(result.get('result'))[:200]}"
+    return None
+
+
 def log_offsets() -> dict[str, int]:
     """Current end of the MVS hardcopy log and of PRINTER1: two of these bound what happened on MVS in between."""
     return {"HARDCOPY": spool.size(config.HARDCOPY), "PRINTER1": spool.size(config.PRINTER1)}

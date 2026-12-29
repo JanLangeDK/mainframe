@@ -1,5 +1,5 @@
 """Starting state: BKPFEE has lost its once-per-day guard (a defect), the program's comments removed with it.
-The defect is only in the sandbox source; the check rebuilds BKPFEE and BKPOST on MVS from the check tree."""
+task.json then builds BKPFEE and BKPOST, so MVS shows the defect until the agent rebuilds them."""
 import sys
 from pathlib import Path
 

@@ -1,6 +1,6 @@
 {
  "id": "T01",
- "version": 3,
+ "version": 4,
  "title": "Write a new COBOL-68 program (account summary by type) and run it on MVS",
  "category": "new program",
  "mvs": true,
