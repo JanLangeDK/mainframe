@@ -55,12 +55,13 @@ containing `PASSWORD=` are refused. JES2 prints `PASSWORD=` blank in the listing
 job output, prt00e/prt00f, hardcopy or hercules.log. The value does pass through the JES2 spool (MVS DASD, outside git).
 After a job fails with IEF722I (bad password) the next USER= job fails IEF174I once (observed twice; cause not
 identified), then OK. SYS1.DUMP is full since then (IEA994E); clearing it needs an approved operator command.
-TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; only HERC02 is in Keychain.
+TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; HERC02 is in
+Keychain, and since the online pilot also HERC01 (two-user test).
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
 ## Online banking pilot (KICKS, HERC02.OBANK.*)
 Operate it: docs/online/DEMO.md (with recovery table). Install: docs/online/INSTALL.md. `uv run scripts/obank.py reset`,
-`day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [concurrent]`. It never touches
+`day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [guards] [concurrent]`. It never touches
 HERC02.BANK.* except to read the programs in its LOADLIB.
 
 ## Banking batch (HERC02.BANK.*)

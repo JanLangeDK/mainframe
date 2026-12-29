@@ -1,7 +1,8 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [concurrent]     (default: both; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
+guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
@@ -12,6 +13,7 @@ import re
 import sys
 import threading
 import time
+import traceback
 
 import obank
 import tso
@@ -141,6 +143,8 @@ REFUSED = [  # from, to, amount, message
     (A, B, "0.00", "AMOUNT MUST BE MORE THAN 0."),
     (A, B, "50000.01", "AMOUNT MAY BE AT MOST 50000.00."),
     (A, B, "999999999999", "AMOUNT MAY BE AT MOST 50000.00."),
+    (A, B, "100000000001", "AMOUNT MAY BE AT MOST 50000.00."),  # QA H2: high-order digits must not get lost
+    (A, B, "100000000100", "AMOUNT MAY BE AT MOST 50000.00."),
     ("9999999999", B, "1.00", "FROM ACCOUNT NOT FOUND."),
     (A, "9999999999", "1.00", "TO ACCOUNT NOT FOUND."),
     (FROZEN, B, "1.00", "FROM ACCOUNT IS NOT ACTIVE."),
@@ -157,6 +161,7 @@ def navigation_and_refusals(s: online.Session) -> None:
     shows("A03", "unknown account", inquiry(s, "9999999999"), "ACCOUNT NOT FOUND")
     shows("A03", "account not numeric", inquiry(s, "12AB"), "TYPE A 10 DIGIT ACCOUNT NUMBER.")
     shows("A03", "unknown request id", menu(s, "3", "ON9999999999"), "NEVER ISSUED")
+    shows("A03", "control record is not a request", menu(s, "3", "000000000000"), "NEVER ISSUED")
     menu(s, "2")
     for source, target, amount, message in REFUSED:
         s.fill(source or " ", target or " ", amount)
@@ -307,6 +312,47 @@ def main_scenario() -> None:
     batch_part(ids)
 
 
+def guards_scenario() -> None:
+    """QA C1 and H1: operator mistakes around the batch day neither post a transfer twice nor block it."""
+    with session() as s:
+        navigation_and_refusals(s)
+        first, _ = transfer(s, A, B, "10.00", "G1 WRONG DATE")
+    check("A05", "refused transfers left no record", requests(), {first: row("P", A, B, "10.00")})
+    obank.run("OBEXTR", "20261399")
+    check("A12", "day completes after an extract for an impossible date", obank.day("20261202", False), jobs.OK)
+    with session() as s:
+        start(s)
+        second, _ = transfer(s, A, B, "20.00", "G2 LATE STATUS JOB")
+    posted = {first: row("A", A, B, "10.00", "20261202")}
+    check("A12", "extract for the next day", obank.run("OBEXTR", "20261203"), jobs.OK)
+    obank.run("OBDONE", "20261202")
+    check("A12", "late status job leaves the next day's extract alone", requests(),
+          posted | {second: row("E", A, B, "20.00", "20261203")})
+    for job in ("BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
+        obank.run(job, "20261203")
+    check("A12", "status job", obank.run("OBDONE", "20261203"), jobs.OK)
+    check("A12", "next day completes", obank.day("20261204", False), jobs.OK)
+    check("A12", "both posted, each on its own day", requests(), posted | {second: row("A", A, B, "20.00", "20261203")})
+    check("A14", "each posted once", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+    crossed_days(posted | {second: row("A", A, B, "20.00", "20261203")})
+
+
+def crossed_days(posted: dict[str, str]) -> None:
+    """The extract for one day is taken over by a later one, but the first day is posted after all."""
+    with session() as s:
+        start(s)
+        third, _ = transfer(s, A, B, "40.00", "G3 CROSSED DAYS")
+    for job, day in (("OBEXTR", "20261205"), ("BKVAL", "20261205"), ("OBEXTR", "20261206"), ("BKBKUP", "20261205"),
+                     ("BKPOST", "20261205"), ("BKINT", "20261205"), ("BKREC", "20261205"), ("BKEXC", "20261205"),
+                     ("BKCOMIT", "20261205")):
+        obank.run(job, day)
+    check("A12", "status job reports the crossing (RC 8, refresh skipped)", obank.run("OBDONE", "20261205"), jobs.FAILED)
+    check("A12", "history decides: posted", requests(), posted | {third: row("A", A, B, "40.00", "20261205")})
+    check("A12", "status job repeated, now clean", obank.run("OBDONE", "20261205"), jobs.OK)
+    check("A12", "later day completes", obank.day("20261206", False), jobs.OK)
+    check("A14", "posted once in spite of crossed days", balances(), {A: 1430.0, B: 25070.0, C: 50.0, FROZEN: 1000.0})
+
+
 def run_together(*actions) -> None:
     threads = [threading.Thread(target=action) for action in actions]
     for t in threads:
@@ -353,7 +399,7 @@ def same_id_twice(first: online.Session, second: online.Session) -> None:
     check("A06", "same id from two sessions: recorded once", answers, ["ALREADY", "RECORDED"])
 
 
-SCENARIOS = {"main": main_scenario, "concurrent": concurrent_scenario}
+SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario}
 
 
 def run_scenarios(names: list[str]) -> int:
@@ -363,7 +409,8 @@ def run_scenarios(names: list[str]) -> int:
             if obank.reset(obank.BASE / "accounts.txt"):
                 raise RuntimeError("reset failed")
             SCENARIOS[name]()
-        except (TerminalError, RuntimeError, AttributeError) as e:
+        except Exception as e:  # the evidence file must be written whatever happens
+            traceback.print_exc()
             check("-", f"{name} ran to the end", repr(e), "")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "results.json").write_text(json.dumps({"commit": chain.git_head(), "checks": RESULTS}, indent=2) + "\n")

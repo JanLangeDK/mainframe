@@ -1,6 +1,6 @@
 # Online pilot: expected results, derived by hand
 
-Source: docs/requirements (posting rules P01-P03, overdraft fee 25.00 when a current account goes from >= 0 to < 0) and the
+Source: docs/banking/REQUIREMENTS.md (posting rules P01-P03, overdraft fee 25.00 when a current account goes from >= 0 to < 0) and the
 test masters in tests/banking/base. Not copied from program output. Posting order = request id order.
 
 Opening balances: 1001 1500.00 (overdraft limit 500), 1002 25000.00 (limit 0), 2001 50.00 (limit 1000), 3001 1000.00
@@ -29,3 +29,9 @@ R8 posted: 1001 1629.75, 1002 24895.25. Total 27525.00.
 Two sessions, five transfers each, 1002 -> 1001: session A 1.01 to 1.05 (sum 5.15), session B 2.01 to 2.05 (sum 10.15);
 then both sessions submit one request id with the same content (3.00). Eleven records, 18.30 moved:
 1001 1518.30, 1002 24981.70. Total 27550.00.
+
+## Guards (own data)
+Two transfers 1001 -> 1002, 10.00 on 20261202 and 20.00 on 20261203, each posted once whatever extra or mistaken jobs
+run in between: 1001 1470.00, 1002 25030.00. Total 27550.00.
+Then 40.00 on 20261205, whose extract is taken over by 20261206 before 20261205 is posted: also posted once,
+1001 1430.00, 1002 25070.00.

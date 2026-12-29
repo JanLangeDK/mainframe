@@ -30,3 +30,41 @@ and post. The existing banking application and its datasets (`HERC02.BANK.*`) ar
 KICKS does not install cleanly; the licence prevents the use; existing functions are damaged; concurrent submissions
 lose or duplicate records; transaction integrity or recovery cannot be shown; QA has unresolved critical findings;
 unexpected system modifications or additional licensed software are needed.
+
+## Results (2026-12-29)
+Expected values: tests/online/EXPECTED.md (by hand, recalculated independently by QA). Run: `scripts/onlinetest.py`;
+evidence in results/online/ (local). Numbers of the final run: docs/HANDOFF.md.
+
+| Id | Result | How it was tested |
+|---|---|---|
+| A01-A06 | pass | s3270 sessions; also operated once through the real c3270 program |
+| A07 | pass | HERC01 and HERC02: 5 transfers each in parallel (10 records), then both submit one id (1 record) |
+| A08, A09 | pass | task abended by the KICKS debugger just before and just after the WRITE; terminal line dropped at submission |
+| A10 | pass | logoff, logon, record still shown |
+| A11, A12, A14 | pass | 6 requests incl. a rejection and an overdraft fee; batch interrupted after BKPOST and restarted; day, extract and status job repeated or run at the wrong moment |
+| A13 | pass | batch job waits for the session; session start refused while a batch job holds the files |
+| A15 | pass | banktest 12/12, regress 6/6 |
+
+QA round 1 found three real errors, each reproduced on MVS before the fix (scenario `guards`): a transfer posted twice when
+OBDONE for a day was repeated after the extract for the next day; a mistyped date blocked all transfers; a 12-digit amount
+could be recorded as a small one.
+
+### Not tested
+- A KICKS session killed from outside (operator cancel, MVS crash) while a file is open. The jobs run IDCAMS VERIFY first,
+  but its effect in that situation is unproven. The attention key does not kill KICKS.
+- Abends inside OBEXTR, OBSTAT or the refresh step; PENDING full; control record damaged; more than two users.
+- Restore of the backup taken before KICKS; installation from zero with INSTALL.md.
+
+### Limits and risks
+- KICKS has no rollback, journal or backout. The design needs none, because a transfer is one record written once.
+  More complex transactions (two records that must change together) would not be safe on it.
+- Files are shared by an enqueue per task: one user at a time touches a file. Users wait for each other.
+- Online use and batch exclude each other. A forgotten session holds the batch up. If `obank.py` stops after 600 s the
+  job is still queued and runs later: end the session, wait for the job, only then continue.
+- Balances shown are those of the last completed batch day; funds are checked when posting.
+- The inquiry reads every request ever made: 1.8 s for 30,000. KICKS stops a task after 5 s, by extrapolation at about
+  80,000 requests. Needs an archive or an index before real volumes.
+- No authorisation: any TSO user who can start the application can request a transfer from any account. User and terminal
+  are recorded.
+- KICKS is a one-person product from 2014 without warranty or known updates.
+

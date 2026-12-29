@@ -13,6 +13,7 @@ Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usag
 import argparse
 import re
 import sys
+import time
 from pathlib import Path
 
 import bank
@@ -154,6 +155,11 @@ def reset(accounts: Path) -> int:
 
 def day(date: str, restart: bool) -> int:
     """OBEXTR (not on a restart: the day's input is fixed), the daily chain, OBDONE. Stops at the first failure."""
+    try:
+        time.strptime(date, "%Y%m%d")
+    except ValueError:
+        print(f"error: {date} is not a date (YYYYMMDD)", file=sys.stderr)
+        return jobs.USAGE
     code = jobs.OK if restart else run("OBEXTR", date)
     return code or chain.run_day(date, "", restart, job_jcl)[0] or run("OBDONE", date)
 

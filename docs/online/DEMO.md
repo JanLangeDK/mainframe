@@ -33,6 +33,9 @@ Use the next date for each batch day (20261203, ...).
 | Connection lost, or no answer after Enter on a transfer | Log on with `HERC02 RECONNECT`. Menu option 3 with the request id: it shows the record, or lets you finish under the same id. Never start a new transfer first |
 | `USERID HERC02 IN USE` | The old session still runs: log on with `HERC02 RECONNECT` |
 | `ONLINE BANKING IS CLOSED` | The batch has the files: wait, start again |
+| `obank.py` stopped with a timeout | The job is still waiting in MVS. End all sessions, wait until it has run, then repeat the command |
+| `day` refused after a wrong date | Run `day` with the right date: it takes the transfers over. Only a date that was completed counts |
+| OBDONE ends with RC 8 | Jobs ran in the wrong order; statuses are repaired. Run OBDONE once more, then the next `day` |
 | Batch does not go on | Somebody still has KICKS open: end it with F3 on the menu |
 | `obank.py day` failed | Find the cause. Failed before BKBKUP: run the same `day` again. In or after BKBKUP: `day DATE --restart` |
 | Failed only in OBDONE | `uv run scripts/obank.py run OBDONE --date DATE` (can always be repeated) |

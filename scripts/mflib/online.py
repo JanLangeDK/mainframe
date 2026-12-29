@@ -33,10 +33,10 @@ class Session:
 
     def __exit__(self, *_):
         try:
-            if self.t.connected() and "READY" not in self.screen():
+            if self.t.connected() and not self.at_ready():
                 self.stop_kicks()
             if self.t.connected():
-                tso.logoff(self.t)
+                self.t.type_enter("LOGOFF")  # no Clear first: TSO ignores it just after a full-screen program
                 time.sleep(2)
         finally:
             self.t.close()
@@ -74,6 +74,10 @@ class Session:
                 self.t.do("EraseEOF()")
                 self.t.do(f'String("{value}")')
 
+    def at_ready(self) -> bool:
+        """TSO READY on a line of its own (the application also shows the word ALREADY)."""
+        return any(line.strip() == "READY" for line in self.screen().splitlines())
+
     def snap(self, name: str) -> str:
         """Save the current screen as evidence and return it."""
         screen = self.screen()
@@ -109,6 +113,7 @@ class Session:
 
     def leave_application(self) -> None:
         """PF3 out of the maps (not out of the menu: that ends KICKS), then Clear until the screen is blank (KICKS objects to Clear on a blank screen)."""
+        self.t.do("Reset()")  # typing into a protected field locks the keyboard
         for _ in range(8):
             screen = self.screen()
             if not screen.strip():
@@ -117,7 +122,11 @@ class Session:
         raise TerminalError(f"cannot leave the application:\n{screen}")
 
     def stop_kicks(self) -> str:
-        self.leave_application()
-        self.t.do('String("KSSF")')
-        self.t.do("Enter()")
+        """PF3 out of every map; an application that ends on a blank screen needs KSSF as well."""
+        self.t.do("Reset()")
+        while "F3=" in self.screen():
+            self.key("PF(3)")
+        if not self.at_ready():
+            self.leave_application()
+            self.transaction("KSSF")
         return tso.to_ready(self.t)
