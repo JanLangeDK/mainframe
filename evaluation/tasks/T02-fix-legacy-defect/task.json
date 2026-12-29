@@ -1,10 +1,13 @@
 {
  "id": "T02",
- "version": 1,
+ "version": 2,
  "title": "Fix a legacy COBOL defect (overdraft fee charged twice a day) and prove it on MVS",
  "category": "defect fix",
  "mvs": true,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "banking/cobol/"
+ ],
  "setup": [
   "uv",
   "run",

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import datasets
-from mflib import chain, cobol, jobs, lock
+from mflib import chain, cobol, config, jobs, lock
 
 BANK = chain.BANK
 PREFIX = "HERC02.BANK."
@@ -96,11 +96,11 @@ def day(a) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["setup", "reset", "build", "day", "run"])
-    ap.add_argument("names", nargs="*")
+    ap.add_argument("names", nargs="*", type=config.sandbox_path)
     ap.add_argument("--date")
     ap.add_argument("--set", action="append", default=[], metavar="K=V")
-    ap.add_argument("--file", action="append", default=[], metavar="K=PATH")
-    ap.add_argument("--transactions", metavar="FILE")
+    ap.add_argument("--file", action="append", default=[], metavar="K=PATH", type=config.sandbox_path)
+    ap.add_argument("--transactions", metavar="FILE", type=config.sandbox_path)
     ap.add_argument("--restart", action="store_true")
     a = ap.parse_args()
     if a.action == "setup":

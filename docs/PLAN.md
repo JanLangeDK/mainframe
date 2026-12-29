@@ -54,7 +54,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 ### Phase G: evaluation framework
 - Task catalog (10 tasks, versioned); a runner that records the commit, model id, agent and skill hashes, durations, retries, interventions, QA findings and files changed.
 - Token and cost data only when Claude Code reports it; otherwise recorded as "unavailable".
-- Isolation: a git worktree per experiment; a shared MVS lock serializes mainframe access (one experiment at a time on MVS).
+- Isolation: a sandbox export without history per run, checks in a clean copy of the start state (D-020); a shared MVS lock serializes mainframe access (one experiment at a time on MVS).
 
 ### Phase H: experiments
 - Four orchestration variants (single agent, director, + skills, + QA) on identical tasks from identical starting commits; orchestration overhead counted.

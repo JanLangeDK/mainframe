@@ -164,7 +164,7 @@ def run_case(case: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cases", nargs="*")
+    ap.add_argument("cases", nargs="*", type=config.sandbox_path)
     ap.add_argument("--impl", help="modern implementation name (local run, no MVS)")
     a = ap.parse_args()
     global LOCAL

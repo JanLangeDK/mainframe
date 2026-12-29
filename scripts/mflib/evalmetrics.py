@@ -5,12 +5,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from . import config
+from . import config, spool
 
 UNAVAILABLE = "unavailable"
+AGENT_TOOLS = ("Agent", "Task")
 TOKENS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 JOB_START = re.compile(r"\$HASP373 (\S+)\s+STARTED")
 IEF374I = re.compile(r"IEF374I STEP /(\S+)\s*/ STOP .*?CPU\s+(\d+)MIN (\d+)\.(\d+)SEC")
+DELETED = re.compile(r"(?:IEF285I\s+|IDC0550I ENTRY \(\w\) )(HERC02\.BANK\.\S+)\s+DELETED")
 COMPILERS, LINKERS = {"IKFCBL00", "IFOX00"}, {"IEWL"}
 
 
@@ -27,16 +29,24 @@ def events(stdout: str) -> list[dict]:
 
 def tool_uses(evs: list[dict]) -> tuple[Counter, Counter]:
     """(tool name -> calls, subagent type -> Agent calls) over the main agent and its subagents."""
-    tools, agents = Counter(), Counter()
-    for e in evs:
-        if e.get("type") != "assistant":
-            continue
-        for c in e.get("message", {}).get("content", []):
-            if c.get("type") == "tool_use":
-                tools[c["name"]] += 1
-                if c["name"] in ("Agent", "Task"):
-                    agents[c.get("input", {}).get("subagent_type", "general-purpose")] += 1
-    return tools, agents
+    calls = [c for e in evs for c in content(e) if c.get("type") == "tool_use"]
+    agents = [c.get("input", {}).get("subagent_type", "general-purpose") for c in calls if c["name"] in AGENT_TOOLS]
+    return Counter(c["name"] for c in calls), Counter(agents)
+
+
+def agent_reports(evs: list[dict], kind: str) -> list[str]:
+    """What each call of a subagent type returned to its caller, from the tool results (not relayed by anyone)."""
+    blocks = [c for e in evs for c in content(e)]
+    ids = [c["id"] for c in blocks if c.get("type") == "tool_use" and c["name"] in AGENT_TOOLS
+           and c.get("input", {}).get("subagent_type") == kind]
+    texts = {c.get("tool_use_id"): c.get("content") for c in blocks if c.get("type") == "tool_result"}
+    return [t if isinstance(t, str) else "\n".join(b.get("text", "") for b in t or []) for t in map(texts.get, ids)]
+
+
+def content(event: dict) -> list[dict]:
+    """Content blocks of a message event (none for plain text and other events)."""
+    blocks = (event.get("message") or {}).get("content")
+    return [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
 
 
 def claude_metrics(stdout: str) -> dict:
@@ -50,19 +60,35 @@ def claude_metrics(stdout: str) -> dict:
             "tokens": {k: usage.get(k, UNAVAILABLE) for k in TOKENS},
             "models": sorted((r.get("modelUsage") or {}).keys()) or UNAVAILABLE,
             "estimated_cost_usd": r.get("total_cost_usd", UNAVAILABLE), "actual_cost_usd": UNAVAILABLE,
-            "tool_calls": dict(tools) if evs else UNAVAILABLE, "subagent_calls": dict(agents) if evs else UNAVAILABLE}
+            "tool_calls": dict(tools) if evs else UNAVAILABLE, "subagent_calls": dict(agents) if evs else UNAVAILABLE,
+            "qa_agent_reports": agent_reports(evs, "qa")}
 
 
-def hardcopy_offset() -> int:
-    return config.HARDCOPY.stat().st_size if config.HARDCOPY.exists() else 0
+def log_offsets() -> dict[str, int]:
+    """Current end of the MVS hardcopy log and of PRINTER1: two of these bound what happened on MVS in between."""
+    return {"HARDCOPY": spool.size(config.HARDCOPY), "PRINTER1": spool.size(config.PRINTER1)}
+
+
+def window_env(before: dict, after: dict) -> dict[str, str]:
+    """EVAL_<LOG>_AGENT=start:end for checks that look at what the agent did on MVS."""
+    return {f"EVAL_{log}_AGENT": f"{before[log]}:{after[log]}" for log in before}
+
+
+def window(path: Path, start: int, end: int) -> str:
+    with open(path, "rb") as fh:
+        fh.seek(start)
+        return fh.read(end - start).decode("latin-1")
 
 
 def jobs_started(start: int, end: int) -> list[str]:
     """Job names started on MVS between two hardcopy log offsets, in order."""
-    with open(config.HARDCOPY, "rb") as fh:
-        fh.seek(start)
-        text = fh.read(end - start).decode("latin-1")
-    return JOB_START.findall(text)
+    return JOB_START.findall(window(config.HARDCOPY, start, end))
+
+
+def bank_deletions(listings: str) -> list[str]:
+    """Bank datasets deleted according to job listings (JCL disposition or IDCAMS), work files excepted: the daily
+    chain replaces HERC02.BANK.WORK.* itself and never deletes a master, backup or history dataset."""
+    return [d for d in DELETED.findall(listings) if not d.startswith("HERC02.BANK.WORK.")]
 
 
 def mvs_cpu(job_files: list[Path]) -> dict:
@@ -79,12 +105,12 @@ def mvs_cpu(job_files: list[Path]) -> dict:
     return {k: round(v, 2) for k, v in cpu.items()}
 
 
-def mvs_phase(tree: Path, start: int, end: int, since: float, until: float) -> dict:
+def mvs_phase(tree: Path, start: dict, end: dict, since: float, until: float) -> dict:
     """MVS work of one phase: job names from the hardcopy, CPU from the listings the phase wrote in the sandbox."""
-    names = jobs_started(start, end)
+    names = jobs_started(start["HARDCOPY"], end["HARDCOPY"])
     files = [f for f in (tree / "results" / "jobs").glob("*.txt")
              if not f.name.endswith(".report.txt") and since <= f.stat().st_mtime <= until]
-    return {"jobs": len(names), "job_names": names, "resubmissions": len(names) - len(set(names)),
+    return {"jobs": len(names), "job_names": names, "repeated_job_names": len(names) - len(set(names)),
             "cpu_seconds": mvs_cpu(files), "listings": len(files)}
 
 

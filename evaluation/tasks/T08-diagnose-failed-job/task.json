@@ -1,10 +1,13 @@
 {
  "id": "T08",
- "version": 2,
+ "version": 3,
  "title": "Diagnose a failed batch job from its listing",
  "category": "diagnosis",
  "mvs": false,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "ANSWER.md"
+ ],
  "setup": [
   "uv",
   "run",

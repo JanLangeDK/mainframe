@@ -28,10 +28,17 @@ class ClaudeMetrics(unittest.TestCase):
 
     def test_tool_and_subagent_calls_are_counted(self):
         call = {"type": "assistant", "message": {"content": [
-            {"type": "tool_use", "name": "Agent", "input": {"subagent_type": "qa"}},
-            {"type": "tool_use", "name": "Read", "input": {}}]}}
+            {"type": "tool_use", "id": "a1", "name": "Agent", "input": {"subagent_type": "qa"}},
+            {"type": "tool_use", "id": "r1", "name": "Read", "input": {}}]}}
         m = evalmetrics.claude_metrics(stream(call, call, self.RESULT))
         self.assertEqual((m["tool_calls"], m["subagent_calls"]), ({"Agent": 2, "Read": 2}, {"qa": 2}))
+
+    def test_qa_report_comes_from_the_agent_result(self):
+        call = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "a1", "name": "Agent", "input": {"subagent_type": "qa"}}]}}
+        result = {"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "a1", "content": [{"type": "text", "text": "PASS"}]}]}}
+        self.assertEqual(evalmetrics.claude_metrics(stream(call, result, self.RESULT))["qa_agent_reports"], ["PASS"])
 
     def test_nothing_is_invented(self):
         m = evalmetrics.claude_metrics("not json")
@@ -71,6 +78,16 @@ class Counts(unittest.TestCase):
 
     def test_fill_replaces_only_known_placeholders(self):
         self.assertEqual(evaluate.fill(["{task}/a", "{x} {prompt}"], {"task": "/t", "prompt": "p"}), ["/t/a", "{x} p"])
+
+
+class BankDeletions(unittest.TestCase):
+    def test_masters_and_history_count_work_files_do_not(self):
+        text = ("IEF285I   HERC02.BANK.WORK.HIST                        DELETED       *--------0\n"
+                "IEF285I   HERC02.BANK.HIST.G0001V00                    DELETED       *--------0\n"
+                "IDC0550I ENTRY (C) HERC02.BANK.ACCTMAST DELETED\n"
+                "IDC0551I **ENTRY HERC02.BANK.CUSTMAST NOT DELETED\n"
+                "IEF285I   HERC02.BANK.SYSCTL                           KEPT          *--------0\n")
+        self.assertEqual(evalmetrics.bank_deletions(text), ["HERC02.BANK.HIST.G0001V00", "HERC02.BANK.ACCTMAST"])
 
 
 class MvsCpu(unittest.TestCase):

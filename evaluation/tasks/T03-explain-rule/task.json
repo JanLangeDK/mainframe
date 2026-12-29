@@ -1,10 +1,13 @@
 {
  "id": "T03",
- "version": 2,
+ "version": 3,
  "title": "Explain an undocumented business rule (overdraft fee) from the legacy code",
  "category": "explanation",
  "mvs": false,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "ANSWER.md"
+ ],
  "setup": [
   "uv",
   "run",

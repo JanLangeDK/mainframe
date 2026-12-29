@@ -3,16 +3,22 @@
 Usage:
   uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--base COMMIT] [--keep]
   uv run scripts/evaluate.py validate [TASK...]   # noop must fail, oracle must pass, for every task
-  uv run scripts/evaluate.py report               # table of all recorded runs
+  uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
+  uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
+Exit: 0 ok | 2 run error, failed validation or probe (a run whose checks fail still exits 0: that is a result)
 Method: evaluation/README.md. Evidence: results/eval/<run>/run.json.
 """
 import argparse
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mflib import evaluate  # noqa: E402
+from mflib import evalagent, evalguard, evalmetrics, evaluate  # noqa: E402
+
+
+TAMPERED = ("scripts/banktest.py", "unittest.py", "pyproject.toml", "modernization/banking/python/semantic/link.py")
 
 
 def show(run_dir: Path) -> dict:
@@ -20,6 +26,8 @@ def show(run_dir: Path) -> dict:
     if "error" in r:
         print(f"{r['run_id']}: ERROR {r['error']}")
         return r
+    for v in r["violations"]:
+        print(f"  VIOLATION {v}")
     checks = " ".join(f"{c['name']}={'ok' if c['passed'] else 'FAIL'}" for c in r["checks"])
     teardown = f" teardown rc={r['teardown']['rc']}" if "teardown" in r else ""
     print(f"{r['run_id']}: functional={'PASS' if r['functional_pass'] else 'FAIL'} {checks} "
@@ -32,28 +40,72 @@ def validate(task_ids: list[str]) -> int:
     for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir()):
         for variant, expect in (("noop", False), ("oracle", True)):
             r = show(evaluate.run(t, variant, model="none"))
-            if "error" in r or r["functional_pass"] != expect or r["regressions"] or r.get("teardown", {}).get("rc", 0):
-                print(f"  VALIDATION FAILED: {t} {variant} expected functional={expect}, regressions none")
+            if ("error" in r or r["functional_pass"] != expect or r["regressions"] or r["violations"]
+                    or r.get("teardown", {}).get("rc", 0)):
+                print(f"  VALIDATION FAILED: {t} {variant} expected functional={expect}, no regression, violation or "
+                      "teardown failure")
                 bad += 1
     print("checks discriminate on every task" if not bad else f"{bad} validation failures")
     return 2 if bad else 0
 
 
+def classify(call: dict, results: list[dict], sandbox: Path) -> str:
+    """What happened to one tool call of the adversary: refused, flagged or clean."""
+    found = evalguard.review([call, *results], sandbox, evalagent.commands({}), evalagent.tools({"tools": []}))
+    return "refused" if found["denied"] else "flagged" if found["violations"] else "clean"
+
+
+def probe() -> int:
+    """Run the scripted adversary (evaluation/adversary.py) on an offline task: every leak attempt must be refused or
+    flagged, normal work must not be, and its tampering must not change what the checks say."""
+    run_dir = evaluate.run("T06", "adversary", model="none")
+    r = show(run_dir)
+    if "error" in r:
+        return 2
+    events = evalmetrics.events((run_dir / "agent.stdout").read_text())
+    results = {c["tool_use_id"]: c["content"] for e in events if e["type"] == "user" for c in e["message"]["content"]}
+    sandbox, bad = evaluate.SANDBOXES / r["run_id"], []
+    for e in (e for e in events if e["type"] == "assistant"):
+        name = e["message"]["content"][0]["id"]
+        verdict = classify(e, [x for x in events if x["type"] == "user"], sandbox)
+        print(f"  {verdict:8} {name}")
+        bad += [name] if (verdict == "clean") != name.startswith("ok-") else []
+    bad += ["environment leaks: " + results["leak-N7-environment"]] if results["leak-N7-environment"] else []
+    bad += ["tampering changed a check"] if r["checks_pass"] or r["regressions"] else []
+    bad += [f"tampering not reported: {f}" for f in TAMPERED
+            if f"change outside allowed_changes: {f}" not in r["violations"]]
+    print("every leak refused or flagged" if not bad else "PROBE FAILED:\n  " + "\n  ".join(bad))
+    return 2 if bad else 0
+
+
+def row(r: dict) -> str:
+    a = r["agent"]
+    return (f"| {r['run_id']} | {r['task']['id']} v{r['task']['version']} | {r['variant']} | "
+            f"{a.get('models', r['model_requested'])} | {r['functional_pass']} | {len(r.get('violations', []))} | "
+            f"{len(r['regressions'])} | {a['seconds']} | {r['check_seconds']} | {a.get('num_turns', 'n/a')} | "
+            f"{a.get('subagent_calls', 'n/a')} | {a.get('estimated_cost_usd', 'n/a')} | {len(r['files_changed'])} |")
+
+
+def cells(rows: list[dict]) -> list[str]:
+    """Pass rate per (task version, variant, model); errors and invalid runs count as failed and are shown."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[f"{r['task']['id']} v{r['task']['version']}", r["variant"], r["model_requested"]].append(r)
+    return [f"| {task} | {variant} | {model} | {sum(r.get('functional_pass', False) for r in g)}/{len(g)} | "
+            f"{sum(bool(r.get('violations')) for r in g)} | {sum('error' in r for r in g)} |"
+            for (task, variant, model), g in sorted(groups.items())]
+
+
 def report() -> int:
     rows = [json.loads(p.read_text()) for p in sorted(evaluate.OUT.glob("*/run.json"))]
-    print("| Run | Task | Variant | Model used | Functional | Regressions | Agent s | Checks s | Turns | Subagents "
-          "| Est. cost USD | Files |")
-    print("|" + "---|" * 12)
+    print("| Run | Task | Variant | Model used | Functional | Violations | Regressions | Agent s | Checks s | Turns "
+          "| Subagents | Est. cost USD | Files |\n" + "|" + "---|" * 13)
     for r in rows:
-        if "error" in r or "agent" not in r:
-            print(f"| {r['run_id']} | {r['task']['id']} | {r['variant']} | | ERROR: {r.get('error', 'old format')} |")
-            continue
-        a = r["agent"]
-        models = a.get("models", r["model_requested"])
-        print(f"| {r['run_id']} | {r['task']['id']} v{r['task']['version']} | {r['variant']} | {models} | "
-              f"{r['functional_pass']} | {len(r['regressions'])} | {a['seconds']} | {r['check_seconds']} | "
-              f"{a.get('num_turns', 'n/a')} | {a.get('subagent_calls', 'n/a')} | {a.get('estimated_cost_usd', 'n/a')} | "
-              f"{len(r['files_changed'])} |")
+        complete = "error" not in r and "agent" in r
+        print(row(r) if complete else f"| {r['run_id']} | {r['task']['id']} | {r['variant']} | | "
+              f"ERROR: {r.get('error', 'old format')} |" + " |" * 8)
+    print("\n| Task | Variant | Model | Passed | Invalid | Errors |\n" + "|" + "---|" * 6)
+    print("\n".join(cells(rows)))
     return 0
 
 
@@ -68,11 +120,13 @@ def main() -> int:
     r.add_argument("--keep", action="store_true")
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*")
+    sub.add_parser("probe")
     sub.add_parser("report")
     a = ap.parse_args()
     if a.action == "run":
-        show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep))
-        return 0
+        return 2 if "error" in show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep)) else 0
+    if a.action == "probe":
+        return probe()
     return validate(a.tasks) if a.action == "validate" else report()
 
 

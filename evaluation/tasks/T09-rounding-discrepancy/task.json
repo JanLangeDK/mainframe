@@ -1,10 +1,14 @@
 {
  "id": "T09",
- "version": 2,
+ "version": 3,
  "title": "Identify and fix a financial calculation discrepancy",
  "category": "calculation discrepancy",
  "mvs": false,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "modernization/banking/python/semantic/",
+  "modernization/banking/README.md"
+ ],
  "setup": [
   "uv",
   "run",
@@ -29,6 +33,7 @@
     "uv",
     "run",
     "python",
+    "-I",
     "-m",
     "unittest",
     "discover",

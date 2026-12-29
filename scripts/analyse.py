@@ -45,7 +45,7 @@ def stamp(out: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--app", default="banking")
+    ap.add_argument("--app", default="banking", type=config.sandbox_path)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--stamp", action="store_true")
     a = ap.parse_args()

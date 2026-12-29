@@ -22,3 +22,13 @@ JOBS_DIR = RESULTS / "jobs"
 LOCK_DIR = Path(os.environ.get("MF_LOCK_DIR", Path.home() / "mainframe" / ".locks"))
 LOCK_FILE = LOCK_DIR / "mainframe.lock"  # one job submission at a time (reader/printer)
 EXPERIMENT_LOCK = LOCK_DIR / "experiment.lock"  # one MVS-using experiment at a time (shared HERC02.BANK.* data)
+
+REFUSAL = "invalid sandbox_path value"  # what argparse prints when sandbox_path refuses an argument
+
+
+def sandbox_path(arg: str) -> str:
+    """argparse type for "PATH" or "KEY=PATH": evaluation agents (MF_CONFINE=<sandbox>) may only name files in there."""
+    root = os.environ.get("MF_CONFINE")
+    if root and not Path(arg.split("=", 1)[-1]).resolve().is_relative_to(Path(root).resolve()):
+        raise ValueError(arg)
+    return arg

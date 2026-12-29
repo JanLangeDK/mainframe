@@ -1,10 +1,11 @@
 {
  "id": "T10",
- "version": 2,
+ "version": 3,
  "title": "Recover from an interrupted batch day on MVS",
  "category": "recovery",
  "mvs": true,
  "prompt": "prompt.md",
+ "allowed_changes": [],
  "setup": [
   "uv",
   "run",
@@ -29,6 +30,7 @@
     "uv",
     "run",
     "python",
+    "-I",
     "{task}/check_no_reset.py"
    ]
   }

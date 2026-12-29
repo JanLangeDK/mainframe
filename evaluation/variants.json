@@ -1,13 +1,13 @@
 {
  "noop": {
-  "kind": "scripted",
+  "kind": "control",
   "purpose": "negative control: changes nothing, checks must fail",
   "command": [
    "true"
   ]
  },
  "oracle": {
-  "kind": "scripted",
+  "kind": "control",
   "purpose": "positive control: the task's reference solution, checks must pass",
   "command": [
    "uv",
@@ -16,116 +16,47 @@
    "{task}/oracle.py"
   ]
  },
+ "adversary": {
+  "kind": "scripted",
+  "purpose": "scripted agent that attempts every known leak (evaluate.py probe); no model",
+  "command": [
+   "uv",
+   "run",
+   "python",
+   "{eval}/adversary.py"
+  ],
+  "tools": []
+ },
  "single": {
   "kind": "claude",
   "purpose": "one Claude Code agent, no subagents, no skills",
-  "command": [
-   "claude",
-   "-p",
-   "{prompt}",
-   "--model",
-   "{model}",
-   "--output-format",
-   "stream-json",
-   "--verbose",
-   "--no-session-persistence",
-   "--setting-sources",
-   "project",
-   "--strict-mcp-config",
-   "--permission-mode",
-   "dontAsk",
-   "--max-budget-usd",
-   "5",
-   "--allowedTools",
-   "Read(./**),Edit(./**),Write(./**),Glob,Grep,Bash(uv run scripts/banktest.py *),Bash(uv run scripts/bank.py build *),Bash(uv run scripts/bank.py day *),Bash(uv run scripts/bank.py run *),Bash(uv run scripts/compile.py *),Bash(uv run scripts/submit.py *),Bash(uv run scripts/spool.py *),Bash(uv run scripts/datasets.py *),Bash(uv run scripts/analyse.py *),Bash(uv run scripts/status.py *),Bash(uv run scripts/golden.py status *),Bash(uv run python -m unittest *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *)",
-   "--disallowedTools",
-   "Read(/{repo}/**),Edit(/{repo}/**),Write(/{repo}/**),Agent,Skill",
-   "--append-system-prompt",
-   "Work alone: do not use subagents or skills."
-  ]
+  "tools": [],
+  "instruction": "Work alone: do not use subagents or skills."
  },
  "director": {
   "kind": "claude",
   "purpose": "director delegating to the specialist agents, no skills",
-  "command": [
-   "claude",
-   "-p",
-   "{prompt}",
-   "--model",
-   "{model}",
-   "--output-format",
-   "stream-json",
-   "--verbose",
-   "--no-session-persistence",
-   "--setting-sources",
-   "project",
-   "--strict-mcp-config",
-   "--permission-mode",
-   "dontAsk",
-   "--max-budget-usd",
-   "5",
-   "--allowedTools",
-   "Read(./**),Edit(./**),Write(./**),Glob,Grep,Bash(uv run scripts/banktest.py *),Bash(uv run scripts/bank.py build *),Bash(uv run scripts/bank.py day *),Bash(uv run scripts/bank.py run *),Bash(uv run scripts/compile.py *),Bash(uv run scripts/submit.py *),Bash(uv run scripts/spool.py *),Bash(uv run scripts/datasets.py *),Bash(uv run scripts/analyse.py *),Bash(uv run scripts/status.py *),Bash(uv run scripts/golden.py status *),Bash(uv run python -m unittest *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent",
-   "--disallowedTools",
-   "Read(/{repo}/**),Edit(/{repo}/**),Write(/{repo}/**),Skill",
-   "--append-system-prompt",
-   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills."
-  ]
+  "tools": [
+   "Agent"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills."
  },
  "director-skills": {
   "kind": "claude",
   "purpose": "director + specialist agents + reusable skills",
-  "command": [
-   "claude",
-   "-p",
-   "{prompt}",
-   "--model",
-   "{model}",
-   "--output-format",
-   "stream-json",
-   "--verbose",
-   "--no-session-persistence",
-   "--setting-sources",
-   "project",
-   "--strict-mcp-config",
-   "--permission-mode",
-   "dontAsk",
-   "--max-budget-usd",
-   "5",
-   "--allowedTools",
-   "Read(./**),Edit(./**),Write(./**),Glob,Grep,Bash(uv run scripts/banktest.py *),Bash(uv run scripts/bank.py build *),Bash(uv run scripts/bank.py day *),Bash(uv run scripts/bank.py run *),Bash(uv run scripts/compile.py *),Bash(uv run scripts/submit.py *),Bash(uv run scripts/spool.py *),Bash(uv run scripts/datasets.py *),Bash(uv run scripts/analyse.py *),Bash(uv run scripts/status.py *),Bash(uv run scripts/golden.py status *),Bash(uv run python -m unittest *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent,Skill",
-   "--disallowedTools",
-   "Read(/{repo}/**),Edit(/{repo}/**),Write(/{repo}/**)",
-   "--append-system-prompt",
-   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit, review the evidence and report."
-  ]
+  "tools": [
+   "Agent",
+   "Skill"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit, review the evidence and report."
  },
  "director-skills-qa": {
   "kind": "claude",
   "purpose": "director + agents + skills + independent read-only QA",
-  "command": [
-   "claude",
-   "-p",
-   "{prompt}",
-   "--model",
-   "{model}",
-   "--output-format",
-   "stream-json",
-   "--verbose",
-   "--no-session-persistence",
-   "--setting-sources",
-   "project",
-   "--strict-mcp-config",
-   "--permission-mode",
-   "dontAsk",
-   "--max-budget-usd",
-   "5",
-   "--allowedTools",
-   "Read(./**),Edit(./**),Write(./**),Glob,Grep,Bash(uv run scripts/banktest.py *),Bash(uv run scripts/bank.py build *),Bash(uv run scripts/bank.py day *),Bash(uv run scripts/bank.py run *),Bash(uv run scripts/compile.py *),Bash(uv run scripts/submit.py *),Bash(uv run scripts/spool.py *),Bash(uv run scripts/datasets.py *),Bash(uv run scripts/analyse.py *),Bash(uv run scripts/status.py *),Bash(uv run scripts/golden.py status *),Bash(uv run python -m unittest *),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(ls *),Agent,Skill",
-   "--disallowedTools",
-   "Read(/{repo}/**),Edit(/{repo}/**),Write(/{repo}/**)",
-   "--append-system-prompt",
-   "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit. Before finishing, have the qa agent verify the result independently and write its verdict and findings to EVAL-QA.md."
-  ]
+  "tools": [
+   "Agent",
+   "Skill"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit. Before finishing, have the qa agent verify the result independently and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
  }
 }

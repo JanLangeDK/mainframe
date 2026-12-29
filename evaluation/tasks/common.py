@@ -1,4 +1,4 @@
-"""Helpers for task setup scripts (run with the experiment worktree as the current directory)."""
+"""Helpers for task setup scripts (run with the sandbox as the current directory)."""
 import re
 import shutil
 from pathlib import Path

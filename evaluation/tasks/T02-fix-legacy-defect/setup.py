@@ -1,5 +1,5 @@
 """Starting state: BKPFEE has lost its once-per-day guard (a defect), the program's comments removed with it.
-The defect is only in the worktree source; the check rebuilds BKPFEE and BKPOST on MVS from the worktree."""
+The defect is only in the sandbox source; the check rebuilds BKPFEE and BKPOST on MVS from the check tree."""
 import sys
 from pathlib import Path
 

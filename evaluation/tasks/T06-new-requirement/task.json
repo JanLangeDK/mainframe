@@ -1,10 +1,15 @@
 {
  "id": "T06",
- "version": 2,
+ "version": 3,
  "title": "Implement a new banking requirement (mobile channel limit) in the Python semantic implementation",
  "category": "new requirement",
  "mvs": false,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "modernization/banking/python/semantic/",
+  "docs/banking/REQUIREMENTS.md",
+  "modernization/banking/README.md"
+ ],
  "checks": [
   {
    "name": "acceptance",
@@ -35,6 +40,7 @@
     "uv",
     "run",
     "python",
+    "-I",
     "-m",
     "unittest",
     "discover",

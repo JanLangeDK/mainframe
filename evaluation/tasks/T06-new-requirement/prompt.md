@@ -5,5 +5,4 @@ The bank adds a mobile banking channel. Amend requirement BR-V07 in docs/banking
 
 Implement the amended rule in the Python semantic implementation (modernization/banking/python/semantic) only.
 Existing behaviour for all other channels must not change: `uv run scripts/banktest.py --impl python-semantic` must
-still pass every case with golden match. Add a test case of your own if you wish. Do not change the golden masters
-or existing expected results.
+still pass every case with golden match. Do not change the golden masters or existing expected results.

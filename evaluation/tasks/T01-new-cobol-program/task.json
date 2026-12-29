@@ -1,10 +1,13 @@
 {
  "id": "T01",
- "version": 2,
+ "version": 3,
  "title": "Write a new COBOL-68 program (account summary by type) and run it on MVS",
  "category": "new program",
  "mvs": true,
  "prompt": "prompt.md",
+ "allowed_changes": [
+  "cobol/ACCTSUM.cbl"
+ ],
  "agent_timeout": 3600,
  "checks": [
   {
@@ -13,6 +16,7 @@
     "uv",
     "run",
     "python",
+    "-I",
     "{task}/check.py"
    ],
    "timeout": 900
