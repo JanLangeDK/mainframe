@@ -1,0 +1,10 @@
+[package]
+name = "bank"
+version = "0.1.0"
+edition = "2024"
+description = "Banking batch jobs, Rust semantic modernization (contract: modernization/banking/CONTRACT.md)"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

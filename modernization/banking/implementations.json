@@ -65,5 +65,21 @@
    "modernization/banking/java/semantic/out",
    "bank.Main"
   ]
+ },
+ "rust-semantic": {
+  "language": "Rust 1.90",
+  "strategy": "semantic",
+  "source": "modernization/banking/rust/semantic",
+  "build": [
+   "cargo",
+   "build",
+   "--release",
+   "--quiet",
+   "--manifest-path",
+   "modernization/banking/rust/semantic/Cargo.toml"
+  ],
+  "run": [
+   "modernization/banking/rust/semantic/target/release/bank"
+  ]
  }
 }

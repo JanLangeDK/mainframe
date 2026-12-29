@@ -48,7 +48,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 - Each extracted rule carries file:line and is tagged fact / AI interpretation / open question. Extend the existing analyse skill.
 
 ### Phase F: modern equivalents (one at a time)
-- Order: Python, then C#/.NET 10, then Java (needs a JDK, approval A1), then Rust. All run against the same fixtures through compare.py.
+- Order: Python, then C#/.NET 10, then Java (needs a JDK, approval A1), then Rust. All run against the same fixtures through `banktest.py --impl` (contract: modernization/banking/CONTRACT.md, D-019).
 - Three strategies kept in separate folders: direct translation, semantic, architectural. Data stays in files.
 
 ### Phase G: evaluation framework
@@ -82,4 +82,9 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
   checkpoint dataset. Open low findings: see docs/HANDOFF.md.
 - Phase D: accepted 2026-12-29. Golden masters for all 10 banking cases in tests/golden/ (137 jobs, 102 reports,
   D-018), QA review docs/qa/phase-d-golden-review.md (ACCEPT all, no high/medium); banktest 10/10 with GOLDEN match
-  (results/banktest/20261229-121043.json). Next: Phase E.
+  (results/banktest/20261229-121043.json).
+- Phase E: accepted 2026-12-29 after two QA rounds (PASS WITH FINDINGS; round-2 medium N1/N2/M5 and lows fixed in
+  9b58841). `uv run scripts/analyse.py --check`; analysis/banking/README.md; every requirement traced.
+- Phase F: six implementations, each 10/10 cases with golden match: python-direct, python-semantic,
+  python-architectural, csharp-semantic, java-semantic, rust-semantic (`uv run scripts/modcompare.py`;
+  modernization/banking/README.md for trade-offs and risks). Next: independent QA of Phase F, then Phase G.

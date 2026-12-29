@@ -55,7 +55,7 @@ class Outcome:
 
     def entry(self) -> dict:
         return {"job": self.job, "number": self.number, "max_rc": self.max_rc, "abends": self.abends,
-                "report": self.report}
+                "report": self.report, "elapsed": self.elapsed, "cpu": self.cpu}
 
 
 class Runner:
@@ -99,3 +99,38 @@ class Runner:
             if code:
                 break
         return code, done
+
+
+SOURCE_SUFFIXES = (".py", ".cs", ".java", ".rs")
+
+
+def source_lines(name: str) -> tuple[int, int]:
+    """(files, non-blank lines) of an implementation's own source code."""
+    files = [p for p in (config.REPO / registry()[name]["source"]).rglob("*")
+             if p.suffix in SOURCE_SUFFIXES and not {"bin", "obj", "out", "target"} & set(p.parts)]
+    return len(files), sum(1 for f in files for line in f.read_text().splitlines() if line.strip())
+
+
+def latest_results(name: str) -> Path | None:
+    runs = sorted((config.REPO / "results" / "banktest" / name).glob("*/results.json"))
+    return runs[-1] if runs else None
+
+
+def _total(jobs_: list[dict], key: str) -> float:
+    return round(sum(j.get(key, 0) for j in jobs_), 3)
+
+
+def summary(name: str) -> dict:
+    """One implementation's latest banktest evidence: cases, golden matches, job count, elapsed and CPU seconds."""
+    impl = registry()[name]
+    files, lines = source_lines(name)
+    path = latest_results(name)
+    cases = json.loads(path.read_text()) if path else []
+    all_jobs = [j for c in cases for j in c["reports"]]
+    volume = [j for c in cases if c["case"] == "volume" for j in c["reports"]]
+    return {"name": name, "language": impl["language"], "strategy": impl["strategy"], "files": files, "lines": lines,
+            "cases": len(cases), "passed": sum(c["ok"] for c in cases),
+            "golden": sum(c["golden"] == "match" for c in cases), "jobs": len(all_jobs),
+            "elapsed": _total(all_jobs, "elapsed"), "cpu": _total(all_jobs, "cpu"),
+            "volume_elapsed": _total(volume, "elapsed"),
+            "commit": cases[0]["commit"] if cases else None, "evidence": str(path) if path else None}

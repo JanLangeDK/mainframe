@@ -54,7 +54,21 @@
 - banktest compares every case with its golden master: 10/10 GOLDEN match (results/banktest/20261229-121043.json).
 - Open low (QA): volume BKEXC/BKINT reports have no model-derived expected file (QA verified them by simulation);
   abended job shows max_rc 0 next to its abend; BKINT reports count accruals without naming accounts.
-- Next: Phase E (reverse engineering of the banking application as an inherited system).
+
+## Phase E (2026-12-29)
+- `uv run scripts/analyse.py [--check|--stamp]` (config analysis/<app>/config.json) -> analysis/banking/
+  inventory.json, rules.json, risks.json, README.md (facts) + interpretations.json (hand-written, stamped).
+- QA: two rounds, PASS WITH FINDINGS; all findings fixed in 1ce7607 and 9b58841, none open. Interpretations must
+  point at generated facts (decision, computation, error handling, literal, comment claim or risk).
+
+## Phase F (2026-12-29)
+- Contract modernization/banking/CONTRACT.md (D-019); registry modernization/banking/implementations.json (run +
+  build). `uv run scripts/banktest.py --impl NAME` (local, no MVS) -> results/banktest/NAME/<ts>/results.json with
+  per-job elapsed/CPU; `uv run scripts/modcompare.py` tabulates the latest evidence.
+- python-direct, python-semantic, python-architectural, csharp-semantic (.NET 10), java-semantic (OpenJDK 27 at
+  /opt/homebrew/opt/openjdk, keg-only, not on PATH), rust-semantic (cargo, stdlib only): all 10/10 golden match.
+- Known differences the fixtures cannot see: modernization/banking/README.md.
+- Next: independent QA of Phase F, then Phase G (evaluation framework).
 
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).
@@ -62,5 +76,5 @@
 - HTTP console starts and stops within the same second while the config loads (no bind option in Hercules HTTP).
 - Trailing blanks in report lines are not observable through the printer emulation.
 - Read/report timeouts are fixed at 60 s.
-- No git push has been done.
+- Pushing to origin/main is authorised during phases E-I (user, 2026-12-29); scan for secrets first.
 - compare: MVS step elapsed is unknown (None) when the IEFACTRT box is not printed; CPU then comes from IEF374I.

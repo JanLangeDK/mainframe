@@ -89,3 +89,22 @@
   exposed real gaps: report-less jobs (BKBKUP/BKREST/BKCOMIT) were not representable, and the intended SD37 abend was
   recorded as RC 0 with no abend. Run records and golden masters now carry each job's highest RC and abends.
 - QA review of all 10 candidates: ACCEPT. Accepted into tests/golden; the next run matched every case.
+
+## 2026-12-29 Phase E: reverse engineering
+- Deterministic analysers (cobolscan, jclscan, inventory) produce analysis/banking/{inventory,rules,risks}.json and
+  README.md from the sources alone; hand-written interpretations and questions are kept apart and stamped with a
+  hash of the statement they rely on, so a code change makes them stale (analyse.py --check fails).
+- QA round 1 (PASS WITH FINDINGS, 2 high): OPEN OUTPUT on DISP=MOD was reported as an overwrite, and IF branches
+  outside rule subprograms were missed. Round 2 (PASS WITH FINDINGS, no high): a nested IF was split into false
+  OTHERWISE branches (BKREC.cbl:117) and the BR-S01 selection was hidden as loop control. Both fixed with tests;
+  a requirement coverage table now shows every requirement traced (no unlinked ids).
+
+## 2026-12-29 Phase F: modern implementations
+- One contract for all (modernization/banking/CONTRACT.md, D-019): a CLI per legacy job, stdout = report, exit =
+  max RC. `banktest.py --impl NAME` replays the 10 cases through it with the MVS scheduler rules and compares with
+  the hand-derived expected files and the golden masters. Six implementations, each 10/10 with golden match:
+  Python direct / semantic / architectural, C# (.NET 10), Java (OpenJDK 27, installed per A1), Rust (stdlib only).
+- No implementation needed a behavioural fix to match the golden masters: the only failures were a compile error
+  (C#: a class named like a record; Java: generic inference, serialVersionUID) and one crash (Python direct: job
+  functions shadowing program modules, every job RC 1). Each simplification pass was re-verified 10/10. Differences that the fixtures cannot see
+  are listed in modernization/banking/README.md (abend state, field overflow, error paths outside the cases).

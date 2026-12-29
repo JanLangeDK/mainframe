@@ -49,3 +49,26 @@ Layers: `domain` (entities with behaviour, ordered policy tables, business calen
 unit of work: a job's changes are committed together when it ends, discarded when it abends), `reporting`
 (a general COBOL PICTURE formatter with MOVE truncation semantics, report builder), `cli` (the contract adapter).
 Job steps, temporary datasets and the JCL COND logic do not exist here; only their observable effect does.
+
+## Comparison and trade-offs
+`uv run scripts/modcompare.py` tabulates the latest local evidence per implementation (files, non-blank source
+lines, cases, golden matches, summed elapsed and child CPU seconds over all 137 job runs, volume case). Times are
+per job process and are dominated by start-up (`uv run`, the JVM, the .NET host); only the Rust binary shows the
+cost of the work itself. They are not a measure of MVS speed (the payroll COBOL vs Python timing is `scripts/compare.py`, see docs/ARCHITECTURE.md).
+
+| Strategy | Traceability to the COBOL | Readability / change cost | Behavioural risk |
+|---|---|---|---|
+| Direct translation | High: one module per program, copybook byte layouts, JCL step lists | Low: carries the legacy structure (flags, paragraphs, step plumbing) | Lowest: it emulates the datasets and dispositions, so abend states match MVS |
+| Semantic | Medium: rules keep their BR ids and order, I/O replaced | High: rules are pure functions over typed data | Medium: dataset lifetimes, collation and edited formats must be re-implemented on purpose |
+| Architectural | Lowest: steps and work datasets disappear into use cases and a unit of work | Highest | Highest: transactional behaviour differs from MVS on abend; error paths outside the fixtures are redesigned |
+
+## Behaviour the golden masters cannot see (from the reviews of each implementation)
+- **Field overflow:** COBOL drops high-order digits when storing into a too-small field; the modern versions keep
+  exact values and only drop digits in edited report fields. Balances beyond the S9(11)V99 fields would differ.
+- **Error paths outside the 10 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
+  is a JCL error on MVS but an exception (non-contract exit) in the modern versions.
+- **Abend state:** see above; masters partly updated (MVS, direct), unchanged (semantic), whole job discarded
+  (architectural). All restart to the uninterrupted results (BR-O04), which volume_restart checks.
+- **Counters:** fixed-width COBOL counters (PIC 9(5), 9(7)) wrap; the modern counters widen.
+- **Control records with spaces:** reading a missing control record gives blanks that COBOL compares and edits as
+  data; the semantic versions substitute zeros, the direct translation raises S0C7 when such a field is compared.
