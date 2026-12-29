@@ -90,7 +90,10 @@ checks do not discriminate is not used. Re-validate after changing a task or the
 - In the QA variant the director writes EVAL-QA.md, so its content is relayed; use `qa_agent_reports`. The qa agent
   cannot rerun regress/compare in the sandbox (not on the allowlist).
 - T07 and T09 have no hidden cases: a solution could be fitted to the visible expected files.
-- Token counts in the result cover the main agent; whether they include subagents depends on Claude Code.
+- Token counts come from `modelUsage` and include subagents (runs before 2026-12-29 17:00 recorded the main agent only).
+- `denied` lists refused command parts, so one call can appear more than once; `refused_calls` counts calls.
+- Agents may not run the unit tests or `bank.py run` (not on the allowlist), although CLAUDE.md mentions them. This
+  limits extra verification in every variant. Consider allowing `unittest discover -s tests/unit` before a new round.
 - One run per configuration says little: repeat runs to see variance before comparing.
 - Claude Code saves long tool output under ~/.claude/projects and gives the agent that path. Reading it is refused
   (listed as denied, no violation), so the agent sees only the 2 KB preview. Seen in T02 `single` (2026-12-29).

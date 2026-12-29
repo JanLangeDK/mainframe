@@ -9,7 +9,8 @@ from . import config, spool
 
 UNAVAILABLE = "unavailable"
 AGENT_TOOLS = ("Agent", "Task")
-TOKENS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+TOKENS = {"input_tokens": "inputTokens", "output_tokens": "outputTokens",
+          "cache_read_input_tokens": "cacheReadInputTokens", "cache_creation_input_tokens": "cacheCreationInputTokens"}
 JOB_START = re.compile(r"\$HASP373 (\S+)\s+STARTED")
 IEF374I = re.compile(r"IEF374I STEP /(\S+)\s*/ STOP .*?CPU\s+(\d+)MIN (\d+)\.(\d+)SEC")
 DELETED = re.compile(r"(?:IEF285I\s+|IDC0550I ENTRY \(\w\) )(HERC02\.BANK\.\S+)\s+DELETED")
@@ -49,16 +50,23 @@ def content(event: dict) -> list[dict]:
     return [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
 
 
+def token_total(models: dict, name: str) -> int | str:
+    """Sum of one token count over all models, or unavailable when a model does not report it."""
+    counts = [m.get(name) for m in models.values()]
+    return sum(counts) if counts and None not in counts else UNAVAILABLE
+
+
 def claude_metrics(stdout: str) -> dict:
     evs = events(stdout)
     r = next((e for e in reversed(evs) if e.get("type", "result") == "result"), {})
-    usage = r.get("usage") or {}
+    models = r.get("modelUsage") or {}  # subagents included, unlike `usage`
     tools, agents = tool_uses(evs)
     return {"session_id": r.get("session_id", UNAVAILABLE), "subtype": r.get("subtype", UNAVAILABLE),
             "is_error": r.get("is_error", UNAVAILABLE), "num_turns": r.get("num_turns", UNAVAILABLE),
             "duration_ms": r.get("duration_ms", UNAVAILABLE), "duration_api_ms": r.get("duration_api_ms", UNAVAILABLE),
-            "tokens": {k: usage.get(k, UNAVAILABLE) for k in TOKENS},
-            "models": sorted((r.get("modelUsage") or {}).keys()) or UNAVAILABLE,
+            "tokens": {k: token_total(models, name) for k, name in TOKENS.items()},
+            "refused_calls": len(r["permission_denials"]) if "permission_denials" in r else UNAVAILABLE,
+            "models": sorted(models) or UNAVAILABLE,
             "estimated_cost_usd": r.get("total_cost_usd", UNAVAILABLE), "actual_cost_usd": UNAVAILABLE,
             "tool_calls": dict(tools) if evs else UNAVAILABLE, "subagent_calls": dict(agents) if evs else UNAVAILABLE,
             "qa_agent_reports": agent_reports(evs, "qa")}

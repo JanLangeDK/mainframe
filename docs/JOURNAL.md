@@ -133,5 +133,5 @@
 ## 2026-12-29 Phase G accepted, Phase H small round
 - First real agent run failed in the harness: denial events carry `message` as text, the parser expected an object.
   Fixed in c717476; refused calls are now always listed. The rerun was clean.
-- 8 runs (D-021), all passed. The team variant cost 3.7 times as much for the same pass result; its QA found coverage
-  gaps the checks do not score. Details and limits: evaluation/RESULTS.md.
+- 8 runs (D-021), all passed. The team variant cost 3.8 times as much for the same pass result; its QA found coverage
+  gaps the checks do not score. No skill was called in any run. Details and limits: evaluation/RESULTS.md.

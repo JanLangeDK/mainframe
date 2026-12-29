@@ -18,13 +18,15 @@ def stream(*events) -> str:
 class ClaudeMetrics(unittest.TestCase):
     RESULT = {"type": "result", "subtype": "success", "session_id": "s1", "is_error": False, "num_turns": 7,
               "duration_ms": 1200, "duration_api_ms": 900, "total_cost_usd": 0.42,
-              "usage": {"input_tokens": 10, "output_tokens": 20}, "modelUsage": {"model-a": {}}}
+              "usage": {"input_tokens": 10, "output_tokens": 20}, "modelUsage": {"model-a": {"outputTokens": 50}, "model-b": {"outputTokens": 5}},
+              "permission_denials": [{}, {}]}
 
     def test_reported_values_are_kept(self):
         m = evalmetrics.claude_metrics(stream(self.RESULT))
         self.assertEqual((m["num_turns"], m["estimated_cost_usd"], m["models"], m["subtype"]),
-                         (7, 0.42, ["model-a"], "success"))
-        self.assertEqual((m["tokens"]["output_tokens"], m["tokens"]["cache_read_input_tokens"]), (20, U))
+                         (7, 0.42, ["model-a", "model-b"], "success"))
+        self.assertEqual((m["tokens"]["output_tokens"], m["tokens"]["cache_read_input_tokens"], m["refused_calls"]),
+                         (55, U, 2))
 
     def test_tool_and_subagent_calls_are_counted(self):
         call = {"type": "assistant", "message": {"content": [

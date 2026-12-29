@@ -24,6 +24,11 @@ Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/
 Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
+**Do not restore `tk5-20261228-235816.tar.gz` (the only backup so far) and IPL without redoing the hardening.** It was taken
+before it: `local_conf/01` in it is the original and `tk5.parm`, `tk5_lab.cnf` are missing, so listeners open on all
+interfaces; TSO passwords go back to the public TK5 defaults; all HERC02.BANK datasets are lost. Before the IPL, copy
+`local_conf/{01,tk5.parm,tk5_lab.cnf}` and `local_scripts/SCR101A_lab` back from `pre-restore-<ts>/` or the current
+installation; afterwards run `status.py` (must not exit 2), change the passwords and rebuild the banking environment.
 Undo the 2026-12-28 hardening: restore `local_conf/01.orig-20261228` over `local_conf/01` and delete
 `local_conf/tk5.parm`, `local_conf/tk5_lab.cnf`, `local_scripts/SCR101A_lab`; restart.
 
@@ -69,7 +74,7 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
 - A day in progress cannot be abandoned (for example a wrong but valid transaction file): it can only be restarted
   and completed. Reversing it needs a manual procedure (BKREST, then clear the in-progress date) - not provided in v1.
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
-- Tests: `uv run scripts/banktest.py [case]` (about 5 minutes for all cases).
+- Tests: `uv run scripts/banktest.py [case]` (about 10 minutes for all cases).
 
 ## Golden masters (Phase D, D-018)
 1. Commit the code, then run `uv run scripts/banktest.py` (must pass; the run records the commit, no `-dirty`).

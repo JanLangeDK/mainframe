@@ -1,0 +1,7 @@
+{"about": "BR-P05, R2: one account charged the overdraft fee on two consecutive dates; debit interest on an exact half cent.",
+ "steps": [
+  {"day": "20270130", "transactions": "transactions_20270130.txt", "expect": {"BKPOST": "expected_bkpost_20270130.txt"}},
+  {"day": "20270131", "transactions": "transactions_20270131.txt",
+   "expect": {"BKPOST": "expected_bkpost_20270131.txt", "BKINT": "expected_bkint_20270131.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"}
+ ]}

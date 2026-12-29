@@ -29,7 +29,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 ### Phase B: verify mainframe capabilities
 - Probe each capability with a small job: assembler (IFOX00), multi-step JCL with COND, sequential datasets, PDS, VSAM KSDS (IDCAMS), allocation (IEFBR14), SORT/MERGE, packed and binary data, fixed and variable records, EBCDIC/ASCII, utilities (IEBGENER, IEBCOPY, IEBUPDTE, IDCAMS), COBOL CALL subprograms.
 - Output: docs/CAPABILITIES.md marking each item verified (with job evidence) or unsupported. Nothing simulated.
-- Extend compile.py and submit.py only where a probe needs it; add an assembler skill only if IFOX00 works.
+- Extend compile.py and submit.py only where a probe needs it; add an assembler skill only if IFOX00 works (it does; not built, no program needed it).
 - Scheduling: JES2 has no dependency scheduler; the plan is a deterministic step-and-job chain runner (approval A3).
 
 ### Phase C: legacy banking application (COBOL on MVS)
@@ -58,6 +58,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 
 ### Phase H: experiments
 - Four orchestration variants (single agent, director, + skills, + QA) on identical tasks from identical starting commits; orchestration overhead counted.
+- Reduced by D-021 to two variants (single, director-skills-qa) on four tasks, one run each.
 
 ### Phase I: final QA and acceptance; refresh HANDOFF so a new session can resume from the repo alone.
 
@@ -93,4 +94,6 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
   open allowlist), round 3 and re-check PASS WITH FINDINGS (false violations, infrastructure failures scored as results, MVS
   checks depending on the agent's load modules); all fixed except M4, which only a real run can settle. Details: HANDOFF, JOURNAL.
   M4 settled by the Phase H runs.
-- Phase H: scope D-021 done, 8 of 8 runs passed (evaluation/RESULTS.md). Next: Phase I.
+- Phase H: scope D-021 done, 8 of 8 runs passed (evaluation/RESULTS.md).
+- Phase I: final QA PASS WITH FINDINGS, nothing critical or high; findings fixed or listed in HANDOFF. New case
+  tests/banking/fee_days (fee on two dates, debit half-cent tie) closes the two test gaps it confirmed.
