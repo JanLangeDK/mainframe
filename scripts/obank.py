@@ -133,7 +133,7 @@ def build(names: list[str]) -> int:
 
 
 def day_check(date: str) -> str:
-    """Extra step of BKBKUP: never open a day whose validated input belongs to another extract."""
+    """Extra step of BKBKUP: only a day that the last extract and validation were for may be opened."""
     return f"""//DAYCHECK EXEC PGM=OBDAYCK,COND=(0,NE)
 //STEPLIB  DD DSN={LOADLIB},DISP=SHR
 //SYSOUT   DD SYSOUT=*
@@ -141,6 +141,7 @@ def day_check(date: str) -> str:
 {date}
 /*
 //VALCTL   DD DSN={PREFIX}WORK.VALCTL,DISP=SHR
+//PENDING  DD DSN={PREFIX}PENDING,DISP=OLD
 """
 
 

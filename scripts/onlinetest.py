@@ -99,8 +99,11 @@ def hold_at(s: online.Session, number: str, request: tuple[str, ...], status: st
 
 
 def release(s: online.Session) -> None:
-    while "KICKS 1.5.0" in s.screen():
+    for _ in range(60):
+        if "KICKS 1.5.0" not in s.screen():
+            return
         s.key("Enter()")
+    raise TerminalError("the debugger does not end")
 
 
 def debugger_off(s: online.Session) -> None:
@@ -378,6 +381,21 @@ def crossed_days(posted: dict[str, str]) -> None:
     check("A12", "no request is stuck", requests(), posted | {fourth: row("A", A, B, "50.00", "20261207"),
                                                               fifth: row("A", A, B, "60.00", "20261207")})
     check("A14", "each posted once", balances(), {A: 1320.0, B: 25180.0, C: 50.0, FROZEN: 1000.0})
+    extract_and_batch_differ()
+
+
+def extract_and_batch_differ() -> None:
+    """QA R3-1: the extract is for one day, all batch jobs are for a later one."""
+    with session() as s:
+        start(s)
+        number, _ = transfer(s, A, B, "70.00", "R3 WRONG DATE")
+    obank.run("OBEXTR", "20261209")
+    obank.run("BKVAL", "20261210")
+    run_batch_ignoring_errors("20261210")
+    obank.run("OBDONE", "20261210")
+    check("A12", "next day completes after extract and batch had different dates", obank.day("20261211", False), jobs.OK)
+    check("A12", "request posted, not stuck", requests().get(number), row("A", A, B, "70.00", "20261211"))
+    check("A14", "posted once", balances(), {A: 1250.0, B: 25250.0, C: 50.0, FROZEN: 1000.0})
 
 
 def run_batch_ignoring_errors(day: str) -> None:
@@ -445,15 +463,16 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
     other = threading.Thread(target=lambda: second.key("Enter()"))
     other.start()
     other.join(3)
-    print(f"  while the first task is held, the second user {'waits' if other.is_alive() else 'gets an answer'}")
+    check("A07", "the second user waits while the first task is held", other.is_alive(), True)
     release(first)
     other.join()
     answers = sorted("ALREADY" if "ALREADY RECORDED BEFORE" in s.snap("held-id") else
                      "RECORDED" if "RECORDED. THE NEXT" in s.screen() else "OTHER" for s in (first, second))
     check("A06", "same id while the other task is just before its WRITE: recorded once", answers, ["ALREADY", "RECORDED"])
-    while not first.at_ready():  # the debugger ends with KICKS
-        first.key("PF(3)")
-        release(first)
+    for _ in range(3):  # result, menu, READY: the debugger ends with KICKS
+        if not first.at_ready():
+            first.key("PF(3)")
+            release(first)
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario}

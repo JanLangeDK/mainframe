@@ -35,7 +35,7 @@ Use the next date for each batch day (20261203, ...).
 | `ONLINE BANKING IS CLOSED` | The batch has the files: wait, start again |
 | `obank.py` stopped with a timeout | The job is still waiting in MVS. End all sessions, wait until it has run, then repeat the command |
 | `day` refused after a wrong date | Run `day` with the right date: it takes the transfers over. Only a date that was completed counts |
-| BKBKUP refused: `OBDAYCK REFUSED` | The validated input is not of this day (jobs of two days mixed up). Run `day` for the day you want: it extracts and validates again |
+| BKBKUP refused: `OBDAYCK REFUSED` | The extract or the validated input is not of this day (jobs of two days mixed up). If the message names a completed day, first run `obank.py run OBDONE --date` for it. Then run `day` for the day you want: it extracts and validates again |
 | Batch does not go on | Somebody still has KICKS open: end it with F3 on the menu |
 | `obank.py day` failed | Find the cause. Failed before BKBKUP: run the same `day` again. In or after BKBKUP: `day DATE --restart` |
 | Failed only in OBDONE | `uv run scripts/obank.py run OBDONE --date DATE` (can always be repeated) |

@@ -49,7 +49,9 @@ QA round 1 found three real errors, each reproduced on MVS before the fix (scena
 OBDONE for a day was repeated after the extract for the next day; a mistyped date blocked all transfers; a 12-digit amount
 could be recorded as a small one. Round 2 found two more by reading, both only with single jobs of two days mixed up
 (double posting; a request stuck for good). Cause: input validated before a newer extract could still be posted. OBEXTR now
-empties it, and the pilot's BKBKUP refuses to open a day whose validated input is not of that day (OBDAYCK).
+empties it, and the pilot's BKBKUP refuses to open a day whose validated input is not of that day (OBDAYCK). Round 3: an
+extract for one day and batch jobs for a later one left a request stuck; OBDAYCK now refuses that too. All findings:
+docs/qa/online-pilot-review.md.
 
 ### Not tested
 - A KICKS session killed from outside (operator cancel, MVS crash) while a file is open. The jobs run IDCAMS VERIFY first,
@@ -68,7 +70,9 @@ empties it, and the pilot's BKBKUP refuses to open a day whose validated input i
 - The inquiry reads every request ever made: 0.2 s for 3,000, 0.8 s for 12,000, 1.8 s for 30,000 (measured by hand with
   tests/online/OBVOLG.cbl, times not saved). KICKS stops a task after 5 s, by extrapolation at about
   80,000 requests. Needs an archive or an index before real volumes.
-- Use `obank.py day`, not single jobs. BKPOST itself does not check that its day was opened (as in the core batch).
+- Use `obank.py day` and `day --restart`, never single batch jobs. BKPOST does not check that its day was opened or already
+  posted (as in the core batch): run twice by hand it should post every transfer twice, and reconciliation would pass,
+  because it compares only the total of all balances and a transfer does not change the total (QA R3-2, by reading).
 - No authorisation: any TSO user who can start the application can request a transfer from any account. User and terminal
   are recorded.
 - KICKS is a one-person product from 2014 without warranty or known updates.

@@ -37,3 +37,5 @@ run in between: 1001 1470.00, 1002 25030.00. Total 27550.00.
 Then the jobs of two days are mixed up (QA N1, N2). 40.00 is extracted for 20261205, then again for 20261206; only 20261206
 may post it: 1001 1430.00, 1002 25070.00. 50.00 is extracted for 20261208, then with a new 60.00 for the earlier 20261207;
 20261207 posts both: 1001 1320.00, 1002 25180.00.
+Last, 70.00 is extracted for 20261209 but the batch jobs are run for 20261210 (QA R3-1); day 20261211 posts it:
+1001 1250.00, 1002 25250.00.
