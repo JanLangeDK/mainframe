@@ -15,6 +15,7 @@ from . import config
 GOLDEN = config.REPO / "tests" / "golden"
 CANDIDATES = config.RESULTS / "golden-candidates"
 NO_REPORT = {"BKBKUP", "BKREST", "BKCOMIT"}  # jobs that print no report by design; their RC is the result
+FIELDS = ("max_rc", "abends")  # compared for every job
 
 
 class Refused(Exception):
@@ -52,8 +53,9 @@ def capture(result: dict, source: str, out: Path = CANDIDATES) -> Path:
 
 def capture_job(target: Path, index: int, r: dict) -> dict:
     """Manifest entry for one job; its normalised report (if any) is written into target."""
-    entry = {"job": r["job"], "number": r["number"], "max_rc": r["max_rc"], "file": None, "sha256": None}
-    if not r["report"] and r["job"] not in NO_REPORT:
+    entry = {"job": r["job"], "number": r["number"], "max_rc": r["max_rc"], "abends": r["abends"],
+             "file": None, "sha256": None}
+    if not r["report"] and r["job"] not in NO_REPORT and not r["abends"]:
         raise Refused(f"job {index} {r['job']} produced no report")
     if r["report"]:
         entry["file"] = file_name(index, r["job"])
@@ -88,8 +90,7 @@ def compare(case: str, reports: list[dict], golden: Path = GOLDEN) -> list[str] 
     if [w["job"] for w in want] != [r["job"] for r in reports]:
         problems.append(f"jobs {[r['job'] for r in reports]} != golden {[w['job'] for w in want]}")
     for n, (w, r) in enumerate(zip(want, reports), 1):
-        if w["max_rc"] != r["max_rc"]:
-            problems.append(f"job {n} {w['job']}: RC {r['max_rc']}, golden {w['max_rc']}")
+        problems += [f"job {n} {w['job']}: {f} {r[f]}, golden {w[f]}" for f in FIELDS if w[f] != r[f]]
         got = normalise(Path(r["report"]).read_text()) if r["report"] else None
         expected = (golden / case / w["file"]).read_text() if w["file"] else None
         if got != expected:

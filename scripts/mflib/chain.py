@@ -74,7 +74,8 @@ def run_day(day: str, transactions: str, restart: bool = False) -> tuple[int, di
         run = jobs.submit_and_wait(job_jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
         code = jobs.exit_code(run, MAX_RC.get(job, 4))
         print(jobs.describe(run))
-        record["jobs"].append({"job": job, "number": run.job.number, "max_rc": run.result.max_rc, "exit": code,
+        record["jobs"].append({"job": job, "number": run.job.number, "max_rc": run.result.max_rc,
+                               "abends": run.result.abends, "exit": code,
                                "evidence": run.summary.name, "report": report_path(run)})
         if code:
             break

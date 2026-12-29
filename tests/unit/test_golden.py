@@ -15,9 +15,9 @@ class GoldenTest(unittest.TestCase):
         self.cand, self.gold = self.tmp / "cand", self.tmp / "gold"
         (self.tmp / "r1.txt").write_text("BKVAL VALIDATION   \nRECORDS READ  3\n")
         (self.tmp / "r2.txt").write_text("BKPOST POSTING\n")
-        self.reports = [{"job": "BKVAL", "number": 11, "max_rc": 4, "report": str(self.tmp / "r1.txt")},
-                        {"job": "BKBKUP", "number": 12, "max_rc": 0, "report": None},
-                        {"job": "BKPOST", "number": 13, "max_rc": 0, "report": str(self.tmp / "r2.txt")}]
+        self.reports = [{"job": "BKVAL", "number": 11, "max_rc": 4, "abends": [], "report": str(self.tmp / "r1.txt")},
+                        {"job": "BKBKUP", "number": 12, "max_rc": 0, "abends": [], "report": None},
+                        {"job": "BKPOST", "number": 13, "max_rc": 0, "abends": [], "report": str(self.tmp / "r2.txt")}]
         self.result = {"case": "posting", "ok": True, "commit": "abc", "reports": self.reports}
 
     def captured(self):
@@ -34,10 +34,16 @@ class GoldenTest(unittest.TestCase):
         self.assertEqual((self.cand / "posting" / "01-BKVAL.txt").read_text(), "BKVAL VALIDATION\nRECORDS READ  3\n")
 
     def test_capture_refuses_failed_or_dirty_runs(self):
-        lost = [{"job": "BKVAL", "number": 11, "max_rc": 0, "report": None}]
+        lost = [{"job": "BKVAL", "number": 11, "max_rc": 0, "abends": [], "report": None}]
         for change in ({"ok": False}, {"commit": "abc-dirty"}, {"reports": lost}):
             with self.assertRaises(golden.Refused):
                 golden.capture(self.result | change, "run.json", self.cand)
+
+    def test_abended_job_without_report_is_recorded(self):
+        self.result["reports"].append({"job": "BKPOST", "number": 14, "max_rc": 0, "abends": ["POST:SD37"],
+                                       "report": None})
+        manifest = json.loads((self.captured() / "manifest.json").read_text())
+        self.assertEqual(manifest["jobs"][-1]["abends"], ["POST:SD37"])
 
     def test_accept_needs_review_naming_case_and_digest(self):
         manifest = self.captured() / "manifest.json"
@@ -63,7 +69,7 @@ class GoldenTest(unittest.TestCase):
                          ["job 3 BKPOST: report differs from the golden master"])
         self.assertTrue(golden.compare("posting", self.reports[:1], self.gold))
         changed_rc = [self.reports[0] | {"max_rc": 16}] + self.reports[1:]
-        self.assertIn("job 1 BKVAL: RC 16, golden 4", golden.compare("posting", changed_rc, self.gold))
+        self.assertIn("job 1 BKVAL: max_rc 16, golden 4", golden.compare("posting", changed_rc, self.gold))
 
 
 if __name__ == "__main__":

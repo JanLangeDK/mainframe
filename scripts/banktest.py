@@ -39,7 +39,7 @@ def run_job(case: Path, step: dict) -> tuple[jobs.Run, list[dict]]:
     run = jobs.submit_and_wait(chain.job_jcl(step["job"], values), 600)
     print(jobs.describe(run).splitlines()[0])
     return run, [{"job": step["job"], "number": run.job.number, "max_rc": run.result.max_rc,
-                  "report": chain.report_path(run)}]
+                  "abends": run.result.abends, "report": chain.report_path(run)}]
 
 
 def setup(case: Path, spec: dict) -> list[str]:
@@ -60,7 +60,7 @@ def run_step(case: Path, step: dict) -> tuple[int, int, list[dict], dict]:
     if "day" in step:
         text = (case / step["transactions"]).read_text().rstrip("\n") if "transactions" in step else ""
         code, record = chain.run_day(step["day"], text, step.get("restart", False))
-        made = [{k: j[k] for k in ("job", "number", "max_rc", "report")} for j in record["jobs"]]
+        made = [{k: j[k] for k in ("job", "number", "max_rc", "abends", "report")} for j in record["jobs"]]
         return code, want_exit, made, step.get("expect", {})
     run, made = run_job(case, step)
     expects = {step["job"]: step["expect"]} if "expect" in step else {}
