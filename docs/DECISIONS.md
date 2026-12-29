@@ -64,3 +64,9 @@
   (direct translation, semantic, architectural) in Python, where they can be compared like for like; C#,
   Java and Rust implement the semantic strategy so the language comparison is not mixed with a strategy
   change. Trade-off: fewer implementations than 3 x 4, documented in modernization/banking/README.md.
+- **D-020 Evaluation threat model: detection plus cheap blocks (user, 2026-12-29).** Agents run as the lab user
+  with MVS access on the same machine, so permission rules cannot fully contain them (Phase G QA round 2: scripts
+  open any path, PRINTER1 history holds oracle listings and removed code, editable scripts allow arbitrary code).
+  Chosen: assume non-adversarial agents, block the cheap paths and detect the rest from the agent's stream-json
+  tool calls; a run with a violation is invalid (counted failed, reported). Rejected for now: a separate macOS
+  user + printer purge between runs (stronger, needs system and MVS config changes).

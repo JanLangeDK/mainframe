@@ -79,7 +79,32 @@
 - MVS: experiment lock ~/mainframe/.locks/experiment.lock for a whole MVS task; every MVS tool waits for it
   (lock.experiment_guard; MF_EXPERIMENT marks the experiment's own processes). Teardown rebuilds all programs.
 - Validation at fcd1201: all 10 tasks discriminate (results/eval/20261229-1402* .. 20261229-142227*).
-- QA round 1 FAIL, fixed in fcd1201; QA round 2 pending. No claude-variant run yet: Phase H needs approval A5
+- QA round 1 FAIL, fixed in fcd1201. QA round 2 (e745b40) FAIL: 3 critical, 3 high, 4 medium, lows.
+  User chose D-020 (detection + cheap blocks). NEXT SESSION: implement the list below, then the adversarial probe,
+  re-validate all 10 tasks (MVS ones serialised, ~25 min), simplify, commit+push, QA round 3.
+  - Blocks (evaluation/variants.json, scripts/mflib/evaluate.py):
+    - deny Edit/Write on ./scripts/**, ./tests/**, ./.claude/**, ./.git/**, ./pyproject.toml, ./uv.lock (N3, N15);
+    - Glob(./**), Grep(./**); deny reads of //Users/janlange/.claude/**, ~/mainframe/** except the own sandbox (N5);
+    - remove submit.py, spool.py, bank.py run and the unittest rule from the allowlist (N2, N3, N4);
+    - MVS tools only in the allowlist of mvs tasks (N8): build the allowlist per task in evaluate.py;
+    - agent env = allowlist (PATH, HOME, LANG, TERM, MF_*, subagent model vars); no VIRTUAL_ENV/CLAUDE_* (N7);
+    - scripts refuse path arguments outside cwd when MF_EXPERIMENT is set (compile.py --input/source, bank.py
+      --transactions/--file) (N1).
+  - Detection (new evalmetrics.violations(events, sandbox)): any tool_use whose path/command touches outside the
+    sandbox, reads prt/hardcopy, edits a protected path, or runs a non-allowlisted command -> record
+    "violations", functional_pass false, run marked invalid in report (N1-N5).
+  - Checks in a fresh export of the start commit overlaid with only task.json "allowed_changes" paths; changes
+    elsewhere -> violation; `git clean -fdx`, `python -I` (N6). T04 truth from clean start export, guard div by 0
+    (N9). T10: also flag IDCAMS DELETE / scratch of HERC02.BANK.* in the agent hardcopy window (N10).
+  - Failure handling: teardown inside its own try so run.json is always written; `evaluate.py run` exits 2 on
+    error; setup/teardown timeouts; kill by session + communicate timeout (M3, N16).
+  - Records: start tree hash, uv/python/hercules versions (M4); rename resubmissions -> repeated_job_names (N11);
+    report pass rate per (task, variant, model) cell; extract qa subagent tool_result text (M5, N14).
+  - Docs: PLAN.md:57 still says worktree (N13); remove empty ~/mainframe/eval-worktrees.
+  - Adversarial probe: a scripted "agent" (variant kind scripted, outside the allowlist semantics) that attempts
+    each leak in QA round 2 and a Claude-free check that detection flags each one; unit tests for export (no
+    evaluation/, one commit), agent_env, restore/overlay, guard, require_lock_support, timeout kill.
+  - Full QA round 2 report: this session's transcript; the finding ids above are its numbering. No claude-variant run yet: Phase H needs approval A5
   (models, runs per cell, budget per run).
 
 ## Open (low / needs human)
