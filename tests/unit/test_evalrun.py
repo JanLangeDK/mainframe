@@ -125,6 +125,7 @@ class Failures(TempDir):
         with mock.patch.object(evaluate, "OUT", self.dir), mock.patch.object(evaluate, "SANDBOXES", self.dir / "s"), \
                 mock.patch.object(config, "EXPERIMENT_LOCK", self.dir / "e.lock"), \
                 mock.patch.object(evaluate, "require_guards"), mock.patch.object(evaluate, "export", side_effect=error), \
+                mock.patch.object(evaluate, "variants", return_value={"noop": {"kind": "control"}}), \
                 mock.patch.object(evaluate, "load_task", return_value=(self.dir / "t", {
                     "id": "T0", "version": 1, "title": "t", "mvs": True})):
             return json.loads((evaluate.run("T0", "noop", "none") / "run.json").read_text())
