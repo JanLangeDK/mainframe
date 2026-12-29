@@ -25,6 +25,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Capabilities: docs/CAPABILITIES.md, re-run with `scripts/probe.py`. It creates datasets, so it is not on the QA
   allowlist.
 - QA reviews: docs/qa/ and JOURNAL.md.
+- IBM CICS: investigated, not feasible at present (no legal media): docs/CICS-FEASIBILITY.md.
 
 ## Phase G (2026-12-29)
 - `uv run scripts/evaluate.py run TASK --variant V [--model M]` / `validate [TASK...]` / `probe` / `report`; method,
