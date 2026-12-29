@@ -135,3 +135,8 @@
   Fixed in c717476; refused calls are now always listed. The rerun was clean.
 - 8 runs (D-021), all passed. The team variant cost 3.8 times as much for the same pass result; its QA found coverage
   gaps the checks do not score. No skill was called in any run. Details and limits: evaluation/RESULTS.md.
+
+## 2026-12-29 Phase I: final QA
+- PASS WITH FINDINGS, nothing critical or high. Fixed: two test gaps (case fee_days; a once-ever fee and a half-even debit
+  rounding were each caught by this case only), overstated Phase H conclusions, stale entry documents, token counts.
+- Found: the only backup predates the hardening. Restore warning in RUNBOOK; a new backup needs approval.

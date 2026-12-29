@@ -1,0 +1,42 @@
+BKSTM STATEMENTS  PERIOD 202701
+STATEMENT ACCOUNT 0000001001 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                    1,500.00
+CLOSING BALANCE                                                                    1,500.00
+
+STATEMENT ACCOUNT 0000001002 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                   25,000.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     3.42         25,003.42
+CLOSING BALANCE                                                                   25,003.42
+
+STATEMENT ACCOUNT 0000002001 CUSTOMER 00000002
+    BEN SYNTHETIC
+    01 DEMO ROAD
+
+
+OPENING BALANCE                                                                       50.00
+20270130 000001 WDL F00000000001 INTO OVERDRAFT           -        100.00 -           50.00
+20270130 000001 FEE F00000000001 INTO OVERDRAFT           -         25.00 -           75.00
+20270130 000002 DEP F00000000002 BACK IN CREDIT                    175.00            100.00
+20270131 000001 WDL F00000000003 INTO OVERDRAFT AGAIN     -        166.25 -           66.25
+20270131 000001 FEE F00000000003 INTO OVERDRAFT AGAIN     -         25.00 -           91.25
+20270131 999999 ODI INTEREST     OVERDRAFT INTEREST       -          0.05 -           91.30
+CLOSING BALANCE                                                           -           91.30
+
+STATEMENT ACCOUNT 0000003001 CUSTOMER 00000003
+    CARA FICTIONAL
+    07 MOCK LANE
+
+
+OPENING BALANCE                                                                    1,000.00
+CLOSING BALANCE                                                                    1,000.00
+
+STATEMENTS                  4
+BR-S02 CLOSING = MASTER       PASS

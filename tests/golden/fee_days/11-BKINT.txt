@@ -1,0 +1,7 @@
+BKINT INTEREST    BUSINESS DATE 20270131  MONTH END Y
+ACCOUNTS READ               4
+ACCRUED                     2
+HISTORY RECORDS             2
+CREDIT INTEREST                      3.42
+DEBIT INTEREST                       0.05
+DISCARDED SUB-CENT  -        0.000342
