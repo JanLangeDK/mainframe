@@ -68,7 +68,19 @@
 - python-direct, python-semantic, python-architectural, csharp-semantic (.NET 10), java-semantic (OpenJDK 27 at
   /opt/homebrew/opt/openjdk, keg-only, not on PATH), rust-semantic (cargo, stdlib only): all 10/10 golden match.
 - Known differences the fixtures cannot see: modernization/banking/README.md.
-- Next: independent QA of Phase F, then Phase G (evaluation framework).
+- Accepted after QA (docs/qa/phase-f-review.md). Added case `collation` (EBCDIC order; golden 11 cases).
+
+## Phase G (2026-12-29)
+- `uv run scripts/evaluate.py run TASK --variant V [--model M]` / `validate [TASK...]` / `report`; method and
+  limits: evaluation/README.md. 10 tasks in evaluation/tasks (T01, T02, T05, T10 use MVS), variants noop, oracle,
+  single, director, director-skills, director-skills-qa (evaluation/variants.json, budget 5 USD per run).
+- Runs: sandbox ~/mainframe/eval-sandboxes/<run> (git archive of the base without evaluation/, new repo with one
+  commit), evidence results/eval/<run>/ (run.json, logs, diff.patch, sandbox-results/).
+- MVS: experiment lock ~/mainframe/.locks/experiment.lock for a whole MVS task; every MVS tool waits for it
+  (lock.experiment_guard; MF_EXPERIMENT marks the experiment's own processes). Teardown rebuilds all programs.
+- Validation at fcd1201: all 10 tasks discriminate (results/eval/20261229-1402* .. 20261229-142227*).
+- QA round 1 FAIL, fixed in fcd1201; QA round 2 pending. No claude-variant run yet: Phase H needs approval A5
+  (models, runs per cell, budget per run).
 
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).

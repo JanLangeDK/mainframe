@@ -108,3 +108,13 @@
   (C#: a class named like a record; Java: generic inference, serialVersionUID) and one crash (Python direct: job
   functions shadowing program modules, every job RC 1). Each simplification pass was re-verified 10/10. Differences that the fixtures cannot see
   are listed in modernization/banking/README.md (abend state, field overflow, error paths outside the cases).
+
+## 2026-12-29 Phase F accepted, Phase G framework and QA round 1
+- Phase F QA PASS WITH FINDINGS: dirty-code stamp extended to the modern implementations; new case `collation`
+  proves EBCDIC sort order (an ASCII-sorting mutant passed the 10 old cases and fails this one).
+- Phase G QA round 1 FAIL. Root cause: experiments ran in git worktrees of the lab repo, which contain
+  evaluation/ (oracles, hidden data) and the full history (setup removals recoverable with `git diff HEAD~1`).
+  Redesign: sandbox export without evaluation/ and with no history; protected paths restored before checks;
+  Claude variants restricted to the lab's test/build scripts, project settings only, no MCP, subagent model forced.
+- MVS CPU per phase: IEF374I names the procedure step (COB, LKED, GO) while the job record names the calling step
+  (CL); classification now keys on proc step. Validation of all 10 tasks at fcd1201 passed.

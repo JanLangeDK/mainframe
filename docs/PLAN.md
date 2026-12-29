@@ -87,4 +87,11 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
   9b58841). `uv run scripts/analyse.py --check`; analysis/banking/README.md; every requirement traced.
 - Phase F: six implementations, each 10/10 cases with golden match: python-direct, python-semantic,
   python-architectural, csharp-semantic, java-semantic, rust-semantic (`uv run scripts/modcompare.py`;
-  modernization/banking/README.md for trade-offs and risks). Next: independent QA of Phase F, then Phase G.
+  modernization/banking/README.md for trade-offs and risks). Accepted 2026-12-29 after QA (PASS WITH FINDINGS,
+  docs/qa/phase-f-review.md; M1 dirty stamp and M2 EBCDIC collation case fixed, golden 11/11).
+- Phase G: framework built (evaluation/README.md). QA round 1 FAIL (task data, oracles and removed answers
+  reachable from the experiment worktree; allowlist permitted any `uv run`; subagent models uncontrolled; manual
+  MVS runs could interleave). Fixed in fcd1201: history-free sandbox without evaluation/, scripts/ and tests/
+  restored before checks, tight allowlist + main checkout denied + project settings only + no MCP, subagent model
+  forced, experiment guard on every MVS tool. All 10 tasks re-validated at fcd1201 (noop fails, oracle passes,
+  MVS teardowns rc 0). Next: QA round 2, then Phase H (needs A5).

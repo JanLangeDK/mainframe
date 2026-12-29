@@ -70,7 +70,8 @@ def mvs_cpu(job_files: list[Path]) -> dict:
     cpu = {"compile": 0.0, "link": 0.0, "run": 0.0}
     for txt in job_files:
         meta = txt.with_suffix(".json")
-        programs = {s["step"]: s["program"] for s in json.loads(meta.read_text())["steps"]} if meta.exists() else {}
+        steps = json.loads(meta.read_text())["steps"] if meta.exists() else []
+        programs = {s["proc"] or s["step"]: s["program"] for s in steps}  # IEF374I names the proc step
         for step, m, s, cs in IEF374I.findall(txt.read_text(errors="replace")):
             p = programs.get(step, "")
             kind = "compile" if p in COMPILERS else "link" if p in LINKERS else "run"
@@ -81,7 +82,8 @@ def mvs_cpu(job_files: list[Path]) -> dict:
 def mvs_phase(tree: Path, start: int, end: int, since: float, until: float) -> dict:
     """MVS work of one phase: job names from the hardcopy, CPU from the listings the phase wrote in the sandbox."""
     names = jobs_started(start, end)
-    files = [f for f in (tree / "results" / "jobs").glob("*.txt") if since <= f.stat().st_mtime <= until]
+    files = [f for f in (tree / "results" / "jobs").glob("*.txt")
+             if not f.name.endswith(".report.txt") and since <= f.stat().st_mtime <= until]
     return {"jobs": len(names), "job_names": names, "resubmissions": len(names) - len(set(names)),
             "cpu_seconds": mvs_cpu(files), "listings": len(files)}
 

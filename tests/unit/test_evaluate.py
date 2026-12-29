@@ -73,5 +73,18 @@ class Counts(unittest.TestCase):
         self.assertEqual(evaluate.fill(["{task}/a", "{x} {prompt}"], {"task": "/t", "prompt": "p"}), ["/t/a", "{x} p"])
 
 
+class MvsCpu(unittest.TestCase):
+    def test_proc_steps_are_classified_by_program(self):
+        with tempfile.TemporaryDirectory() as d:
+            txt = Path(d) / "JOB.txt"
+            txt.write_text("IEF374I STEP /COB     / STOP  26363.1412 CPU    0MIN 00.03SEC SRB\n"
+                           "IEF374I STEP /LKED    / STOP  26363.1412 CPU    0MIN 00.01SEC SRB\n"
+                           "IEF374I STEP /GO      / STOP  26363.1412 CPU    1MIN 02.50SEC SRB\n")
+            txt.with_suffix(".json").write_text(json.dumps({"steps": [
+                {"step": "CL", "proc": "COB", "program": "IKFCBL00"}, {"step": "CL", "proc": "LKED", "program": "IEWL"},
+                {"step": "CL", "proc": "GO", "program": "PGM=*.DD"}]}))
+            self.assertEqual(evalmetrics.mvs_cpu([txt]), {"compile": 0.03, "link": 0.01, "run": 62.5})
+
+
 if __name__ == "__main__":
     unittest.main()
