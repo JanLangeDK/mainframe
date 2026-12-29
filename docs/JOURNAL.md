@@ -27,3 +27,10 @@
 - Concurrency: two simultaneous same-name submits → jobs 56/57, both correct. Reader down → exit 4; lock held → exit 4.
 - Regression 6/6 on MVS; compare 6/6 + 20k byte-identical; CPU vs elapsed reported separately.
 - Keychain round-trip verified with a dummy item (no GUI prompt); env-var password path removed.
+
+## 2026-12-29 — TSO passwords
+- First live `tso.py run`: Keychain held a new value MVS did not know -> `INVALID CURRENT PASSWORD`. Keychain stores, it does not set.
+- Passwords changed by the human at logon with `current/new` (RAKF PTF RRKF002); each change shows one RAKFPWUP run
+  in the hardcopy (HERC02, HERC01, HERC03, HERC04, IBMUSER). Defaults no longer valid.
+- HERC02's logon proc (ISPLOGON) starts ISPF; tso.py waited for READY, timed out, disconnected without LOGOFF ->
+  stale session, IKJ56425I IN USE. Fix: exit ISPF with X. Verified: logon, TIME, IEF126I LOGGED OFF, exit 0.

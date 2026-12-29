@@ -12,6 +12,6 @@
 | S Security | No non-loopback listener; verified by lsof after restart | Done — 31/31 loopback |
 
 ## Next (needs human input)
-1. Store the HERC02 password in Keychain, then live-test `tso.py run` (logon path still unexercised).
-2. Approve D-009 (edit SYS1.PARMLIB(STARTSTD) with an authorised job) to stop FTPD/HTTPD start-up abends.
-3. Change TK5 default passwords (publicly documented).
+1. Approve D-009 (edit SYS1.PARMLIB(STARTSTD) with an authorised job) to stop FTPD/HTTPD start-up abends.
+
+Done 2026-12-29: TK5 default passwords changed (HERC01-04, IBMUSER); HERC02 in Keychain; `tso.py run` live-tested.

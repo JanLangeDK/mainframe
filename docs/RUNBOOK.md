@@ -40,7 +40,7 @@ applies it), log off, then rerun the `add-generic-password -U` command with the 
 HERC02's logon proc starts ISPF; tso.py exits it with `X` to reach READY. One logon per user: a stale session gives
 IKJ56425I IN USE - `LOGOFF` it, or cancel with `console.py --force "/c u=herc02"` (human-run). Remove: `security delete-generic-password -s mainframe-lab-tso -a HERC02`.
 Never put the password in files, environment variables, prompts to Claude, or command lines.
-Default TK5 passwords are documented publicly; change them in TSO/RAKF before relying on TSO access.
+TK5 default passwords (publicly documented) were changed for HERC01-04 and IBMUSER on 2026-12-29; only HERC02 is in Keychain.
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
 ## Troubleshooting

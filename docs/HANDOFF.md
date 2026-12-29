@@ -13,11 +13,12 @@
   compare volume runs, doc drift; guard now allows `sed -n` but blocks sed write commands.
 
 ## Open (low / needs human)
-- `tso.py run` logon path untested: needs `security add-generic-password -U -s mainframe-lab-tso -a HERC02 -w`.
-  It types the password into the first screen containing "PASSWORD" (field is non-display).
-- HTTPD abends S0C1 / FTPD ends at each IPL (no listener). Clean fix D-009 needs HERC01 credentials + approval.
+- `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).
+- Unexplained: a few scripted logons in a row had the USS screen ignore the user ID; later runs passed. Trace if it recurs.
+- `D TS,L` shows one persistent `STARTING` entry (not a user); harmless so far, not identified.
+- HTTPD abends S0C1 / FTPD ends at each IPL (no listener). Clean fix D-009 needs approval (HERC01 password is set).
 - HTTP console starts and stops within the same second while the config loads (no bind option in Hercules HTTP).
 - Trailing blanks in report lines are not observable through the printer emulation.
-- Read/report timeouts are fixed at 60 s. TK5 default passwords should be changed.
+- Read/report timeouts are fixed at 60 s.
 - No git push has been done.
 - compare: MVS step elapsed is unknown (None) when the IEFACTRT box is not printed; CPU then comes from IEF374I.
