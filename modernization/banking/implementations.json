@@ -31,5 +31,23 @@
    "python",
    "modernization/banking/python/architectural/main.py"
   ]
+ },
+ "csharp-semantic": {
+  "language": "C# (.NET 10)",
+  "strategy": "semantic",
+  "source": "modernization/banking/csharp/semantic",
+  "build": [
+   "dotnet",
+   "build",
+   "-c",
+   "Release",
+   "-o",
+   "modernization/banking/csharp/semantic/bin/out",
+   "modernization/banking/csharp/semantic/Bank.csproj"
+  ],
+  "run": [
+   "dotnet",
+   "modernization/banking/csharp/semantic/bin/out/Bank.dll"
+  ]
  }
 }

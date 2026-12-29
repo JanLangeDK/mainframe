@@ -11,6 +11,7 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 | python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 10/10 cases, golden match |
 | python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 10/10 cases, golden match |
 | python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 10/10 cases, golden match |
+| csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 10/10 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
