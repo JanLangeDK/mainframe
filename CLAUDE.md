@@ -16,10 +16,14 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Regression (MVS) | `uv run scripts/regress.py [suite]` |
 | Banking (MVS) | `uv run scripts/bank.py build NAME` / `day YYYYMMDD [--transactions F] [--restart]` / `reset` |
 | Banking tests (MVS) | `uv run scripts/banktest.py [case]` (tests/banking/*/case.json) |
+| Banking tests (modern, offline) | `uv run scripts/banktest.py --impl NAME [case]` (names: modernization/banking/implementations.json) |
+| Modern versions compared | `uv run scripts/modcompare.py` |
 | Golden masters | `uv run scripts/golden.py status` / `capture RUN.json` / `accept CASE --review docs/qa/F.md` |
 | Legacy analysis (offline) | `uv run scripts/analyse.py [--check]` -> analysis/banking/ (facts) + interpretations.json |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
+| AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `report` (see evaluation/README.md) |
+| AI evaluation, real agents (approval: costs money) | `uv run scripts/evaluate.py run TASK --variant V --model M` |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |
 | Datasets | `uv run scripts/datasets.py list HERC01` |

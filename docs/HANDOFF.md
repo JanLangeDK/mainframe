@@ -12,10 +12,10 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The
   changes are in TK5 local hooks only: `local_conf/01` (original: `01.orig-20261228`), `tk5.parm`, `tk5_lab.cnf`,
-  `local_scripts/SCR101A_lab`. They are not in this repo and **not in the backup**.
-- **The only backup, `~/mainframe/backups/tk5-20261228-235816.tar.gz`, predates the hardening, the password changes and
-  all HERC02.BANK data.** Restoring it brings back open listeners and default passwords (RUNBOOK, Backup). A new
-  cold backup needs a shutdown, so it needs approval.
+  `local_scripts/SCR101A_lab`. They are not in this repo, but they are in the backup below.
+- Backup to restore from: `~/mainframe/backups/tk5-20261229-164928.tar.gz` (cold, checksum verified; hardening, changed
+  passwords and banking data included; restore of this archive not rehearsed). The older `tk5-20261228-235816.tar.gz`
+  predates all of that: see the warning in RUNBOOK, Backup.
 
 ## Where things are
 - Banking batch: docs/banking/ (requirements, architecture), `scripts/bank.py`; restart and guards D-016, D-017.
@@ -40,8 +40,6 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   including one failed pilot. Results and limits: evaluation/RESULTS.md. More runs need a new decision.
 
 ## Needs a human
-- New cold backup (shutdown + `backup.py create` + IPL), see State.
-- CLAUDE.md command table lacks `evaluate.py`, `modcompare.py` and `banktest.py --impl`.
 - `a private draft` is an unfinished draft with placeholders: finish or remove it.
 - D-009: HTTPD abends S0C1 and FTPD ends at each IPL (no listener, harmless). Clean fix needs a STARTSTD edit.
 - SYS1.DUMP datasets are full (IEA994E); clearing them needs an operator command.

@@ -140,3 +140,5 @@
 - PASS WITH FINDINGS, nothing critical or high. Fixed: two test gaps (case fee_days; a once-ever fee and a half-even debit
   rounding were each caught by this case only), overstated Phase H conclusions, stale entry documents, token counts.
 - Found: the only backup predates the hardening. Restore warning in RUNBOOK; a new backup needs approval.
+- New cold backup taken with approval (tk5-20261229-164928.tar.gz, 292 MB, checksum OK); IPL 96 s; afterwards 31/31
+  listeners on loopback, banktest posting and payroll 6/6 pass.

@@ -24,8 +24,8 @@ Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/
 Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
-**Do not restore `tk5-20261228-235816.tar.gz` (the only backup so far) and IPL without redoing the hardening.** It was taken
-before it: `local_conf/01` in it is the original and `tk5.parm`, `tk5_lab.cnf` are missing, so listeners open on all
+Current backup: `tk5-20261229-164928.tar.gz` (after the hardening, with the banking data).
+**Do not restore the older `tk5-20261228-235816.tar.gz` and IPL without redoing the hardening.** It was taken before it: `local_conf/01` in it is the original and `tk5.parm`, `tk5_lab.cnf` are missing, so listeners open on all
 interfaces; TSO passwords go back to the public TK5 defaults; all HERC02.BANK datasets are lost. Before the IPL, copy
 `local_conf/{01,tk5.parm,tk5_lab.cnf}` and `local_scripts/SCR101A_lab` back from `pre-restore-<ts>/` or the current
 installation; afterwards run `status.py` (must not exit 2), change the passwords and rebuild the banking environment.
