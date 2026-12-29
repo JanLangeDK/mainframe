@@ -71,6 +71,19 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
 - Tests: `uv run scripts/banktest.py [case]` (about 5 minutes for all cases).
 
+## Golden masters (Phase D, D-018)
+1. Commit the code, then run `uv run scripts/banktest.py` (must pass; the run records the commit, no `-dirty`).
+2. `uv run scripts/golden.py capture results/banktest/RUN.json [CASE ...]` writes candidates to
+   results/golden-candidates/<case>/ and prints each manifest digest.
+3. Independent QA review of each candidate against docs/banking/REQUIREMENTS.md, written to docs/qa/, naming
+   the case and the digest with its verdict.
+4. `uv run scripts/golden.py accept CASE --review docs/qa/FILE.md` copies the candidate to tests/golden/CASE/.
+5. From then on banktest compares every report with the golden master (`GOLDEN match`); a difference fails.
+   Never delete or replace a golden master to make a test pass: find the cause. A deliberate behaviour change
+   needs a requirements change, a human removing the old golden master, and a new review.
+`uv run scripts/golden.py status` lists golden masters and candidates.
+Commit an accepted golden master before the next capture: uncommitted files under tests/ mark runs `-dirty`.
+
 ## Troubleshooting
 - `timeout: JES2 did not read NAME` → reader 00C / JES2 (`devlist 00C`, `/$DU,RDR1`).
 - `timeout: ... is JES2 job n but its output was not complete` → `console.py "/$DJn"`, `"/$DU,PRT1"` (must be class A, not halted).

@@ -49,3 +49,10 @@
   day-in-progress date. BKVAL refuses a new day while one is in progress, BKREST and BKCOMIT refuse any
   other date (BKORULE via BKCTL, RC 16). BKCOMIT becomes one COBOL step so an abend deletes the new history
   generation and the job can be rerun. Alternative rejected: trusting the operator to choose day vs restart.
+- **D-018 Golden masters (decided 2026-12-29, Phase D).** Two layers per banking case: (1) expected files derived
+  by hand from REQUIREMENTS (the specification check, written before the run), and (2) a golden master: every
+  report every job of the case produced on MVS, captured byte-exact (trailing blanks trimmed, as the printer
+  does) from a verified run on committed code. A golden master is promoted to tests/golden/<case>/ only with a
+  QA review in docs/qa/ that names the case and the candidate's manifest sha256; an existing golden master is
+  never overwritten by a tool. banktest fails on any difference. The golden masters are the shared fixtures
+  for the modern implementations (Phase F). Alternative rejected: regenerating fixtures from the latest run.
