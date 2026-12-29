@@ -1,0 +1,6018 @@
+{
+ "application": "banking",
+ "requirements": "docs/banking/REQUIREMENTS.md",
+ "programs": [
+  {
+   "name": "BKCOMIT",
+   "source": "banking/cobol/BKCOMIT.cbl",
+   "lines": 59,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "SYSCTL"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "HIST-IN",
+     "dd": "WORKHIST",
+     "organisation": "UT-S",
+     "line": 13,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "HIST-OUT",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 14,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "SYSCTL-F",
+     "dd": "SYSCTL",
+     "organisation": "UT-S",
+     "line": 15,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 41,
+     "end_line": 55
+    },
+    {
+     "name": "COPY-ONE",
+     "line": 56,
+     "end_line": 59
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKCOMIT.COMMIT"
+   ]
+  },
+  {
+   "name": "BKCTL",
+   "source": "banking/cobol/BKCTL.cbl",
+   "lines": 53,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "SYSCTL"
+   ],
+   "calls": [
+    {
+     "program": "BKORULE",
+     "line": 38,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "files": [
+    {
+     "fd": "CARD-IN",
+     "dd": "CTLCARD",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "SYSCTL-F",
+     "dd": "SYSCTL",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT",
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 33,
+     "end_line": 53
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "16",
+     "line": 45,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKBKUP.CHECK",
+    "BKBKUP.OPEN",
+    "BKCOMIT.CHECK",
+    "BKREST.CHECK"
+   ]
+  },
+  {
+   "name": "BKDATE",
+   "source": "banking/cobol/BKDATE.cbl",
+   "lines": 44,
+   "kind": "subprogram",
+   "using": [
+    "LK-DATE",
+    "LK-VALID",
+    "LK-MONTH-END"
+   ],
+   "copybooks": [],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 26,
+     "end_line": 35
+    },
+    {
+     "name": "MAIN-EXIT",
+     "line": 36,
+     "end_line": 37
+    },
+    {
+     "name": "LEAP-YEAR",
+     "line": 38,
+     "end_line": 44
+    }
+   ],
+   "return_codes": [],
+   "go_to": [
+    {
+     "paragraph": "MAIN-LOGIC",
+     "target": "MAIN-EXIT",
+     "line": 30
+    },
+    {
+     "paragraph": "MAIN-LOGIC",
+     "target": "MAIN-EXIT",
+     "line": 33
+    }
+   ],
+   "called_by": [
+    "BKINT",
+    "BKVAL"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKDUMP",
+   "source": "banking/cobol/BKDUMP.cbl",
+   "lines": 108,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTREC",
+    "CUSTREC"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "ACCT-MAST",
+     "dd": "ACCTMAST",
+     "organisation": "DA-I",
+     "line": 8,
+     "record_key": "AC-NO",
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "CUST-MAST",
+     "dd": "CUSTMAST",
+     "organisation": "DA-I",
+     "line": 11,
+     "record_key": "CU-ID",
+     "nominal_key": null,
+     "record_size": 200,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "REPORT-OUT",
+     "dd": "DUMPOUT",
+     "organisation": "UT-S",
+     "line": 14,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 69,
+     "end_line": 77
+    },
+    {
+     "name": "DUMP-ACCOUNT",
+     "line": 78,
+     "end_line": 95
+    },
+    {
+     "name": "DUMP-CUSTOMER",
+     "line": 96,
+     "end_line": 104
+    },
+    {
+     "name": "DUMP-ADDRESS",
+     "line": 105,
+     "end_line": 108
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKDUMP.DUMP",
+    "BKLOADM.DUMP"
+   ]
+  },
+  {
+   "name": "BKETEXT",
+   "source": "banking/cobol/BKETEXT.cbl",
+   "lines": 39,
+   "kind": "subprogram",
+   "using": [
+    "LK-REASON",
+    "LK-TEXT"
+   ],
+   "copybooks": [],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 29,
+     "end_line": 33
+    },
+    {
+     "name": "FIND-ONE",
+     "line": 34,
+     "end_line": 39
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKEXC"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKEXC",
+   "source": "banking/cobol/BKEXC.cbl",
+   "lines": 88,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "WORKTRN"
+   ],
+   "calls": [
+    {
+     "program": "BKETEXT",
+     "line": 77,
+     "paragraph": "LIST-ONE"
+    },
+    {
+     "program": "BKETEXT",
+     "line": 85,
+     "paragraph": "WRITE-GROUP"
+    }
+   ],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 10,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "REJ-IN",
+     "dd": "REJECTS",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 60,
+     "end_line": 71
+    },
+    {
+     "name": "LIST-ONE",
+     "line": 72,
+     "end_line": 82
+    },
+    {
+     "name": "WRITE-GROUP",
+     "line": 83,
+     "end_line": 88
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKEXC.EXC"
+   ]
+  },
+  {
+   "name": "BKHLIST",
+   "source": "banking/cobol/BKHLIST.cbl",
+   "lines": 58,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "HISTREC"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "HIST-IN",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 8,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "LIST-OUT",
+     "dd": "LISTOUT",
+     "organisation": "UT-S",
+     "line": 9,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 100,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 41,
+     "end_line": 46
+    },
+    {
+     "name": "LIST-ONE",
+     "line": 47,
+     "end_line": 58
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKHLIST.LIST"
+   ]
+  },
+  {
+   "name": "BKINT",
+   "source": "banking/cobol/BKINT.cbl",
+   "lines": 168,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTREC",
+    "CTLREC",
+    "HISTREC"
+   ],
+   "calls": [
+    {
+     "program": "BKDATE",
+     "line": 81,
+     "paragraph": "MAIN-LOGIC"
+    },
+    {
+     "program": "BKIRULE",
+     "line": 99,
+     "paragraph": "INTEREST-ONE"
+    }
+   ],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 10,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-MAST",
+     "dd": "ACCTMAST",
+     "organisation": "DA-I",
+     "line": 11,
+     "record_key": "AC-NO",
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "I-O"
+     ]
+    },
+    {
+     "fd": "HIST-OUT",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 14,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "CTL-OUT",
+     "dd": "CTL",
+     "organisation": "UT-S",
+     "line": 15,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 16,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 76,
+     "end_line": 96
+    },
+    {
+     "name": "INTEREST-ONE",
+     "line": 97,
+     "end_line": 107
+    },
+    {
+     "name": "WRITE-INT",
+     "line": 108,
+     "end_line": 116
+    },
+    {
+     "name": "WRITE-ODI",
+     "line": 117,
+     "end_line": 124
+    },
+    {
+     "name": "WRITE-HISTORY",
+     "line": 125,
+     "end_line": 134
+    },
+    {
+     "name": "WRITE-CONTROL",
+     "line": 135,
+     "end_line": 146
+    },
+    {
+     "name": "WRITE-SUMMARY",
+     "line": 147,
+     "end_line": 168
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "16",
+     "line": 87,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKINT.INT"
+   ]
+  },
+  {
+   "name": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl",
+   "lines": 56,
+   "kind": "subprogram",
+   "using": [
+    "LK-ACCT",
+    "LK-MONTH-END",
+    "LK-INT",
+    "LK-ODI",
+    "LK-REMAINDER",
+    "LK-ACCRUED"
+   ],
+   "copybooks": [
+    "ACCTREC"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 29,
+     "end_line": 37
+    },
+    {
+     "name": "MAIN-EXIT",
+     "line": 38,
+     "end_line": 39
+    },
+    {
+     "name": "ACCRUE-CREDIT",
+     "line": 40,
+     "end_line": 44
+    },
+    {
+     "name": "ACCRUE-DEBIT",
+     "line": 45,
+     "end_line": 49
+    },
+    {
+     "name": "CAPITALISE",
+     "line": 50,
+     "end_line": 56
+    }
+   ],
+   "return_codes": [],
+   "go_to": [
+    {
+     "paragraph": "MAIN-LOGIC",
+     "target": "MAIN-EXIT",
+     "line": 32
+    }
+   ],
+   "called_by": [
+    "BKINT"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKLOAD",
+   "source": "banking/cobol/BKLOAD.cbl",
+   "lines": 115,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTLOAD",
+    "ACCTREC",
+    "CUSTLOAD",
+    "CUSTREC"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "ACCT-IN",
+     "dd": "ACCTIN",
+     "organisation": "UT-S",
+     "line": 9,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "CUST-IN",
+     "dd": "CUSTIN",
+     "organisation": "UT-S",
+     "line": 10,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-OUT",
+     "dd": "ACCTSEQ",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "CUST-OUT",
+     "dd": "CUSTSEQ",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 200,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 44,
+     "end_line": 53
+    },
+    {
+     "name": "LOAD-ACCOUNTS",
+     "line": 54,
+     "end_line": 56
+    },
+    {
+     "name": "LOAD-ONE-ACCOUNT",
+     "line": 57,
+     "end_line": 71
+    },
+    {
+     "name": "BUILD-ACCOUNT",
+     "line": 72,
+     "end_line": 88
+    },
+    {
+     "name": "LOAD-CUSTOMERS",
+     "line": 89,
+     "end_line": 92
+    },
+    {
+     "name": "LOAD-ONE-CARD",
+     "line": 93,
+     "end_line": 102
+    },
+    {
+     "name": "START-CUSTOMER",
+     "line": 103,
+     "end_line": 112
+    },
+    {
+     "name": "WRITE-CUSTOMER",
+     "line": 113,
+     "end_line": 115
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "12",
+     "line": 52,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKLOADM.LOAD"
+   ]
+  },
+  {
+   "name": "BKORULE",
+   "source": "banking/cobol/BKORULE.cbl",
+   "lines": 48,
+   "kind": "subprogram",
+   "using": [
+    "LK-FUNCTION",
+    "LK-DATE",
+    "LK-SYS-CTL",
+    "LK-OK",
+    "LK-REASON"
+   ],
+   "copybooks": [
+    "SYSCTL"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 22,
+     "end_line": 36
+    },
+    {
+     "name": "CHECK-START",
+     "line": 37,
+     "end_line": 44
+    },
+    {
+     "name": "CHECK-IN-PROGRESS",
+     "line": 45,
+     "end_line": 48
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKCTL",
+    "BKVAL"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKPFEE",
+   "source": "banking/cobol/BKPFEE.cbl",
+   "lines": 21,
+   "kind": "subprogram",
+   "using": [
+    "LK-ACCT",
+    "LK-OLD-BALANCE",
+    "LK-BUS-DATE",
+    "LK-FEE"
+   ],
+   "copybooks": [
+    "ACCTREC"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 16,
+     "end_line": 21
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKPOST"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKPOST",
+   "source": "banking/cobol/BKPOST.cbl",
+   "lines": 213,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTREC",
+    "CTLREC",
+    "HISTREC",
+    "TRANREC",
+    "WORKTRN"
+   ],
+   "calls": [
+    {
+     "program": "BKPRULE",
+     "line": 107,
+     "paragraph": "POST-ONE"
+    },
+    {
+     "program": "BKPFEE",
+     "line": 142,
+     "paragraph": "CHARGE-FEE"
+    }
+   ],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "VALID-IN",
+     "dd": "VALID",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-MAST",
+     "dd": "ACCTMAST",
+     "organisation": "DA-I",
+     "line": 13,
+     "record_key": "AC-NO",
+     "nominal_key": "WS-KEY",
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "I-O"
+     ]
+    },
+    {
+     "fd": "HIST-OUT",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 17,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "REJ-OUT",
+     "dd": "POSTREJ",
+     "organisation": "UT-S",
+     "line": 18,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "CTL-OUT",
+     "dd": "CTL",
+     "organisation": "UT-S",
+     "line": 19,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 20,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 85,
+     "end_line": 98
+    },
+    {
+     "name": "POST-ONE",
+     "line": 99,
+     "end_line": 114
+    },
+    {
+     "name": "READ-TO-ACCOUNT",
+     "line": 115,
+     "end_line": 119
+    },
+    {
+     "name": "APPLY-TRANSACTION",
+     "line": 120,
+     "end_line": 140
+    },
+    {
+     "name": "CHARGE-FEE",
+     "line": 141,
+     "end_line": 152
+    },
+    {
+     "name": "CREDIT-TO-ACCOUNT",
+     "line": 153,
+     "end_line": 164
+    },
+    {
+     "name": "REREAD-FOR-UPDATE",
+     "line": 165,
+     "end_line": 168
+    },
+    {
+     "name": "WRITE-HISTORY",
+     "line": 169,
+     "end_line": 181
+    },
+    {
+     "name": "WRITE-CONTROL",
+     "line": 182,
+     "end_line": 192
+    },
+    {
+     "name": "WRITE-SUMMARY",
+     "line": 193,
+     "end_line": 213
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKPOST.POST"
+   ]
+  },
+  {
+   "name": "BKPRULE",
+   "source": "banking/cobol/BKPRULE.cbl",
+   "lines": 43,
+   "kind": "subprogram",
+   "using": [
+    "LK-TYPE",
+    "LK-AMOUNT",
+    "LK-MAIN-FOUND",
+    "LK-MAIN",
+    "LK-TO-FOUND",
+    "LK-TO",
+    "LK-REASON"
+   ],
+   "copybooks": [
+    "ACCTREC"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 23,
+     "end_line": 35
+    },
+    {
+     "name": "CHECK-FUNDS",
+     "line": 36,
+     "end_line": 43
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKPOST"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKREC",
+   "source": "banking/cobol/BKREC.cbl",
+   "lines": 183,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTREC",
+    "CTLREC",
+    "HISTREC",
+    "RECTOT"
+   ],
+   "calls": [
+    {
+     "program": "BKRRULE",
+     "line": 86,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 10,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-BK",
+     "dd": "ACCTBK",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-MAST",
+     "dd": "ACCTMAST",
+     "organisation": "DA-I",
+     "line": 12,
+     "record_key": "AC-NO",
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "HIST-IN",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 15,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "VAL-CTL",
+     "dd": "VALCTL",
+     "organisation": "UT-S",
+     "line": 16,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "POST-CTL",
+     "dd": "POSTCTL",
+     "organisation": "UT-S",
+     "line": 17,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "INT-CTL",
+     "dd": "INTCTL",
+     "organisation": "UT-S",
+     "line": 18,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 19,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 77,
+     "end_line": 93
+    },
+    {
+     "name": "SUM-BACKUP",
+     "line": 94,
+     "end_line": 98
+    },
+    {
+     "name": "ADD-BACKUP",
+     "line": 99,
+     "end_line": 101
+    },
+    {
+     "name": "SUM-MASTER",
+     "line": 102,
+     "end_line": 106
+    },
+    {
+     "name": "ADD-MASTER",
+     "line": 107,
+     "end_line": 109
+    },
+    {
+     "name": "SUM-HISTORY",
+     "line": 110,
+     "end_line": 115
+    },
+    {
+     "name": "ADD-HISTORY",
+     "line": 116,
+     "end_line": 129
+    },
+    {
+     "name": "READ-CONTROLS",
+     "line": 130,
+     "end_line": 149
+    },
+    {
+     "name": "WRITE-SUMMARY",
+     "line": 150,
+     "end_line": 164
+    },
+    {
+     "name": "WRITE-CHECKS",
+     "line": 165,
+     "end_line": 177
+    },
+    {
+     "name": "WRITE-CHECK",
+     "line": 178,
+     "end_line": 183
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "8",
+     "line": 92,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKREC.REC"
+   ]
+  },
+  {
+   "name": "BKRRULE",
+   "source": "banking/cobol/BKRRULE.cbl",
+   "lines": 39,
+   "kind": "subprogram",
+   "using": [
+    "LK-TOTALS"
+   ],
+   "copybooks": [
+    "RECTOT"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 18,
+     "end_line": 39
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKREC"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKSTM",
+   "source": "banking/cobol/BKSTM.cbl",
+   "lines": 185,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "ACCTREC",
+    "CUSTREC",
+    "HISTREC"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 13,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "HIST-IN",
+     "dd": "HIST",
+     "organisation": "UT-S",
+     "line": 14,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "ACCT-MAST",
+     "dd": "ACCTMAST",
+     "organisation": "DA-I",
+     "line": 15,
+     "record_key": "AC-NO",
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "I-O"
+     ]
+    },
+    {
+     "fd": "CUST-MAST",
+     "dd": "CUSTMAST",
+     "organisation": "DA-I",
+     "line": 18,
+     "record_key": "CU-ID",
+     "nominal_key": "WS-CUST-KEY",
+     "record_size": 200,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 22,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 120,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 106,
+     "end_line": 122
+    },
+    {
+     "name": "ONE-ACCOUNT",
+     "line": 123,
+     "end_line": 134
+    },
+    {
+     "name": "WRITE-STATEMENT",
+     "line": 135,
+     "end_line": 151
+    },
+    {
+     "name": "WRITE-CUSTOMER",
+     "line": 152,
+     "end_line": 163
+    },
+    {
+     "name": "WRITE-ADDRESS",
+     "line": 164,
+     "end_line": 167
+    },
+    {
+     "name": "WRITE-MOVE",
+     "line": 168,
+     "end_line": 178
+    },
+    {
+     "name": "READ-HISTORY",
+     "line": 179,
+     "end_line": 185
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "8",
+     "line": 121,
+     "paragraph": "MAIN-LOGIC"
+    }
+   ],
+   "go_to": [
+    {
+     "paragraph": "READ-HISTORY",
+     "target": "READ-HISTORY",
+     "line": 185
+    }
+   ],
+   "called_by": [],
+   "run_by": [
+    "BKSTM.STM"
+   ]
+  },
+  {
+   "name": "BKVAL",
+   "source": "banking/cobol/BKVAL.cbl",
+   "lines": 163,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "CTLREC",
+    "SYSCTL",
+    "TRANREC",
+    "WORKTRN"
+   ],
+   "calls": [
+    {
+     "program": "BKDATE",
+     "line": 97,
+     "paragraph": "MAIN-LOGIC"
+    },
+    {
+     "program": "BKORULE",
+     "line": 102,
+     "paragraph": "MAIN-LOGIC"
+    },
+    {
+     "program": "BKVRULE",
+     "line": 127,
+     "paragraph": "VALIDATE-ONE"
+    }
+   ],
+   "files": [
+    {
+     "fd": "DATE-IN",
+     "dd": "BKDATE",
+     "organisation": "UT-S",
+     "line": 10,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "SYSCTL-F",
+     "dd": "SYSCTL",
+     "organisation": "UT-S",
+     "line": 11,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "WORK-IN",
+     "dd": "WORKIN",
+     "organisation": "UT-S",
+     "line": 12,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "VALID-OUT",
+     "dd": "VALID",
+     "organisation": "UT-S",
+     "line": 13,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "REJ-OUT",
+     "dd": "VALREJ",
+     "organisation": "UT-S",
+     "line": 14,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "CTL-OUT",
+     "dd": "CTL",
+     "organisation": "UT-S",
+     "line": 15,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    },
+    {
+     "fd": "RPT-OUT",
+     "dd": "REPORT",
+     "organisation": "UT-S",
+     "line": 16,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 91,
+     "end_line": 113
+    },
+    {
+     "name": "REFUSE",
+     "line": 114,
+     "end_line": 123
+    },
+    {
+     "name": "VALIDATE-ONE",
+     "line": 124,
+     "end_line": 137
+    },
+    {
+     "name": "WRITE-CONTROL",
+     "line": 138,
+     "end_line": 148
+    },
+    {
+     "name": "WRITE-SUMMARY",
+     "line": 149,
+     "end_line": 163
+    }
+   ],
+   "return_codes": [
+    {
+     "value": "16",
+     "line": 122,
+     "paragraph": "REFUSE"
+    }
+   ],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKVAL.VAL"
+   ]
+  },
+  {
+   "name": "BKVDUP",
+   "source": "banking/cobol/BKVDUP.cbl",
+   "lines": 40,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "TRANREC",
+    "WORKTRN"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "WORK-IN",
+     "dd": "WORKIN",
+     "organisation": "UT-S",
+     "line": 8,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "WORK-OUT",
+     "dd": "WORKOUT",
+     "organisation": "UT-S",
+     "line": 9,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 27,
+     "end_line": 32
+    },
+    {
+     "name": "MARK-ONE",
+     "line": 33,
+     "end_line": 40
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKVAL.DUP"
+   ]
+  },
+  {
+   "name": "BKVRULE",
+   "source": "banking/cobol/BKVRULE.cbl",
+   "lines": 41,
+   "kind": "subprogram",
+   "using": [
+    "TRAN-REC",
+    "LK-BUS-DATE",
+    "LK-REASON"
+   ],
+   "copybooks": [
+    "TRANREC"
+   ],
+   "calls": [],
+   "files": [],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 15,
+     "end_line": 41
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [
+    "BKVAL"
+   ],
+   "run_by": []
+  },
+  {
+   "name": "BKVSEQ",
+   "source": "banking/cobol/BKVSEQ.cbl",
+   "lines": 35,
+   "kind": "main",
+   "using": [],
+   "copybooks": [
+    "WORKTRN"
+   ],
+   "calls": [],
+   "files": [
+    {
+     "fd": "TRAN-IN",
+     "dd": "TRANIN",
+     "organisation": "UT-S",
+     "line": 8,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 80,
+     "blocking": null,
+     "open_modes": [
+      "INPUT"
+     ]
+    },
+    {
+     "fd": "WORK-OUT",
+     "dd": "WORKOUT",
+     "organisation": "UT-S",
+     "line": 9,
+     "record_key": null,
+     "nominal_key": null,
+     "record_size": 90,
+     "blocking": 10,
+     "open_modes": [
+      "OUTPUT"
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "name": "MAIN-LOGIC",
+     "line": 23,
+     "end_line": 29
+    },
+    {
+     "name": "NUMBER-ONE",
+     "line": 30,
+     "end_line": 35
+    }
+   ],
+   "return_codes": [],
+   "go_to": [],
+   "called_by": [],
+   "run_by": [
+    "BKVAL.SEQ"
+   ]
+  }
+ ],
+ "copybooks": [
+  {
+   "name": "ACCTLOAD",
+   "source": "banking/copybooks/ACCTLOAD.cpy",
+   "used_by": [
+    "BKLOAD"
+   ],
+   "records": [
+    {
+     "name": "ACCT-LOAD",
+     "size": 80,
+     "fields": [
+      {
+       "name": "ACCT-LOAD",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "ACCTLOAD.cpy",
+       "depth": 0
+      },
+      {
+       "name": "AL-NO",
+       "level": 5,
+       "offset": 0,
+       "size": 10,
+       "pic": "X(10)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-CUST-ID",
+       "level": 5,
+       "offset": 10,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-TYPE",
+       "level": 5,
+       "offset": 18,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-STATUS",
+       "level": 5,
+       "offset": 19,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-BAL-SIGN",
+       "level": 5,
+       "offset": 20,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-BALANCE",
+       "level": 5,
+       "offset": 21,
+       "size": 13,
+       "pic": "9(11)V99",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-OD-LIMIT",
+       "level": 5,
+       "offset": 34,
+       "size": 9,
+       "pic": "9(7)V99",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 9,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-CR-RATE",
+       "level": 5,
+       "offset": 43,
+       "size": 5,
+       "pic": "V9(5)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 10,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-OD-RATE",
+       "level": 5,
+       "offset": 48,
+       "size": 5,
+       "pic": "V9(5)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-ACC-CR",
+       "level": 5,
+       "offset": 53,
+       "size": 9,
+       "pic": "9(3)V9(6)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 12,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-ACC-DR",
+       "level": 5,
+       "offset": 62,
+       "size": 9,
+       "pic": "9(3)V9(6)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 13,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AL-LAST-ACT",
+       "level": 5,
+       "offset": 71,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 14,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 79,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 15,
+       "source": "ACCTLOAD.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ACCTREC",
+   "source": "banking/copybooks/ACCTREC.cpy",
+   "used_by": [
+    "BKDUMP",
+    "BKINT",
+    "BKIRULE",
+    "BKLOAD",
+    "BKPFEE",
+    "BKPOST",
+    "BKPRULE",
+    "BKREC",
+    "BKSTM"
+   ],
+   "records": [
+    {
+     "name": "ACCT-REC",
+     "size": 120,
+     "fields": [
+      {
+       "name": "ACCT-REC",
+       "level": 1,
+       "offset": 0,
+       "size": 120,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "ACCTREC.cpy",
+       "depth": 0
+      },
+      {
+       "name": "AC-FLAG",
+       "level": 5,
+       "offset": 0,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-NO",
+       "level": 5,
+       "offset": 1,
+       "size": 10,
+       "pic": "X(10)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-CUST-ID",
+       "level": 5,
+       "offset": 11,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-TYPE",
+       "level": 5,
+       "offset": 19,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [
+        [
+         "AC-CURRENT",
+         "'C'"
+        ],
+        [
+         "AC-SAVINGS",
+         "'S'"
+        ]
+       ],
+       "line": 6,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-STATUS",
+       "level": 5,
+       "offset": 20,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [
+        [
+         "AC-ACTIVE",
+         "'A'"
+        ]
+       ],
+       "line": 9,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-BALANCE",
+       "level": 5,
+       "offset": 21,
+       "size": 7,
+       "pic": "S9(11)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-OD-LIMIT",
+       "level": 5,
+       "offset": 28,
+       "size": 5,
+       "pic": "S9(7)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 12,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-CR-RATE",
+       "level": 5,
+       "offset": 33,
+       "size": 3,
+       "pic": "SV9(5)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 13,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-OD-RATE",
+       "level": 5,
+       "offset": 36,
+       "size": 3,
+       "pic": "SV9(5)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 14,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-ACC-CR",
+       "level": 5,
+       "offset": 39,
+       "size": 8,
+       "pic": "S9(9)V9(6)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 15,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-ACC-DR",
+       "level": 5,
+       "offset": 47,
+       "size": 8,
+       "pic": "S9(9)V9(6)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 16,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-STMT-OPEN",
+       "level": 5,
+       "offset": 55,
+       "size": 7,
+       "pic": "S9(11)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 17,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-LAST-ACT",
+       "level": 5,
+       "offset": 62,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 18,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "AC-FEE-DATE",
+       "level": 5,
+       "offset": 70,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 19,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 78,
+       "size": 42,
+       "pic": "X(42)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 20,
+       "source": "ACCTREC.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CTLREC",
+   "source": "banking/copybooks/CTLREC.cpy",
+   "used_by": [
+    "BKINT",
+    "BKPOST",
+    "BKREC",
+    "BKVAL"
+   ],
+   "records": [
+    {
+     "name": "CTL-REC",
+     "size": 80,
+     "fields": [
+      {
+       "name": "CTL-REC",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "CTLREC.cpy",
+       "depth": 0
+      },
+      {
+       "name": "CT-JOB",
+       "level": 5,
+       "offset": 0,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CT-DATE",
+       "level": 5,
+       "offset": 8,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CT-COUNT",
+       "level": 5,
+       "offset": 16,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 4,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CT-AMOUNT",
+       "level": 5,
+       "offset": 44,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 2,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CT-REMAINDER",
+       "level": 5,
+       "offset": 60,
+       "size": 7,
+       "pic": "S9(7)V9(6)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 67,
+       "size": 13,
+       "pic": "X(13)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 10,
+       "source": "CTLREC.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CUSTLOAD",
+   "source": "banking/copybooks/CUSTLOAD.cpy",
+   "used_by": [
+    "BKLOAD"
+   ],
+   "records": [
+    {
+     "name": "CUST-LOAD",
+     "size": 80,
+     "fields": [
+      {
+       "name": "CUST-LOAD",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "CUSTLOAD.cpy",
+       "depth": 0
+      },
+      {
+       "name": "CL-TYPE",
+       "level": 5,
+       "offset": 0,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "CUSTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CL-ID",
+       "level": 5,
+       "offset": 1,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "CUSTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CL-BODY",
+       "level": 5,
+       "offset": 9,
+       "size": 71,
+       "pic": "X(71)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "CUSTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CL-NAME-CARD",
+       "level": 5,
+       "offset": 9,
+       "size": 71,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": "CL-BODY",
+       "conditions": [],
+       "line": 6,
+       "source": "CUSTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CL-STATUS",
+       "level": 10,
+       "offset": 9,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      },
+      {
+       "name": "CL-NAME",
+       "level": 10,
+       "offset": 10,
+       "size": 30,
+       "pic": "X(30)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      },
+      {
+       "name": "FILLER",
+       "level": 10,
+       "offset": 40,
+       "size": 40,
+       "pic": "X(40)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 9,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      },
+      {
+       "name": "CL-ADDR-CARD",
+       "level": 5,
+       "offset": 9,
+       "size": 71,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": "CL-BODY",
+       "conditions": [],
+       "line": 10,
+       "source": "CUSTLOAD.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CL-LINE",
+       "level": 10,
+       "offset": 9,
+       "size": 1,
+       "pic": "9",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      },
+      {
+       "name": "CL-ADDR",
+       "level": 10,
+       "offset": 10,
+       "size": 30,
+       "pic": "X(30)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 12,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      },
+      {
+       "name": "FILLER",
+       "level": 10,
+       "offset": 40,
+       "size": 40,
+       "pic": "X(40)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 13,
+       "source": "CUSTLOAD.cpy",
+       "depth": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CUSTREC",
+   "source": "banking/copybooks/CUSTREC.cpy",
+   "used_by": [
+    "BKDUMP",
+    "BKLOAD",
+    "BKSTM"
+   ],
+   "records": [
+    {
+     "name": "CUST-REC",
+     "size": 200,
+     "fields": [
+      {
+       "name": "CUST-REC",
+       "level": 1,
+       "offset": 0,
+       "size": 200,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "CUSTREC.cpy",
+       "depth": 0
+      },
+      {
+       "name": "CU-FLAG",
+       "level": 5,
+       "offset": 0,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CU-ID",
+       "level": 5,
+       "offset": 1,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CU-STATUS",
+       "level": 5,
+       "offset": 9,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CU-NAME",
+       "level": 5,
+       "offset": 10,
+       "size": 30,
+       "pic": "X(30)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "CU-ADDR",
+       "level": 5,
+       "offset": 40,
+       "size": 30,
+       "pic": "X(30)",
+       "usage": "DISPLAY",
+       "occurs": 3,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 130,
+       "size": 70,
+       "pic": "X(70)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "CUSTREC.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "HISTREC",
+   "source": "banking/copybooks/HISTREC.cpy",
+   "used_by": [
+    "BKHLIST",
+    "BKINT",
+    "BKPOST",
+    "BKREC",
+    "BKSTM"
+   ],
+   "records": [
+    {
+     "name": "HIST-REC",
+     "size": 80,
+     "fields": [
+      {
+       "name": "HIST-REC",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "HISTREC.cpy",
+       "depth": 0
+      },
+      {
+       "name": "HI-DATE",
+       "level": 5,
+       "offset": 0,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-ACCT",
+       "level": 5,
+       "offset": 8,
+       "size": 10,
+       "pic": "X(10)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-SEQ",
+       "level": 5,
+       "offset": 18,
+       "size": 6,
+       "pic": "9(6)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-TYPE",
+       "level": 5,
+       "offset": 24,
+       "size": 3,
+       "pic": "X(3)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-AMOUNT",
+       "level": 5,
+       "offset": 27,
+       "size": 6,
+       "pic": "S9(9)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-BALANCE",
+       "level": 5,
+       "offset": 33,
+       "size": 7,
+       "pic": "S9(11)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 9,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-TRAN-ID",
+       "level": 5,
+       "offset": 40,
+       "size": 12,
+       "pic": "X(12)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 10,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-TEXT",
+       "level": 5,
+       "offset": 52,
+       "size": 24,
+       "pic": "X(24)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "HI-LEG",
+       "level": 5,
+       "offset": 76,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 12,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 77,
+       "size": 3,
+       "pic": "X(3)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 15,
+       "source": "HISTREC.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "RECTOT",
+   "source": "banking/copybooks/RECTOT.cpy",
+   "used_by": [
+    "BKREC",
+    "BKRRULE"
+   ],
+   "records": [
+    {
+     "name": "REC-TOTALS",
+     "size": 185,
+     "fields": [
+      {
+       "name": "REC-TOTALS",
+       "level": 1,
+       "offset": 0,
+       "size": 185,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "RECTOT.cpy",
+       "depth": 0
+      },
+      {
+       "name": "RT-DATE",
+       "level": 5,
+       "offset": 0,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-BAL-BEFORE",
+       "level": 5,
+       "offset": 8,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-BAL-AFTER",
+       "level": 5,
+       "offset": 16,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HP-COUNT",
+       "level": 5,
+       "offset": 24,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HP-CREDITS",
+       "level": 5,
+       "offset": 31,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 9,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HP-DEBITS",
+       "level": 5,
+       "offset": 39,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 10,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HI-COUNT",
+       "level": 5,
+       "offset": 47,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HI-CREDITS",
+       "level": 5,
+       "offset": 54,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 12,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-HI-DEBITS",
+       "level": 5,
+       "offset": 62,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 13,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-VAL-DATE",
+       "level": 5,
+       "offset": 70,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 15,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-VAL-READ",
+       "level": 5,
+       "offset": 78,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 16,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-VAL-VALID",
+       "level": 5,
+       "offset": 85,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 17,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-VAL-REJECTED",
+       "level": 5,
+       "offset": 92,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 18,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-DATE",
+       "level": 5,
+       "offset": 99,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 19,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-POSTED",
+       "level": 5,
+       "offset": 107,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 20,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-REJECTED",
+       "level": 5,
+       "offset": 114,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 21,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-HISTORY",
+       "level": 5,
+       "offset": 121,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 22,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-CREDITS",
+       "level": 5,
+       "offset": 128,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 23,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-POST-DEBITS",
+       "level": 5,
+       "offset": 136,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 24,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-INT-DATE",
+       "level": 5,
+       "offset": 144,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 25,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-INT-HISTORY",
+       "level": 5,
+       "offset": 152,
+       "size": 7,
+       "pic": "9(7)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 26,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-INT-CREDITS",
+       "level": 5,
+       "offset": 159,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 27,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-INT-DEBITS",
+       "level": 5,
+       "offset": 167,
+       "size": 8,
+       "pic": "S9(13)V99",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 28,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-INT-REMAINDER",
+       "level": 5,
+       "offset": 175,
+       "size": 7,
+       "pic": "S9(7)V9(6)",
+       "usage": "COMP-3",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 29,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-R01",
+       "level": 5,
+       "offset": 182,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 31,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-R02",
+       "level": 5,
+       "offset": 183,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 32,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      },
+      {
+       "name": "RT-R03",
+       "level": 5,
+       "offset": 184,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 33,
+       "source": "RECTOT.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SYSCTL",
+   "source": "banking/copybooks/SYSCTL.cpy",
+   "used_by": [
+    "BKCOMIT",
+    "BKCTL",
+    "BKORULE",
+    "BKVAL"
+   ],
+   "records": [
+    {
+     "name": "SYS-CTL",
+     "size": 80,
+     "fields": [
+      {
+       "name": "SYS-CTL",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "SYSCTL.cpy",
+       "depth": 0
+      },
+      {
+       "name": "SC-LAST-DATE",
+       "level": 5,
+       "offset": 0,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "SYSCTL.cpy",
+       "depth": 1
+      },
+      {
+       "name": "SC-OPEN-DATE",
+       "level": 5,
+       "offset": 8,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "SYSCTL.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 16,
+       "size": 64,
+       "pic": "X(64)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 9,
+       "source": "SYSCTL.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TRANREC",
+   "source": "banking/copybooks/TRANREC.cpy",
+   "used_by": [
+    "BKPOST",
+    "BKVAL",
+    "BKVDUP",
+    "BKVRULE"
+   ],
+   "records": [
+    {
+     "name": "TRAN-REC",
+     "size": 80,
+     "fields": [
+      {
+       "name": "TRAN-REC",
+       "level": 1,
+       "offset": 0,
+       "size": 80,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "TRANREC.cpy",
+       "depth": 0
+      },
+      {
+       "name": "TR-ID",
+       "level": 5,
+       "offset": 0,
+       "size": 12,
+       "pic": "X(12)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-DATE",
+       "level": 5,
+       "offset": 12,
+       "size": 8,
+       "pic": "X(8)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-TYPE",
+       "level": 5,
+       "offset": 20,
+       "size": 3,
+       "pic": "X(3)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 5,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-ACCT",
+       "level": 5,
+       "offset": 23,
+       "size": 10,
+       "pic": "X(10)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 6,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-TO-ACCT",
+       "level": 5,
+       "offset": 33,
+       "size": 10,
+       "pic": "X(10)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-AMOUNT-X",
+       "level": 5,
+       "offset": 43,
+       "size": 11,
+       "pic": "X(11)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 8,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-AMOUNT",
+       "level": 5,
+       "offset": 43,
+       "size": 11,
+       "pic": "9(9)V99",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": "TR-AMOUNT-X",
+       "conditions": [],
+       "line": 9,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-CHANNEL",
+       "level": 5,
+       "offset": 54,
+       "size": 2,
+       "pic": "X(2)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 10,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "TR-TEXT",
+       "level": 5,
+       "offset": 56,
+       "size": 24,
+       "pic": "X(24)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 11,
+       "source": "TRANREC.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WORKTRN",
+   "source": "banking/copybooks/WORKTRN.cpy",
+   "used_by": [
+    "BKEXC",
+    "BKPOST",
+    "BKVAL",
+    "BKVDUP",
+    "BKVSEQ"
+   ],
+   "records": [
+    {
+     "name": "WORK-TRAN",
+     "size": 90,
+     "fields": [
+      {
+       "name": "WORK-TRAN",
+       "level": 1,
+       "offset": 0,
+       "size": 90,
+       "pic": null,
+       "usage": null,
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 1,
+       "source": "WORKTRN.cpy",
+       "depth": 0
+      },
+      {
+       "name": "WT-TRAN",
+       "level": 5,
+       "offset": 0,
+       "size": 80,
+       "pic": "X(80)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 3,
+       "source": "WORKTRN.cpy",
+       "depth": 1
+      },
+      {
+       "name": "WT-SEQ",
+       "level": 5,
+       "offset": 80,
+       "size": 6,
+       "pic": "9(6)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 4,
+       "source": "WORKTRN.cpy",
+       "depth": 1
+      },
+      {
+       "name": "WT-DUP",
+       "level": 5,
+       "offset": 86,
+       "size": 1,
+       "pic": "X",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [
+        [
+         "WT-IS-DUP",
+         "'D'"
+        ]
+       ],
+       "line": 5,
+       "source": "WORKTRN.cpy",
+       "depth": 1
+      },
+      {
+       "name": "WT-REASON",
+       "level": 5,
+       "offset": 87,
+       "size": 3,
+       "pic": "X(3)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 7,
+       "source": "WORKTRN.cpy",
+       "depth": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "jobs": [
+  {
+   "name": "BKBKUP",
+   "source": "banking/jcl/BKBKUP.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "CHECK",
+     "line": 9,
+     "program": "BKCTL",
+     "cond": null,
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "read+write",
+       "how": "OPEN INPUT/OUTPUT",
+       "line": 15,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "BACKUP",
+     "line": 16,
+     "program": "IDCAMS",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "ACCTBK",
+       "dsn": "HERC02.BANK.ACCTBK",
+       "generation": "+1",
+       "access": "create",
+       "how": "DISP=NEW (IDCAMS ACCTBK)",
+       "line": 18,
+       "disp": "(NEW,CATLG,DELETE)",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTBK",
+       "dsn": "HERC02.BANK.CUSTBK",
+       "generation": "+1",
+       "access": "create",
+       "how": "DISP=NEW (IDCAMS CUSTBK)",
+       "line": 21,
+       "disp": "(NEW,CATLG,DELETE)",
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "IDCAMS INDATASET",
+       "line": 16,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "IDCAMS INDATASET",
+       "line": 16,
+       "disp": null,
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "OPEN",
+     "line": 29,
+     "program": "BKCTL",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "read+write",
+       "how": "OPEN INPUT/OUTPUT",
+       "line": 35,
+       "disp": "OLD",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKCOMIT",
+   "source": "banking/jcl/BKCOMIT.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "CHECK",
+     "line": 7,
+     "program": "BKCTL",
+     "cond": null,
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "read+write",
+       "how": "OPEN INPUT/OUTPUT",
+       "line": 13,
+       "disp": "OLD",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "COMMIT",
+     "line": 14,
+     "program": "BKCOMIT",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "WORKHIST",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 20,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "HIST",
+       "dsn": "HERC02.BANK.HIST",
+       "generation": "+1",
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 21,
+       "disp": "(NEW,CATLG,DELETE)",
+       "deleted": false
+      },
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "write",
+       "how": "OPEN OUTPUT",
+       "line": 24,
+       "disp": "OLD",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKDUMP",
+   "source": "banking/jcl/BKDUMP.jcl",
+   "placeholders": [],
+   "steps": [
+    {
+     "name": "DUMP",
+     "line": 4,
+     "program": "BKDUMP",
+     "cond": null,
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 7,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTMAST",
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 8,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKEXC",
+   "source": "banking/jcl/BKEXC.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "INITW",
+     "line": 5,
+     "program": "IEBGENER",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "&&REJ",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 9,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SORT",
+     "line": 11,
+     "program": "SORT",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTIN",
+       "dsn": "HERC02.BANK.WORK.VALREJ",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 14,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "SORTIN",
+       "dsn": "HERC02.BANK.WORK.POSTREJ",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 15,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&REJ",
+       "generation": null,
+       "access": "write",
+       "how": "SORT SORTOUT convention",
+       "line": 16,
+       "disp": "(OLD,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "EXC",
+     "line": 20,
+     "program": "BKEXC",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "REJECTS",
+       "dsn": "&&REJ",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 26,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKHLIST",
+   "source": "banking/jcl/BKHLIST.jcl",
+   "placeholders": [
+    "HIST"
+   ],
+   "steps": [
+    {
+     "name": "LIST",
+     "line": 4,
+     "program": "BKHLIST",
+     "cond": null,
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "HIST",
+       "dsn": "HERC02.BANK.{HIST}",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 7,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKINIT",
+   "source": "banking/jcl/BKINIT.jcl",
+   "placeholders": [],
+   "steps": [
+    {
+     "name": "GDG",
+     "line": 8,
+     "program": "IDCAMS",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.HIST",
+       "generation": null,
+       "access": "create",
+       "how": "IDCAMS DEFINE GDG",
+       "line": 8,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTBK",
+       "generation": null,
+       "access": "create",
+       "how": "IDCAMS DEFINE GDG",
+       "line": 8,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTBK",
+       "generation": null,
+       "access": "create",
+       "how": "IDCAMS DEFINE GDG",
+       "line": 8,
+       "disp": null,
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "MODELS",
+     "line": 15,
+     "program": "IEFBR14",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "M1",
+       "dsn": "HERC02.BANK.HIST",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEFBR14 M1)",
+       "line": 16,
+       "disp": "(NEW,KEEP)",
+       "deleted": false
+      },
+      {
+       "dd": "M2",
+       "dsn": "HERC02.BANK.ACCTBK",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEFBR14 M2)",
+       "line": 19,
+       "disp": "(NEW,KEEP)",
+       "deleted": false
+      },
+      {
+       "dd": "M3",
+       "dsn": "HERC02.BANK.CUSTBK",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEFBR14 M3)",
+       "line": 22,
+       "disp": "(NEW,KEEP)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SYSCTL",
+     "line": 25,
+     "program": "IEBGENER",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 31,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "DAY0",
+     "line": 33,
+     "program": "IEBGENER",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "HERC02.BANK.HIST",
+       "generation": "+1",
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 37,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "VALID",
+     "line": 39,
+     "program": "IEBGENER",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "HERC02.BANK.WORK.VALID",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 43,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "VALREJ",
+     "line": 45,
+     "program": "IEBGENER",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "HERC02.BANK.WORK.VALREJ",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 49,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "VALCTL",
+     "line": 51,
+     "program": "IEBGENER",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "HERC02.BANK.WORK.VALCTL",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 55,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKINT",
+   "source": "banking/jcl/BKINT.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "CLEAN",
+     "line": 5,
+     "program": "IEFBR14",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "C",
+       "dsn": "HERC02.BANK.WORK.INTCTL",
+       "generation": null,
+       "access": "delete",
+       "how": "DISP=MOD,DELETE",
+       "line": 6,
+       "disp": "(MOD,DELETE)",
+       "deleted": true
+      }
+     ]
+    },
+    {
+     "name": "INT",
+     "line": 8,
+     "program": "BKINT",
+     "cond": null,
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "update",
+       "how": "OPEN I-O",
+       "line": 14,
+       "disp": "OLD",
+       "deleted": false
+      },
+      {
+       "dd": "HIST",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "write",
+       "how": "OPEN OUTPUT",
+       "line": 15,
+       "disp": "MOD",
+       "deleted": false
+      },
+      {
+       "dd": "CTL",
+       "dsn": "HERC02.BANK.WORK.INTCTL",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 16,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKLOADM",
+   "source": "banking/jcl/BKLOADM.jcl",
+   "placeholders": [
+    "ACCOUNTS",
+    "CUSTOMERS"
+   ],
+   "steps": [
+    {
+     "name": "SRTACC",
+     "line": 5,
+     "program": "SORT",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&ACCIN",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (SORT SORTOUT)",
+       "line": 11,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SRTCUS",
+     "line": 16,
+     "program": "SORT",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&CUSIN",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (SORT SORTOUT)",
+       "line": 22,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "LOAD",
+     "line": 27,
+     "program": "BKLOAD",
+     "cond": null,
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "ACCTIN",
+       "dsn": "&&ACCIN",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 30,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "CUSTIN",
+       "dsn": "&&CUSIN",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 31,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "ACCTSEQ",
+       "dsn": "&&ACCSEQ",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 32,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTSEQ",
+       "dsn": "&&CUSSEQ",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 34,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "DEFINE",
+     "line": 36,
+     "program": "IDCAMS",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "ACCSEQ",
+       "dsn": "&&ACCSEQ",
+       "generation": null,
+       "access": "read",
+       "how": "IDCAMS ACCSEQ convention",
+       "line": 38,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "CUSSEQ",
+       "dsn": "&&CUSSEQ",
+       "generation": null,
+       "access": "read",
+       "how": "IDCAMS CUSSEQ convention",
+       "line": 39,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "delete",
+       "how": "IDCAMS DELETE",
+       "line": 36,
+       "disp": null,
+       "deleted": true
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "delete",
+       "how": "IDCAMS DELETE",
+       "line": 36,
+       "disp": null,
+       "deleted": true
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "create",
+       "how": "IDCAMS DEFINE CLUSTER",
+       "line": 36,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "create",
+       "how": "IDCAMS DEFINE CLUSTER",
+       "line": 36,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "write",
+       "how": "IDCAMS OUTDATASET",
+       "line": 36,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "write",
+       "how": "IDCAMS OUTDATASET",
+       "line": 36,
+       "disp": null,
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "DUMP",
+     "line": 56,
+     "program": "BKDUMP",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 59,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTMAST",
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 60,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKPOST",
+   "source": "banking/jcl/BKPOST.jcl",
+   "placeholders": [
+    "DATE",
+    "HISTSPC"
+   ],
+   "steps": [
+    {
+     "name": "CLEAN",
+     "line": 7,
+     "program": "IEFBR14",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "H",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "delete",
+       "how": "DISP=MOD,DELETE",
+       "line": 8,
+       "disp": "(MOD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "R",
+       "dsn": "HERC02.BANK.WORK.POSTREJ",
+       "generation": null,
+       "access": "delete",
+       "how": "DISP=MOD,DELETE",
+       "line": 10,
+       "disp": "(MOD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "C",
+       "dsn": "HERC02.BANK.WORK.POSTCTL",
+       "generation": null,
+       "access": "delete",
+       "how": "DISP=MOD,DELETE",
+       "line": 12,
+       "disp": "(MOD,DELETE)",
+       "deleted": true
+      }
+     ]
+    },
+    {
+     "name": "POST",
+     "line": 14,
+     "program": "BKPOST",
+     "cond": null,
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "VALID",
+       "dsn": "HERC02.BANK.WORK.VALID",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 20,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "update",
+       "how": "OPEN I-O",
+       "line": 21,
+       "disp": "OLD",
+       "deleted": false
+      },
+      {
+       "dd": "HIST",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 23,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      },
+      {
+       "dd": "POSTREJ",
+       "dsn": "HERC02.BANK.WORK.POSTREJ",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 26,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      },
+      {
+       "dd": "CTL",
+       "dsn": "HERC02.BANK.WORK.POSTCTL",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 29,
+       "disp": "(NEW,CATLG)",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKREC",
+   "source": "banking/jcl/BKREC.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "REC",
+     "line": 5,
+     "program": "BKREC",
+     "cond": null,
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "ACCTBK",
+       "dsn": "HERC02.BANK.ACCTBK",
+       "generation": "0",
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 11,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 12,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "HIST",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 13,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "VALCTL",
+       "dsn": "HERC02.BANK.WORK.VALCTL",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 14,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "POSTCTL",
+       "dsn": "HERC02.BANK.WORK.POSTCTL",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 15,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "INTCTL",
+       "dsn": "HERC02.BANK.WORK.INTCTL",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 16,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKREST",
+   "source": "banking/jcl/BKREST.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "CHECK",
+     "line": 8,
+     "program": "BKCTL",
+     "cond": null,
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "read+write",
+       "how": "OPEN INPUT/OUTPUT",
+       "line": 14,
+       "disp": "OLD",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "RESTORE",
+     "line": 15,
+     "program": "IDCAMS",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "ACCTBK",
+       "dsn": "HERC02.BANK.ACCTBK",
+       "generation": "0",
+       "access": "read",
+       "how": "IDCAMS ACCTBK convention",
+       "line": 17,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTBK",
+       "dsn": "HERC02.BANK.CUSTBK",
+       "generation": "0",
+       "access": "read",
+       "how": "IDCAMS CUSTBK convention",
+       "line": 18,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "update",
+       "how": "IDCAMS VERIFY DATASET",
+       "line": 15,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "update",
+       "how": "IDCAMS VERIFY DATASET",
+       "line": 15,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "write",
+       "how": "IDCAMS OUTDATASET",
+       "line": 15,
+       "disp": null,
+       "deleted": false
+      },
+      {
+       "dd": null,
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "write",
+       "how": "IDCAMS OUTDATASET",
+       "line": 15,
+       "disp": null,
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKSTM",
+   "source": "banking/jcl/BKSTM.jcl",
+   "placeholders": [
+    "DATE"
+   ],
+   "steps": [
+    {
+     "name": "INITW",
+     "line": 7,
+     "program": "IEBGENER",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "&&MONTH",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 11,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SORT",
+     "line": 13,
+     "program": "SORT",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTIN",
+       "dsn": "HERC02.BANK.HIST",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 16,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "SORTIN",
+       "dsn": "HERC02.BANK.WORK.HIST",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 17,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&MONTH",
+       "generation": null,
+       "access": "write",
+       "how": "SORT SORTOUT convention",
+       "line": 18,
+       "disp": "(OLD,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "STM",
+     "line": 22,
+     "program": "BKSTM",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "HIST",
+       "dsn": "&&MONTH",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 28,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "ACCTMAST",
+       "dsn": "HERC02.BANK.ACCTMAST",
+       "generation": null,
+       "access": "update",
+       "how": "OPEN I-O",
+       "line": 29,
+       "disp": "OLD",
+       "deleted": false
+      },
+      {
+       "dd": "CUSTMAST",
+       "dsn": "HERC02.BANK.CUSTMAST",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 30,
+       "disp": "SHR",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BKVAL",
+   "source": "banking/jcl/BKVAL.jcl",
+   "placeholders": [
+    "DATE",
+    "TRANSACTIONS"
+   ],
+   "steps": [
+    {
+     "name": "INITW2",
+     "line": 10,
+     "program": "IEBGENER",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "&&W2",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 14,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "INITW4",
+     "line": 16,
+     "program": "IEBGENER",
+     "cond": null,
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SYSUT2",
+       "dsn": "&&W4",
+       "generation": null,
+       "access": "create",
+       "how": "DISP=NEW (IEBGENER SYSUT2)",
+       "line": 20,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SEQ",
+     "line": 22,
+     "program": "BKVSEQ",
+     "cond": null,
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "WORKOUT",
+       "dsn": "&&W1",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 28,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SORTID",
+     "line": 30,
+     "program": "SORT",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTIN",
+       "dsn": "&&W1",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 33,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&W2",
+       "generation": null,
+       "access": "write",
+       "how": "SORT SORTOUT convention",
+       "line": 34,
+       "disp": "(OLD,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "DUP",
+     "line": 38,
+     "program": "BKVDUP",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "WORKIN",
+       "dsn": "&&W2",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 41,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "WORKOUT",
+       "dsn": "&&W3",
+       "generation": null,
+       "access": "create",
+       "how": "OPEN OUTPUT",
+       "line": 42,
+       "disp": "(NEW,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "SORTSEQ",
+     "line": 44,
+     "program": "SORT",
+     "cond": "(0,NE)",
+     "utility": true,
+     "report": false,
+     "datasets": [
+      {
+       "dd": "SORTIN",
+       "dsn": "&&W3",
+       "generation": null,
+       "access": "read",
+       "how": "SORT SORTIN convention",
+       "line": 47,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "SORTOUT",
+       "dsn": "&&W4",
+       "generation": null,
+       "access": "write",
+       "how": "SORT SORTOUT convention",
+       "line": 48,
+       "disp": "(OLD,PASS)",
+       "deleted": false
+      }
+     ]
+    },
+    {
+     "name": "VAL",
+     "line": 52,
+     "program": "BKVAL",
+     "cond": "(0,NE)",
+     "utility": false,
+     "report": true,
+     "datasets": [
+      {
+       "dd": "SYSCTL",
+       "dsn": "HERC02.BANK.SYSCTL",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 58,
+       "disp": "SHR",
+       "deleted": false
+      },
+      {
+       "dd": "WORKIN",
+       "dsn": "&&W4",
+       "generation": null,
+       "access": "read",
+       "how": "OPEN INPUT",
+       "line": 59,
+       "disp": "(OLD,DELETE)",
+       "deleted": true
+      },
+      {
+       "dd": "VALID",
+       "dsn": "HERC02.BANK.WORK.VALID",
+       "generation": null,
+       "access": "write",
+       "how": "OPEN OUTPUT",
+       "line": 60,
+       "disp": "OLD",
+       "deleted": false
+      },
+      {
+       "dd": "VALREJ",
+       "dsn": "HERC02.BANK.WORK.VALREJ",
+       "generation": null,
+       "access": "write",
+       "how": "OPEN OUTPUT",
+       "line": 61,
+       "disp": "OLD",
+       "deleted": false
+      },
+      {
+       "dd": "CTL",
+       "dsn": "HERC02.BANK.WORK.VALCTL",
+       "generation": null,
+       "access": "write",
+       "how": "OPEN OUTPUT",
+       "line": 62,
+       "disp": "OLD",
+       "deleted": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "datasets": [
+  {
+   "dsn": "HERC02.BANK.ACCTBK",
+   "gdg": true,
+   "access": [
+    {
+     "job": "BKBKUP",
+     "step": "BACKUP",
+     "access": "create",
+     "generation": "+1",
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:18"
+    },
+    {
+     "job": "BKINIT",
+     "step": "GDG",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:8"
+    },
+    {
+     "job": "BKINIT",
+     "step": "MODELS",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:19"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": "0",
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:11"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "read",
+     "generation": "0",
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:17"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKBKUP",
+     "step": "BACKUP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:16"
+    },
+    {
+     "job": "BKDUMP",
+     "step": "DUMP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKDUMP.jcl:7"
+    },
+    {
+     "job": "BKINT",
+     "step": "INT",
+     "access": "update",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINT.jcl:14"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DUMP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:59"
+    },
+    {
+     "job": "BKPOST",
+     "step": "POST",
+     "access": "update",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKPOST.jcl:21"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:12"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "update",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:15"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:15"
+    },
+    {
+     "job": "BKSTM",
+     "step": "STM",
+     "access": "update",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKSTM.jcl:29"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.CUSTBK",
+   "gdg": true,
+   "access": [
+    {
+     "job": "BKBKUP",
+     "step": "BACKUP",
+     "access": "create",
+     "generation": "+1",
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:21"
+    },
+    {
+     "job": "BKINIT",
+     "step": "GDG",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:8"
+    },
+    {
+     "job": "BKINIT",
+     "step": "MODELS",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:22"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "read",
+     "generation": "0",
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:18"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKBKUP",
+     "step": "BACKUP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:16"
+    },
+    {
+     "job": "BKDUMP",
+     "step": "DUMP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKDUMP.jcl:8"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DEFINE",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:36"
+    },
+    {
+     "job": "BKLOADM",
+     "step": "DUMP",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKLOADM.jcl:60"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "update",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:15"
+    },
+    {
+     "job": "BKREST",
+     "step": "RESTORE",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:15"
+    },
+    {
+     "job": "BKSTM",
+     "step": "STM",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKSTM.jcl:30"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.HIST",
+   "gdg": true,
+   "access": [
+    {
+     "job": "BKCOMIT",
+     "step": "COMMIT",
+     "access": "create",
+     "generation": "+1",
+     "deleted": false,
+     "source": "banking/jcl/BKCOMIT.jcl:21"
+    },
+    {
+     "job": "BKINIT",
+     "step": "GDG",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:8"
+    },
+    {
+     "job": "BKINIT",
+     "step": "MODELS",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:16"
+    },
+    {
+     "job": "BKINIT",
+     "step": "DAY0",
+     "access": "create",
+     "generation": "+1",
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:37"
+    },
+    {
+     "job": "BKSTM",
+     "step": "SORT",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKSTM.jcl:16"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.SYSCTL",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKBKUP",
+     "step": "CHECK",
+     "access": "read+write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:15"
+    },
+    {
+     "job": "BKBKUP",
+     "step": "OPEN",
+     "access": "read+write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKBKUP.jcl:35"
+    },
+    {
+     "job": "BKCOMIT",
+     "step": "CHECK",
+     "access": "read+write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKCOMIT.jcl:13"
+    },
+    {
+     "job": "BKCOMIT",
+     "step": "COMMIT",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKCOMIT.jcl:24"
+    },
+    {
+     "job": "BKINIT",
+     "step": "SYSCTL",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:31"
+    },
+    {
+     "job": "BKREST",
+     "step": "CHECK",
+     "access": "read+write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREST.jcl:14"
+    },
+    {
+     "job": "BKVAL",
+     "step": "VAL",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKVAL.jcl:58"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKCOMIT",
+     "step": "COMMIT",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKCOMIT.jcl:20"
+    },
+    {
+     "job": "BKINT",
+     "step": "INT",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINT.jcl:15"
+    },
+    {
+     "job": "BKPOST",
+     "step": "CLEAN",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKPOST.jcl:8"
+    },
+    {
+     "job": "BKPOST",
+     "step": "POST",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKPOST.jcl:23"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:13"
+    },
+    {
+     "job": "BKSTM",
+     "step": "SORT",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKSTM.jcl:17"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.INTCTL",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKINT",
+     "step": "CLEAN",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKINT.jcl:6"
+    },
+    {
+     "job": "BKINT",
+     "step": "INT",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINT.jcl:16"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:16"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.POSTCTL",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKPOST",
+     "step": "CLEAN",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKPOST.jcl:12"
+    },
+    {
+     "job": "BKPOST",
+     "step": "POST",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKPOST.jcl:29"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:15"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.POSTREJ",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKEXC",
+     "step": "SORT",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKEXC.jcl:15"
+    },
+    {
+     "job": "BKPOST",
+     "step": "CLEAN",
+     "access": "delete",
+     "generation": null,
+     "deleted": true,
+     "source": "banking/jcl/BKPOST.jcl:10"
+    },
+    {
+     "job": "BKPOST",
+     "step": "POST",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKPOST.jcl:26"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.VALCTL",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKINIT",
+     "step": "VALCTL",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:55"
+    },
+    {
+     "job": "BKREC",
+     "step": "REC",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKREC.jcl:14"
+    },
+    {
+     "job": "BKVAL",
+     "step": "VAL",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKVAL.jcl:62"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.VALID",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKINIT",
+     "step": "VALID",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:43"
+    },
+    {
+     "job": "BKPOST",
+     "step": "POST",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKPOST.jcl:20"
+    },
+    {
+     "job": "BKVAL",
+     "step": "VAL",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKVAL.jcl:60"
+    }
+   ]
+  },
+  {
+   "dsn": "HERC02.BANK.WORK.VALREJ",
+   "gdg": false,
+   "access": [
+    {
+     "job": "BKEXC",
+     "step": "SORT",
+     "access": "read",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKEXC.jcl:14"
+    },
+    {
+     "job": "BKINIT",
+     "step": "VALREJ",
+     "access": "create",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKINIT.jcl:49"
+    },
+    {
+     "job": "BKVAL",
+     "step": "VAL",
+     "access": "write",
+     "generation": null,
+     "deleted": false,
+     "source": "banking/jcl/BKVAL.jcl:61"
+    }
+   ]
+  }
+ ],
+ "flow": {
+  "source": "scripts/mflib/chain.py",
+  "daily": [
+   "BKVAL",
+   "BKBKUP",
+   "BKPOST",
+   "BKINT",
+   "BKREC",
+   "BKSTM",
+   "BKEXC",
+   "BKCOMIT"
+  ],
+  "month_end_only": [
+   "BKSTM"
+  ],
+  "restart": {
+   "first_job": "BKREST",
+   "then_from": "BKPOST"
+  },
+  "stop_rule": "next job only if the previous one is verified (highest RC <= limit, no abend)",
+  "max_rc": {
+   "default": 4,
+   "BKREST": 0
+  }
+ },
+ "dataset_edges": [
+  {
+   "from": "BKBKUP",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTBK",
+   "when": "same day"
+  },
+  {
+   "from": "BKBKUP",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTBK",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTBK",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTBK",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKLOADM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "same day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "same day"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKINT",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKINT",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKLOADM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "same day"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKINT",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKLOADM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKINT",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKLOADM",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "next day"
+  },
+  {
+   "from": "BKSTM",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.ACCTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKBKUP",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.CUSTBK",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.CUSTBK",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKLOADM",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKDUMP",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKLOADM",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKREST",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.CUSTMAST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKCOMIT",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.HIST",
+   "when": "next day"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.HIST",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKCOMIT",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "next day"
+  },
+  {
+   "from": "BKCOMIT",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKCOMIT",
+   "to": "BKVAL",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "next day"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKBKUP",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKCOMIT",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKREST",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKVAL",
+   "dsn": "HERC02.BANK.SYSCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKCOMIT",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKCOMIT",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKSTM",
+   "dsn": "HERC02.BANK.WORK.HIST",
+   "when": "same day"
+  },
+  {
+   "from": "BKINT",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.INTCTL",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.POSTCTL",
+   "when": "same day"
+  },
+  {
+   "from": "BKPOST",
+   "to": "BKEXC",
+   "dsn": "HERC02.BANK.WORK.POSTREJ",
+   "when": "same day"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.VALCTL",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKVAL",
+   "to": "BKREC",
+   "dsn": "HERC02.BANK.WORK.VALCTL",
+   "when": "same day"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.WORK.VALID",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKVAL",
+   "to": "BKPOST",
+   "dsn": "HERC02.BANK.WORK.VALID",
+   "when": "same day"
+  },
+  {
+   "from": "BKINIT",
+   "to": "BKEXC",
+   "dsn": "HERC02.BANK.WORK.VALREJ",
+   "when": "outside the daily chain"
+  },
+  {
+   "from": "BKVAL",
+   "to": "BKEXC",
+   "dsn": "HERC02.BANK.WORK.VALREJ",
+   "when": "same day"
+  }
+ ]
+}

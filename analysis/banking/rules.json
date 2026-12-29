@@ -1,0 +1,1189 @@
+{
+ "requirement_codes": {
+  "V01": "BR-V01",
+  "V02": "BR-V02",
+  "V03": "BR-V03",
+  "V04": "BR-V04",
+  "V05": "BR-V05",
+  "V06": "BR-V06",
+  "V07": "BR-V07",
+  "V08": "BR-V08",
+  "P01": "BR-P01",
+  "P02": "BR-P02",
+  "P03": "BR-P03"
+ },
+ "decisions": [
+  {
+   "program": "BKCTL",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKCTL.cbl:40",
+   "condition": "WS-OK NOT = 'Y'",
+   "action": "DISPLAY 'BKCTL ' CC-FUNCTION ' ' CC-DATE ' REFUSED: ' WS-REASON DISPLAY 'BKCTL LAST COMPLETED ' SC-LAST-DATE ' IN PROGRESS ' SC-OPEN-DATE MOVE 16 TO RETURN-CODE STOP RUN",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D001"
+  },
+  {
+   "program": "BKDATE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKDATE.cbl:28",
+   "condition": "LK-DATE NOT NUMERIC OR LK-MM < 1 OR LK-MM > 12 OR LK-DD < 1",
+   "action": "GO TO MAIN-EXIT",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I03"
+   ],
+   "id": "D002"
+  },
+  {
+   "program": "BKDATE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKDATE.cbl:32",
+   "condition": "LK-MM = 2",
+   "action": "PERFORM LEAP-YEAR",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I03"
+   ],
+   "id": "D003"
+  },
+  {
+   "program": "BKDATE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKDATE.cbl:33",
+   "condition": "LK-DD > WS-LAST",
+   "action": "GO TO MAIN-EXIT",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I03"
+   ],
+   "id": "D004"
+  },
+  {
+   "program": "BKDATE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKDATE.cbl:35",
+   "condition": "LK-DD = WS-LAST",
+   "action": "MOVE 'Y' TO LK-MONTH-END",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I03"
+   ],
+   "id": "D005"
+  },
+  {
+   "program": "BKDATE",
+   "paragraph": "LEAP-YEAR",
+   "source": "banking/cobol/BKDATE.cbl:43",
+   "condition": "WS-R4 = 0 AND (WS-R100 NOT = 0 OR WS-R400 = 0)",
+   "action": "MOVE 29 TO WS-LAST",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I03"
+   ],
+   "id": "D006"
+  },
+  {
+   "program": "BKETEXT",
+   "paragraph": "FIND-ONE",
+   "source": "banking/cobol/BKETEXT.cbl:35",
+   "condition": "WS-CODE (WS-I) = LK-REASON",
+   "action": "MOVE WS-TEXT (WS-I) TO LK-TEXT MOVE 12 TO WS-I",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-V01"
+   ],
+   "id": "D007"
+  },
+  {
+   "program": "BKETEXT",
+   "paragraph": "FIND-ONE",
+   "source": "banking/cobol/BKETEXT.cbl:39",
+   "condition": "OTHERWISE",
+   "action": "ADD 1 TO WS-I",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-V01"
+   ],
+   "id": "D008"
+  },
+  {
+   "program": "BKINT",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKINT.cbl:83",
+   "condition": "WS-VALID-DATE NOT = 'Y'",
+   "action": "MOVE 'BKINT REFUSED: INVALID BUSINESS DATE' TO RPT-LINE WRITE RPT-LINE CLOSE RPT-OUT MOVE 16 TO RETURN-CODE STOP RUN",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I01"
+   ],
+   "id": "D009"
+  },
+  {
+   "program": "BKIRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKIRULE.cbl:32",
+   "condition": "AC-STATUS NOT = 'A'",
+   "action": "GO TO MAIN-EXIT",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I01",
+    "BR-I02",
+    "BR-I03"
+   ],
+   "id": "D010"
+  },
+  {
+   "program": "BKIRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKIRULE.cbl:33",
+   "condition": "AC-TYPE = 'S' AND AC-BALANCE > ZERO",
+   "action": "PERFORM ACCRUE-CREDIT",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I01",
+    "BR-I02",
+    "BR-I03"
+   ],
+   "id": "D011"
+  },
+  {
+   "program": "BKIRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKIRULE.cbl:35",
+   "condition": "AC-TYPE = 'C' AND AC-BALANCE < ZERO",
+   "action": "PERFORM ACCRUE-DEBIT",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I01",
+    "BR-I02",
+    "BR-I03"
+   ],
+   "id": "D012"
+  },
+  {
+   "program": "BKIRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKIRULE.cbl:37",
+   "condition": "LK-MONTH-END = 'Y'",
+   "action": "PERFORM CAPITALISE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-I01",
+    "BR-I02",
+    "BR-I03"
+   ],
+   "id": "D013"
+  },
+  {
+   "program": "BKLOAD",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKLOAD.cbl:52",
+   "condition": "WS-ERRORS > ZERO",
+   "action": "MOVE 12 TO RETURN-CODE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [],
+   "id": "D014"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:25",
+   "condition": "SC-LAST-DATE = SPACES",
+   "action": "MOVE 'N' TO LK-OK MOVE 'SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D015"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:29",
+   "condition": "LK-FUNCTION = 'VALIDATE' OR LK-FUNCTION = 'OPEN'",
+   "action": "PERFORM CHECK-START",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D016"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:31",
+   "condition": "LK-FUNCTION = 'RESTART' OR LK-FUNCTION = 'COMMIT'",
+   "action": "PERFORM CHECK-IN-PROGRESS",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D017"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:34",
+   "condition": "OTHERWISE",
+   "action": "MOVE 'N' TO LK-OK MOVE 'UNKNOWN FUNCTION' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D018"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-START",
+   "source": "banking/cobol/BKORULE.cbl:38",
+   "condition": "SC-OPEN-DATE NOT = SPACES",
+   "action": "MOVE 'N' TO LK-OK MOVE 'A DAY IS IN PROGRESS: RESTART OR COMMIT IT' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D019"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-START",
+   "source": "banking/cobol/BKORULE.cbl:42",
+   "condition": "LK-DATE NOT > SC-LAST-DATE",
+   "action": "MOVE 'N' TO LK-OK MOVE 'NOT AFTER LAST COMPLETED DATE' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D020"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-IN-PROGRESS",
+   "source": "banking/cobol/BKORULE.cbl:46",
+   "condition": "SC-OPEN-DATE NOT = LK-DATE",
+   "action": "MOVE 'N' TO LK-OK MOVE 'DATE IS NOT THE DAY IN PROGRESS' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O03"
+   ],
+   "id": "D021"
+  },
+  {
+   "program": "BKPFEE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPFEE.cbl:18",
+   "condition": "AC-TYPE = 'C' AND LK-OLD-BALANCE NOT < ZERO AND AC-BALANCE < ZERO AND AC-FEE-DATE NOT = LK-BUS-DATE",
+   "action": "MOVE 25.00 TO LK-FEE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P05"
+   ],
+   "id": "D022"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPRULE.cbl:25",
+   "condition": "LK-MAIN-FOUND NOT = 'Y'",
+   "action": "MOVE 'P01' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-P01"
+   ],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D023"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPRULE.cbl:27",
+   "condition": "LK-TYPE = 'XFR' AND LK-TO-FOUND NOT = 'Y'",
+   "action": "MOVE 'P01' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-P01"
+   ],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D024"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPRULE.cbl:29",
+   "condition": "AC-STATUS OF LK-MAIN NOT = 'A'",
+   "action": "MOVE 'P02' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-P02"
+   ],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D025"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPRULE.cbl:31",
+   "condition": "LK-TYPE = 'XFR' AND AC-STATUS OF LK-TO NOT = 'A'",
+   "action": "MOVE 'P02' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-P02"
+   ],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D026"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKPRULE.cbl:33",
+   "condition": "LK-TYPE NOT = 'DEP'",
+   "action": "PERFORM CHECK-FUNDS",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D027"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "CHECK-FUNDS",
+   "source": "banking/cobol/BKPRULE.cbl:37",
+   "condition": "AC-TYPE OF LK-MAIN = 'S'",
+   "action": "MOVE AC-BALANCE OF LK-MAIN TO WS-AVAILABLE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D028"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "CHECK-FUNDS",
+   "source": "banking/cobol/BKPRULE.cbl:40",
+   "condition": "OTHERWISE",
+   "action": "COMPUTE WS-AVAILABLE = AC-BALANCE OF LK-MAIN + AC-OD-LIMIT OF LK-MAIN",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D029"
+  },
+  {
+   "program": "BKPRULE",
+   "paragraph": "CHECK-FUNDS",
+   "source": "banking/cobol/BKPRULE.cbl:42",
+   "condition": "LK-AMOUNT > WS-AVAILABLE",
+   "action": "MOVE 'P03' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-P03"
+   ],
+   "program_comment_claims": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03",
+    "BR-P04"
+   ],
+   "id": "D030"
+  },
+  {
+   "program": "BKREC",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKREC.cbl:91",
+   "condition": "RT-R01 = 'F' OR RT-R02 = 'F' OR RT-R03 = 'F'",
+   "action": "MOVE 8 TO RETURN-CODE",
+   "tag": "fact",
+   "requirements": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R03"
+   ],
+   "id": "D031"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:23",
+   "condition": "RT-BAL-AFTER NOT = WS-EXPECTED",
+   "action": "MOVE 'F' TO RT-R01",
+   "tag": "fact",
+   "requirements": [
+    "BR-R01"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D032"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:25",
+   "condition": "RT-VAL-READ NOT = WS-SUM",
+   "action": "MOVE 'F' TO RT-R02",
+   "tag": "fact",
+   "requirements": [
+    "BR-R02"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D033"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:27",
+   "condition": "RT-VAL-VALID NOT = WS-SUM",
+   "action": "MOVE 'F' TO RT-R02",
+   "tag": "fact",
+   "requirements": [
+    "BR-R02"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D034"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:28",
+   "condition": "RT-VAL-DATE NOT = RT-DATE OR RT-POST-DATE NOT = RT-DATE OR RT-INT-DATE NOT = RT-DATE",
+   "action": "MOVE 'F' TO RT-R03",
+   "tag": "fact",
+   "requirements": [
+    "BR-R03"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D035"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:31",
+   "condition": "RT-POST-HISTORY NOT = RT-HP-COUNT OR RT-POST-CREDITS NOT = RT-HP-CREDITS OR RT-POST-DEBITS NOT = RT-HP-DEBITS",
+   "action": "MOVE 'F' TO RT-R03",
+   "tag": "fact",
+   "requirements": [
+    "BR-R03"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D036"
+  },
+  {
+   "program": "BKRRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRRULE.cbl:35",
+   "condition": "RT-INT-HISTORY NOT = RT-HI-COUNT OR RT-INT-CREDITS NOT = RT-HI-CREDITS OR RT-INT-DEBITS NOT = RT-HI-DEBITS",
+   "action": "MOVE 'F' TO RT-R03",
+   "tag": "fact",
+   "requirements": [
+    "BR-R03"
+   ],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R02",
+    "BR-R03"
+   ],
+   "id": "D037"
+  },
+  {
+   "program": "BKSTM",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKSTM.cbl:121",
+   "condition": "WS-S02 = 'FAIL'",
+   "action": "MOVE 8 TO RETURN-CODE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-S01",
+    "BR-S02"
+   ],
+   "id": "D038"
+  },
+  {
+   "program": "BKVAL",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVAL.cbl:99",
+   "condition": "WS-VALID-DATE NOT = 'Y'",
+   "action": "MOVE 'INVALID BUSINESS DATE' TO RF-REASON PERFORM REFUSE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-V01",
+    "BR-V08"
+   ],
+   "id": "D039"
+  },
+  {
+   "program": "BKVAL",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVAL.cbl:104",
+   "condition": "WS-OK NOT = 'Y'",
+   "action": "MOVE WS-REASON TO RF-REASON PERFORM REFUSE",
+   "tag": "fact",
+   "requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-V01",
+    "BR-V08"
+   ],
+   "id": "D040"
+  },
+  {
+   "program": "BKVAL",
+   "paragraph": "VALIDATE-ONE",
+   "source": "banking/cobol/BKVAL.cbl:128",
+   "condition": "WT-REASON = SPACES AND WT-IS-DUP",
+   "action": "MOVE 'V08' TO WT-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V08"
+   ],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-V01",
+    "BR-V08"
+   ],
+   "id": "D041"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:17",
+   "condition": "TR-ID = SPACES",
+   "action": "MOVE 'V01' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V01"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D042"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:19",
+   "condition": "TR-DATE NOT NUMERIC OR TR-DATE NOT = LK-BUS-DATE",
+   "action": "MOVE 'V02' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V02"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D043"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:21",
+   "condition": "TR-TYPE NOT = 'DEP' AND TR-TYPE NOT = 'WDL' AND TR-TYPE NOT = 'XFR'",
+   "action": "MOVE 'V03' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V03"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D044"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:24",
+   "condition": "TR-ACCT NOT NUMERIC OR TR-ACCT = WS-ZERO-ACCT",
+   "action": "MOVE 'V04' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V04"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D045"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:26",
+   "condition": "TR-TYPE = 'XFR' AND (TR-TO-ACCT NOT NUMERIC OR TR-TO-ACCT = WS-ZERO-ACCT OR TR-TO-ACCT = TR-ACCT)",
+   "action": "MOVE 'V05' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V05"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D046"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:29",
+   "condition": "TR-TYPE NOT = 'XFR' AND TR-TO-ACCT NOT = SPACES",
+   "action": "MOVE 'V05' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V05"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D047"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:31",
+   "condition": "TR-AMOUNT-X NOT NUMERIC",
+   "action": "MOVE 'V06' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V06"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D048"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:33",
+   "condition": "TR-AMOUNT = ZERO OR TR-AMOUNT > 50000.00",
+   "action": "MOVE 'V06' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V06"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D049"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:35",
+   "condition": "TR-CHANNEL NOT = 'BR' AND TR-CHANNEL NOT = 'AT' AND TR-CHANNEL NOT = 'ON'",
+   "action": "MOVE 'V07' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V07"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D050"
+  },
+  {
+   "program": "BKVRULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKVRULE.cbl:38",
+   "condition": "TR-CHANNEL = 'AT' AND TR-TYPE = 'WDL' AND TR-AMOUNT > 1000.00",
+   "action": "MOVE 'V07' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [
+    "BR-V07"
+   ],
+   "program_comment_claims": [
+    "BR-V01",
+    "BR-V07",
+    "BR-V08"
+   ],
+   "id": "D051"
+  }
+ ],
+ "rounding": [
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:42",
+   "statement": "DIVIDE WS-PRODUCT BY 365 GIVING WS-ACCRUAL ROUNDED",
+   "tag": "fact",
+   "kind": "rounding"
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:47",
+   "statement": "DIVIDE WS-PRODUCT BY 365 GIVING WS-ACCRUAL ROUNDED",
+   "tag": "fact",
+   "kind": "rounding"
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:51",
+   "statement": "COMPUTE LK-INT ROUNDED = AC-ACC-CR",
+   "tag": "fact",
+   "kind": "rounding"
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:52",
+   "statement": "COMPUTE LK-ODI ROUNDED = AC-ACC-DR",
+   "tag": "fact",
+   "kind": "rounding"
+  }
+ ],
+ "literals": [
+  {
+   "program": "BKDATE",
+   "source": "banking/cobol/BKDATE.cbl:41",
+   "value": "100",
+   "context": "DIVIDE LK-YYYY BY 100 GIVING WS-Q REMAINDER WS-R100",
+   "tag": "fact"
+  },
+  {
+   "program": "BKDATE",
+   "source": "banking/cobol/BKDATE.cbl:42",
+   "value": "400",
+   "context": "DIVIDE LK-YYYY BY 400 GIVING WS-Q REMAINDER WS-R400",
+   "tag": "fact"
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:42",
+   "value": "365",
+   "context": "DIVIDE WS-PRODUCT BY 365 GIVING WS-ACCRUAL ROUNDED",
+   "tag": "fact"
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:47",
+   "value": "365",
+   "context": "DIVIDE WS-PRODUCT BY 365 GIVING WS-ACCRUAL ROUNDED",
+   "tag": "fact"
+  },
+  {
+   "program": "BKPFEE",
+   "source": "banking/cobol/BKPFEE.cbl:20",
+   "value": "25.00",
+   "context": "IF AC-TYPE = 'C' AND LK-OLD-BALANCE NOT < ZERO AND AC-BALANCE < ZERO AND AC-FEE-DATE NOT = LK-BUS-DATE MOVE 25.00 TO LK-FEE",
+   "tag": "fact"
+  },
+  {
+   "program": "BKVRULE",
+   "source": "banking/cobol/BKVRULE.cbl:33",
+   "value": "50000.00",
+   "context": "IF TR-ID = SPACES MOVE 'V01' TO LK-REASON ELSE IF TR-DATE NOT NUMERIC OR TR-DATE NOT = LK-BUS-DATE MOVE 'V02' TO LK-REASON ELSE IF TR-TYPE NOT = 'DEP' AND TR-TY",
+   "tag": "fact"
+  },
+  {
+   "program": "BKVRULE",
+   "source": "banking/cobol/BKVRULE.cbl:39",
+   "value": "1000.00",
+   "context": "IF TR-ID = SPACES MOVE 'V01' TO LK-REASON ELSE IF TR-DATE NOT NUMERIC OR TR-DATE NOT = LK-BUS-DATE MOVE 'V02' TO LK-REASON ELSE IF TR-TYPE NOT = 'DEP' AND TR-TY",
+   "tag": "fact"
+  }
+ ],
+ "comment_claims": [
+  {
+   "program": "BKCOMIT",
+   "source": "banking/cobol/BKCOMIT.cbl:5",
+   "text": "COMPLETED AND CLEAR THE DAY IN PROGRESS (BR-O02). ONE STEP: AN",
+   "tag": "comment",
+   "requirements": [
+    "BR-O02"
+   ]
+  },
+  {
+   "program": "BKCTL",
+   "source": "banking/cobol/BKCTL.cbl:3",
+   "text": "OPERATIONS GUARD (BR-O02, BR-O03). CONTROL CARD: FUNCTION",
+   "tag": "comment",
+   "requirements": [
+    "BR-O02",
+    "BR-O03"
+   ]
+  },
+  {
+   "program": "BKDATE",
+   "source": "banking/cobol/BKDATE.cbl:4",
+   "text": "IT IS THE LAST DAY OF ITS MONTH (REQUIREMENTS BR-I03).",
+   "tag": "comment",
+   "requirements": [
+    "BR-I03"
+   ]
+  },
+  {
+   "program": "BKETEXT",
+   "source": "banking/cobol/BKETEXT.cbl:4",
+   "text": "(BR-V01..V08, BR-P01..P03). UNKNOWN CODES GIVE 'UNKNOWN REASON'.",
+   "tag": "comment",
+   "requirements": [
+    "BR-P01",
+    "BR-V01"
+   ]
+  },
+  {
+   "program": "BKEXC",
+   "source": "banking/cobol/BKEXC.cbl:3",
+   "text": "DAILY STEP 7: EXCEPTION REPORT (BR-E01). INPUT: THE DAY'S",
+   "tag": "comment",
+   "requirements": [
+    "BR-E01"
+   ]
+  },
+  {
+   "program": "BKINT",
+   "source": "banking/cobol/BKINT.cbl:3",
+   "text": "DAILY STEP 4: INTEREST FOR EVERY ACCOUNT (BR-I01..I03 IN",
+   "tag": "comment",
+   "requirements": [
+    "BR-I01"
+   ]
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:4",
+   "text": "BR-I01 SAVINGS, ACTIVE, BALANCE > 0: ACCRUE CREDIT INTEREST.",
+   "tag": "comment",
+   "requirements": [
+    "BR-I01"
+   ]
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:5",
+   "text": "BR-I02 CURRENT, ACTIVE, BALANCE < 0: ACCRUE OVERDRAFT INTEREST.",
+   "tag": "comment",
+   "requirements": [
+    "BR-I02"
+   ]
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:6",
+   "text": "R1  ACCRUAL = ROUND_HALF_UP(|BALANCE| X RATE / 365, 6 DP).",
+   "tag": "comment",
+   "requirements": []
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:7",
+   "text": "BR-I03 MONTH END (LK-MONTH-END = 'Y'): AFTER THE DAY'S ACCRUAL,",
+   "tag": "comment",
+   "requirements": [
+    "BR-I03"
+   ]
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:8",
+   "text": "CAPITALISE PER R2 (ROUND_HALF_UP TO 2 DP), RESET ACCRUALS.",
+   "tag": "comment",
+   "requirements": []
+  },
+  {
+   "program": "BKIRULE",
+   "source": "banking/cobol/BKIRULE.cbl:17",
+   "text": "GIVES R1 WITHOUT INTERMEDIATE ROUNDING.",
+   "tag": "comment",
+   "requirements": []
+  },
+  {
+   "program": "BKORULE",
+   "source": "banking/cobol/BKORULE.cbl:4",
+   "text": "BUSINESS DATE (BR-O02, BR-O03)? LK-FUNCTION:",
+   "tag": "comment",
+   "requirements": [
+    "BR-O02",
+    "BR-O03"
+   ]
+  },
+  {
+   "program": "BKPFEE",
+   "source": "banking/cobol/BKPFEE.cbl:3",
+   "text": "BUSINESS RULE SUBPROGRAM, BR-P05: A POSTED DEBIT THAT TAKES A",
+   "tag": "comment",
+   "requirements": [
+    "BR-P05"
+   ]
+  },
+  {
+   "program": "BKPOST",
+   "source": "banking/cobol/BKPOST.cbl:4",
+   "text": "ACCOUNT MASTER (BR-P01..P06). DECISIONS ARE MADE BY BKPRULE AND",
+   "tag": "comment",
+   "requirements": [
+    "BR-P01"
+   ]
+  },
+  {
+   "program": "BKPRULE",
+   "source": "banking/cobol/BKPRULE.cbl:4",
+   "text": "BR-P01 ACCOUNT(S) EXIST, BR-P02 ACCOUNT(S) ACTIVE, BR-P03 DEBIT",
+   "tag": "comment",
+   "requirements": [
+    "BR-P01",
+    "BR-P02",
+    "BR-P03"
+   ]
+  },
+  {
+   "program": "BKPRULE",
+   "source": "banking/cobol/BKPRULE.cbl:5",
+   "text": "WITHIN BALANCE + OVERDRAFT LIMIT (SAVINGS: LIMIT 0), BR-P04 A",
+   "tag": "comment",
+   "requirements": [
+    "BR-P04"
+   ]
+  },
+  {
+   "program": "BKREC",
+   "source": "banking/cobol/BKREC.cbl:3",
+   "text": "DAILY STEP 5: END-OF-DAY RECONCILIATION (BR-R01..R04), THE GATE",
+   "tag": "comment",
+   "requirements": [
+    "BR-R01"
+   ]
+  },
+  {
+   "program": "BKREC",
+   "source": "banking/cobol/BKREC.cbl:131",
+   "text": "A MISSING CONTROL RECORD LEAVES ITS DATE BLANK: BR-R03 FAILS.",
+   "tag": "comment",
+   "requirements": [
+    "BR-R03"
+   ]
+  },
+  {
+   "program": "BKRRULE",
+   "source": "banking/cobol/BKRRULE.cbl:3",
+   "text": "BUSINESS RULE SUBPROGRAM: RECONCILIATION CHECKS (BR-R01..R03).",
+   "tag": "comment",
+   "requirements": [
+    "BR-R01"
+   ]
+  },
+  {
+   "program": "BKRRULE",
+   "source": "banking/cobol/BKRRULE.cbl:4",
+   "text": "BR-R01 SUM OF BALANCES AFTER = BEFORE + CREDITS - DEBITS, WITH",
+   "tag": "comment",
+   "requirements": [
+    "BR-R01"
+   ]
+  },
+  {
+   "program": "BKRRULE",
+   "source": "banking/cobol/BKRRULE.cbl:6",
+   "text": "BR-R02 READ = VALID + REJECTED (BKVAL); VALID = POSTED +",
+   "tag": "comment",
+   "requirements": [
+    "BR-R02"
+   ]
+  },
+  {
+   "program": "BKRRULE",
+   "source": "banking/cobol/BKRRULE.cbl:8",
+   "text": "BR-R03 EVERY CONTROL FILE IS FOR THIS DATE AND ITS TOTALS EQUAL",
+   "tag": "comment",
+   "requirements": [
+    "BR-R03"
+   ]
+  },
+  {
+   "program": "BKSTM",
+   "source": "banking/cobol/BKSTM.cbl:3",
+   "text": "MONTH-END STEP: ACCOUNT STATEMENTS (BR-S01, BR-S02). INPUT: THE",
+   "tag": "comment",
+   "requirements": [
+    "BR-S01",
+    "BR-S02"
+   ]
+  },
+  {
+   "program": "BKSTM",
+   "source": "banking/cobol/BKSTM.cbl:9",
+   "text": "DIFFERS FROM THE MASTER (BR-S02).",
+   "tag": "comment",
+   "requirements": [
+    "BR-S02"
+   ]
+  },
+  {
+   "program": "BKVAL",
+   "source": "banking/cobol/BKVAL.cbl:3",
+   "text": "VALIDATION STEP 5 (INPUT IN SEQUENCE ORDER): APPLY BR-V01..V07",
+   "tag": "comment",
+   "requirements": [
+    "BR-V01"
+   ]
+  },
+  {
+   "program": "BKVAL",
+   "source": "banking/cobol/BKVAL.cbl:4",
+   "text": "(BKVRULE) THEN BR-V08, SPLIT VALID / REJECTED, WRITE CONTROL",
+   "tag": "comment",
+   "requirements": [
+    "BR-V08"
+   ]
+  },
+  {
+   "program": "BKVAL",
+   "source": "banking/cobol/BKVAL.cbl:5",
+   "text": "TOTALS AND A SUMMARY. REFUSES A DATE ALREADY PROCESSED (BR-O02):",
+   "tag": "comment",
+   "requirements": [
+    "BR-O02"
+   ]
+  },
+  {
+   "program": "BKVAL",
+   "source": "banking/cobol/BKVAL.cbl:115",
+   "text": "BR-O02 / INVALID DATE: REPORT THE REASON, RC 16, NO OUTPUT.",
+   "tag": "comment",
+   "requirements": [
+    "BR-O02"
+   ]
+  },
+  {
+   "program": "BKVDUP",
+   "source": "banking/cobol/BKVDUP.cbl:4",
+   "text": "MARK EVERY LATER OCCURRENCE OF A TRANSACTION ID (BR-V08).",
+   "tag": "comment",
+   "requirements": [
+    "BR-V08"
+   ]
+  },
+  {
+   "program": "BKVRULE",
+   "source": "banking/cobol/BKVRULE.cbl:3",
+   "text": "BUSINESS RULE SUBPROGRAM: VALIDATE ONE TRANSACTION (BR-V01 TO",
+   "tag": "comment",
+   "requirements": [
+    "BR-V01"
+   ]
+  },
+  {
+   "program": "BKVRULE",
+   "source": "banking/cobol/BKVRULE.cbl:4",
+   "text": "BR-V07, FIRST FAILING RULE WINS). DUPLICATES (BR-V08) ARE",
+   "tag": "comment",
+   "requirements": [
+    "BR-V07",
+    "BR-V08"
+   ]
+  },
+  {
+   "program": "BKVSEQ",
+   "source": "banking/cobol/BKVSEQ.cbl:4",
+   "text": "(THE ORDER BR-V08 AND POSTING DEPEND ON).",
+   "tag": "comment",
+   "requirements": [
+    "BR-V08"
+   ]
+  }
+ ]
+}

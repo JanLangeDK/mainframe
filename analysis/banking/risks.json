@@ -1,0 +1,240 @@
+[
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKCOMIT.cbl:53",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKCTL.cbl:45",
+  "detail": "RETURN-CODE 16 in MAIN-LOGIC: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKCTL.cbl:41",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKCTL.cbl:43",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKCTL.cbl:52",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "go-to",
+  "severity": "low",
+  "source": "banking/cobol/BKDATE.cbl:30",
+  "detail": "GO TO MAIN-EXIT in MAIN-LOGIC",
+  "tag": "fact"
+ },
+ {
+  "kind": "go-to",
+  "severity": "low",
+  "source": "banking/cobol/BKDATE.cbl:33",
+  "detail": "GO TO MAIN-EXIT in MAIN-LOGIC",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKDUMP.cbl:8",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKDUMP.cbl:11",
+  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKINT.cbl:11",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "rewrite-last-read",
+  "severity": "medium",
+  "source": "banking/cobol/BKINT.cbl:106",
+  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKINT.cbl:87",
+  "detail": "RETURN-CODE 16 in MAIN-LOGIC: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "go-to",
+  "severity": "low",
+  "source": "banking/cobol/BKIRULE.cbl:32",
+  "detail": "GO TO MAIN-EXIT in MAIN-LOGIC",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKLOAD.cbl:52",
+  "detail": "RETURN-CODE 12 in MAIN-LOGIC: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKLOAD.cbl:50",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKLOAD.cbl:59",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKLOAD.cbl:64",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKLOAD.cbl:100",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "display-output",
+  "severity": "low",
+  "source": "banking/cobol/BKLOAD.cbl:106",
+  "detail": "DISPLAY to SYSOUT: operator-visible text",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKPOST.cbl:13",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "rewrite-last-read",
+  "severity": "medium",
+  "source": "banking/cobol/BKPOST.cbl:139",
+  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "tag": "fact"
+ },
+ {
+  "kind": "rewrite-last-read",
+  "severity": "medium",
+  "source": "banking/cobol/BKPOST.cbl:164",
+  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKREC.cbl:12",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKREC.cbl:92",
+  "detail": "RETURN-CODE 8 in MAIN-LOGIC: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "go-to",
+  "severity": "low",
+  "source": "banking/cobol/BKSTM.cbl:185",
+  "detail": "GO TO READ-HISTORY in READ-HISTORY",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKSTM.cbl:15",
+  "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "isam-interface",
+  "severity": "medium",
+  "source": "banking/cobol/BKSTM.cbl:18",
+  "detail": "CUST-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key CU-ID must not start at byte 0; REWRITE updates only the record of the last READ",
+  "tag": "fact"
+ },
+ {
+  "kind": "rewrite-last-read",
+  "severity": "medium",
+  "source": "banking/cobol/BKSTM.cbl:133",
+  "detail": "REWRITE ACCT-REC: correctness depends on the preceding READ of the same key",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKSTM.cbl:121",
+  "detail": "RETURN-CODE 8 in MAIN-LOGIC: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "return-code-contract",
+  "severity": "medium",
+  "source": "banking/cobol/BKVAL.cbl:122",
+  "detail": "RETURN-CODE 16 in REFUSE: callers (JCL COND, scheduler) depend on it",
+  "tag": "fact"
+ },
+ {
+  "kind": "no-cond",
+  "severity": "low",
+  "source": "banking/jcl/BKINT.jcl:8",
+  "detail": "BKINT.INT runs whatever the previous step's RC",
+  "tag": "fact"
+ },
+ {
+  "kind": "no-cond",
+  "severity": "low",
+  "source": "banking/jcl/BKLOADM.jcl:27",
+  "detail": "BKLOADM.LOAD runs whatever the previous step's RC",
+  "tag": "fact"
+ },
+ {
+  "kind": "no-cond",
+  "severity": "low",
+  "source": "banking/jcl/BKPOST.jcl:14",
+  "detail": "BKPOST.POST runs whatever the previous step's RC",
+  "tag": "fact"
+ },
+ {
+  "kind": "no-cond",
+  "severity": "low",
+  "source": "banking/jcl/BKVAL.jcl:22",
+  "detail": "BKVAL.SEQ runs whatever the previous step's RC",
+  "tag": "fact"
+ }
+]

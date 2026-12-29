@@ -16,6 +16,8 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Regression (MVS) | `uv run scripts/regress.py [suite]` |
 | Banking (MVS) | `uv run scripts/bank.py build NAME` / `day YYYYMMDD [--transactions F] [--restart]` / `reset` |
 | Banking tests (MVS) | `uv run scripts/banktest.py [case]` (tests/banking/*/case.json) |
+| Golden masters | `uv run scripts/golden.py status` / `capture RUN.json` / `accept CASE --review docs/qa/F.md` |
+| Legacy analysis (offline) | `uv run scripts/analyse.py [--check]` -> analysis/banking/ (facts) + interpretations.json |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |

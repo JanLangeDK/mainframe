@@ -1,0 +1,105 @@
+"""Phase E analysers: COBOL layouts, JCL dataset access, rule links, interpretation checks, freshness."""
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+from mflib import cobolscan, inventory, inventory_md, jclscan  # noqa: E402
+import analyse  # noqa: E402
+
+LIB = REPO / "banking" / "copybooks"
+
+
+class CobolScanTest(unittest.TestCase):
+    def test_elementary_sizes(self):
+        for pic, usage, size in [("X(10)", "DISPLAY", 10), ("S9(11)V99", "COMP-3", 7), ("SV9(5)", "COMP-3", 3),
+                                 ("9(4)", "COMP", 2), ("9(7)", "COMP", 4), ("-Z,ZZZ,ZZ9.99", "DISPLAY", 13),
+                                 ("S9(7)V9(6)", "COMP-3", 7), ("ZZ9CR", "DISPLAY", 5)]:
+            self.assertEqual(cobolscan.elementary_size(pic, usage), size, pic)
+
+    def test_copybook_lengths_match_their_documentation(self):
+        expected = {"ACCTREC": 120, "CUSTREC": 200, "WORKTRN": 90, "HISTREC": 80, "CTLREC": 80, "SYSCTL": 80,
+                    "TRANREC": 80, "ACCTLOAD": 80, "CUSTLOAD": 80}
+        for name, size in expected.items():
+            self.assertEqual(cobolscan.scan_copybook(LIB / f"{name}.cpy")[0].size, size, name)
+
+    def test_key_offset(self):
+        rec = cobolscan.scan_copybook(LIB / "ACCTREC.cpy")[0]
+        no = next(f for f in rec.walk() if f.name == "AC-NO")
+        self.assertEqual((no.offset, no.size), (1, 10))  # the ISAM-interface key must not start at byte 0
+
+    def test_fd_record_sizes_match_layouts(self):
+        for path in sorted((REPO / "banking" / "cobol").glob("*.cbl")):
+            p = cobolscan.scan_program(path, LIB)
+            for rec in p.records.get("FILE", []):
+                fd = p.fd_records.get(rec.name)
+                if fd in p.fd_sizes:
+                    self.assertEqual(rec.size, p.fd_sizes[fd], f"{path.name} {rec.name}")
+
+    def test_period_inside_literal_does_not_end_sentence(self):
+        text = "       PROCEDURE DIVISION.\n       P1.\n           DISPLAY 'A. B'.\n           STOP RUN.\n"
+        self.assertEqual([s.words for s in cobolscan.sentences(text)][2], ["DISPLAY", "'A. B'"])
+
+
+class JclScanTest(unittest.TestCase):
+    def access(self, job, step):
+        programs = {p.name: p for p in (cobolscan.scan_program(f, LIB) for f in (REPO / "banking" / "cobol").glob("*.cbl"))}
+        s = next(x for x in jclscan.scan_job(REPO / "banking" / "jcl" / f"{job}.jcl").steps if x.name == step)
+        return {(a["dsn"], a["generation"], a["access"]) for a in jclscan.access(s, programs.get(s.pgm))}
+
+    def test_program_open_modes_decide_access(self):
+        acc = self.access("BKPOST", "POST")
+        self.assertIn(("HERC02.BANK.ACCTMAST", None, "update"), acc)
+        self.assertIn(("HERC02.BANK.WORK.VALID", None, "read"), acc)
+        self.assertIn(("HERC02.BANK.WORK.HIST", None, "create"), acc)
+
+    def test_generations_and_utilities(self):
+        self.assertIn(("HERC02.BANK.HIST", "+1", "create"), self.access("BKCOMIT", "COMMIT"))
+        self.assertIn(("HERC02.BANK.ACCTBK", "0", "read"), self.access("BKREST", "RESTORE"))
+        self.assertIn(("HERC02.BANK.WORK.HIST", None, "delete"), self.access("BKPOST", "CLEAN"))
+
+
+class InventoryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = inventory.build(REPO / "banking", REPO / "docs" / "banking" / "REQUIREMENTS.md")
+
+    def test_reason_codes_link_rules_to_requirements(self):
+        linked = {req for d in self.data["rules"]["decisions"] for req in d["requirements"]}
+        for code in ("V01", "V07", "V08", "P01", "P03"):
+            self.assertIn(f"BR-{code}", linked | set(self.data["rules"]["requirement_codes"].values()))
+        self.assertTrue({"BR-R01", "BR-R02", "BR-R03"} <= linked)
+
+    def test_every_fact_has_a_source_location(self):
+        for x in inventory_md.fact_sources(self.data):
+            path, _, line = x.rpartition(":")
+            self.assertTrue((REPO / path).exists() and int(line) <= len((REPO / path).read_text().splitlines()), x)
+
+    def test_interpretations_must_point_at_facts(self):
+        bad = {"interpretations": [{"id": "I99", "about": ["banking/cobol/BKPFEE.cbl:1"], "text": "x"}], "questions": []}
+        self.assertTrue(inventory_md.check_interpretations(bad, self.data))
+
+    def test_committed_analysis_is_up_to_date(self):
+        for name, text in analyse.render().items():
+            self.assertEqual((analyse.OUT / name).read_text(), text, f"{name}: run uv run scripts/analyse.py")
+
+
+
+class ParserEdgeTest(unittest.TestCase):
+    def test_doubled_quote_stays_in_one_literal(self):
+        text = "       PROCEDURE DIVISION.\n       P1.\n           DISPLAY 'IT''S'.\n"
+        self.assertEqual(cobolscan.sentences(text)[2].words, ["DISPLAY", "'IT''S'"])
+
+    def test_dd_data_ends_only_at_delimiter(self):
+        jcl = "//J JOB\n//S EXEC PGM=X\n//IN DD DATA\n//NOT A STATEMENT\n/*\n//OUT DD SYSOUT=*\n"
+        lines = [(op, operands) for _, _, op, operands in jclscan.statements(jcl)]
+        self.assertIn(("DATA", "//NOT A STATEMENT"), lines)
+
+    def test_member_is_not_a_generation(self):
+        self.assertEqual(jclscan.dataset_base("A.LIB(MEM)"), ("A.LIB(MEM)", None))
+        self.assertEqual(jclscan.dataset_base("A.HIST(-1)"), ("A.HIST", "-1"))
+
+
+if __name__ == "__main__":
+    unittest.main()
