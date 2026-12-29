@@ -83,3 +83,9 @@
   empty totals (R02/R03 FAIL, job 804). BKVAL now rewrites BKINIT-created outputs with DISP=OLD.
 - M1 proven: after SD37 the cluster stays open, REPRO ends CC 4 and IF LASTCC skipped the customer restore (job 710).
   With VERIFY first both REPROs run, RC 0 (job 987).
+
+## 2026-12-29 Phase D: golden masters
+- Tooling (golden.py capture/accept/status, banktest compare). Two capture attempts were refused and both refusals
+  exposed real gaps: report-less jobs (BKBKUP/BKREST/BKCOMIT) were not representable, and the intended SD37 abend was
+  recorded as RC 0 with no abend. Run records and golden masters now carry each job's highest RC and abends.
+- QA review of all 10 candidates: ACCEPT. Accepted into tests/golden; the next run matched every case.

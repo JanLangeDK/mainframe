@@ -79,4 +79,7 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 - Phase B: done (QA PASS WITH FINDINGS, findings closed; probes 11/11 twice).
 - Phase C: accepted after QA (two reviews, PASS WITH FINDINGS, no open critical/high/medium). banktest 10/10;
   docs/banking/ARCHITECTURE.md; restart via backup + end-of-day commit and guards (D-016, D-017) instead of a
-  checkpoint dataset. Open low findings: see docs/HANDOFF.md. Next: Phase D.
+  checkpoint dataset. Open low findings: see docs/HANDOFF.md.
+- Phase D: accepted 2026-12-29. Golden masters for all 10 banking cases in tests/golden/ (137 jobs, 102 reports,
+  D-018), QA review docs/qa/phase-d-golden-review.md (ACCEPT all, no high/medium); banktest 10/10 with GOLDEN match
+  (results/banktest/20261229-121043.json). Next: Phase E.

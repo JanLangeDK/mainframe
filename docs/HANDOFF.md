@@ -47,6 +47,15 @@
 - Not tested: customer status X has no effect in v1.
 - Next: independent QA of Phase C, then Phase D (golden masters reviewed against the requirements).
 
+## Phase D (2026-12-29)
+- Golden masters: tests/golden/<case>/ for all 10 cases (job order, highest RC, abends, every report), captured from
+  clean run results/banktest/20261229-115244.json at 29f4aac, QA review docs/qa/phase-d-golden-review.md (ACCEPT all).
+  `uv run scripts/golden.py status`; procedure in RUNBOOK "Golden masters"; decision D-018.
+- banktest compares every case with its golden master: 10/10 GOLDEN match (results/banktest/20261229-121043.json).
+- Open low (QA): volume BKEXC/BKINT reports have no model-derived expected file (QA verified them by simulation);
+  abended job shows max_rc 0 next to its abend; BKINT reports count accruals without naming accounts.
+- Next: Phase E (reverse engineering of the banking application as an inherited system).
+
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).
 - HTTPD abends S0C1 / FTPD ends at each IPL (no listener). Clean fix D-009 needs approval (HERC01 password is set).
