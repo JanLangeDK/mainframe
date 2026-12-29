@@ -1,5 +1,5 @@
-"""Reverse-engineer the banking application from its sources (Phase E): deterministic JSON inventories plus a
-generated Markdown overview, written to analysis/banking/. Hand-written interpretations and open questions live in
+"""Reverse-engineer a legacy COBOL/JCL application from its sources (Phase E; default app: banking): deterministic
+JSON inventories plus a generated Markdown overview, written to analysis/banking/. Hand-written interpretations and open questions live in
 analysis/banking/interpretations.json and are checked against the generated facts (every reference must exist).
 
 Usage: uv run scripts/analyse.py [--app banking] [--check | --stamp]
@@ -24,6 +24,7 @@ def render(out: Path = OUT) -> dict[str, str]:
     data = inventory.build(cfg)
     interp_path = out / "interpretations.json"
     interp = json.loads(interp_path.read_text()) if interp_path.exists() else {"interpretations": [], "questions": []}
+    data["rules"]["coverage"] = inventory.coverage(data["rules"], interp)
     problems = inventory_md.check_interpretations(interp, data)
     if problems:
         raise ValueError("interpretations.json: " + "; ".join(problems))

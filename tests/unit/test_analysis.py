@@ -111,6 +111,32 @@ class InventoryTest(unittest.TestCase):
             entry = {"interpretations": [ok | bad], "questions": []}
             self.assertTrue(inventory_md.check_interpretations(entry, self.data), bad)
 
+    def test_nested_if_stays_inside_its_branch(self):
+        """BKREC.cbl:117: the inner IF HI-AMOUNT > ZERO ... ELSE belongs to the first branch; one outer ELSE."""
+        first = self.decision("banking/cobol/BKREC.cbl:117")
+        self.assertIn("IF HI-AMOUNT > ZERO", first["action"])
+        self.assertIn("ELSE", first["action"])
+        others = [d for d in self.data["rules"]["decisions"] if d["source"] in
+                  ("banking/cobol/BKREC.cbl:122", "banking/cobol/BKREC.cbl:128")]
+        self.assertEqual(others, [])
+
+    def test_only_pure_end_of_file_tests_are_control(self):
+        self.assertEqual(self.decision("banking/cobol/BKSTM.cbl:129")["category"], "decision")  # BR-S01 selection
+        self.assertTrue(inventory.is_control("WS-EOF = 'Y'", inventory.DEFAULTS))
+        self.assertFalse(inventory.is_control("WS-EOF = 'N' AND AC-BALANCE NOT = ZERO", inventory.DEFAULTS))
+
+    def test_every_requirement_is_traced(self):
+        unlinked = [c["requirement"] for c in self.data["rules"].get("coverage", [])
+                    if not (c["facts"] or c["comment_claims"] or c["interpretations"])]
+        cov = inventory.coverage(self.data["rules"], json.loads((analyse.OUT / "interpretations.json").read_text()))
+        self.assertEqual([c["requirement"] for c in cov if not (c["facts"] or c["comment_claims"]
+                                                                  or c["interpretations"])], unlinked)
+        self.assertEqual(unlinked, [])
+
+    def test_stamp_covers_the_whole_sentence(self):
+        self.assertEqual(inventory.line_stamp("banking/cobol/BKPFEE.cbl:18"),
+                         inventory.line_stamp("banking/cobol/BKPFEE.cbl:19"))
+
     def test_committed_analysis_is_up_to_date(self):
         for name, text in analyse.render().items():
             self.assertEqual((analyse.OUT / name).read_text(), text, f"{name}: run uv run scripts/analyse.py")

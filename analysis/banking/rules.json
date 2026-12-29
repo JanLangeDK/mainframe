@@ -987,7 +987,7 @@
    "source": "banking/cobol/BKREC.cbl:117",
    "category": "decision",
    "condition": "HI-SEQ = 999999",
-   "action": "ADD 1 TO RT-HI-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HI-CREDITS",
+   "action": "ADD 1 TO RT-HI-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HI-CREDITS ELSE SUBTRACT HI-AMOUNT FROM RT-HI-DEBITS",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
@@ -1000,10 +1000,10 @@
   {
    "program": "BKREC",
    "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:122",
+   "source": "banking/cobol/BKREC.cbl:124",
    "category": "decision",
    "condition": "OTHERWISE",
-   "action": "SUBTRACT HI-AMOUNT FROM RT-HI-DEBITS",
+   "action": "ADD 1 TO RT-HP-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HP-CREDITS ELSE SUBTRACT HI-AMOUNT FROM RT-HP-DEBITS",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
@@ -1012,38 +1012,6 @@
     "BR-R03"
    ],
    "id": "D062"
-  },
-  {
-   "program": "BKREC",
-   "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:124",
-   "category": "decision",
-   "condition": "OTHERWISE",
-   "action": "ADD 1 TO RT-HP-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HP-CREDITS",
-   "tag": "fact",
-   "requirements": [],
-   "declared_requirements": [],
-   "program_comment_claims": [
-    "BR-R01",
-    "BR-R03"
-   ],
-   "id": "D063"
-  },
-  {
-   "program": "BKREC",
-   "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:128",
-   "category": "decision",
-   "condition": "OTHERWISE",
-   "action": "SUBTRACT HI-AMOUNT FROM RT-HP-DEBITS",
-   "tag": "fact",
-   "requirements": [],
-   "declared_requirements": [],
-   "program_comment_claims": [
-    "BR-R01",
-    "BR-R03"
-   ],
-   "id": "D064"
   },
   {
    "program": "BKREC",
@@ -1059,7 +1027,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D065"
+   "id": "D063"
   },
   {
    "program": "BKREC",
@@ -1075,7 +1043,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D066"
+   "id": "D064"
   },
   {
    "program": "BKRRULE",
@@ -1094,7 +1062,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D067"
+   "id": "D065"
   },
   {
    "program": "BKRRULE",
@@ -1113,7 +1081,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D068"
+   "id": "D066"
   },
   {
    "program": "BKRRULE",
@@ -1132,7 +1100,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D069"
+   "id": "D067"
   },
   {
    "program": "BKRRULE",
@@ -1151,7 +1119,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D070"
+   "id": "D068"
   },
   {
    "program": "BKRRULE",
@@ -1170,7 +1138,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D071"
+   "id": "D069"
   },
   {
    "program": "BKRRULE",
@@ -1189,7 +1157,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D072"
+   "id": "D070"
   },
   {
    "program": "BKSTM",
@@ -1207,13 +1175,13 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D073"
+   "id": "D071"
   },
   {
    "program": "BKSTM",
    "paragraph": "ONE-ACCOUNT",
    "source": "banking/cobol/BKSTM.cbl:129",
-   "category": "control",
+   "category": "decision",
    "condition": "(WS-HIST-EOF = 'N' AND HI-ACCT = AC-NO OF WS-ACCT) OR AC-BALANCE OF WS-ACCT NOT = ZERO",
    "action": "PERFORM WRITE-STATEMENT",
    "tag": "fact",
@@ -1223,7 +1191,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D074"
+   "id": "D072"
   },
   {
    "program": "BKSTM",
@@ -1241,13 +1209,13 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D075"
+   "id": "D073"
   },
   {
    "program": "BKSTM",
    "paragraph": "READ-HISTORY",
    "source": "banking/cobol/BKSTM.cbl:184",
-   "category": "control",
+   "category": "decision",
    "condition": "WS-HIST-EOF = 'N' AND WS-HIST-MONTH NOT = WS-MONTH",
    "action": "GO TO READ-HISTORY",
    "tag": "fact",
@@ -1257,7 +1225,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D076"
+   "id": "D074"
   },
   {
    "program": "BKVAL",
@@ -1274,7 +1242,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D077"
+   "id": "D075"
   },
   {
    "program": "BKVAL",
@@ -1291,7 +1259,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D078"
+   "id": "D076"
   },
   {
    "program": "BKVAL",
@@ -1310,7 +1278,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D079"
+   "id": "D077"
   },
   {
    "program": "BKVAL",
@@ -1327,7 +1295,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D080"
+   "id": "D078"
   },
   {
    "program": "BKVAL",
@@ -1344,7 +1312,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D081"
+   "id": "D079"
   },
   {
    "program": "BKVDUP",
@@ -1361,7 +1329,7 @@
    "program_comment_claims": [
     "BR-V08"
    ],
-   "id": "D082"
+   "id": "D080"
   },
   {
    "program": "BKVRULE",
@@ -1380,7 +1348,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D083"
+   "id": "D081"
   },
   {
    "program": "BKVRULE",
@@ -1399,7 +1367,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D084"
+   "id": "D082"
   },
   {
    "program": "BKVRULE",
@@ -1418,7 +1386,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D085"
+   "id": "D083"
   },
   {
    "program": "BKVRULE",
@@ -1437,7 +1405,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D086"
+   "id": "D084"
   },
   {
    "program": "BKVRULE",
@@ -1456,7 +1424,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D087"
+   "id": "D085"
   },
   {
    "program": "BKVRULE",
@@ -1475,7 +1443,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D088"
+   "id": "D086"
   },
   {
    "program": "BKVRULE",
@@ -1494,7 +1462,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D089"
+   "id": "D087"
   },
   {
    "program": "BKVRULE",
@@ -1513,7 +1481,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D090"
+   "id": "D088"
   },
   {
    "program": "BKVRULE",
@@ -1532,7 +1500,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D091"
+   "id": "D089"
   },
   {
    "program": "BKVRULE",
@@ -1551,7 +1519,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D092"
+   "id": "D090"
   }
  ],
  "computations": [
@@ -2523,6 +2491,317 @@
    "tag": "comment",
    "requirements": [
     "BR-V08"
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "requirement": "BR-E01",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKEXC.cbl:3"
+   ],
+   "interpretations": [
+    "I10"
+   ]
+  },
+  {
+   "requirement": "BR-I01",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKINT.cbl:3",
+    "banking/cobol/BKIRULE.cbl:4"
+   ],
+   "interpretations": [
+    "I03",
+    "I04"
+   ]
+  },
+  {
+   "requirement": "BR-I02",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKIRULE.cbl:5"
+   ],
+   "interpretations": [
+    "I03",
+    "I04"
+   ]
+  },
+  {
+   "requirement": "BR-I03",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKDATE.cbl:4",
+    "banking/cobol/BKIRULE.cbl:7"
+   ],
+   "interpretations": [
+    "I04",
+    "I05"
+   ]
+  },
+  {
+   "requirement": "BR-O01",
+   "facts": [],
+   "comment_claims": [],
+   "interpretations": [
+    "I11"
+   ]
+  },
+  {
+   "requirement": "BR-O02",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKCOMIT.cbl:5",
+    "banking/cobol/BKCTL.cbl:3",
+    "banking/cobol/BKORULE.cbl:4",
+    "banking/cobol/BKVAL.cbl:115",
+    "banking/cobol/BKVAL.cbl:5"
+   ],
+   "interpretations": [
+    "I07"
+   ]
+  },
+  {
+   "requirement": "BR-O03",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKCTL.cbl:3",
+    "banking/cobol/BKORULE.cbl:4"
+   ],
+   "interpretations": [
+    "I07"
+   ]
+  },
+  {
+   "requirement": "BR-O04",
+   "facts": [],
+   "comment_claims": [],
+   "interpretations": [
+    "I16"
+   ]
+  },
+  {
+   "requirement": "BR-P01",
+   "facts": [
+    "banking/cobol/BKPRULE.cbl:25",
+    "banking/cobol/BKPRULE.cbl:27"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKETEXT.cbl:4",
+    "banking/cobol/BKPOST.cbl:4",
+    "banking/cobol/BKPRULE.cbl:4"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-P02",
+   "facts": [
+    "banking/cobol/BKPRULE.cbl:29",
+    "banking/cobol/BKPRULE.cbl:31"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKPRULE.cbl:4"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-P03",
+   "facts": [
+    "banking/cobol/BKPRULE.cbl:42"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKPRULE.cbl:4"
+   ],
+   "interpretations": [
+    "I02"
+   ]
+  },
+  {
+   "requirement": "BR-P04",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKPRULE.cbl:5"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-P05",
+   "facts": [
+    "banking/cobol/BKPFEE.cbl:18",
+    "banking/cobol/BKPOST.cbl:144"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKPFEE.cbl:3"
+   ],
+   "interpretations": [
+    "I01"
+   ]
+  },
+  {
+   "requirement": "BR-P06",
+   "facts": [],
+   "comment_claims": [],
+   "interpretations": [
+    "I14"
+   ]
+  },
+  {
+   "requirement": "BR-R01",
+   "facts": [
+    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKRRULE.cbl:23"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKREC.cbl:3",
+    "banking/cobol/BKRRULE.cbl:3",
+    "banking/cobol/BKRRULE.cbl:4"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-R02",
+   "facts": [
+    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKRRULE.cbl:25",
+    "banking/cobol/BKRRULE.cbl:27"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKRRULE.cbl:6"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-R03",
+   "facts": [
+    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKRRULE.cbl:28",
+    "banking/cobol/BKRRULE.cbl:31",
+    "banking/cobol/BKRRULE.cbl:35"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKREC.cbl:131",
+    "banking/cobol/BKRRULE.cbl:8"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-R04",
+   "facts": [],
+   "comment_claims": [],
+   "interpretations": [
+    "I15"
+   ]
+  },
+  {
+   "requirement": "BR-S01",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKSTM.cbl:3"
+   ],
+   "interpretations": [
+    "I13"
+   ]
+  },
+  {
+   "requirement": "BR-S02",
+   "facts": [
+    "banking/cobol/BKSTM.cbl:121",
+    "banking/cobol/BKSTM.cbl:146"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKSTM.cbl:3",
+    "banking/cobol/BKSTM.cbl:9"
+   ],
+   "interpretations": [
+    "I08"
+   ]
+  },
+  {
+   "requirement": "BR-V01",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:17"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKETEXT.cbl:4",
+    "banking/cobol/BKVAL.cbl:3",
+    "banking/cobol/BKVRULE.cbl:3"
+   ],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-V02",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:19"
+   ],
+   "comment_claims": [],
+   "interpretations": [
+    "I06"
+   ]
+  },
+  {
+   "requirement": "BR-V03",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:21"
+   ],
+   "comment_claims": [],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-V04",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:24"
+   ],
+   "comment_claims": [],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-V05",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:26",
+    "banking/cobol/BKVRULE.cbl:29"
+   ],
+   "comment_claims": [],
+   "interpretations": []
+  },
+  {
+   "requirement": "BR-V06",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:31",
+    "banking/cobol/BKVRULE.cbl:33"
+   ],
+   "comment_claims": [],
+   "interpretations": [
+    "I09"
+   ]
+  },
+  {
+   "requirement": "BR-V07",
+   "facts": [
+    "banking/cobol/BKVRULE.cbl:35",
+    "banking/cobol/BKVRULE.cbl:38"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKVRULE.cbl:4"
+   ],
+   "interpretations": [
+    "I09"
+   ]
+  },
+  {
+   "requirement": "BR-V08",
+   "facts": [
+    "banking/cobol/BKVAL.cbl:128",
+    "banking/cobol/BKVDUP.cbl:35"
+   ],
+   "comment_claims": [
+    "banking/cobol/BKVAL.cbl:4",
+    "banking/cobol/BKVDUP.cbl:4",
+    "banking/cobol/BKVRULE.cbl:4",
+    "banking/cobol/BKVSEQ.cbl:4"
+   ],
+   "interpretations": [
+    "I12"
    ]
   }
  ]

@@ -8,8 +8,8 @@
     "BR-P05"
    ],
    "about": [
-    "banking/cobol/BKPFEE.cbl:18#be202dee",
-    "banking/cobol/BKPFEE.cbl:20#5d6c098b"
+    "banking/cobol/BKPFEE.cbl:18#61dbbfe2",
+    "banking/cobol/BKPFEE.cbl:20#61dbbfe2"
    ]
   },
   {
@@ -19,9 +19,9 @@
     "BR-P03"
    ],
    "about": [
-    "banking/cobol/BKPRULE.cbl:33#4c434124",
-    "banking/cobol/BKPRULE.cbl:37#aaca01c1",
-    "banking/cobol/BKPRULE.cbl:40#544e1824"
+    "banking/cobol/BKPRULE.cbl:33#e74a382b",
+    "banking/cobol/BKPRULE.cbl:37#2d8ed796",
+    "banking/cobol/BKPRULE.cbl:40#2d8ed796"
    ]
   },
   {
@@ -32,9 +32,9 @@
     "BR-I02"
    ],
    "about": [
-    "banking/cobol/BKIRULE.cbl:32#436302b1",
-    "banking/cobol/BKIRULE.cbl:33#dbeaa7b0",
-    "banking/cobol/BKIRULE.cbl:35#d9c40535"
+    "banking/cobol/BKIRULE.cbl:32#1004679e",
+    "banking/cobol/BKIRULE.cbl:33#38f111bb",
+    "banking/cobol/BKIRULE.cbl:35#80f54121"
    ]
   },
   {
@@ -46,10 +46,10 @@
     "BR-I03"
    ],
    "about": [
-    "banking/cobol/BKIRULE.cbl:42#2ae9cc55",
-    "banking/cobol/BKIRULE.cbl:47#2ae9cc55",
-    "banking/cobol/BKIRULE.cbl:51#83359181",
-    "banking/cobol/BKIRULE.cbl:52#9d8caeaa"
+    "banking/cobol/BKIRULE.cbl:42#f4236302",
+    "banking/cobol/BKIRULE.cbl:47#f4236302",
+    "banking/cobol/BKIRULE.cbl:51#59a024d9",
+    "banking/cobol/BKIRULE.cbl:52#3c61e6f0"
    ]
   },
   {
@@ -59,9 +59,9 @@
     "BR-I03"
    ],
    "about": [
-    "banking/cobol/BKIRULE.cbl:37#906b572a",
-    "banking/cobol/BKDATE.cbl:35#97fd8fa4",
-    "banking/cobol/BKDATE.cbl:43#840bd9d3"
+    "banking/cobol/BKIRULE.cbl:37#15a929d6",
+    "banking/cobol/BKDATE.cbl:35#20561916",
+    "banking/cobol/BKDATE.cbl:43#94d2e2d3"
    ]
   },
   {
@@ -71,26 +71,26 @@
     "BR-V02"
    ],
    "about": [
-    "banking/cobol/BKDATE.cbl:28#a5e2f637",
-    "banking/cobol/BKDATE.cbl:33#1d8953fd",
-    "banking/cobol/BKVAL.cbl:99#b10e3e50",
-    "banking/cobol/BKINT.cbl:83#b10e3e50"
+    "banking/cobol/BKDATE.cbl:28#136302a0",
+    "banking/cobol/BKDATE.cbl:33#9f3255b9",
+    "banking/cobol/BKVAL.cbl:99#1e2a11f2",
+    "banking/cobol/BKINT.cbl:83#7c33068c"
    ]
   },
   {
    "id": "I07",
-   "text": "Operations state machine kept in SYSCTL: a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress. Refusals end the job with RC 16.",
+   "text": "Operations state machine kept in SYSCTL: an empty SYSCTL (no last completed date) refuses everything; a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress; any other function is refused as unknown. Refusals end the job with RC 16.",
    "requirements": [
     "BR-O02",
     "BR-O03"
    ],
    "about": [
-    "banking/cobol/BKORULE.cbl:25#6d431356",
-    "banking/cobol/BKORULE.cbl:38#f2fc4d8f",
-    "banking/cobol/BKORULE.cbl:42#7d094193",
-    "banking/cobol/BKORULE.cbl:46#f6b721ef",
-    "banking/cobol/BKCTL.cbl:40#adb7a0ef",
-    "banking/cobol/BKVAL.cbl:104#adb7a0ef"
+    "banking/cobol/BKORULE.cbl:25#ac1e12f0",
+    "banking/cobol/BKORULE.cbl:38#081612bd",
+    "banking/cobol/BKORULE.cbl:42#081612bd",
+    "banking/cobol/BKORULE.cbl:46#d9d6fb45",
+    "banking/cobol/BKCTL.cbl:40#f0dda843",
+    "banking/cobol/BKVAL.cbl:104#66a3b040"
    ]
   },
   {
@@ -100,8 +100,8 @@
     "BR-S02"
    ],
    "about": [
-    "banking/cobol/BKSTM.cbl:146#70e4efde",
-    "banking/cobol/BKSTM.cbl:121#44212bb7"
+    "banking/cobol/BKSTM.cbl:146#ab1d9633",
+    "banking/cobol/BKSTM.cbl:121#66418c9f"
    ]
   },
   {
@@ -112,8 +112,8 @@
     "BR-V07"
    ],
    "about": [
-    "banking/cobol/BKVRULE.cbl:33#c4f818c4",
-    "banking/cobol/BKVRULE.cbl:39#a149f7d4"
+    "banking/cobol/BKVRULE.cbl:33#f4298f46",
+    "banking/cobol/BKVRULE.cbl:39#f4298f46"
    ]
   },
   {
@@ -123,8 +123,8 @@
     "BR-E01"
    ],
    "about": [
-    "banking/cobol/BKETEXT.cbl:35#6558ddc5",
-    "banking/cobol/BKETEXT.cbl:39#53e97035"
+    "banking/cobol/BKETEXT.cbl:35#a3931ca8",
+    "banking/cobol/BKETEXT.cbl:39#a3931ca8"
    ]
   },
   {
@@ -134,23 +134,64 @@
     "BR-O01"
    ],
    "about": [
-    "banking/cobol/BKREC.cbl:92#59265020",
-    "banking/cobol/BKSTM.cbl:121#44212bb7",
-    "banking/cobol/BKLOAD.cbl:52#6e91e833",
-    "banking/cobol/BKVAL.cbl:122#206edc2b",
-    "banking/cobol/BKINT.cbl:87#c4fb0b7c",
-    "banking/cobol/BKCTL.cbl:45#c4fb0b7c"
+    "banking/cobol/BKREC.cbl:92#f7e88fd4",
+    "banking/cobol/BKSTM.cbl:121#66418c9f",
+    "banking/cobol/BKLOAD.cbl:52#018b9602",
+    "banking/cobol/BKVAL.cbl:122#c4fb0b7c",
+    "banking/cobol/BKINT.cbl:87#7c33068c",
+    "banking/cobol/BKCTL.cbl:45#f0dda843"
    ]
   },
   {
    "id": "I12",
-   "text": "Duplicate rule: after sorting by transaction id and sequence, every record whose id equals the previous record's id is marked D; BKVAL rejects a marked record V08 only when no other rule failed first, so the first occurrence in input order is kept.",
+   "text": "Duplicate rule: after sorting by transaction id and sequence, every record whose id equals the previous record's id is marked D; BKVAL gives a marked record V08 only when no other rule failed first. Later occurrences are rejected even when the first occurrence was itself rejected for another reason (BR-V08).",
    "requirements": [
     "BR-V08"
    ],
    "about": [
-    "banking/cobol/BKVDUP.cbl:35#707bf0fb"
+    "banking/cobol/BKVDUP.cbl:35#7558a851"
    ]
+  },
+  {
+   "id": "I13",
+   "text": "Statement selection: an account gets a statement when it has history in the month or a non-zero balance; history of other months is skipped while reading (month filter on the history date).",
+   "requirements": [
+    "BR-S01"
+   ],
+   "about": [
+    "banking/cobol/BKSTM.cbl:129#f17b7684",
+    "banking/cobol/BKSTM.cbl:184#9191f203"
+   ]
+  },
+  {
+   "id": "I14",
+   "text": "Each posted movement adds the movement to the balance, sets the last activity date to the business date and writes one history record with the new balance; a transfer does this once per account (legs 1 and 2), an overdraft fee adds a third record (BR-P06). Balance and date updates are plain ADD / MOVE statements (BKPOST.cbl:131-132, 155-156), not facts.",
+   "requirements": [
+    "BR-P06"
+   ],
+   "about": [
+    "banking/cobol/BKPOST.cbl:124#83ac1173",
+    "banking/cobol/BKPOST.cbl:128#83ac1173",
+    "banking/cobol/BKPOST.cbl:136#3feabf8d"
+   ]
+  },
+  {
+   "id": "I15",
+   "text": "Reconciliation prints the discarded sub-cent total that BKINT stored in its control record (CT-REMAINDER), unchanged (BR-R04). Printed under the literal label 'BR-R04 DISCARDED' (BKREC.cbl:175).",
+   "requirements": [
+    "BR-R04"
+   ],
+   "about": [
+    "banking/cobol/BKREC.cbl:144#1e9efeef"
+   ]
+  },
+  {
+   "id": "I16",
+   "text": "Restart equality (BR-O04) follows from two things the code does, not from one statement: BKREST restores both masters from the backup BKBKUP took for the same date, and the work datasets of posting and interest are deleted and rebuilt by BKPOST and BKINT, so the rerun starts from the same inputs as the first run. Not provable statically; the restart and interrupted golden cases test it. Sources: BKREST.jcl:15-19 (REPRO from ACCTBK(0)/CUSTBK(0)), CLEAN steps of BKPOST.jcl and BKINT.jcl.",
+   "requirements": [
+    "BR-O04"
+   ],
+   "about": []
   }
  ],
  "questions": [
@@ -158,20 +199,20 @@
    "id": "Q01",
    "text": "Check, not a doubt: BR-P05 says the fee is not limited by the overdraft limit, and the code applies it after the funds check. Is there a test where the fee takes a current account below its limit? (none found in tests/banking).",
    "about": [
-    "banking/cobol/BKPFEE.cbl:18#be202dee",
-    "banking/cobol/BKPRULE.cbl:40#544e1824"
+    "banking/cobol/BKPFEE.cbl:18#61dbbfe2",
+    "banking/cobol/BKPRULE.cbl:40#2d8ed796"
    ]
   },
   {
    "id": "Q04",
-   "text": "Nothing in the code requires consecutive business dates: a skipped date is accepted and its day of interest is never accrued. Is that the bank's intent? (Not covered by the requirements.)",
+   "text": "Nothing in the code requires consecutive business dates: a skipped date is accepted and its day of interest is never accrued. REQUIREMENTS section 2 assumes one run per calendar day and section 11 makes every calendar day a business date, but no rule says what happens when a day is skipped. Is a skipped day an error?",
    "about": [
-    "banking/cobol/BKORULE.cbl:42#7d094193"
+    "banking/cobol/BKORULE.cbl:42#081612bd"
    ]
   },
   {
    "id": "Q06",
-   "text": "Steps without COND run whatever the previous step returned (BKPOST.POST, BKINT.INT and BKVAL.SEQ after cleanup or initialisation steps, BKLOADM.LOAD after its two SORT steps). Intended, given that a failing SORT would then feed LOAD an incomplete file?",
+   "text": "Steps without COND run whatever return code the previous step ended with (BKPOST.POST, BKINT.INT and BKVAL.SEQ after cleanup or initialisation steps, BKLOADM.LOAD after its two SORT steps). Intended, given that a SORT ending with a high return code (not an abend, which skips the later steps) would let LOAD run on an incomplete file?",
    "about": [
     "banking/jcl/BKPOST.jcl:14#e4c00922",
     "banking/jcl/BKINT.jcl:8#4f62f9ba",

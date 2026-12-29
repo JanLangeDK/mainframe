@@ -69,11 +69,11 @@ def jobs_section(inv: dict, prefix: str) -> list[str]:
 def datasets_section(inv: dict, prefix: str) -> list[str]:
     rows = []
     for d in inv["datasets"]:
-        def who(kinds):
-            return ", ".join(sorted({f"{a['job']}.{a['step']}" + ("?" if "conditional" in a["access"] else "")
+        def who(kinds, mark=False):
+            return ", ".join(sorted({f"{a['job']}.{a['step']}" + ("?" if mark and "conditional" in a["access"] else "")
                                      for a in d["access"] if a["access"] in kinds}))
         rows.append([d["dsn"].removeprefix(prefix), "yes" if d["gdg"] else "", who({"create", "create-empty"}),
-                     who(WRITES - {"create", "create-empty"}), who(READS), who({"delete"})])
+                     who(WRITES - {"create", "create-empty"}, mark=True), who(READS), who({"delete"})])
     return ["## Permanent datasets", "", f"Prefix {prefix}; temporaries (&&) are listed per step above. `?` = the "
             "write is conditional (an OPEN inside an IF).", ""] + \
         table(["Dataset", "GDG", "Created by", "Written/updated by", "Read by", "Deleted by"], rows)
@@ -91,7 +91,10 @@ def flow_section(inv: dict, prefix: str) -> list[str]:
            "reads the previous business day's data):", ""]
     rows = [[e["from"], e["to"], e["dsn"].removeprefix(prefix), e["when"]]
             for e in inv["dataset_edges"] if e["when"] != "outside the daily chain"]
-    return out + table(["Producer", "Consumer", "Dataset", "When"], rows)
+    outside = sorted({f"{e['from']} -> {e['to']}" for e in inv["dataset_edges"]
+                      if e["when"] == "outside the daily chain"})
+    return out + table(["Producer", "Consumer", "Dataset", "When"], rows) + [
+        f"Outside the daily chain (setup, restart, listings; per dataset in inventory.json): {', '.join(outside)}.", ""]
 
 
 def layouts_section(inv: dict) -> list[str]:
@@ -122,7 +125,8 @@ def rules_section(data: dict, interp: dict) -> list[str]:
     out += table(["Id", "Category", "Program", "Paragraph", "Condition", "Action", "Requirement (code)", "Declared",
                   "Source"], rows)
     out += [f"{sum(d['category'] == 'control' for d in r['decisions'])} control branches are in rules.json only.", ""]
-    out += ["### Computations and rounding points (fact)", ""] + table(
+    out += ["### Computations and rounding points (fact)", "", "Every COMPUTE, and ADD / SUBTRACT / DIVIDE / MULTIPLY "
+            "with GIVING or ROUNDED. Plain ADD / SUBTRACT (balance updates, totals) are not listed.", ""] + table(
         ["Program", "Paragraph", "Statement", "Rounded", "Source"],
         [[x["program"], x["paragraph"], x["statement"], "yes" if x["rounded"] else "", f"`{x['source']}`"]
          for x in r["computations"]])
@@ -134,6 +138,13 @@ def rules_section(data: dict, interp: dict) -> list[str]:
         [[x["program"], x["value"], x["context"], f"`{x['source']}`"] for x in r["literals"]])
     out += ["### Comment claims (comment)", "", f"{len(r['comment_claims'])} source comments name a requirement "
             "(BR-xxx) or rounding rule (R1-R3); see rules.json `comment_claims`.", ""]
+    out += ["### Requirement coverage", "", "Per requirement: decision facts linked by reason code or declared field, "
+            "comment claims, interpretations. A requirement with none of these is not traced to code by the analysis.",
+            ""] + table(["Requirement", "Facts", "Comment claims", "Interpretations"],
+                        [[c["requirement"] + ("" if c["facts"] or c["comment_claims"] or c["interpretations"]
+                                              else " **unlinked**"),
+                          ", ".join(f"`{x}`" for x in c["facts"]), len(c["comment_claims"]),
+                          ", ".join(c["interpretations"])] for c in r["coverage"]])
     out += ["### Interpretations (interpretation)", ""] + table(
         ["Id", "Meaning", "Requirements", "Facts"],
         [[i["id"], i["text"], ", ".join(i.get("requirements", [])), ", ".join(f"`{a}`" for a in i["about"])]
@@ -160,9 +171,9 @@ def render(data: dict, interp: dict, cfg: dict) -> str:
              f"{len(data['risks'])} risk findings.", ""]
     lines += ["Analyser limits: continued literals (`-` in column 7), OCCURS DEPENDING ON, REDEFINES longer than "
               "its target, 77-level items after a group, COPY REPLACING, procedure SECTIONs, PARM= values with blanks, "
-              "JCL comments after a continuation comma; a nested IF inside a branch is not split; PERFORM ... UNTIL "
-              "text runs to the end of the sentence; an OPEN inside an IF is reported as conditional, not by which "
-              "input selects it; interpretation stamps hash one source line, not the whole statement.", ""]
+              "JCL comments after a continuation comma; a nested IF stays inside its branch's action text; "
+              "PERFORM ... UNTIL text runs to the end of the sentence; an OPEN inside an IF is reported as conditional, not by which "
+              "input selects it; JCL interpretation stamps hash one line (COBOL: the whole sentence).", ""]
     for section in (programs_section(inv), jobs_section(inv, prefix), datasets_section(inv, prefix),
                     flow_section(inv, prefix),
                     layouts_section(inv), rules_section(data, interp), risks_section(data)):

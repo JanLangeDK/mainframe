@@ -1,5 +1,5 @@
-"""Legacy inventory of the banking application, built only from its sources (COBOL, copybooks, JCL, scheduler
-definition and requirements). Every entry carries its source location. Tags:
+"""Legacy inventory of a COBOL-68/JCL application (settings: analysis/<app>/config.json), built only from its
+sources (COBOL, copybooks, JCL, scheduler definition and requirements). Every entry carries its source location. Tags:
   fact     - extracted deterministically from code (what the source does)
   comment  - a claim made by a source comment (what the source says it does; not verified by extraction)
 Interpretations and open questions are hand-written separately (analysis/<app>/interpretations.json)."""
@@ -20,31 +20,48 @@ def rel(path) -> str:
     return str(Path(path).resolve().relative_to(config.REPO))
 
 
+# Lab conventions, overridable per application in analysis/<app>/config.json.
+DEFAULTS = {
+    "requirement_id": r"BR-[A-Z]\d{2}",
+    "reason_code": r"[A-Z]\d{2}",
+    "comment_claim": r"BR-[A-Z]\d{2}|\bR[123]\b",
+    "control_flag": r"EOF",
+    "default_max_rc": 4,
+    "folders": {"cobol": "cobol", "copybooks": "copybooks", "jcl": "jcl"},
+}
+
+
 def line_stamp(location: str) -> str:
-    """Short hash of the source line at 'file:line' (an interpretation is stale when it changes)."""
+    """Short hash of the statement at 'file:line': for COBOL the whole sentence containing the line, else the line
+    (an interpretation is stale when it changes)."""
     path, _, n = location.rpartition(":")
-    text = (config.REPO / path).read_text().splitlines()[int(n) - 1]
-    code = text[6:72] if path.endswith((".cbl", ".cpy")) else text  # COBOL: skip sequence columns
-    return hashlib.sha256(code.strip().encode()).hexdigest()[:8]
+    text, n = (config.REPO / path).read_text(), int(n)
+    if path.endswith((".cbl", ".cpy")):
+        code = next((s.text() for s in cobolscan.sentences(text) if s.line <= n <= s.end_line),
+                    text.splitlines()[n - 1][6:72].strip())
+    else:
+        code = text.splitlines()[n - 1].strip()
+    return hashlib.sha256(code.encode()).hexdigest()[:8]
 
 
-def requirement_ids(text: str) -> list[str]:
-    return sorted(set(re.findall(r"\*\*(BR-[A-Z]\d{2})\*\*", text)))
+def requirement_ids(text: str, cfg: dict) -> list[str]:
+    return sorted(set(re.findall(rf"\*\*({cfg['requirement_id']})\*\*", text)))
 
 
-def requirement_codes(text: str) -> dict[str, str]:
-    """Reason code -> requirement id, from lines like '- **BR-V01** ... `V01`.'"""
+def requirement_codes(text: str, cfg: dict) -> dict[str, str]:
+    """Reason code -> requirement id, from requirement lines like '- **BR-V01** ... `V01`.'"""
     codes = {}
-    for m in re.finditer(r"\*\*(BR-[A-Z]\d{2})\*\*(.*?)(?=\n- |\n\n|\n#|\Z)", text, re.S):
-        for code in re.findall(r"`([A-Z]\d{2})`", m[2]):
+    for m in re.finditer(rf"\*\*({cfg['requirement_id']})\*\*(.*?)(?=\n- |\n\n|\n#|\Z)", text, re.S):
+        for code in re.findall(rf"`({cfg['reason_code']})`", m[2]):
             codes.setdefault(code, m[1])
     return codes
 
 
-def scan(app: Path) -> tuple[dict, dict]:
-    lib = app / "copybooks"
-    programs = {p.name: p for p in (cobolscan.scan_program(f, lib) for f in sorted((app / "cobol").glob("*.cbl")))}
-    jobs = {j.name: j for j in (jclscan.scan_job(f) for f in sorted((app / "jcl").glob("*.jcl")))}
+def scan(app: Path, folders: dict) -> tuple[dict, dict]:
+    lib = app / folders["copybooks"]
+    programs = {p.name: p for p in (cobolscan.scan_program(f, lib)
+                                    for f in sorted((app / folders["cobol"]).glob("*.cbl")))}
+    jobs = {j.name: j for j in (jclscan.scan_job(f) for f in sorted((app / folders["jcl"]).glob("*.jcl")))}
     return programs, jobs
 
 
@@ -79,9 +96,9 @@ def program_entry(p: cobolscan.Program) -> dict:
     }
 
 
-def copybook_entries(app: Path, programs: dict) -> list[dict]:
+def copybook_entries(lib: Path, programs: dict) -> list[dict]:
     out = []
-    for path in sorted((app / "copybooks").glob("*.cpy")):
+    for path in sorted(lib.glob("*.cpy")):
         roots = cobolscan.scan_copybook(path)
         out.append({"name": path.stem, "source": rel(path),
                     "used_by": sorted(p.name for p in programs.values() if path.stem in {m for m, _ in p.copies}),
@@ -128,7 +145,7 @@ def flow(cfg: dict) -> dict:
     return {"source": rel(mod.__file__), "daily": getattr(mod, sc["daily"]),
             "month_end_only": sorted(getattr(mod, sc["month_end_only"])),
             "restart": {"first_job": sc["restart_job"], "then_from": getattr(mod, sc["restart_from"])},
-            "max_rc": {"default": 4} | getattr(mod, sc["max_rc"])}
+            "max_rc": {"default": cfg["default_max_rc"]} | getattr(mod, sc["max_rc"])}
 
 
 def dataset_edges(datasets: list[dict], order: list[str]) -> list[dict]:
@@ -149,14 +166,19 @@ def dataset_edges(datasets: list[dict], order: list[str]) -> list[dict]:
 # ---------- rules ----------
 
 def branches(tokens: list[cobolscan.Token]) -> list[dict]:
-    """Split an IF sentence into branches: {condition, actions, line}. ELSE IF chains give one branch per IF;
-    a final ELSE gives condition 'OTHERWISE'."""
-    out, cur, mode = [], None, None
+    """Split an IF sentence into branches: {condition, actions, line}. ELSE IF chains give one branch per IF; a
+    final ELSE gives condition 'OTHERWISE'. An IF nested in a branch's actions stays in those actions, with the
+    ELSE that belongs to it (COBOL: an ELSE pairs with the nearest unmatched IF)."""
+    out, cur, mode, depth = [], None, None, 0
     for t in tokens:
-        if t.text == "ELSE":
+        if mode == "act" and t.text == "IF":
+            depth += 1
+        elif t.text == "ELSE" and depth:
+            depth -= 1
+        elif t.text == "ELSE":
             mode = "else"
             continue
-        if t.text == "IF" and (cur is None or mode == "else"):
+        elif t.text == "IF" and (cur is None or mode == "else"):
             cur = {"condition": [], "actions": [], "line": t.line}
             out.append(cur)
             mode = "cond"
@@ -171,14 +193,20 @@ def branches(tokens: list[cobolscan.Token]) -> list[dict]:
     return [{"condition": " ".join(b["condition"]), "actions": " ".join(b["actions"]), "line": b["line"]} for b in out]
 
 
-def header_claims(p: cobolscan.Program) -> list[str]:
+def is_control(condition: str, cfg: dict) -> bool:
+    """Loop plumbing: every comparison in the condition tests an end-of-file flag."""
+    parts = re.split(r"\b(?:AND|OR)\b", condition.replace("(", " ").replace(")", " "))
+    return all(re.search(cfg["control_flag"], x) for x in parts)
+
+
+def header_claims(p: cobolscan.Program, cfg: dict) -> list[str]:
     """Requirement ids named in the program's comments."""
-    return sorted(set(re.findall(r"BR-[A-Z]\d{2}", " ".join(t for _, t in p.comments))))
+    return sorted(set(re.findall(cfg["requirement_id"], " ".join(t for _, t in p.comments))))
 
 
-def links(text: str, codes: dict[str, str]) -> list[str]:
+def links(text: str, codes: dict[str, str], cfg: dict) -> list[str]:
     """Requirements derived from reason-code literals in the code itself."""
-    return sorted({codes[c] for c in re.findall(r"'([A-Z]\d{2})'", text) if c in codes})
+    return sorted({codes[c] for c in re.findall(rf"'({cfg['reason_code']})'", text) if c in codes})
 
 
 def declared(text: str, cfg: dict) -> list[str]:
@@ -195,7 +223,7 @@ def is_rule_program(p: cobolscan.Program, cfg: dict) -> bool:
 
 def program_rules(p: cobolscan.Program, codes: dict[str, str], cfg: dict) -> list[dict]:
     """Every IF branch. category: rule (rule subprogram), decision (elsewhere), control (end-of-file loop logic)."""
-    src, claims = rel(p.path), header_claims(p)
+    src, claims = rel(p.path), header_claims(p, cfg)
     rule_program = is_rule_program(p, cfg)
     out = []
     for para, s in p.procedure:
@@ -203,10 +231,10 @@ def program_rules(p: cobolscan.Program, codes: dict[str, str], cfg: dict) -> lis
             continue
         for b in branches(s.tokens):
             text = b["condition"] + " " + b["actions"]
-            category = "control" if "EOF" in b["condition"] else "rule" if rule_program else "decision"
+            category = "control" if is_control(b["condition"], cfg) else "rule" if rule_program else "decision"
             out.append({"program": p.name, "paragraph": para, "source": f"{src}:{b['line']}", "category": category,
                         "condition": b["condition"], "action": b["actions"], "tag": "fact",
-                        "requirements": links(text, codes), "declared_requirements": declared(text, cfg),
+                        "requirements": links(text, codes, cfg), "declared_requirements": declared(text, cfg),
                         "program_comment_claims": claims})
     return out
 
@@ -245,10 +273,10 @@ def error_handling(p: cobolscan.Program) -> list[dict]:
     return out
 
 
-def comment_claims(p: cobolscan.Program) -> list[dict]:
+def comment_claims(p: cobolscan.Program, cfg: dict) -> list[dict]:
     return [{"program": p.name, "source": f"{rel(p.path)}:{n}", "text": t, "tag": "comment",
-             "requirements": sorted(set(re.findall(r"BR-[A-Z]\d{2}", t)))}
-            for n, t in p.comments if re.search(r"BR-[A-Z]\d{2}|\bR[123]\b", t)]
+             "requirements": sorted(set(re.findall(cfg["requirement_id"], t)))}
+            for n, t in p.comments if re.search(cfg["comment_claim"], t)]
 
 
 def literals(p: cobolscan.Program, cfg: dict) -> list[dict]:
@@ -335,11 +363,24 @@ def risks(programs: dict, job_list: list[dict]) -> list[dict]:
     return out
 
 
+def coverage(rules: dict, interp: dict) -> list[dict]:
+    """Requirement -> facts linking it (code or declared), comment claims and interpretations; empty = unlinked."""
+    out = []
+    for req in rules["requirement_ids"]:
+        facts = sorted({d["source"] for d in rules["decisions"]
+                        if req in d["requirements"] + d["declared_requirements"]})
+        claims = sorted({c["source"] for c in rules["comment_claims"] if req in c["requirements"]})
+        notes = sorted(e["id"] for e in interp.get("interpretations", []) if req in e.get("requirements", []))
+        out.append({"requirement": req, "facts": facts, "comment_claims": claims, "interpretations": notes})
+    return out
+
+
 def build(cfg: dict) -> dict:
     app, requirements = config.REPO / cfg["sources"], config.REPO / cfg["requirements"]
-    programs, jobs = scan(app)
+    cfg = DEFAULTS | cfg
+    programs, jobs = scan(app, cfg["folders"])
     text = requirements.read_text()
-    codes = requirement_codes(text)
+    codes = requirement_codes(text, cfg)
     job_list = job_entries(jobs, programs)
     datasets = dataset_entries(job_list)
     progs = [program_entry(p) for p in programs.values()]
@@ -354,13 +395,14 @@ def build(cfg: dict) -> dict:
     fl = flow(cfg)
     return {
         "inventory": {"application": rel(app), "requirements": rel(requirements),
-                      "programs": progs, "copybooks": copybook_entries(app, programs), "jobs": job_list,
+                      "programs": progs, "copybooks": copybook_entries(app / cfg["folders"]["copybooks"], programs),
+                      "jobs": job_list,
                       "datasets": datasets, "flow": fl, "dataset_edges": dataset_edges(datasets, fl.get("daily", []))},
-        "rules": {"requirement_ids": requirement_ids(text), "requirement_codes": codes,
+        "rules": {"requirement_ids": requirement_ids(text, cfg), "requirement_codes": codes,
                   "decisions": [r | {"id": f"D{i:03d}"} for i, r in enumerate(rules, 1)],
                   "computations": [x for prog in programs.values() for x in computations(prog)],
                   "error_handling": [x for prog in programs.values() for x in error_handling(prog)],
                   "literals": [x for prog in programs.values() for x in literals(prog, cfg)],
-                  "comment_claims": [c for prog in programs.values() for c in comment_claims(prog)]},
+                  "comment_claims": [c for prog in programs.values() for c in comment_claims(prog, cfg)]},
         "risks": risks(programs, job_list),
     }
