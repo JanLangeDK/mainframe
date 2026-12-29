@@ -34,7 +34,8 @@
   no OPEN EXTEND, SORT with 0 records, GDG all-generations read).
 - Phase C QA (PASS WITH FINDINGS): H1 restart/rerun guards, M1 BKREST VERIFY, M3 single-step BKCOMIT, L4 reset
   prefix filter, L6 BKVAL outputs kept on refusal, L1 '-dirty' commit marker: fixed (D-017, banktest 9/9,
-  results/banktest/20261229-104207.json). M2 failure paths: tests/banking/failures (dates incl. leap
+  results/banktest/20261229-104207.json); full rebuild from HEAD 3f06bc2 + 10/10:
+  results/banktest/20261229-105623.json. M2 failure paths: tests/banking/failures (dates incl. leap
   years, BR-S02 and R01 after a double posting, skipped BKPOST, skipped BKINT, non-zero R04, restarts),
   results/banktest/20261229-104720.json. Open: L2 BKVAL total not reconciled, L3 skipped business dates,
   L5 fee edge cases.
