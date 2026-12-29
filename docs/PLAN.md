@@ -92,4 +92,5 @@ Rule for every phase: written acceptance criteria, evidence under results/, a re
 - Phase G: framework built (evaluation/README.md). QA round 1 and 2 FAIL (reachable task data, editable harness,
   open allowlist), round 3 and re-check PASS WITH FINDINGS (false violations, infrastructure failures scored as results, MVS
   checks depending on the agent's load modules); all fixed except M4, which only a real run can settle. Details: HANDOFF, JOURNAL.
-  Next: Phase H as decided in D-021 (A5 given), starting with the pilot.
+  M4 settled by the Phase H runs.
+- Phase H: scope D-021 done, 8 of 8 runs passed (evaluation/RESULTS.md). Next: Phase I.

@@ -129,3 +129,9 @@
 - Round 3 PASS WITH FINDINGS. The detector would have invalidated honest runs (timeout, xargs, 2>&1, the qa agent's hook
   blocks): harmless unlisted commands are now only noted. Agent start, login and API failures and an unreachable
   mainframe are errors, not results. MVS checks build all programs from the check tree first.
+
+## 2026-12-29 Phase G accepted, Phase H small round
+- First real agent run failed in the harness: denial events carry `message` as text, the parser expected an object.
+  Fixed in c717476; refused calls are now always listed. The rerun was clean.
+- 8 runs (D-021), all passed. The team variant cost 3.7 times as much for the same pass result; its QA found coverage
+  gaps the checks do not score. Details and limits: evaluation/RESULTS.md.

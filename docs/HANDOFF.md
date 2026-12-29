@@ -82,9 +82,12 @@
 - Validation: all 10 tasks discriminate. MVS tasks results/eval/20261229-152310-T10-noop-9fe9ae .. 154609-T05-oracle-37953e
   (ccd5800/5fb5819, teardowns rc 0), offline tasks and probe 20261229-1556* (f99da49).
 - Commit first, then validate or probe: runs export the base commit (default HEAD), not the working tree.
-- Open: M4 (does Claude Code hand agents paths outside the sandbox, e.g. saved long output?) and whether the CLI
-  options work as documented can only be settled by a real run: the `T03 --variant single` pilot. Read its violations,
-  denied and noted by hand. Phase H scope and budget: D-021. Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
+- M4 settled by real runs: long output is saved outside the sandbox and reading it is refused (evaluation/README.md, Limits).
+- Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
+
+## Phase H (2026-12-29)
+- Scope D-021 done: 8 runs (T02, T03, T06, T09 x single, director-skills-qa; Sonnet 5.6), all passed, 5.49 USD estimated
+  including one failed pilot. Results and limits: evaluation/RESULTS.md. More runs need a new decision.
 
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).

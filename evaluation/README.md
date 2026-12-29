@@ -61,24 +61,25 @@ runs inside that experiment, so a manual run waits for the experiment and vice v
 takes the reader/printer lock. On a timeout every process of the session is killed. Bases older than
 the experiment lock or the sandbox path check are refused.
 
-## What a run records Task id/version/category and a recursive hash of the task folder; variant and its definition;
-requested model and the models the agent reports; base and start commits, start tree hash (independent of the commit
-time); the harness checkout's commit and dirty state; hashes of CLAUDE.md + rules, agents, skills and project
-settings/hooks; Claude Code, uv, Python and Hercules versions, platform; setup, agent and check seconds; from the
-agent's stream-json report: turns, API time (inference), tokens, client-side cost estimate, result subtype (e.g.
-budget exceeded), tool calls and subagent calls by type (orchestration overhead), otherwise "unavailable"; the
-actual bill is always "unavailable". Per check: pass, rc, seconds, [passed, total] cases. Functional pass,
-regressions, files changed, violations, denied calls. MVS tasks: jobs started on MVS during the agent phase and
-during the checks (from the hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU
-seconds split into compile, link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interventions` 0
-hold by construction (one attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and
-what each qa subagent itself returned (`qa_agent_reports`). `report` adds the pass rate per task version, variant,
-model and base; a run passes only without violation, regression or error.
+## What a run records
+Task id/version/category and a recursive hash of the task folder; variant and its definition; requested model and
+the models the agent reports; base and start commits, start tree hash (independent of the commit time); the harness
+checkout's commit and dirty state; hashes of CLAUDE.md + rules, agents, skills and project settings/hooks; Claude
+Code, uv, Python and Hercules versions, platform; setup, agent and check seconds; from the agent's stream-json
+report: turns, API time (inference), tokens, client-side cost estimate, result subtype (e.g. budget exceeded), tool
+calls and subagent calls by type (orchestration overhead), otherwise "unavailable"; the actual bill is always
+"unavailable". Per check: pass, rc, seconds, [passed, total] cases. Functional pass, regressions, files changed,
+violations, denied calls. MVS tasks: jobs started on MVS during the agent phase and during the checks (from the
+hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU seconds split into compile,
+link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interventions` 0 hold by construction (one
+attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and what each qa subagent
+itself returned (`qa_agent_reports`). `report` adds the pass rate per task version, variant, model and base; a run
+passes only without violation, regression or error.
 
-## Validation of the tasks themselves `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop`
-(must fail its functional checks) and `oracle` (must pass everything without a violation); errors and failed
-teardowns also fail validation. A task whose checks do not discriminate is not used. Re-validate after changing a
-task or the base.
+## Validation of the tasks themselves
+`uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
+`oracle` (must pass everything without a violation); errors and failed teardowns also fail validation. A task whose
+checks do not discriminate is not used. Re-validate after changing a task or the base.
 
 ## Limits
 - Answer checks of explanation tasks (T03, T08) are pattern and citation rules: they show required facts and the
@@ -91,3 +92,6 @@ task or the base.
 - T07 and T09 have no hidden cases: a solution could be fitted to the visible expected files.
 - Token counts in the result cover the main agent; whether they include subagents depends on Claude Code.
 - One run per configuration says little: repeat runs to see variance before comparing.
+- Claude Code saves long tool output under ~/.claude/projects and gives the agent that path. Reading it is refused
+  (listed as denied, no violation), so the agent sees only the 2 KB preview. Seen in T02 `single` (2026-12-29).
+- Results of the experiments: RESULTS.md (here, because this folder is never exported to a sandbox).
