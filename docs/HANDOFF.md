@@ -12,10 +12,14 @@
   Fixed afterwards: find_report no-form-feed edge, UDP + all-PID listener audit, `@@` input guard, warning baseline in
   compare volume runs, doc drift; guard now allows `sed -n` but blocks sed write commands.
 
+## Resolved in Phase A (2026-12-29)
+- USS logon dropped input typed immediately after the screen was drawn: 7/34 failed. 0.5 s settle in terminal.py:
+  0/20 raw + 0/20 via tso.py + 0/20 soak (`results/tso/`). Known limitation: fixed delay, not a handshake.
+- `D TS,L` STARTING entry: a c3270 window left at the TSO user-ID prompt; count went to 0 when it closed
+  (single observation, not re-provoked).
+
 ## Open (low / needs human)
 - `tso.py run` types the password into the first screen containing "PASSWORD" (field is non-display).
-- Unexplained: a few scripted logons in a row had the USS screen ignore the user ID; later runs passed. Trace if it recurs.
-- `D TS,L` shows one persistent `STARTING` entry (not a user); harmless so far, not identified.
 - HTTPD abends S0C1 / FTPD ends at each IPL (no listener). Clean fix D-009 needs approval (HERC01 password is set).
 - HTTP console starts and stops within the same second while the config loads (no bind option in Hercules HTTP).
 - Trailing blanks in report lines are not observable through the printer emulation.

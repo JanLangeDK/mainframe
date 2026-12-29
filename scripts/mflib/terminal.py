@@ -4,6 +4,11 @@ import time
 
 from . import config
 
+# Input typed immediately after NETSOL draws the logon screen is lost ~20% of the time (7/34 runs:
+# field ignored or INPUT NOT RECOGNIZED); with 0.5 s: 0/20 raw + 0/20 via tso.py (+0/20 soak, results/tso/).
+# Fixed delay, not a handshake: may need raising if NETSOL is slow under load. See docs/JOURNAL.md 2026-12-29.
+USS_SETTLE = 0.5
+
 
 class TerminalError(Exception):
     pass
@@ -49,7 +54,9 @@ class S3270:
         self.do("Wait(10,Output)")
         self.do("Reset()")
         self.do("Clear()")  # attention: VTAM then writes the USS logon screen
-        return self.wait_for(["Logon ===>"], timeout)[1]
+        screen = self.wait_for(["Logon ===>"], timeout)[1]
+        time.sleep(USS_SETTLE)
+        return screen
 
     def type_enter(self, text: str = "") -> None:
         self.do("Wait(10,Unlock)")

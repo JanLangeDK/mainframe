@@ -15,3 +15,65 @@
 1. Approve D-009 (edit SYS1.PARMLIB(STARTSTD) with an authorised job) to stop FTPD/HTTPD start-up abends.
 
 Done 2026-12-29: TK5 default passwords changed (HERC01-04, IBMUSER); HERC02 in Keychain; `tso.py run` live-tested.
+
+# Laboratory plan (approved 2026-12-29)
+
+Starting point: repo clean at 82c3d52; MVS up, loopback only; TK5 passwords changed; .NET 10 and Rust 1.90 installed; Java has no JDK (the /usr/bin/java stub only).
+Rule for every phase: written acceptance criteria, evidence under results/, a review by the restricted qa agent, then a local commit. Never proceed past a critical finding.
+
+### Phase A: stabilize (reuse everything, no rebuild)
+- Re-run unit tests, the regression suite and status.py; QA confirms that last session's security, lifecycle and acceptance work still holds.
+- Trace and fix the intermittent USS "user ID ignored" fault, and identify the D TS,L STARTING entry, before batch work depends on them.
+- Accept when: all green and both TSO issues explained.
+
+### Phase B: verify mainframe capabilities
+- Probe each capability with a small job: assembler (IFOX00), multi-step JCL with COND, sequential datasets, PDS, VSAM KSDS (IDCAMS), allocation (IEFBR14), SORT/MERGE, packed and binary data, fixed and variable records, EBCDIC/ASCII, utilities (IEBGENER, IEBCOPY, IEBUPDTE, IDCAMS), COBOL CALL subprograms.
+- Output: docs/CAPABILITIES.md marking each item verified (with job evidence) or unsupported. Nothing simulated.
+- Extend compile.py and submit.py only where a probe needs it; add an assembler skill only if IFOX00 works.
+- Scheduling: JES2 has no dependency scheduler; the plan is a deterministic step-and-job chain runner (approval A3).
+
+### Phase C: legacy banking application (COBOL on MVS)
+- Write requirements first (docs/banking/REQUIREMENTS.md): customers, current and savings accounts, deposits, withdrawals, transfers, overdraft, interest, rounding rules, statements.
+- Datasets: VSAM KSDS customer and account masters (if B confirms VSAM), sequential transaction files and history.
+- Programs: separate I/O and business-rule subprograms, shared copybooks.
+- Batch chain: validate, sort, post, interest, reconcile, exceptions, statements; control totals at each job.
+- Restart: checkpoint dataset plus restart from a failed job; procedure in RUNBOOK.
+
+### Phase D: golden masters
+- Expected results derived by hand from REQUIREMENTS, for: normal, boundary, invalid, insufficient funds, duplicates, missing accounts, rounding, reconciliation failure, interrupted run and restart, volume.
+- Verified MVS outputs become versioned fixtures only after a separate QA review against the requirements; mismatches fail the run and are never regenerated automatically.
+
+### Phase E: reverse engineering
+- Deterministic analyzers for COBOL, copybooks, JCL, datasets and call graphs, writing JSON inventories plus Markdown.
+- Each extracted rule carries file:line and is tagged fact / AI interpretation / open question. Extend the existing analyse skill.
+
+### Phase F: modern equivalents (one at a time)
+- Order: Python, then C#/.NET 10, then Java (needs a JDK, approval A1), then Rust. All run against the same fixtures through compare.py.
+- Three strategies kept in separate folders: direct translation, semantic, architectural. Data stays in files.
+
+### Phase G: evaluation framework
+- Task catalog (10 tasks, versioned); a runner that records the commit, model id, agent and skill hashes, durations, retries, interventions, QA findings and files changed.
+- Token and cost data only when Claude Code reports it; otherwise recorded as "unavailable".
+- Isolation: a git worktree per experiment; a shared MVS lock serializes mainframe access (one experiment at a time on MVS).
+
+### Phase H: experiments
+- Four orchestration variants (single agent, director, + skills, + QA) on identical tasks from identical starting commits; orchestration overhead counted.
+
+### Phase I: final QA and acceptance; refresh HANDOFF so a new session can resume from the repo alone.
+
+### Decisions needing your approval
+- A1: Java is in scope (decided). Install a JDK with `brew install openjdk` (~300 MB) at the start of the Java step in Phase F.
+- A2: MVS dataset allocations on WORK volumes; HLQ HERC01.BANK.*; changes to the system catalog only.
+- A3: deterministic batch chain runner in place of a real scheduler.
+- A4: D-009 (STARTSTD edit), only if needed.
+- A5: running real model and orchestration experiments, which spend AI inference tokens (Phase H).
+
+### Main risks
+- Unknown VSAM, assembler and SORT behaviour on TK5 (Phase B decides).
+- Experiments cannot run in parallel, because there is only one MVS.
+- COBOL-68 limits (no scope terminators, no EVALUATE) make the code hard to read.
+- Token and cost data may be unavailable.
+
+### Status
+- Phase A: done (QA PASS WITH FINDINGS, findings closed). Approvals A1-A3 given (D-012..D-014).
+- Phase B: in progress.

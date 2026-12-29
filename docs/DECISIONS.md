@@ -29,3 +29,8 @@
   separators — blank lines, trailing output and missing lines are all compared. Replaces marker extraction (QA findings).
   Class X/PRINTER3 rejected: 3211 halts for forms setup ($HASP190). Trailing blanks are trimmed by the printer emulation.
 - **D-011 TSO password only in the macOS login Keychain** (`mainframe-lab-tso`); env-var fallback removed.
+- **D-012 Permanent lab datasets (approved 2026-12-29, A2).** Catalogued datasets under `HERC01.BANK.*` on WORK
+  volumes; only catalog entries change; no volume init/delete. Temporary `&&` datasets for probes where enough.
+- **D-013 Batch chain runner (approved 2026-12-29, A3).** JES2 3.8 has no inter-job dependency scheduling; a
+  deterministic script submits each job only after the previous one's verified result, with restart from a named job.
+- **D-014 Java in scope (decided 2026-12-29, A1).** `brew install openjdk` at the start of the Java step (Phase F).

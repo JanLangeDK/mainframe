@@ -34,3 +34,14 @@
   in the hardcopy (HERC02, HERC01, HERC03, HERC04, IBMUSER). Defaults no longer valid.
 - HERC02's logon proc (ISPLOGON) starts ISPF; tso.py waited for READY, timed out, disconnected without LOGOFF ->
   stale session, IKJ56425I IN USE. Fix: exit ISPF with X. Verified: logon, TIME, IEF126I LOGGED OFF, exit 0.
+
+## 2026-12-29 — Phase A: USS logon race
+- Symptom: scripted logon sometimes ignored the user ID (screen back to `Logon ===>`) or answered INPUT NOT RECOGNIZED.
+- Ruled out with traces: typing (cursor 22,11 -> 22,17, keyboard unlocked), terminal (fails on CUU0C0 and CUU0C1),
+  gap between sessions (fails with 10 s gaps), a redraw before Clear (screen not present before Clear).
+- Cause: typing immediately after NETSOL draws the screen. No pause: 7/34 failed; 0.5 s pause: 0/20; via tso.py: 0/20.
+  Likely NETSOL writes the screen before issuing its read (not proven inside VTAM). Fix: USS_SETTLE in terminal.py.
+  Evidence: results/tso/fail-screen-before-fix.txt, results/tso/soak-20261229-081227.txt (20/20 exit 0). Pre-fix
+  tallies (4/10, 1/12, 2/12 no pause; 0/20 with pause) were console output of scratch trace scripts, not saved.
+  QA Phase A: PASS WITH FINDINGS (no critical/high); findings fixed or recorded here and in HANDOFF.
+- `D TS,L` STARTING entry: a c3270 left at the TSO user-ID prompt; gone (0 users) after the window closed.
