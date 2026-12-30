@@ -29,10 +29,10 @@ PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
 ASM = ["OBWAIT"]
 BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS", "OBARCH", "OBTYPE", "OBPUB"]
-MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES", "OBSCUS", "OBSCSH", "OBSHIS"]
-PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH", "OBCUS", "OBHIS"]
-TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS", "OBHI": "OBHIS"}
-KEPT_REPORTS = {"BKSTM": "STMT", "BKEXC": "EXCEPT"}  # batch reports that OBPUB also needs, and their dataset WORK.x
+MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES", "OBSCUS", "OBSCSH", "OBSHIS", "OBSOPS"]
+PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH", "OBCUS", "OBHIS", "OBOPS"]
+TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS", "OBHI": "OBHIS", "OBOP": "OBOPS"}
+KEPT_REPORTS = {"BKSTM": "STMT", "BKEXC": "EXCEPT", "BKREC": "RECON"}  # batch reports that OBPUB also needs, and their dataset WORK.x
 RECORDS = {"OBARCX": "60000 30000", "OBRPTX": "60000 30000"}  # others "4000 2000", twice the size OBINIT gives PENDING
 FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC", "CUSTONL", "REPORTS"]
 ACCESS = ONLINE / "access.txt"  # who may do what, loaded by OBACCES
@@ -110,14 +110,15 @@ def added(kind: str, entries: list[str]) -> list[str]:
 
 
 def tables() -> list[str]:
-    """Transactions, programs and maps, files, and the start table that names them and the first transaction."""
+    """Transactions, programs and maps, files, the batch control record as a queue, and the start table that names them and the first transaction."""
     first = "PLTPI=OBMN,".rjust(26).ljust(71) + "*\n"
     return [
         table_jcl("PCT", added("PCT", [f"TYPE=ENTRY,TRANSID={t},PROGRAM={p}" for t, p in TRANSACTIONS.items()])),
         table_jcl("PPT", added("PPT", [f"TYPE=ENTRY,PROGRAM={p},PGMLANG=CMDLVL" for p in PROGRAMS]
                                + [f"TYPE=ENTRY,PROGRAM={m},USAGE=MAP" for m in MAPS])),
         table_jcl("FCT", added("FCT", [f"TYPE=DATASET,DATASET={f}" for f in FILES])),
-        table_jcl("SIT", ["PPT=1$=>PPT=OB", "PCT=1$=>PCT=OB", "FCT=1$=>FCT=OB",
+        table_jcl("DCT", added("DCT", ["TYPE=EXTRA,DESTID=OBSC,FILE=SYSCTL,OPEN=DEFERRED"])),
+        table_jcl("SIT", ["DCT=1$=>DCT=OB", "PPT=1$=>PPT=OB", "PCT=1$=>PCT=OB", "FCT=1$=>FCT=OB",
                           "               TSP=1$=>" + first + "               TSP=1$"])]
 
 
@@ -133,7 +134,7 @@ def decks(target: str) -> list[str]:
     if target in PROGRAMS:
         return [program_jcl(target)]
     if target == "COPYBOOKS":
-        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM", "CUSTREC", "RPTREC"]))]
+        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM", "CUSTREC", "RPTREC", "SYSCTL"]))]
     if target == "TABLES":
         return tables()
     if target == "CLIST":

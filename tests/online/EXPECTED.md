@@ -97,6 +97,12 @@ business day. Day 20261203 changes nothing.
   of the history is a line of the statement.
 - The larger file (OBRPTX) holds the same lines, also when it was stopped before the new name and finished with OBRPTR.
 
+## Batch status (plan 15, own data: tests/online/status.json)
+- 10.00 from 1001 to 1002 on day 20261202; posting stops with S806 after the check step, a commit is refused, the restart completes: 1001 1490.00, 1002 25010.00.
+- Day 20261203 has no requests; it is looked at before the commit, after it, with OBDONE stopped before VIEW, and published. Balances stay the same.
+- Month end 20261231: looked at after the backup, after posting, with interest and then the restore stopped (S806), after the statements, and published.
+  Interest of 1002, once although it was stopped and repeated: 3 days x (25010.00 x 0.025 / 365) = 5.139, so 5.14; balance 25015.14.
+
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:
   1001 1470.00, 1002 25030.00.

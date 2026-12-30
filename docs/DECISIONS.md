@@ -199,3 +199,10 @@
     a known owner only to a supervisor; the exception report to a supervisor.
   - Rejects come from the exception report, not from VALREJ: that file belongs to the next day as soon as that day is validated.
   - History starts with the installation; earlier days are in the batch history (BKHLIST) and in the archive by request number.
+- **D-038 Batch status online, day started on the Mac (plan 15).** Menu option 8, for a supervisor, shows the control record that the batch itself uses (SYSCTL) and the
+  control record of the online view; the next command follows from both. The reconciliation report is list R of option 7. States and cases: `tests/online/status.json`.
+  - No start from the screen: the day needs exclusive use of files that every session holds, also the one that would start it. It would wait for itself. The Mac command
+    stays the only way, with its checks (BR-O05, BR-O06, D-031).
+  - SYSCTL is a sequential file. KICKS reads it as a queue, once in a session; the record is then kept in temporary storage, one queue per user. Temporary
+    storage outlives the session, so the file is always tried first and replaces the kept record. It cannot change meanwhile, because the session holds the file and every job that changes it needs it alone.
+  - Reconciled, exceptions and statements are marks of the day in progress; BKCOMIT clears them. For a completed day the screen shows `-`, not NO: no day is completed without them.

@@ -95,6 +95,14 @@ After a completed day, all sessions ended: `obank.py run OBARCH` (it pauses for 
 - An existing system gets the empty archive once with `run OBARCIN`, before the new programs are used. Never run OBINIT alone on a system with an archive:
   numbers would start at 1 again. `reset` is safe.
 
+## Batch status (D-038)
+Menu option 8 (HERC01) shows the control record of the batch, the state of the online view and the command to run next; option 7 with
+LIST `R` shows the reconciliation report. Nothing is started from the screen: a day needs the files that every open session holds, so it would wait for its own
+terminal. End all sessions, run the command on the Mac, log on again. A session also holds SYSCTL: a batch job started meanwhile waits until the session ends
+(after a timeout: `inflight.py`, never submit again).
+RECONCILED `NO` means not run yet, or failed: the control record does not say which. A failed BKREC stops `obank.py day` and is seen only in its printed report on the Mac;
+list `R` holds completed days only.
+
 ## Customer copy (D-035)
 `obank.py run OBCUSIN` makes the copy that the customer search reads: once on an existing system before the new programs are used, and again after
 BKLOADM. OBDONE refreshes it after every business day.

@@ -1,0 +1,184 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBOPS.
+      * ONLINE BANKING: STATE OF THE BATCH DAY (TRANSACTION OBOP,
+      * D-038). READ-ONLY, FOR A SUPERVISOR. SHOWS THE CONTROL RECORD
+      * OF THE BATCH ITSELF (SYSCTL, QUEUE OBSC) AND THE STATE OF THE
+      * ONLINE VIEW; ALSO WHILE THAT IS CLOSED. STARTS NOTHING: THE
+      * BATCH NEEDS THE FILES THAT THIS SESSION HOLDS.
+      * THE QUEUE CAN BE READ ONCE IN A SESSION, SO ITS RECORD IS KEPT
+      * IN TEMPORARY STORAGE UNDER THE NAME OF THE USER. THAT OUTLIVES
+      * THE SESSION AND ALL USERS SHARE IT (KIKTEMP). THE BATCH CANNOT
+      * CHANGE THE RECORD MEANWHILE: THE SESSION HOLDS SYSCTL TOO.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OB-COMM COPY OBCOMM.
+       01  SYS-CTL COPY SYSCTL.
+       01  PEND-REC COPY PENDREC.
+       01  AUTH-COMM COPY AUTHCOM.
+       01  WS-RESP                     PIC S9(4) COMP.
+       01  WS-LEN                      PIC S9(4) COMP.
+       01  WS-KEPT                     PIC X(8).
+       01  WS-CTL-KEY                  PIC X(12) VALUE '000000000000'.
+       01  WS-STAGES.
+           05  FILLER                  PIC X(48) VALUE
+               'OPENED  BACKED UP, NOTHING POSTED YET'.
+           05  FILLER                  PIC X(48) VALUE
+               'POSTING POSTING STOPPED HALFWAY'.
+           05  FILLER                  PIC X(48) VALUE
+               'POSTED  POSTED, INTEREST NOT YET'.
+           05  FILLER                  PIC X(48) VALUE
+               'INTERESTINTEREST STOPPED HALFWAY'.
+           05  FILLER                  PIC X(48) VALUE
+               'INTDONE POSTED WITH INTEREST, NOT CLOSED YET'.
+           05  FILLER                  PIC X(48) VALUE
+               'RESTORE RESTORE STOPPED HALFWAY'.
+       01  WS-STAGE-TABLE REDEFINES WS-STAGES.
+           05  WS-STAGE                OCCURS 6 TIMES.
+               10  WS-ST-CODE          PIC X(8).
+               10  WS-ST-TEXT          PIC X(40).
+       01  WS-I                        PIC S9(4) COMP.
+       01  WS-COMMAND.
+           05  WC-TEXT                 PIC X(20).
+           05  WC-DATE                 PIC X(8).
+           05  WC-REST                 PIC X(24).
+       01  WS-PUBLISH REDEFINES WS-COMMAND.
+           05  WP-TEXT                 PIC X(27).
+           05  WP-DATE                 PIC X(8).
+           05  FILLER                  PIC X(17).
+       COPY OBSOPS.
+       COPY KIKAID.
+       LINKAGE SECTION.
+       01  KIKCOMMAREA                 PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           MOVE SPACES TO OB-COMM.
+           MOVE 'N' TO CA-MODE.
+           IF EIBCALEN > ZERO MOVE KIKCOMMAREA TO OB-COMM.
+           IF CA-MODE NOT = 'N' AND EIBAID = KIKPF3
+               MOVE SPACES TO CA-MSG
+               PERFORM GO-MENU.
+           PERFORM CHECK-USER.
+           IF AU-ROLE NOT = 'S'
+               MOVE 'ONLY A SUPERVISOR MAY SEE THE BATCH STATUS.'
+                   TO CA-MSG
+               PERFORM GO-MENU.
+           PERFORM READ-VIEW.
+           PERFORM READ-CONTROL.
+           MOVE LOW-VALUES TO OBMOPSO.
+           PERFORM SHOW-VIEW.
+           PERFORM SHOW-DAY.
+           PERFORM SHOW-NEXT.
+           EXEC KICKS SEND MAP('OBMOPS') MAPSET('OBSOPS')
+               FROM(OBMOPSO) ERASE
+           END-EXEC.
+           MOVE 'D' TO CA-MODE.
+           EXEC KICKS RETURN TRANSID('OBOP')
+               COMMAREA(OB-COMM) LENGTH(80)
+           END-EXEC.
+       GO-MENU.
+           MOVE SPACES TO CA-REQ-ID.
+           MOVE 'N' TO CA-MODE.
+           IF EIBCALEN = ZERO
+               EXEC KICKS SEND CONTROL ERASE FREEKB END-EXEC
+               EXEC KICKS RETURN END-EXEC.
+           MOVE OB-COMM TO KIKCOMMAREA.
+           EXEC KICKS XCTL PROGRAM('OBMENU')
+               COMMAREA(KIKCOMMAREA) LENGTH(80)
+           END-EXEC.
+       ASK-ACCESS.
+           EXEC KICKS LINK PROGRAM('OBAUTH')
+               COMMAREA(AUTH-COMM) LENGTH(30)
+           END-EXEC.
+       CHECK-USER.
+           MOVE SPACES TO AUTH-COMM.
+           PERFORM ASK-ACCESS.
+           IF AU-ANSWER NOT = 'Y'
+               MOVE 'YOU ARE NOT AUTHORIZED FOR ONLINE BANKING.'
+                   TO CA-MSG
+               PERFORM GO-MENU.
+       NOT-AVAILABLE.
+           MOVE 'BATCH STATUS IS NOT AVAILABLE. ASK THE OPERATOR.'
+               TO CA-MSG.
+           PERFORM GO-MENU.
+       READ-VIEW.
+           EXEC KICKS READ DATASET('PENDING') INTO(PEND-REC)
+               RIDFLD(WS-CTL-KEY) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
+           IF PN-BUS-DATE = SPACES MOVE 'NONE' TO PN-BUS-DATE.
+      *    THE QUEUE FIRST: A KEPT RECORD MAY BE OF AN EARLIER SESSION.
+       READ-CONTROL.
+           MOVE EIBUSRID TO WS-KEPT.
+           MOVE 80 TO WS-LEN.
+           EXEC KICKS READQ TD QUEUE('OBSC') INTO(SYS-CTL)
+               LENGTH(WS-LEN) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP = KIKRESP(NORMAL)
+               PERFORM KEEP-CONTROL
+           ELSE IF WS-RESP = KIKRESP(QZERO)
+               PERFORM READ-KEPT
+           ELSE
+               PERFORM NOT-AVAILABLE.
+           IF SC-LAST-DATE = ZEROS MOVE 'NONE' TO SC-LAST-DATE.
+       KEEP-CONTROL.
+           EXEC KICKS DELETEQ TS QUEUE(WS-KEPT) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP NOT = KIKRESP(NORMAL)
+               AND WS-RESP NOT = KIKRESP(QIDERR)
+               PERFORM NOT-AVAILABLE.
+           EXEC KICKS WRITEQ TS QUEUE(WS-KEPT) FROM(SYS-CTL)
+               LENGTH(80) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
+       READ-KEPT.
+           MOVE 80 TO WS-LEN.
+           EXEC KICKS READQ TS QUEUE(WS-KEPT) INTO(SYS-CTL)
+               LENGTH(WS-LEN) ITEM(1) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
+      *
+       SHOW-VIEW.
+           MOVE SC-LAST-DATE TO OLASTO.
+           MOVE PN-BUS-DATE TO OVIEWO.
+           MOVE 'OPEN' TO OOPENO.
+           IF PN-REASON = 'UPD'
+               MOVE 'CLOSED: PUBLISHING IS NOT FINISHED' TO OOPENO.
+       SHOW-DAY.
+           MOVE 'NONE' TO ODAYO.
+           IF SC-OPEN-DATE NOT = SPACES
+               MOVE SC-OPEN-DATE TO ODAYO
+               MOVE SC-STAGE TO OSTAGEO
+               PERFORM SHOW-STAGE VARYING WS-I FROM 1 BY 1
+                   UNTIL WS-I > 6.
+      *    BKCOMIT CLEARS THESE: THEY BELONG TO THE DAY IN PROGRESS.
+           MOVE '-' TO ORECONO OEXCO OSTMTO.
+           IF SC-OPEN-DATE NOT = SPACES
+               MOVE 'NO: NOT RUN YET, OR FAILED' TO ORECONO
+               MOVE 'NO' TO OEXCO
+               MOVE 'NO (ONLY MADE AT A MONTH END)' TO OSTMTO.
+           IF SC-RECON = 'Y' MOVE 'YES' TO ORECONO.
+           IF SC-EXCEPT = 'Y' MOVE 'YES' TO OEXCO.
+           IF SC-STMT = 'S' MOVE 'STARTED, NOT PASSED' TO OSTMTO.
+           IF SC-STMT = 'Y' MOVE 'YES' TO OSTMTO.
+       SHOW-STAGE.
+           IF WS-ST-CODE (WS-I) = SC-STAGE
+               MOVE WS-ST-TEXT (WS-I) TO OSTAGEO.
+       SHOW-NEXT.
+           MOVE SPACES TO WS-COMMAND.
+           IF SC-OPEN-DATE NOT = SPACES
+               MOVE 'THE DAY IS NOT FINISHED. GO ON WITH A RESTART:'
+                   TO ONEXTO
+               MOVE 'OBANK.PY DAY' TO WC-TEXT
+               MOVE SC-OPEN-DATE TO WC-DATE
+               MOVE ' --RESTART' TO WC-REST
+           ELSE IF PN-REASON = 'UPD' OR PN-BUS-DATE NOT = SC-LAST-DATE
+               MOVE 'COMPLETED, BUT NOT PUBLISHED. RUN:' TO ONEXTO
+               MOVE 'OBANK.PY RUN OBDONE --DATE' TO WP-TEXT
+               MOVE SC-LAST-DATE TO WP-DATE
+           ELSE
+               MOVE 'READY FOR THE NEXT DAY. NEVER SKIP A MONTH END:'
+                   TO ONEXTO
+               MOVE 'OBANK.PY DAY' TO WC-TEXT
+               MOVE 'YYYYMMDD' TO WC-DATE.
+           MOVE WS-COMMAND TO OCMDO.

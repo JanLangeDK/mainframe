@@ -21,6 +21,10 @@ Published together with balances and status, so they never show a day that the b
 requests for their owner and a supervisor, exceptions for a supervisor. A statement exists only after a processed month end. Test data: `tests/online/history.json`.
 **Limits of this platform, not to copy:** shortened text, 60 pages, ready-made lines instead of a query.
 
+## Batch status (plan 15, D-038)
+Two independent facts: how far the batch is (last completed day, day in progress, stage, checks) and which day the online view shows. They differ between commit and publishing.
+**Limits of this platform, not to copy:** state read once per session, no start of the day from the screen.
+
 ## How long a request is current, and what an inquiry reads (plan 11, D-034)
 Test data: `tests/online/archive.json`, used by `tests/online/volume.py`.
 - **Current:** every request with status P or E, and every A, R and unused number of the last completed business day. **May be archived:** A, R and unused

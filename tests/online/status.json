@@ -1,0 +1,136 @@
+{
+ "about": "Plan 15: batch status screen (D-038). Written by hand from BR-O02, BR-O05, BR-O06 and the states of SYSCTL. Every state is reached by real jobs; the screen is also compared with the control record as the batch printed it.",
+ "states": {
+  "nothing yet": [
+   "LAST COMPLETED DAY . . NONE",
+   "ONLINE SHOWS DAY . . . NONE",
+   "ONLINE VIEW. . . . . . OPEN",
+   "DAY IN PROGRESS. . . . NONE",
+   "RECONCILED . . . . . -",
+   "READY FOR THE NEXT DAY",
+   "OBANK.PY DAY YYYYMMDD"
+  ],
+  "posting stopped": [
+   "LAST COMPLETED DAY . . NONE",
+   "DAY IN PROGRESS. . . . 20261202",
+   "POSTING STOPPED HALFWAY",
+   "RECONCILED . . . . . NO",
+   "EXCEPTIONS REPORTED. NO",
+   "OBANK.PY DAY 20261202 --RESTART"
+  ],
+  "commit refused": [
+   "LAST COMPLETED DAY . . NONE",
+   "DAY IN PROGRESS. . . . 20261202",
+   "POSTING STOPPED HALFWAY",
+   "OBANK.PY DAY 20261202 --RESTART"
+  ],
+  "restarted": [
+   "LAST COMPLETED DAY . . 20261202",
+   "ONLINE SHOWS DAY . . . 20261202",
+   "ONLINE VIEW. . . . . . OPEN",
+   "DAY IN PROGRESS. . . . NONE",
+   "READY FOR THE NEXT DAY"
+  ],
+  "reconciled, not closed": [
+   "LAST COMPLETED DAY . . 20261202",
+   "DAY IN PROGRESS. . . . 20261203",
+   "POSTED WITH INTEREST, NOT CLOSED YET",
+   "RECONCILED . . . . . YES",
+   "EXCEPTIONS REPORTED. YES",
+   "NO (ONLY MADE AT A MONTH END)",
+   "OBANK.PY DAY 20261203 --RESTART"
+  ],
+  "closed, not published": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261202",
+   "DAY IN PROGRESS. . . . NONE",
+   "COMPLETED, BUT NOT PUBLISHED",
+   "OBANK.PY RUN OBDONE --DATE 20261203"
+  ],
+  "publishing stopped": [
+   "LAST COMPLETED DAY . . 20261203",
+   "CLOSED: PUBLISHING IS NOT FINISHED",
+   "OBANK.PY RUN OBDONE --DATE 20261203"
+  ],
+  "published": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "ONLINE VIEW. . . . . . OPEN",
+   "READY FOR THE NEXT DAY"
+  ],
+  "opened": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "DAY IN PROGRESS. . . . 20261231",
+   "BACKED UP, NOTHING POSTED YET",
+   "RECONCILED . . . . . NO: NOT RUN YET, OR FAILED",
+   "EXCEPTIONS REPORTED. NO",
+   "STATEMENTS MADE. . . NO (ONLY MADE AT A MONTH END)",
+   "OBANK.PY DAY 20261231 --RESTART"
+  ],
+  "posted": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "DAY IN PROGRESS. . . . 20261231",
+   "POSTED, INTEREST NOT YET",
+   "RECONCILED . . . . . NO: NOT RUN YET, OR FAILED",
+   "EXCEPTIONS REPORTED. NO",
+   "STATEMENTS MADE. . . NO (ONLY MADE AT A MONTH END)",
+   "OBANK.PY DAY 20261231 --RESTART"
+  ],
+  "interest stopped": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "DAY IN PROGRESS. . . . 20261231",
+   "INTEREST STOPPED HALFWAY",
+   "RECONCILED . . . . . NO: NOT RUN YET, OR FAILED",
+   "EXCEPTIONS REPORTED. NO",
+   "STATEMENTS MADE. . . NO (ONLY MADE AT A MONTH END)",
+   "OBANK.PY DAY 20261231 --RESTART"
+  ],
+  "restore stopped": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "DAY IN PROGRESS. . . . 20261231",
+   "RESTORE STOPPED HALFWAY",
+   "RECONCILED . . . . . NO: NOT RUN YET, OR FAILED",
+   "EXCEPTIONS REPORTED. NO",
+   "STATEMENTS MADE. . . NO (ONLY MADE AT A MONTH END)",
+   "OBANK.PY DAY 20261231 --RESTART"
+  ],
+  "month end, not closed": [
+   "LAST COMPLETED DAY . . 20261203",
+   "ONLINE SHOWS DAY . . . 20261203",
+   "DAY IN PROGRESS. . . . 20261231",
+   "POSTED WITH INTEREST, NOT CLOSED YET",
+   "RECONCILED . . . . . YES",
+   "EXCEPTIONS REPORTED. YES",
+   "STATEMENTS MADE. . . YES",
+   "OBANK.PY DAY 20261231 --RESTART"
+  ],
+  "month end published": [
+   "LAST COMPLETED DAY . . 20261231",
+   "ONLINE SHOWS DAY . . . 20261231",
+   "ONLINE VIEW. . . . . . OPEN",
+   "DAY IN PROGRESS. . . . NONE",
+   "READY FOR THE NEXT DAY. NEVER SKIP A MONTH END"
+  ]
+ },
+ "balances": {
+  "0000001001": "1490.00",
+  "0000001002": "25010.00",
+  "0000002001": "50.00",
+  "0000003001": "1000.00"
+ },
+ "rules": [
+  "only a supervisor sees the batch status and the reconciliation report",
+  "the screen starts no batch: a day needs the files that the session itself holds",
+  "marks of the day in progress are not shown for a completed day: BKCOMIT accepts no day without them (BR-O06)"
+ ],
+ "after_the_month_end": {
+  "0000001001": "1490.00",
+  "0000001002": "25015.14",
+  "0000002001": "50.00",
+  "0000003001": "1000.00"
+ }
+}

@@ -5,9 +5,10 @@
            05  RP-KEY.
                10  RP-GROUP.
                    15  RP-ACCT         PIC X(10).
-      *                ZEROS FOR KIND X
+      *                ZEROS FOR KINDS X AND R
                    15  RP-KIND         PIC X.
       *                H HISTORY   S STATEMENT   X EXCEPTIONS OF A DAY
+      *                R RECONCILIATION OF A DAY
                10  RP-NEWEST           PIC 9(8).
       *            99999999 - DATE, SO THE NEWEST DAY COMES FIRST
                10  RP-LINE             PIC 9(7).

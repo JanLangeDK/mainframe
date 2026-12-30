@@ -2,6 +2,7 @@
 import re
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -13,6 +14,12 @@ from mflib import jobs, reader
 
 
 class BinaryDeckTest(unittest.TestCase):
+    def test_table_lines_end_by_column_71(self):
+        """A longer line would continue on the next one; the start table's own continuation has its * in column 72."""
+        with mock.patch.object(obank.kicks, "shipped_jcl", side_effect=lambda dsn, name, changes: changes):
+            lines = [line for changes in obank.tables() for change in changes for line in change.split("=>", 1)[1].splitlines()]
+        self.assertEqual([line for line in lines if len(line) > 71 and not (len(line) == 72 and line.endswith("*"))], [])
+
     def test_binary_cards_replace_the_marker_unchanged(self):
         data = bytes(range(160))
         deck = reader.binary_deck("//X JOB\n//I DD DATA,DLM=##\n" + reader.BINARY + "\n##\n", data)
@@ -52,7 +59,7 @@ class PilotJobsTest(unittest.TestCase):
             self.assertIn(dd, view)
 
     def test_batch_reports_are_kept_and_still_printed_once(self):
-        for job, dataset in (("BKSTM", "STMT"), ("BKEXC", "EXCEPT")):
+        for job, dataset in (("BKSTM", "STMT"), ("BKEXC", "EXCEPT"), ("BKREC", "RECON")):
             text = obank.job_jcl(job, {"DATE": "20261231"})
             self.assertEqual(text.count("SYSOUT=Z"), 1)
             self.assertIn(f"//REPORT   DD DSN=HERC02.OBANK.WORK.{dataset},DISP=OLD\n", text)

@@ -1,6 +1,6 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash] [history]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash] [history] [status]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
@@ -9,6 +9,7 @@ refresh:    OBDONE stopped at nine places: the online view stays closed until it
 access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
 customer:   customer search and account selection, also with many accounts (plan 12; needs HERC01)
 history:    history, statement and exceptions compared with the batch reports, paging, rights (plan 14; needs HERC01)
+status:     batch status and reconciliation report in every state of a day (plan 15; needs HERC01)
 cash:       deposits and withdrawals, and requests recorded before they had a type (plan 13; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
@@ -23,6 +24,7 @@ import traceback
 from decimal import Decimal
 
 import bank
+import datasets
 import obank
 import tso
 from mflib import chain, config, jobs, lock, online
@@ -880,6 +882,84 @@ def history_scenario() -> None:
     larger_history()
 
 
+def status_scenario() -> None:
+    """Plan 15: tests/online/status.json. One day stops in posting and is restarted, the next one stops before and during publishing."""
+    case = json.loads((config.REPO / "tests" / "online" / "status.json").read_text())
+    first, second = "20261202", "20261203"
+    batch_status(case, "nothing yet")
+    with session() as s:
+        start(s)
+        shows("B02", "not for a teller", menu(s, "8"), "ONLY A SUPERVISOR MAY SEE THE BATCH STATUS.", "MAIN MENU")
+        shows("B02", "no reconciliation for a teller", look(s, A, "R"), "ONLY A SUPERVISOR MAY SEE THIS REPORT.")
+        transfer(s, A, B, "10.00", "B1 POSTED")
+    batch_steps(first, "OBEXTR", "BKVAL", "BKBKUP")
+    broken = obank.job_jcl("BKPOST", {"DATE": first}).replace("//POST    EXEC PGM=BKPOST", "//POST    EXEC PGM=OBNOSUCH")
+    check("B01", "posting stops", jobs.submit_and_wait(broken, 120).result.steps[-1].abend, "S806")
+    batch_status(case, "posting stopped")
+    check("B01", "commit is refused, its step does not run", obank.run("BKCOMIT", first), jobs.FAILED)
+    batch_status(case, "commit refused")
+    check("B01", "restart completes", obank.day(first, True), jobs.OK)
+    batch_status(case, "restarted")
+    check("B01", "balances", balances(), case["balances"])
+    batch_steps(second, "OBEXTR", "BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC")
+    batch_status(case, "reconciled, not closed")
+    batch_steps(second, "BKCOMIT")
+    batch_status(case, "closed, not published")
+    stopped_at(*broken_refreshes(second)[-1])
+    batch_status(case, "publishing stopped")
+    batch_steps(second, "OBDONE")
+    batch_status(case, "published")
+    check("B01", "balances after the second day", balances(), case["balances"])
+    month_end(case, "20261231")
+    with session(user="HERC01") as s:
+        start(s)
+        printed = [line.rstrip() for line in kept_report("BKREC") if line.strip()]
+        check("B03", "reconciliation of the last day, listed first, is that of the batch", listed(look(s, A, "R"))[:len(printed)], printed)
+        shows("B03", "reconciliation of an earlier day", look(s, A, "R", first), f"BUSINESS DATE {first}", "PASS")
+
+
+def month_end(case: dict, day: str) -> None:
+    """The states that a day passes between its jobs, and those of an interest and a restore that stop."""
+    batch_steps(day, "OBEXTR", "BKVAL", "BKBKUP")
+    batch_status(case, "opened")
+    batch_steps(day, "BKPOST")
+    batch_status(case, "posted")
+    for job, step, state in (("BKINT", "INT     EXEC PGM=BKINT", "interest stopped"), ("BKREST", "RESTORE EXEC PGM=IDCAMS", "restore stopped")):
+        broken = obank.job_jcl(job, {"DATE": day}).replace(f"//{step}", f"//{step[:8]}EXEC PGM=OBNOSUCH")
+        check("B01", state, "S806" in [found.abend for found in jobs.submit_and_wait(broken, 120).result.steps], True)
+        batch_status(case, state)
+    batch_steps(day, "BKREST", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKSTM")
+    batch_status(case, "month end, not closed")
+    batch_steps(day, "BKCOMIT", "OBDONE")
+    batch_status(case, "month end published")
+    check("B01", "balances after the month end", balances(), case["after_the_month_end"])
+
+
+def batch_steps(day: str, *names: str) -> None:
+    for name in names:
+        check("B00", f"{name} {day}", obank.run(name, day), jobs.OK)
+
+
+def batch_status(case: dict, state: str) -> None:
+    """The screen shows the state, twice in one session, and the dates and stage of the control record itself."""
+    record = bank_control()
+    with session(user="HERC01") as s:
+        start(s)
+        screen = menu(s, "8")
+        s.snap(f"status-{state.replace(' ', '-').replace(',', '')}")
+        shows("B01", state, screen, *case["states"][state])
+        last, in_progress = (record[:8].replace("00000000", "NONE"), record[8:16].strip() or "NONE")
+        shows("B01", f"{state}: as in the control record", screen, f"LAST COMPLETED DAY . . {last}", f"DAY IN PROGRESS. . . . {in_progress}")
+        s.key("PF(3)")
+        check("B01", f"{state}: the same when asked again", menu(s, "8"), screen)
+        s.key("PF(3)")
+
+
+def bank_control() -> str:
+    """The control record of the batch, printed by a utility and not by our own programs."""
+    return jobs.submit_and_wait(datasets.show_jcl(f"{obank.PREFIX}SYSCTL"), 120).job.report.splitlines()[0]
+
+
 def look(s: online.Session, account: str, kind: str = "H", date: str = "") -> str:
     menu(s, "7")
     s.fill(account, kind, date)
@@ -937,7 +1017,7 @@ def teller_reads(case: dict, first: str) -> None:
         start(s)
         shows("H2", "account not assigned", look(s, FROZEN), "YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT.")
         shows("H2", "exceptions are not for a teller", look(s, A, "X"), "ONLY A SUPERVISOR MAY SEE")
-        shows("H2", "unknown list", look(s, A, "Q"), "LIST: TYPE H, S OR X.")
+        shows("H2", "unknown list", look(s, A, "Q"), "LIST: TYPE H, S, R OR X.")
         shows("H2", "wrong date", look(s, A, "H", "2026AB"), "FROM DATE: TYPE")
         page = look(s, A)
         lines = listed(page)
@@ -1105,7 +1185,8 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
-             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario, "history": history_scenario}
+             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario, "history": history_scenario,
+             "status": status_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

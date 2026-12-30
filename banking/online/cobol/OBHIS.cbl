@@ -142,10 +142,10 @@
                        TO WS-MSG
                ELSE
                    NEXT SENTENCE
-           ELSE IF WS-KIND = 'X'
+           ELSE IF WS-KIND = 'X' OR WS-KIND = 'R'
                PERFORM CHECK-SUPERVISOR
            ELSE IF WS-KIND NOT = 'H' AND WS-KIND NOT = 'S'
-               MOVE 'LIST: TYPE H, S OR X.' TO WS-MSG
+               MOVE 'LIST: TYPE H, S, R OR X.' TO WS-MSG
            ELSE IF WS-ACCT NOT NUMERIC
                MOVE 'TYPE A 10 DIGIT ACCOUNT NUMBER.' TO WS-MSG
            ELSE
@@ -154,7 +154,7 @@
        CHECK-SUPERVISOR.
            MOVE '0000000000' TO WK-ACCT.
            IF WS-ROLE NOT = 'S'
-               MOVE 'ONLY A SUPERVISOR MAY SEE THE EXCEPTION REPORT.'
+               MOVE 'ONLY A SUPERVISOR MAY SEE THIS REPORT.'
                    TO WS-MSG.
        CHECK-ACCOUNT.
            MOVE WS-ACCT TO WK-ACCT.
@@ -237,7 +237,7 @@
            'NO STATEMENT. THE BATCH MAKES ONE AT THE END OF A MONTH.'
                    TO WS-MSG
            ELSE
-               MOVE 'NO EXCEPTION REPORT.' TO WS-MSG.
+               MOVE 'NO REPORT.' TO WS-MSG.
       *
        SEND-PAGE.
            MOVE LOW-VALUES TO OBMHISO.
