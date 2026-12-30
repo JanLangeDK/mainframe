@@ -26,6 +26,18 @@ class ResetConfirmation(unittest.TestCase):
         self.assertEqual(obank.reset(obank.BASE / "accounts.txt"), jobs.USAGE)
         self.submit.assert_not_called()
 
+    def test_jobs_that_overwrite_data_need_confirmation(self):
+        files = [f"--file={k}={obank.BASE / f}" for k, f in (("ACCOUNTS", "accounts.txt"), ("CUSTOMERS", "customers.txt"))]
+        for tool, args in ((obank, ["run", "OBINIT"]), (bank, ["run", "BKLOADM", *files])):
+            with self.subTest(tool=tool.__name__), mock.patch("sys.argv", ["x", *args]):
+                self.assertEqual(tool.main(), jobs.USAGE)
+        self.submit.assert_not_called()
+
+    def test_experiment_may_not_touch_the_demonstration_data(self):
+        bank.os.environ["MF_EXPERIMENT"] = "1"
+        self.assertTrue(bank.may_reset(bank.PREFIX, False))
+        self.assertFalse(bank.may_reset(obank.PREFIX, False))
+
     def test_confirmed_reset_goes_on(self):
         with self.assertRaisesRegex(AssertionError, "job sent"):
             bank.reset(confirm=True)
@@ -55,6 +67,16 @@ class ThisInstallation(unittest.TestCase):
             self.assertEqual(status.hercules_pids(), [1, 3])  # unknown counts as running: refuse rather than damage
 
 
+    def test_process_search_failed(self):
+        with mock.patch.object(status.subprocess, "run", return_value=subprocess.CompletedProcess([], 3, "", "broken")), \
+                self.assertRaises(status.AuditError):
+            status.hercules_pids()
+
+    def test_no_lsof(self):
+        with mock.patch.object(status.subprocess, "run", side_effect=FileNotFoundError("lsof")):
+            self.assertIsNone(status.working_directory("1"))
+
+
 class ListenerAudit(unittest.TestCase):
     def audit(self, *results):
         with mock.patch.object(status.subprocess, "run", side_effect=results):
@@ -70,16 +92,19 @@ class ListenerAudit(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(status.AuditError):
                 self.audit(bad, lsof(1))
 
-    def exit_code(self, **listeners) -> int:
+    def exit_code(self, options=("--no-mvs",), **listeners) -> int:
         with mock.patch.object(status, "hercules_pids", return_value=[1]), mock.patch.object(status, "listeners", **listeners), \
                 mock.patch.object(status, "port_open", return_value=True), mock.patch.object(status.console, "available"), \
-                mock.patch("sys.argv", ["status.py", "--no-mvs"]), mock.patch("builtins.print"):
+                mock.patch.object(status, "report_mvs", return_value=False), \
+                mock.patch("sys.argv", ["status.py", *options]), mock.patch("builtins.print"):
             return status.main()
 
     def test_exit_codes(self):
         self.assertEqual(self.exit_code(return_value=["127.0.0.1:3270"]), 0)
         self.assertEqual(self.exit_code(return_value=["*:3270"]), 2)
         self.assertEqual(self.exit_code(side_effect=status.AuditError("x")), 2)
+        self.assertEqual(self.exit_code((), return_value=["127.0.0.1:3270"]), 1)
+        self.assertEqual(self.exit_code((), return_value=["*:3270"]), 2)  # exposure counts more than a silent MVS
 
 
 class Redaction(unittest.TestCase):
@@ -89,6 +114,9 @@ class Redaction(unittest.TestCase):
     def test_job_card_and_used_password(self):
         text = credentials.redact("// USER=HERC02,PASSWORD=OTHER1,CLASS=A\nIKJ FAKE9PW INVALID\nXFAKE9PW 1,500.00")
         self.assertEqual(text, "// USER=HERC02,PASSWORD=********,CLASS=A\nIKJ ******** INVALID\nXFAKE9PW 1,500.00")
+
+    def test_password_change_on_job_card(self):
+        self.assertEqual(credentials.redact("PASSWORD=(OLD1,NEW1),X"), "PASSWORD=********,X")
 
     def test_saved_job_has_no_password(self):
         job = spool.Job("LABJOB", 7, "//  USER=HERC02,PASSWORD=FAKE9PW\n", "REPORT FAKE9PW\n")

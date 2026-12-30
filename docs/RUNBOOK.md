@@ -40,7 +40,8 @@ The hardening files are also in `config/tk5-hardening/` (copies; the active ones
 `... run obank.py reset`, `... run shutdown.py --confirm`. Terminal: `c3270 127.0.0.1:13270`. About 6% of one CPU core and 45 MB
 memory each when idle.
 Reset and test commands refuse to run against the normal ports without `--confirm` (exit 5, nothing changed); on a copy they
-need none. Evidence files, console lines and screens are masked: job-card passwords and every password the script has used become
+need none. The same holds for `run OBINIT` and `run BKLOADM`, which load start data over the existing data. `submit.py` sends any JCL
+as it is: read the deck first. Evidence files, console lines and screens are masked: job-card passwords and every password the script has used become
 `********`. `status.py` exit 2 also means that the listeners could not be inspected: treat it as exposed until it is explained.
 Never shift a copy's ports by hand: Hercules waits for a port in use and cannot shut down until that port is free.
 Whole acceptance suite: `uv run scripts/acceptance.py` (needs the three copies running). The normal MVS gets no test job, so its data stays.

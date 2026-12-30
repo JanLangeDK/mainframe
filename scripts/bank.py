@@ -23,6 +23,7 @@ from mflib import chain, cobol, config, jobs, lock
 BANK = chain.BANK
 PREFIX = "HERC02.BANK."
 LOADLIB = PREFIX + "LOADLIB"
+LOADS_START_DATA = "TEST ENVIRONMENT ONLY"  # comment in the JCL of BKLOADM and OBINIT; may_run depends on it
 CARD = "//{name:<8} JOB (BANK),'{text}',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),\n//             USER=HERC02"
 
 
@@ -54,13 +55,19 @@ def reset_jcl(entries: list[tuple[str, str]], prefix: str = PREFIX, keep: tuple[
 
 
 def may_reset(prefix: str, confirm: bool) -> bool:
-    """Data may be deleted on a staging copy, inside an evaluation experiment, or when the operator confirms."""
-    if confirm or not config.IS_NORMAL or os.environ.get("MF_EXPERIMENT"):
+    """Data may be deleted on a staging copy or when the operator confirms; an evaluation experiment may delete the batch
+    test data (HERC02.BANK.*), never the online demonstration data."""
+    if confirm or not config.IS_NORMAL or (os.environ.get("MF_EXPERIMENT") and prefix == PREFIX):
         return True
     print(f"refused: this deletes every {prefix}* dataset on the normal MVS (accounts, history, pending requests), "
           "keeping only programs.\nTests belong on a staging copy (scripts/staging.py run ...). To do it here, add --confirm. "
           "Nothing was changed.", file=sys.stderr)
     return False
+
+
+def may_run(jcl: str, prefix: str, confirm: bool) -> bool:
+    """Jobs that load start data over the existing data say so in their JCL; they need the same permission as a reset."""
+    return LOADS_START_DATA not in jcl or may_reset(prefix, confirm)
 
 
 def reset(prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,), confirm: bool = False) -> int:
@@ -138,6 +145,8 @@ def main() -> int:
         jcl = chain.job_jcl(a.names[0].upper(), values)
     except (ValueError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
+        return jobs.USAGE
+    if not may_run(jcl, PREFIX, a.confirm):
         return jobs.USAGE
     return jobs.run_and_report(jcl, 600)
 

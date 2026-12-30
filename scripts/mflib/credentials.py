@@ -4,7 +4,7 @@ import subprocess
 
 SERVICE = "mainframe-lab-tso"
 MASK = "********"
-CARD = re.compile(r"(PASSWORD=)[^\s,)]+", re.IGNORECASE)
+CARD = re.compile(r"(PASSWORD=)(\([^)\n]*\)|[^\s,)]+)", re.IGNORECASE)
 _used: set[str] = set()  # passwords handed out by this process: they must not come back in evidence
 
 

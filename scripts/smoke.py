@@ -70,7 +70,10 @@ class Terminal:
         self.key("Enter")
 
     def password(self) -> None:
-        self.do("load-buffer", "-b", "p", "-", input=credentials.password(USER))
+        secret = credentials.password(USER)
+        if not secret:
+            raise RuntimeError(f"no Keychain password for {USER}")
+        self.do("load-buffer", "-b", "p", "-", input=secret)
         self.do("paste-buffer", "-d", "-b", "p", "-t", "d")
         self.key("Enter")
 
@@ -161,7 +164,7 @@ def main() -> int:
     pages: list[str] = []
     try:
         code = run_parts([transfer, posted] if a.transfer else [look], pages)
-    except RuntimeError as e:
+    except (RuntimeError, subprocess.CalledProcessError) as e:
         print(f"FAIL {e}", file=sys.stderr)
         code = jobs.FAILED
     finally:
