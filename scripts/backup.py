@@ -4,6 +4,7 @@ Usage: uv run scripts/backup.py create                       -> ~/mainframe/back
        uv run scripts/backup.py list
        uv run scripts/backup.py verify ARCHIVE
        uv run scripts/backup.py restore ARCHIVE --confirm    current dasd/conf moved aside, never deleted
+       MF_HOME=NEWDIR uv run scripts/backup.py restore ARCHIVE --confirm    separate copy, the installation is not touched
 Exit:  0 ok | 2 checksum mismatch | 5 refused (Hercules running / no --confirm)
 """
 import argparse
@@ -19,6 +20,7 @@ from status import hercules_pids
 
 BACKUPS = Path(os.environ.get("MF_BACKUPS", Path.home() / "mainframe/backups"))
 CONTENT = ["dasd", "conf", "local_conf", "scripts", "local_scripts", "unattended", "mvs_arm64"]
+RUNTIME = ["log", "prt", "pch", "hercules/httproot"]  # Hercules writes or opens these; their content is not backed up
 
 
 def sha256(path: Path) -> str:
@@ -51,14 +53,16 @@ def restore(archive: Path) -> int:
     if verify(archive):
         return jobs.FAILED
     aside = config.MVS_HOME / f"pre-restore-{time.strftime('%Y%m%d-%H%M%S')}"
-    aside.mkdir()
+    aside.mkdir(parents=True)
     with tarfile.open(archive) as tar:
         names = {m.name.split("/")[0] for m in tar.getmembers()}
         for name in sorted(names & set(CONTENT)):
             if (config.MVS_HOME / name).exists():
                 (config.MVS_HOME / name).rename(aside / name)
         tar.extractall(config.MVS_HOME, filter="data")
-    print(f"restored {archive.name}; previous files kept in {aside}")
+    for name in RUNTIME:
+        (config.MVS_HOME / name).mkdir(parents=True, exist_ok=True)
+    print(f"restored {archive.name} to {config.MVS_HOME}; previous files kept in {aside}")
     return jobs.OK
 
 

@@ -1,0 +1,9 @@
+# reserved for future use
+#
+# mainframe-lab hardening (2026-12-28): no network-exposed management or MVS TCP/IP.
+# HTTP has no bind address, so it is stopped; automation uses tmux + log/hercules.log.
+# Without the TCP/IP extension MVS FTPD (2121) and HTTPD (8080) cannot open sockets.
+HTTP STOP
+# order matters: PROB_STATE must be disabled before the extension itself (HHC00890E)
+facility disable HERC_TCPIP_PROB_STATE
+facility disable HERC_TCPIP_EXTENSION

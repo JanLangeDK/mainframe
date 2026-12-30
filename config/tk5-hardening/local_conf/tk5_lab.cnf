@@ -1,0 +1,62 @@
+#**********************************************************************
+#***                                                                ***
+#*** File:    tk5_default.cnf                                       ***
+#***                                                                ***
+#*** Purpose: mainframe-lab: tk5_default.cnf with MVSDDT CTCTs removed and all listeners on 127.0.0.1 ***
+#***          default configuration                                 ***
+#***                                                                ***
+#*** Updated: 2023/05/30                                            ***
+#***                                                                ***
+#**********************************************************************
+#
+# CTCs for MVSDDT
+#
+#
+# NCP VTAM
+#
+0660 3705 lport=${N660PORT:=37051} lhost=127.0.0.1 locncpnm=N07 rmtncpnm=N08 unitsz=252 ackspeed=1000
+0661 3705 lport=${N661PORT:=37052} lhost=127.0.0.1 locncpnm=N10 rmtncpnm=N11 idblk=017 idnum=00018 locsuba=10 rmtsuba=11 unitsz=252 ackspeed=1000
+0662 3705 lport=${N662PORT:=37053} lhost=127.0.0.1 locncpnm=N12 rmtncpnm=N13 idblk=017 idnum=00019 locsuba=12 rmtsuba=13 unitsz=252 ackspeed=1000
+0663 3705 lport=${N663PORT:=37054} lhost=127.0.0.1 locncpnm=N14 rmtncpnm=N15 idblk=017 idnum=0001a locsuba=14 rmtsuba=15 unitsz=252 ackspeed=1000
+#
+# NCP TCAM
+#
+0664 3705 lport=${N664PORT:=37055} lhost=127.0.0.1 locncpnm=T07 rmtncpnm=T08 unitsz=252
+0665 3705 lport=${N665PORT:=37056} lhost=127.0.0.1 locncpnm=T10 rmtncpnm=T11 idblk=017 idnum=00018 locsuba=10 rmtsuba=11 unitsz=252
+0666 3705 lport=${N666PORT:=37057} lhost=127.0.0.1 locncpnm=T12 rmtncpnm=T13 idblk=017 idnum=00019 locsuba=12 rmtsuba=13 unitsz=252
+0667 3705 lport=${N667PORT:=37058} lhost=127.0.0.1 locncpnm=T14 rmtncpnm=T15 idblk=017 idnum=0001a locsuba=14 rmtsuba=15 unitsz=252
+#
+# 3791L
+#
+0668 3705 emu3791=yes lport=${N668PORT:=37911} lhost=127.0.0.1 locsuba=3 unitsz=252 ackspeed=1000
+0669 3705 emu3791=yes lport=${N669PORT:=37912} lhost=127.0.0.1 locsuba=3 unitsz=252 ackspeed=1000
+066A 3705 emu3791=yes lport=${N66APORT:=37913} lhost=127.0.0.1 locsuba=3 unitsz=252 ackspeed=1000
+066B 3705 emu3791=yes lport=${N66BPORT:=37914} lhost=127.0.0.1 locsuba=3 unitsz=252 ackspeed=1000
+#
+# RJE stations
+#
+0670 2703 dial=in lport=${R670PORT:=37801} lhost=127.0.0.1 lnctl=bsc
+0671 2703 dial=in lport=${R671PORT:=37802} lhost=127.0.0.1 lnctl=bsc
+0672 2703 dial=in lport=${R672PORT:=37803} lhost=127.0.0.1 lnctl=bsc
+0673 2703 dial=in lport=${R673PORT:=37804} lhost=127.0.0.1 lnctl=bsc
+#
+# TTY terminals (3335, TWX)
+#
+0680 2703 dial=in lport=${T680PORT:=33351} lhost=127.0.0.1 lnctl=tele2 uctrans=yes term=tty skip=88C9DF
+0681 2703 dial=in lport=${T681PORT:=33352} lhost=127.0.0.1 lnctl=tele2 uctrans=yes term=tty skip=88C9DF
+0682 2703 dial=in lport=${T682PORT:=33353} lhost=127.0.0.1 lnctl=tele2 uctrans=yes term=tty skip=88C9DF
+0683 2703 dial=in lport=${T683PORT:=33354} lhost=127.0.0.1 lnctl=tele2 uctrans=yes term=tty skip=88C9DF
+#
+# 2741 terminals using correspondence code
+#
+0688 2703 dial=in lport=${T688PORT:=27411} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=corr
+0689 2703 dial=in lport=${T689PORT:=27412} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=corr
+068A 2703 dial=in lport=${T68APORT:=27413} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=corr
+068B 2703 dial=in lport=${T68BPORT:=27414} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=corr
+#
+# 2741 terminals using EBCD (Papertape PTTP/8) code
+#
+068C 2703 dial=in lport=${T68CPORT:=27415} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
+068D 2703 dial=in lport=${T68DPORT:=27416} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
+068E 2703 dial=in lport=${T68EPORT:=27417} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
+068F 2703 dial=in lport=${T68FPORT:=27418} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd

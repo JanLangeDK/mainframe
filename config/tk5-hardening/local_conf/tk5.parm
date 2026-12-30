@@ -1,0 +1,7 @@
+# mainframe-lab hardening (2026-12-28): sourced by mvs_arm64 and the lab launcher.
+# Bind TSO console and ASCII reader to loopback; use loopback-only optional devices.
+export CNSLPORT=127.0.0.1:3270
+export RDRPORT=127.0.0.1:3505
+export CNF101A=local_conf
+export REP101A=lab
+export SCR101A=local_scripts
