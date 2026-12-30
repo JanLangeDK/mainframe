@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-13-acceptance.md) |
 | Prerequisites | 12 |
 | Session budget target | 9–13k generated tokens, subject to actual available usage |
 | Review traceability | Review §14 Phase K. |
@@ -21,8 +21,8 @@ Extend the visible banking workflow with existing batch transaction types, not n
 
 ## Plan-specific acceptance criteria
 
-- [ ] Deposit and withdrawal appear pending before batch, post once when valid and remain traceable when rejected; balances and reconciliation match independent expected amounts.
-- [ ] All existing transfer, concurrency, restart and modernization regressions still pass; no mixed record format after deployment.
+- [x] Deposit and withdrawal appear pending before batch, post once when valid and remain traceable when rejected; balances and reconciliation match independent expected amounts.
+- [x] All existing transfer, concurrency, restart and modernization regressions still pass; no mixed record format after deployment.
 
 ## Demonstration checkpoint
 

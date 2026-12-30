@@ -4,8 +4,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-12 are accepted, installed on the normal MVS and pushed; next: plan 13.
-- Last complete acceptance suite: 35 suites at e7da744 (results/acceptance/20261230-183031; one test corrected and repeated at 0e1edf8): 27 MVS suites, six modern versions
+- All phases A-I are done (PLAN.md). Improvement plans 01-13 are accepted, installed on the normal MVS and pushed; next: plan 14.
+- Last complete acceptance suite: 36 suites at 7797a96 (results/acceptance/20261230-190736): 28 MVS suites, six modern versions
   with 19/19 cases, 150 unit tests and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
 - Open for the user (D-032): transfers confirmed in the last 10 seconds before a crash can be lost; a shorter disk interval is a Hercules configuration change.
 - Open for the user (D-033): the roles keep users of the screens apart, but a TSO user can get around them; real protection is a RAKF configuration change.

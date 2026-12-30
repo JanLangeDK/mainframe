@@ -219,3 +219,8 @@
 - A search that hides customers must also hide them in its duration. The first version asked for the rights only when a customer fitted, so its time told a teller something.
 - The test for an incomplete customer copy passed its preparation and still tested nothing: an earlier step had repaired the copy. The reviewer saw that my first
   correction would only have moved the fault. A preparation now stands directly before its check.
+
+## 2026-12-30 Improvement plan 13: cash at the counter
+- The batch already knew deposits and withdrawals, so the online part only had to record them. The work was in the old records: a request without a type must not be
+  guessed. The extract refuses it, and one job gives it the only type it can have.
+- The reviewer asked what happens when that job stops halfway. It changes only what has no type, so it can always be repeated; now a test proves it.
