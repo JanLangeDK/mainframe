@@ -22,8 +22,13 @@ ISPF = "ISPF primary option menu"  # HERC02's logon proc ISPLOGON starts ISPF; X
 
 def to_ready(t: S3270, timeout: float = 60) -> str:
     """Press Enter through '***' prompts and exit ISPF until READY."""
+    expected = ["READY", MORE, "IKJ56", "INVALID", ISPF]
     for _ in range(20):
-        hit, screen = t.wait_for(["READY", MORE, "IKJ56", "INVALID", ISPF], timeout)
+        try:
+            hit, screen = t.wait_for(expected, timeout / 2)
+        except TerminalError:  # seen once: TSO was at READY, but the terminal never got that line; Enter makes TSO write it again
+            t.type_enter()
+            hit, screen = t.wait_for(expected, timeout / 2)
         if hit == "READY":
             return screen
         if hit == ISPF:

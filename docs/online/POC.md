@@ -54,11 +54,10 @@ extract for one day and batch jobs for a later one left a request stuck; OBDAYCK
 docs/qa/online-pilot-review.md.
 
 ### Not tested
-- A KICKS session killed from outside (operator cancel, MVS crash) while a file is open. The jobs run IDCAMS VERIFY first,
-  but its effect in that situation is unproven. In one manual try the
-  attention key did not end KICKS (no saved evidence).
-- (Abends inside OBEXTR, OBSTAT and the refresh are tested since plans 07 and 08: tests/online/EXPECTED.md.)
-- PENDING full; control record damaged; more than two users.
+- The attention key: in one manual try it did not end KICKS (no saved evidence).
+- (Abends inside OBEXTR, OBSTAT and the refresh are tested since plans 07 and 08; a cancelled
+  session, a crash, PENDING full and a lost control record since plan 09 (D-032): tests/online/EXPECTED.md.)
+- More than two users; a power failure of the Mac.
 - Restore of the backup taken before KICKS; installation from zero with INSTALL.md.
 
 ### Limits and risks

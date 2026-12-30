@@ -6,7 +6,8 @@ Usage: uv run scripts/obank.py setup                  allocate HERC02.OBANK.LOAD
        uv run scripts/obank.py reset [--confirm] [--accounts FILE]  (--confirm: required on the normal MVS) fresh test data (HERC02.OBANK.* only): BKINIT, BKLOADM, OBINIT
        uv run scripts/obank.py day YYYYMMDD [--restart]  OBEXTR, the unchanged daily batch chain, OBDONE
                                                       (--restart: after a failure in or after BKBKUP)
-       uv run scripts/obank.py run JOB [--date D]     one job (OBDONE, OBLIST, BKDUMP, ...)
+       uv run scripts/obank.py run JOB [--date D] [--records "P S"]  one job (OBDONE, OBLIST, BKDUMP, ...;
+                                                      records: size for OBPENDX, primary and secondary)
 The batch programs are the existing ones (HERC02.BANK.LOADLIB, read only); their JCL is pointed at HERC02.OBANK.*.
 Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usage)
 """
@@ -26,10 +27,11 @@ LOADLIB, CLIST = PREFIX + "LOADLIB", PREFIX + "CLIST"
 KIK, KIKSYS = f"{kicks.HLQ}.KICKS.V1R5M0", f"{kicks.HLQ}.KICKSSYS.V1R5M0"
 PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
-BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW"]
+BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT"]
 MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES"]
 PROGRAMS = ["OBMENU", "OBINQ", "OBXFR"]
 TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR"}
+RECORDS = "4000 2000"  # OBPENDX: twice the size OBINIT gives PENDING
 FILES = ["ACCTONL", "PENDING"]
 INSTREAM_TRANIN = "//TRANIN   DD DATA,DLM=@@\n@@\n"
 
@@ -151,7 +153,7 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
     """An online job, or a batch job pointed at the pilot's datasets with TRANIN from the extract."""
     path = ONLINE / "jcl" / f"{job}.jcl"
     if path.exists():
-        return path.read_text().replace("{DATE}", values.get("DATE", ""))
+        return path.read_text().replace("{DATE}", values.get("DATE", "")).replace("{RECORDS}", values.get("RECORDS", RECORDS))
     text = chain.job_jcl(job, {"TRANSACTIONS": ""} | values)
     text = re.sub(rf"{re.escape(bank.PREFIX)}(?!LOADLIB)", PREFIX, text)
     if job == "BKBKUP":
@@ -170,8 +172,8 @@ def reset(accounts: Path, confirm: bool = False) -> int:
     return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT")
 
 
-def run_command(job: str, date: str, confirm: bool) -> int:
-    jcl = job_jcl(job, {"DATE": date})
+def run_command(job: str, date: str, records: str, confirm: bool) -> int:
+    jcl = job_jcl(job, {"DATE": date, "RECORDS": records})
     return jobs.run_and_report(jcl, 600) if bank.may_run(jcl, PREFIX, confirm) else jobs.USAGE
 
 
@@ -197,6 +199,7 @@ def main() -> int:
     ap.add_argument("names", nargs="*")
     ap.add_argument("--accounts", type=Path, default=BASE / "accounts.txt")
     ap.add_argument("--date", default="")
+    ap.add_argument("--records", default=RECORDS)
     ap.add_argument("--restart", action="store_true")
     ap.add_argument("--confirm", action="store_true")
     a = ap.parse_args()
@@ -204,7 +207,7 @@ def main() -> int:
         ap.error(f"{a.action} takes one argument")
     actions = {"setup": lambda: jobs.run_and_report(setup_jcl(), 120), "build": lambda: build(a.names),
                "reset": lambda: reset(a.accounts, a.confirm), "day": lambda: day(a.names[0], a.restart),
-               "run": lambda: run_command(a.names[0].upper(), a.date, a.confirm)}
+               "run": lambda: run_command(a.names[0].upper(), a.date, a.records, a.confirm)}
     return jobs.guarded(actions[a.action])
 
 

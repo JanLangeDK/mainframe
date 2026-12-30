@@ -54,3 +54,17 @@ second input has the wrong record length), before the refresh, during it (one ac
 before the view is opened. Each time menu, inquiry and transfer say CLOSED and show no amount and no status, and no extract for the next day is
 possible. OBDONE is repeated twice: 1001 1490.00, 1002 25010.00, 2001 50.00, 3001 1000.00 (total 27550.00), both users see them with the
 business day. Day 20261203 changes nothing.
+
+## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
+- Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:
+  1001 1470.00, 1002 25030.00.
+- Crash after the write of 10.00: there or not, exactly one after option 3; 1001 1490.00, 1002 25010.00.
+- Crash after ten confirmed transfers of 1.00 to 10.00: all older than 15 s are there; lost ones are the latest without a gap; entered again,
+  each amount exists once.
+- Crash while BKPOST runs with one transfer of 10.00: restart posts it once; 1001 1490.00, 1002 25010.00, also after the next day.
+- PENDING full (n requests of 1.00 from 1002 to 1001 fill it): 10.00 from 1001 is not recorded; after OBPENDX it is. All requests
+  survive OBPENDX stopped while copying and before the rename. Day 20261202: 1001
+  1500.00 + n - 10.00.
+- Control record removed: nothing shown or taken; after OBRECTL and OBDONE a second transfer of 10.00, equal to the
+  first, gets number 2. Both posted on their days: 1001 1480.00.
+- Crash right after a completed day with 10.00: posted once, whatever was left of the day; 1001 1490.00, also after the next day.

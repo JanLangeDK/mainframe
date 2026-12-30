@@ -50,6 +50,32 @@ Closed records: `results/inflight/`. Demonstration on a copy: submit `tests/reco
 then `show.jcl` prints exactly one record.
 One s3270 action is given up after 60 s; the TSO session then stays on MVS: log on with `USERID RECONNECT` and log off.
 
+## After a crash of MVS or Hercules
+Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
+1. Start MVS: `ipl.py`. Nobody logs on to the banking application yet.
+2. `inflight.py` shows the job that was running. JES2 may still have it and run it again: `console.py '/$DN'` and `'/d a,l'`. If it is there,
+   wait until it has ended, then `inflight.py resolve`. If it is not there after a minute: `discard --confirm`; step 4 repairs its data.
+3. `obank.py run OBVERFY`, then `obank.py run OBLIST`: which requests exist, and which day the online view shows.
+4. A batch day was running or had just ended: `obank.py day DATE --restart` (or `bank.py`); it starts again from the backup of the day.
+   Refused: run `obank.py day DATE`. If the day had not been opened, it runs now. Refused with `NOT AFTER LAST COMPLETED DATE`: it was completed.
+   Then check it: `obank.py run BKREC --date DATE` compares backup, history and masters.
+   - RC 0: complete. Run `obank.py run OBDONE --date DATE`; it must end with max RC 0.
+   - Any other result of BKREC, or RC 4 of OBDONE (requests of the day without a result): records of the day are missing. Do not go on. Restore the
+     last cold backup (approval); everything after it must be entered again.
+5. **Requests of the last minute may be missing although the teller saw RECORDED** (Hercules writes to disk every 10 seconds;
+   after a power failure of the Mac it can be more). Before anyone enters
+   a new transfer, each teller compares the numbers written down with the list of step 3. A number that is not there was lost: enter that transfer
+   as a new one. Do not wait with this: a lost number is given out again.
+A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the number); nothing confirmed is lost.
+
+## Online request file: full, or without control record
+- Tellers see `NOT RECORDED. PRESS ENTER AGAIN OR REPORT IT.`: PENDING is full. End all sessions, `obank.py run OBPENDX`, then the teller submits
+  the same number again. Size: `--records "PRIMARY SECONDARY"`, default 4000 2000 (OBINIT makes 2000 1000; the second time give more).
+  Failed: PENDING is unchanged, run it again. Does it not start because PENDING is not found, run `obank.py run OBPENDR`; nothing is lost.
+- `NO CONTROL RECORD`, or everything is `NOT AVAILABLE NOW`: first `obank.py run OBLIST`: are the requests there? Then `obank.py run OBRECTL` and
+  `run OBDONE --date` for the last completed day (OBRECTL prints it); the online view opens after that. During a day finish the day first
+  (`day DATE --restart`; its OBDONE fails), then these two.
+
 ## Staging copies (tests)
 `uv run scripts/staging.py create ARCHIVE` restores a backup to `~/mainframe/staging/a` and adds 10000 to every port;
 `--name b` / `c` give two more (+11000, +11200). Each has its own disks, lock, tmux session (`mvs-a`) and evidence

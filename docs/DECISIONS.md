@@ -131,3 +131,18 @@
   file for each transaction to open, and one more thing to restore); swapping two copies of the balances (dataset renames under KICKS).
   Exception: accounts that exist online but not in the master (only after loading other start data) need OBINIT, not OBDONE.
   Contract for later versions: docs/online/STATUS.md.
+- **D-032 Recovery from serious failures (2026-12-30, plan 09).** Tested on staging copy c, genuinely unless said otherwise: a TSO user cancelled
+  with PENDING open; Hercules killed during online work, when MVS had just got BKPOST, and right after a completed day; PENDING full. Simulated:
+  control record lost, OBPENDX stopped halfway. Not tested as a crash: masters half changed (tested as abends since D-025). Rules that follow:
+  - A file left open is refused by the next batch reader (S03B) until OBVERFY; online work goes on without it.
+  - A killed batch day goes on with `day --restart` as long as the day is recorded as in progress, because it starts from the backup of the day.
+  - **What MVS confirmed in the last seconds before a crash can be missing.** Hercules writes changed disk tracks every 10 s (`cckd dhint=10`).
+    Measured with ten transfers: those confirmed 8.3 s or more before the crash survived, those at 5.3 s and 2.3 s were lost. This covers online
+    requests with their numbers, and also a job that had just ended. An application cannot prevent it; procedure in RUNBOOK. A shorter interval
+    is a change of the Hercules configuration and needs the user's approval. The figure holds when Hercules alone dies. After a power failure or
+    a crash of macOS more can be missing, because Hercules does not wait for the Mac's disk (`fsync=0`); not tested.
+  - PENDING full: the teller is told, nothing is lost. OBPENDX fills a new file and touches PENDING only when that is complete; stopped before that
+    it is repeated, stopped before the last rename OBPENDR finishes it. (First version: a copy that was loaded back; QA showed that a second
+    failure could lose requests.)
+  - Control record lost: nothing is shown, recorded or extracted until OBRECTL adds one. It goes on after the highest number in use and leaves
+    the view closed until OBDONE. (First version began again at 1: a new transfer equal to an old one was then taken for the old one.)

@@ -98,7 +98,8 @@
            MOVE ZEROS TO WS-KEY.
            READ PEND-R INTO PEND-REC
                INVALID KEY
-               DISPLAY 'OBSTAT REFUSED: NO CONTROL RECORD IN PENDING'
+               DISPLAY 'OBSTAT REFUSED: NO CONTROL RECORD IN PENDING. '
+                   'RUN OBRECTL'
                MOVE 16 TO RETURN-CODE
                CLOSE PEND-R
                STOP RUN.

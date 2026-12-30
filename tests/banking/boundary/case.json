@@ -1,0 +1,7 @@
+{"about": "Plan 09: zero and smallest amounts, fields that are no numbers, balance of exactly zero without a fee, end of February in a leap year.",
+ "steps": [
+  {"day": "20280228", "transactions": "transactions.txt", "expect": {"BKVAL": "expected_bkval.txt", "BKEXC": "expected_bkexc.txt"}},
+  {"job": "BKVAL", "date": "20280301", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "expect": "expected_refused.txt", "about": "29 February is missing"},
+  {"day": "20280229", "transactions": "../failures/empty.txt", "expect": {"BKSTM": "expected_bkstm.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"}
+ ]}

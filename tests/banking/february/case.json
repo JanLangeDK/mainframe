@@ -1,0 +1,8 @@
+{"about": "Plan 09: end of February in a year that is no leap year: 1 March is refused before the 28th and accepted after it. Dump derived by hand: 1002 R1(25000, .025) = 1.712329 on the 27th and 28th = 3.424658, INT 3.42 -> 25003.42; 1 March R1(25003.42, .025) = 625.0855/365 = 1.7125630.. -> 1.712563; the others do not move.",
+ "steps": [
+  {"day": "20270227", "transactions": "../failures/empty.txt"},
+  {"job": "BKVAL", "date": "20270301", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "expect": "expected_refused.txt"},
+  {"day": "20270228", "transactions": "../failures/empty.txt", "about": "statements run (month end)"},
+  {"day": "20270301", "transactions": "../failures/empty.txt"},
+  {"job": "BKDUMP", "expect": "expected_dump.txt"}
+ ]}

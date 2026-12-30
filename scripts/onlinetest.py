@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 import traceback
+from decimal import Decimal
 
 import bank
 import obank
@@ -142,13 +143,14 @@ def requests() -> dict[str, str]:
     return {line[:12]: " ".join(line[13:63].split()) for line in report("OBLIST").splitlines() if line.startswith("ON")}
 
 
-def balances() -> dict[str, float]:
+def balances() -> dict[str, str]:
+    """Account -> exact balance like '-75.00'."""
     found = re.findall(r"^(\d{10}) \d{8} \S+ ([+-]\d{11}\.\d\d)", report("BKDUMP"), re.M)
-    return {account: float(value) for account, value in found}
+    return {account: str(Decimal(value)) for account, value in found}
 
 
 def row(status: str, source: str, target: str, amount: str, *rest: str) -> str:
-    return " ".join([status, source, target, f"{float(amount):012.2f}", *rest])
+    return " ".join([status, source, target, f"{Decimal(amount):012.2f}", *rest])
 
 
 # --- scenarios ---
@@ -243,7 +245,7 @@ def online_part(ids: dict[str, str]) -> None:
     check("A04", "each request exactly one record", requests(), {
         ids["R1"]: row("P", A, B, "100.50"), ids["R2"]: row("P", A, C, "20.00"), ids["R3"]: row("P", B, A, "300.25"),
         ids["R4"]: row("P", A, B, "40.00"), ids["R5"]: row("P", C, A, "5000.00"), ids["R6"]: row("P", C, B, "120.00")})
-    check("A04", "no balance changed by the online programs", balances(), {A: 1500.0, B: 25000.0, C: 50.0, FROZEN: 1000.0})
+    check("A04", "no balance changed by the online programs", balances(), {A: "1500.00", B: "25000.00", C: "50.00", FROZEN: "1000.00"})
 
 
 def hold_jcl(seconds: int) -> str:
@@ -284,7 +286,7 @@ def online_refused() -> None:
 
 
 def batch_part(ids: dict[str, str]) -> None:
-    day1 = {A: 1639.75, B: 24960.25, C: -75.0, FROZEN: 1000.0}
+    day1 = {A: "1639.75", B: "24960.25", C: "-75.00", FROZEN: "1000.00"}
     posted1 = {
         ids["R1"]: row("A", A, B, "100.50", "20261202"), ids["R2"]: row("A", A, C, "20.00", "20261202"),
         ids["R3"]: row("A", B, A, "300.25", "20261202"), ids["R4"]: row("A", A, B, "40.00", "20261202"),
@@ -318,10 +320,10 @@ def interrupted_day(ids: dict[str, str], posted: dict[str, str]) -> None:
     check("A12", "restart completes", obank.day("20261203", True), jobs.OK)
     r7, r8 = {ids["R7"]: row("A", B, C, "75.00", "20261203")}, {ids["R8"]: row("P", A, B, "10.00")}
     check("A12", "R7 posted, R8 still pending", requests(), posted | r7 | r8)
-    check("A14", "balances after the restart", balances(), {A: 1639.75, B: 24885.25, C: 0.0, FROZEN: 1000.0})
+    check("A14", "balances after the restart", balances(), {A: "1639.75", B: "24885.25", C: "0.00", FROZEN: "1000.00"})
     check("A12", "next day completes", obank.day("20261204", False), jobs.OK)
     check("A12", "R8 posted", requests(), posted | r7 | {ids["R8"]: row("A", A, B, "10.00", "20261204")})
-    check("A14", "final balances", balances(), {A: 1629.75, B: 24895.25, C: 0.0, FROZEN: 1000.0})
+    check("A14", "final balances", balances(), {A: "1629.75", B: "24895.25", C: "0.00", FROZEN: "1000.00"})
 
 
 def main_scenario() -> None:
@@ -352,7 +354,7 @@ def guards_scenario() -> None:
     check("A12", "status job", obank.run("OBDONE", "20261203"), jobs.OK)
     check("A12", "next day completes", obank.day("20261204", False), jobs.OK)
     check("A12", "both posted, each on its own day", requests(), posted | {second: row("A", A, B, "20.00", "20261203")})
-    check("A14", "each posted once", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+    check("A14", "each posted once", balances(), {A: "1470.00", B: "25030.00", C: "50.00", FROZEN: "1000.00"})
     crossed_days(posted | {second: row("A", A, B, "20.00", "20261203")})
 
 
@@ -367,7 +369,7 @@ def crossed_days(posted: dict[str, str]) -> None:
     check("A12", "day completes after the extract of an earlier day was replaced", obank.day("20261206", False), jobs.OK)
     posted = posted | {third: row("A", A, B, "40.00", "20261206")}
     check("A12", "posted by the later day only", requests(), posted)
-    check("A14", "posted once in spite of mixed days", balances(), {A: 1430.0, B: 25070.0, C: 50.0, FROZEN: 1000.0})
+    check("A14", "posted once in spite of mixed days", balances(), {A: "1430.00", B: "25070.00", C: "50.00", FROZEN: "1000.00"})
 
     with session() as s:
         start(s)
@@ -383,7 +385,7 @@ def crossed_days(posted: dict[str, str]) -> None:
     check("A12", "earlier day still completes", obank.day("20261207", False), jobs.OK)
     check("A12", "no request is stuck", requests(), posted | {fourth: row("A", A, B, "50.00", "20261207"),
                                                               fifth: row("A", A, B, "60.00", "20261207")})
-    check("A14", "each posted once", balances(), {A: 1320.0, B: 25180.0, C: 50.0, FROZEN: 1000.0})
+    check("A14", "each posted once", balances(), {A: "1320.00", B: "25180.00", C: "50.00", FROZEN: "1000.00"})
     extract_and_batch_differ()
 
 
@@ -398,7 +400,7 @@ def extract_and_batch_differ() -> None:
     obank.run("OBDONE", "20261210")
     check("A12", "next day completes after extract and batch had different dates", obank.day("20261211", False), jobs.OK)
     check("A12", "request posted, not stuck", requests().get(number), row("A", A, B, "70.00", "20261211"))
-    check("A14", "posted once", balances(), {A: 1250.0, B: 25250.0, C: 50.0, FROZEN: 1000.0})
+    check("A14", "posted once", balances(), {A: "1250.00", B: "25250.00", C: "50.00", FROZEN: "1000.00"})
 
 
 def tran_in(*cards: str) -> None:
@@ -435,7 +437,7 @@ def extract_scenario() -> None:
                                        "//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)")
     check("E01", "extract abends after both were taken (no space)", jobs.run_and_report(no_space, 120), jobs.FAILED)
     check("E01", "both taken, no output", requests(), taken)
-    check("E03", "balances unchanged by the interruption", balances(), {A: 1500.0, B: 25000.0, C: 50.0, FROZEN: 1000.0})
+    check("E03", "balances unchanged by the interruption", balances(), {A: "1500.00", B: "25000.00", C: "50.00", FROZEN: "1000.00"})
     for left in case["leftovers"]:
         if left["cards"]:
             tran_in(*left["cards"])
@@ -447,9 +449,9 @@ def extract_scenario() -> None:
     check("E03", "extract refused once the day is open", obank.run("OBEXTR", day), jobs.FAILED)
     check("E03", "day completes", obank.day(day, True), jobs.OK)
     check("E03", "each has its result", requests(), {k: v.replace("E", "A", 1) for k, v in taken.items()})
-    check("E03", "each posted once", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+    check("E03", "each posted once", balances(), {A: "1470.00", B: "25030.00", C: "50.00", FROZEN: "1000.00"})
     check("E03", "next day posts nothing again", obank.day("20261203", False), jobs.OK)
-    check("E03", "balances after the next day", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+    check("E03", "balances after the next day", balances(), {A: "1470.00", B: "25030.00", C: "50.00", FROZEN: "1000.00"})
 
 
 def stopped_at(stop: dict, jcl: str) -> None:
@@ -474,7 +476,7 @@ def view_closed(what: str, account: str, number: str) -> None:
 def refresh_scenario() -> None:
     """Plan 08: OBDONE stops at five places; the view stays closed until a repeated OBDONE has finished."""
     day = "20261202"
-    final = {A: 1490.0, B: 25010.0, C: 50.0, FROZEN: 1000.0}
+    final = {A: "1490.00", B: "25010.00", C: "50.00", FROZEN: "1000.00"}
     good, bad = completed_day(day)
     posted = {good: row("A", A, B, "10.00", day), bad: row("R", C, B, "9000.00", day, "P03")}
     stops = broken_refreshes(day)
@@ -576,9 +578,9 @@ def concurrent_scenario() -> None:
         same_id_held_before_write(first, second)
     amounts = sorted(value.split()[-1] for value in requests().values())
     want = [f"{base}.0{i}" for base in (1, 2) for i in range(1, 6)] + ["3.00", "4.00"]
-    check("A07", "twelve records, none lost or duplicated", amounts, sorted(f"{float(w):012.2f}" for w in want))
+    check("A07", "twelve records, none lost or duplicated", amounts, sorted(f"{Decimal(w):012.2f}" for w in want))
     check("A07", "day completes", obank.day("20261202", False), jobs.OK)
-    check("A14", "balances after concurrent requests", balances(), {A: 1522.3, B: 24977.7, C: 50.0, FROZEN: 1000.0})
+    check("A14", "balances after concurrent requests", balances(), {A: "1522.30", B: "24977.70", C: "50.00", FROZEN: "1000.00"})
 
 
 def same_id_twice(first: online.Session, second: online.Session) -> None:
