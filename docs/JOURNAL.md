@@ -163,3 +163,8 @@
 ## 2026-12-30 Improvement plan 02: safe reset and local checks
 - Resets and tests on the normal ports refuse without --confirm; the decision follows the ports, because that is where the jobs go.
 - The listener audit used to report "0 exposed" when lsof failed. It now exits 2 unless every listener was read and the known ports were seen.
+
+## 2026-12-30 Improvement plan 03: jobs with unknown outcome
+- A timeout used to release the lock while the job could still run; repeating the command could post twice. Now the open submission blocks.
+- First live attempt proved nothing: MVS was faster than the 0.5 s timeout. The demonstration needs a step that waits (DELAY).
+- QA: printer files are emptied at every start of MVS, so "no output" after a restart does not mean "did not run".

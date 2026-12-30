@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: evidence/PLAN-03-acceptance.md |
 | Prerequisites | 02 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | F07, review §13. |
@@ -21,9 +21,9 @@ Prevent a timed-out client from allowing unsafe repeat JCL submissions.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Timeout before or after JES2 job identification cannot trigger a duplicate mutating submission. A queued job later completing is correlated and resolved correctly.
-- [ ] A stuck terminal action returns within a documented bound; normal c3270/s3270 and job submission still work.
-- [ ] Recovery leaves queue clean or explicitly resolved; accepted demo works.
+- [x] Timeout before or after JES2 job identification cannot trigger a duplicate mutating submission. A queued job later completing is correlated and resolved correctly.
+- [x] A stuck terminal action returns within a documented bound; normal c3270/s3270 and job submission still work.
+- [x] Recovery leaves queue clean or explicitly resolved; accepted demo works.
 
 ## Demonstration checkpoint
 
