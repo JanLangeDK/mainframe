@@ -1,4 +1,4 @@
-// BKINIT (empty datasets) and BKLOADM (masters from load cards).
+// BKINIT (empty datasets), BKLOADM (masters from load cards) and the test-only BKFIXV.
 namespace Bank;
 
 public static class Setup
@@ -11,6 +11,13 @@ public static class Setup
         j.Store.Write("valid", new List<Transaction>());
         j.Store.Write("valrej", new List<Transaction>());
         j.Store.Delete("valctl");
+        return new Result();
+    }
+
+    /// <summary>Test only: WORK.VALID becomes the one given transaction.</summary>
+    public static Result ReplaceValid(JobArgs j)
+    {
+        j.Store.Write("valid", new List<Transaction> { new() { Card = j.Cards("TRANSACTIONS").Single(), Seq = 1 } });
         return new Result();
     }
 

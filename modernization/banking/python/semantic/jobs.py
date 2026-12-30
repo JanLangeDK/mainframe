@@ -7,6 +7,7 @@ from pathlib import Path
 
 import report as r
 import rules
+from detail import Findings, check_details
 from domain import Account, Control, Customer, Entry, SysCtl, Transaction, card, ebcdic, numeric
 from store import Store
 
@@ -301,25 +302,43 @@ def reconciliation_checks(date: str, before: Decimal, after: Decimal, hp: tuple,
     }
 
 
+def detail_lines(found: Findings) -> list[str]:
+    """BR-R05 and BR-R06, printed only when they fail: number of errors and the first one."""
+    lines = []
+    if found.accounts:
+        no, expected, balance = found.accounts[0]
+        note = "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING" if expected == balance else ""
+        lines += [r.check("BR-R05 ACCOUNTS", False), r.error_count("  ACCOUNTS IN ERROR", len(found.accounts)),
+                  r.line("  FIRST: ACCOUNT ", no, note), r.labelled_amount("  EXPECTED BALANCE", expected),
+                  r.labelled_amount("  BALANCE FOUND", balance)]
+    if found.movements:
+        kind, no, seq, tran_id = found.movements[0]
+        lines += [r.check("BR-R06 TRANSACTIONS", False), r.error_count("  MOVEMENTS IN ERROR", len(found.movements)),
+                  r.line("  FIRST: ", r.text(kind, 8), " ACCOUNT ", no, " SEQ ", f"{seq:06d}", " ID ", tran_id)]
+    return lines
+
+
 def bkrec(store: Store, date: str, sets: dict, files: dict) -> Result:
     res = Result()
     record_check(store, res, "RECON", date, reconciled="")
     if res.rc:
-        res.not_executed = ["REC", "DONE"]
+        res.not_executed = ["EXPECT", "EMPTY", "EMPTY2", "SORTEXP", "SORTHIS", "DETAIL", "REC", "DONE"]
         return res
-    before = sum((a.balance for a in store.newest_backup("acctbk", Account)), Decimal(0))
-    after = sum((a.balance for a in store.accounts().values()), Decimal(0))
+    backup, masters = store.newest_backup("acctbk", Account), store.accounts()
+    before = sum((a.balance for a in backup), Decimal(0))
+    after = sum((a.balance for a in masters.values()), Decimal(0))
     hist = store.entries("hist")
     hp, hi = history_totals(hist, False), history_totals(hist, True)
     empty = Control("", "", [0, 0, 0, 0], [Decimal(0), Decimal(0)])
     val, post, inte = (store.control(n) or empty for n in ("valctl", "postctl", "intctl"))
     checks = reconciliation_checks(date, before, after, hp, hi, val, post, inte)
+    found = check_details(date, backup, masters, store.transactions("valid"), store.transactions("postrej"), hist)
     res.lines = [r.line("BKREC RECONCILE   BUSINESS DATE ", r.text(date, 8)),
                  r.labelled_amount("BALANCES BEFORE", before), r.labelled_amount("CREDITS", hp[1] + hi[1]),
                  r.labelled_amount("DEBITS", hp[2] + hi[2]), r.labelled_amount("BALANCES AFTER", after)]
-    res.lines += [r.line(r.text(label, 30), "PASS" if ok else "FAIL") for label, ok in checks.items()]
-    res.lines.append(r.labelled_remainder("BR-R04 DISCARDED", inte.remainder))
-    if all(checks.values()):
+    res.lines += [r.check(label, ok) for label, ok in checks.items()]
+    res.lines += [r.labelled_remainder("BR-R04 DISCARDED", inte.remainder), *detail_lines(found)]
+    if all(checks.values()) and not found.accounts and not found.movements:
         record_check(store, res, "RECONOK", date, reconciled="Y")
     else:
         res.rc, res.not_executed = 8, ["DONE"]
@@ -424,6 +443,12 @@ def bkrest(store: Store, date: str, sets: dict, files: dict) -> Result:
     return Result()
 
 
+def bkfixv(store: Store, date: str, sets: dict, files: dict) -> Result:
+    """Test only: WORK.VALID becomes the one given transaction."""
+    store.write("valid", [Transaction(c, 1) for c in cards(files["TRANSACTIONS"])])
+    return Result()
+
+
 # ---------- listings ----------
 
 def dump_lines(store: Store) -> list[str]:
@@ -460,4 +485,4 @@ def bkhlist(store: Store, date: str, sets: dict, files: dict) -> Result:
 
 JOBS = {"BKINIT": bkinit, "BKLOADM": bkloadm, "BKVAL": bkval, "BKBKUP": bkbkup, "BKPOST": bkpost, "BKINT": bkint,
         "BKREC": bkrec, "BKSTM": bkstm, "BKEXC": bkexc, "BKCOMIT": bkcomit, "BKREST": bkrest, "BKDUMP": bkdump,
-        "BKHLIST": bkhlist}
+        "BKHLIST": bkhlist, "BKFIXV": bkfixv}

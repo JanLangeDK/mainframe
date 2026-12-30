@@ -108,3 +108,8 @@
 - **D-028 Golden masters in plans 05-18 (user, 2026-12-30).** An accepted golden master may be removed and replaced without asking again when a
   documented requirement change causes the difference, an independent QA review accepts the new one, and the plan's acceptance record
   lists it. In all other cases RUNBOOK applies unchanged.
+- **D-029 Reconciliation of every account and transaction (2026-12-30, plan 06).** Totals agree when two errors cancel each other. BKREC now
+  derives the expected movements from the validated input and the rejects (BKREXP) and follows every account from backup to master (BKRACC),
+  with two sorts and one sequential merge, so the cost grows with the volume and no table can overflow. Compatibility: a passing report is
+  unchanged; new lines appear only on failure. Limits: the fee and interest rules are the same subprograms as in posting (BKPFEE, BKIRULE), so an
+  error inside them is not found here but by the hand-derived tests; validation itself and P01/P02 rejects are not checked again.

@@ -1,4 +1,4 @@
-//! BKINIT (empty datasets) and BKLOADM (masters from load cards).
+//! BKINIT (empty datasets), BKLOADM (masters from load cards) and the test-only BKFIXV.
 use super::{Args, Outcome, listings, record_check};
 use crate::domain::{Account, Customer, Entry, SysCtl, Transaction};
 use crate::money::{Money, Rate};
@@ -12,6 +12,13 @@ pub fn init(a: &Args) -> Outcome {
     a.store.write::<Transaction>("valid", &[]);
     a.store.write::<Transaction>("valrej", &[]);
     a.store.delete(&["valctl"]);
+    Outcome::default()
+}
+
+/// Test only: WORK.VALID becomes the one given transaction.
+pub fn replace_valid(a: &Args) -> Outcome {
+    let cards = a.cards("TRANSACTIONS").into_iter();
+    a.store.write("valid", &cards.map(|c| Transaction::new(c, 1)).collect::<Vec<_>>());
     Outcome::default()
 }
 

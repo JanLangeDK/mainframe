@@ -88,6 +88,9 @@ public static class Rules
         foreach (var t in transactions) t.Duplicate = !seen.Add(t.Id);
     }
 
+    /// <summary>BR-P03: funds a debit may use; savings accounts have no overdraft limit.</summary>
+    public static decimal Available(Account a) => a.Type == "S" ? a.Balance : a.Balance + a.OverdraftLimit;
+
     /// <summary>BR-P01..P04: both accounts of a transfer are checked before either is updated.</summary>
     public static string PostingReason(Transaction t, Account? main, Account? to)
     {
@@ -95,8 +98,7 @@ public static class Rules
         if (main is null || (transfer && to is null)) return "P01";
         if (main.Status != "A" || (transfer && to!.Status != "A")) return "P02";
         if (t.Type == "DEP") return "";
-        decimal available = main.Type == "S" ? main.Balance : main.Balance + main.OverdraftLimit;
-        return t.Amount > available ? "P03" : "";
+        return t.Amount > Available(main) ? "P03" : "";
     }
 
     /// <summary>BR-P05: a debit taking a current account from >= 0 to < 0 costs 25.00, once per day.</summary>

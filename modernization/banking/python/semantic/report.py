@@ -38,9 +38,18 @@ def labelled_count(label: str, n: int) -> str:
     return line(text(label, 20), count(n))
 
 
+def error_count(label: str, n: int) -> str:
+    """ZZ,ZZ9 after a 30-column label"""
+    return line(text(label, 30), f"{n:>6,}")
+
+
 def labelled_amount(label: str, value: Decimal) -> str:
     return line(text(label, 20), signed(value, 21))
 
 
 def labelled_remainder(label: str, value: Decimal) -> str:
     return line(text(label, 20), signed(value, 17, 6))
+
+
+def check(label: str, ok: bool) -> str:
+    return line(text(label, 30), "PASS" if ok else "FAIL")

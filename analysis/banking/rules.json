@@ -21,6 +21,8 @@
   "BR-R02",
   "BR-R03",
   "BR-R04",
+  "BR-R05",
+  "BR-R06",
   "BR-S01",
   "BR-S02",
   "BR-V01",
@@ -1545,11 +1547,401 @@
    "id": "D091"
   },
   {
+   "program": "BKRACC",
+   "paragraph": "NEXT-KEY",
+   "source": "banking/cobol/BKRACC.cbl:90",
+   "category": "decision",
+   "condition": "AC-NO OF WS-MAST < WS-KEY",
+   "action": "MOVE AC-NO OF WS-MAST TO WS-KEY",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D092"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "NEXT-KEY",
+   "source": "banking/cobol/BKRACC.cbl:92",
+   "category": "decision",
+   "condition": "EX-ACCT OF EXP-REC < WS-KEY",
+   "action": "MOVE EX-ACCT OF EXP-REC TO WS-KEY",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D093"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "NEXT-KEY",
+   "source": "banking/cobol/BKRACC.cbl:94",
+   "category": "decision",
+   "condition": "HI-ACCT < WS-KEY",
+   "action": "MOVE HI-ACCT TO WS-KEY",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D094"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "ONE-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:96",
+   "category": "decision",
+   "condition": "AC-NO OF WS-BACK = WS-KEY AND AC-NO OF WS-MAST = WS-KEY",
+   "action": "PERFORM CHECK-ACCOUNT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D095"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "ONE-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:99",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "PERFORM NO-ACCOUNT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D096"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "ONE-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:100",
+   "category": "decision",
+   "condition": "AC-NO OF WS-BACK = WS-KEY",
+   "action": "PERFORM READ-BACKUP",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D097"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "ONE-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:101",
+   "category": "decision",
+   "condition": "AC-NO OF WS-MAST = WS-KEY",
+   "action": "PERFORM READ-MASTER",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D098"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "NO-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:106",
+   "category": "decision",
+   "condition": "AC-NO OF WS-BACK = WS-KEY",
+   "action": "MOVE AC-BALANCE OF WS-BACK TO WS-AMOUNT PERFORM ACCOUNT-ERROR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D099"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "NO-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:109",
+   "category": "decision",
+   "condition": "AC-NO OF WS-MAST = WS-KEY",
+   "action": "MOVE ZERO TO WS-AMOUNT PERFORM ACCOUNT-ERROR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D100"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "UNKNOWN-EXPECTED",
+   "source": "banking/cobol/BKRACC.cbl:117",
+   "category": "decision",
+   "condition": "EX-TYPE OF WS-WANT NOT = 'REJ' OR EX-REASON OF WS-WANT NOT = 'P01'",
+   "action": "MOVE 'MISSING' TO WS-KIND PERFORM WANTED-ERROR",
+   "tag": "fact",
+   "requirements": [
+    "BR-P01"
+   ],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D101"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-ACCOUNT",
+   "source": "banking/cobol/BKRACC.cbl:128",
+   "category": "decision",
+   "condition": "AC-BALANCE OF WS-BACK NOT = AC-BALANCE OF WS-MAST OR AC-ACC-CR OF WS-BACK NOT = AC-ACC-CR OF WS-MAST OR AC-ACC-DR OF WS-BACK NOT = AC-ACC-DR OF WS-MAST",
+   "action": "PERFORM ACCOUNT-ERROR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D102"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-EXPECTED",
+   "source": "banking/cobol/BKRACC.cbl:134",
+   "category": "decision",
+   "condition": "EX-TYPE OF WS-WANT = 'REJ' OR EX-TYPE OF WS-WANT = 'ERR'",
+   "action": "PERFORM CHECK-REJECT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D103"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-EXPECTED",
+   "source": "banking/cobol/BKRACC.cbl:137",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "MOVE AC-BALANCE OF WS-BACK TO WS-OLD-BALANCE PERFORM MATCH-WANTED IF EX-AMOUNT OF WS-WANT < ZERO PERFORM CHECK-FEE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D104"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-REJECT",
+   "source": "banking/cobol/BKRACC.cbl:146",
+   "category": "decision",
+   "condition": "AC-TYPE OF WS-BACK = 'C'",
+   "action": "ADD AC-OD-LIMIT OF WS-BACK TO WS-AMOUNT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D105"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-REJECT",
+   "source": "banking/cobol/BKRACC.cbl:148",
+   "category": "decision",
+   "condition": "EX-TYPE OF WS-WANT = 'ERR' OR (EX-REASON OF WS-WANT = 'P03' AND WS-AMOUNT NOT < ZERO)",
+   "action": "MOVE 'REJECT' TO WS-KIND PERFORM WANTED-ERROR",
+   "tag": "fact",
+   "requirements": [
+    "BR-P03"
+   ],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D106"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-FEE",
+   "source": "banking/cobol/BKRACC.cbl:156",
+   "category": "decision",
+   "condition": "WS-FEE > ZERO",
+   "action": "MOVE WS-BUS-DATE TO AC-FEE-DATE OF WS-BACK MOVE '3' TO EX-LEG OF WS-WANT MOVE 'FEE' TO EX-TYPE OF WS-WANT COMPUTE EX-AMOUNT OF WS-WANT = ZERO - WS-FEE PERFORM MATCH-WANTED",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [
+    "BR-P05"
+   ],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D107"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-INTEREST",
+   "source": "banking/cobol/BKRACC.cbl:170",
+   "category": "decision",
+   "condition": "WS-INT NOT = ZERO",
+   "action": "MOVE '1' TO EX-LEG OF WS-WANT MOVE 'INT' TO EX-TYPE OF WS-WANT MOVE WS-INT TO EX-AMOUNT OF WS-WANT PERFORM MATCH-WANTED",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D108"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-INTEREST",
+   "source": "banking/cobol/BKRACC.cbl:175",
+   "category": "decision",
+   "condition": "WS-ODI NOT = ZERO",
+   "action": "MOVE '2' TO EX-LEG OF WS-WANT MOVE 'ODI' TO EX-TYPE OF WS-WANT COMPUTE EX-AMOUNT OF WS-WANT = ZERO - WS-ODI PERFORM MATCH-WANTED",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D109"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "MATCH-WANTED",
+   "source": "banking/cobol/BKRACC.cbl:188",
+   "category": "decision",
+   "condition": "HI-ACCT = WS-KEY AND HI-SEQ = EX-SEQ OF WS-WANT AND HI-LEG = EX-LEG OF WS-WANT",
+   "action": "PERFORM COMPARE-WANTED PERFORM READ-HISTORY",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D110"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "MATCH-WANTED",
+   "source": "banking/cobol/BKRACC.cbl:193",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "MOVE 'MISSING' TO WS-KIND PERFORM WANTED-ERROR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D111"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "COMPARE-WANTED",
+   "source": "banking/cobol/BKRACC.cbl:196",
+   "category": "decision",
+   "condition": "HI-DATE NOT = WS-BUS-DATE OR HI-TYPE NOT = EX-TYPE OF WS-WANT OR HI-AMOUNT NOT = EX-AMOUNT OF WS-WANT OR HI-TRAN-ID NOT = EX-TRAN-ID OF WS-WANT OR HI-BALANCE NOT = AC-BALANCE OF WS-BACK",
+   "action": "MOVE 'DIFFERS' TO WS-KIND PERFORM WANTED-ERROR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D112"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "EXTRA-MOVEMENT",
+   "source": "banking/cobol/BKRACC.cbl:204",
+   "category": "decision",
+   "condition": "DT-R06 = 'P'",
+   "action": "MOVE 'EXTRA' TO DT-KIND MOVE HI-ACCT TO DT-MOVE-ACCT MOVE HI-SEQ TO DT-MOVE-SEQ MOVE HI-TRAN-ID TO DT-MOVE-ID",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D113"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "WANTED-ERROR",
+   "source": "banking/cobol/BKRACC.cbl:213",
+   "category": "decision",
+   "condition": "DT-R06 = 'P'",
+   "action": "MOVE WS-KIND TO DT-KIND MOVE EX-ACCT OF WS-WANT TO DT-MOVE-ACCT MOVE EX-SEQ OF WS-WANT TO DT-MOVE-SEQ MOVE EX-TRAN-ID OF WS-WANT TO DT-MOVE-ID",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D114"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "ACCOUNT-ERROR",
+   "source": "banking/cobol/BKRACC.cbl:222",
+   "category": "decision",
+   "condition": "DT-R05 = 'P'",
+   "action": "MOVE WS-KEY TO DT-ACCT MOVE WS-AMOUNT TO DT-EXPECTED IF AC-NO OF WS-MAST = WS-KEY MOVE AC-BALANCE OF WS-MAST TO DT-FOUND",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "id": "D115"
+  },
+  {
    "program": "BKREC",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKREC.cbl:91",
+   "source": "banking/cobol/BKREC.cbl:118",
    "category": "decision",
-   "condition": "RT-R01 = 'F' OR RT-R02 = 'F' OR RT-R03 = 'F'",
+   "condition": "RT-R01 = 'F' OR RT-R02 = 'F' OR RT-R03 = 'F' OR DT-R05 = 'F' OR DT-R06 = 'F'",
    "action": "MOVE 8 TO RETURN-CODE",
    "tag": "fact",
    "requirements": [],
@@ -1562,12 +1954,12 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D092"
+   "id": "D116"
   },
   {
    "program": "BKREC",
    "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:117",
+   "source": "banking/cobol/BKREC.cbl:145",
    "category": "decision",
    "condition": "HI-SEQ = 999999",
    "action": "ADD 1 TO RT-HI-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HI-CREDITS ELSE SUBTRACT HI-AMOUNT FROM RT-HI-DEBITS",
@@ -1578,12 +1970,12 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D093"
+   "id": "D117"
   },
   {
    "program": "BKREC",
    "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:124",
+   "source": "banking/cobol/BKREC.cbl:152",
    "category": "decision",
    "condition": "OTHERWISE",
    "action": "ADD 1 TO RT-HP-COUNT IF HI-AMOUNT > ZERO ADD HI-AMOUNT TO RT-HP-CREDITS ELSE SUBTRACT HI-AMOUNT FROM RT-HP-DEBITS",
@@ -1594,12 +1986,60 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D094"
+   "id": "D118"
+  },
+  {
+   "program": "BKREC",
+   "paragraph": "WRITE-CHECKS",
+   "source": "banking/cobol/BKREC.cbl:211",
+   "category": "decision",
+   "condition": "DT-R05 = 'F'",
+   "action": "PERFORM WRITE-ACCOUNTS",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R03"
+   ],
+   "id": "D119"
+  },
+  {
+   "program": "BKREC",
+   "paragraph": "WRITE-CHECKS",
+   "source": "banking/cobol/BKREC.cbl:212",
+   "category": "decision",
+   "condition": "DT-R06 = 'F'",
+   "action": "PERFORM WRITE-MOVEMENTS",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R03"
+   ],
+   "id": "D120"
+  },
+  {
+   "program": "BKREC",
+   "paragraph": "WRITE-ACCOUNTS",
+   "source": "banking/cobol/BKREC.cbl:222",
+   "category": "decision",
+   "condition": "DT-EXPECTED = DT-FOUND",
+   "action": "MOVE '  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING' TO RF-NOTE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R01",
+    "BR-R03"
+   ],
+   "id": "D121"
   },
   {
    "program": "BKREC",
    "paragraph": "WRITE-CHECK",
-   "source": "banking/cobol/BKREC.cbl:179",
+   "source": "banking/cobol/BKREC.cbl:246",
    "category": "decision",
    "condition": "RK-RESULT = 'P'",
    "action": "MOVE 'PASS' TO RK-RESULT",
@@ -1610,12 +2050,12 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D095"
+   "id": "D122"
   },
   {
    "program": "BKREC",
    "paragraph": "WRITE-CHECK",
-   "source": "banking/cobol/BKREC.cbl:182",
+   "source": "banking/cobol/BKREC.cbl:249",
    "category": "decision",
    "condition": "OTHERWISE",
    "action": "MOVE 'FAIL' TO RK-RESULT",
@@ -1626,7 +2066,157 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D096"
+   "id": "D123"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:45",
+   "category": "control",
+   "condition": "WS-REJ-EOF = 'Y'",
+   "action": "PERFORM POSTED-ONE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D124"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:47",
+   "category": "control",
+   "condition": "WS-VALID-EOF = 'Y'",
+   "action": "PERFORM STRAY-REJECT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D125"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:49",
+   "category": "decision",
+   "condition": "WT-SEQ OF WS-REJ < WT-SEQ OF WS-VALID",
+   "action": "PERFORM STRAY-REJECT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D126"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:51",
+   "category": "decision",
+   "condition": "WT-SEQ OF WS-REJ > WT-SEQ OF WS-VALID",
+   "action": "PERFORM POSTED-ONE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D127"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:53",
+   "category": "decision",
+   "condition": "WT-TRAN OF WS-REJ NOT = WT-TRAN OF WS-VALID",
+   "action": "PERFORM STRAY-REJECT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D128"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "MATCH-ONE",
+   "source": "banking/cobol/BKREXP.cbl:56",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "PERFORM REJECTED-ONE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D129"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "POSTED-ONE",
+   "source": "banking/cobol/BKREXP.cbl:64",
+   "category": "decision",
+   "condition": "TR-TYPE = 'XFR'",
+   "action": "MOVE 'XFO' TO EX-TYPE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D130"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "POSTED-ONE",
+   "source": "banking/cobol/BKREXP.cbl:65",
+   "category": "decision",
+   "condition": "TR-TYPE = 'DEP'",
+   "action": "MOVE TR-AMOUNT TO EX-AMOUNT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D131"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "POSTED-ONE",
+   "source": "banking/cobol/BKREXP.cbl:68",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D132"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "POSTED-ONE",
+   "source": "banking/cobol/BKREXP.cbl:70",
+   "category": "decision",
+   "condition": "TR-TYPE = 'XFR'",
+   "action": "MOVE '2' TO EX-LEG MOVE TR-TO-ACCT TO EX-ACCT MOVE 'XFI' TO EX-TYPE MOVE TR-AMOUNT TO EX-AMOUNT PERFORM WRITE-EXPECTED",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-R06"
+   ],
+   "id": "D133"
   },
   {
    "program": "BKRRULE",
@@ -1645,7 +2235,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D097"
+   "id": "D134"
   },
   {
    "program": "BKRRULE",
@@ -1664,7 +2254,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D098"
+   "id": "D135"
   },
   {
    "program": "BKRRULE",
@@ -1683,7 +2273,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D099"
+   "id": "D136"
   },
   {
    "program": "BKRRULE",
@@ -1702,7 +2292,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D100"
+   "id": "D137"
   },
   {
    "program": "BKRRULE",
@@ -1721,7 +2311,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D101"
+   "id": "D138"
   },
   {
    "program": "BKRRULE",
@@ -1740,7 +2330,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D102"
+   "id": "D139"
   },
   {
    "program": "BKSTM",
@@ -1758,7 +2348,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D103"
+   "id": "D140"
   },
   {
    "program": "BKSTM",
@@ -1774,7 +2364,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D104"
+   "id": "D141"
   },
   {
    "program": "BKSTM",
@@ -1792,7 +2382,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D105"
+   "id": "D142"
   },
   {
    "program": "BKSTM",
@@ -1808,7 +2398,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D106"
+   "id": "D143"
   },
   {
    "program": "BKVAL",
@@ -1825,7 +2415,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D107"
+   "id": "D144"
   },
   {
    "program": "BKVAL",
@@ -1842,7 +2432,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D108"
+   "id": "D145"
   },
   {
    "program": "BKVAL",
@@ -1861,7 +2451,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D109"
+   "id": "D146"
   },
   {
    "program": "BKVAL",
@@ -1878,7 +2468,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D110"
+   "id": "D147"
   },
   {
    "program": "BKVAL",
@@ -1895,7 +2485,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D111"
+   "id": "D148"
   },
   {
    "program": "BKVDUP",
@@ -1912,7 +2502,7 @@
    "program_comment_claims": [
     "BR-V08"
    ],
-   "id": "D112"
+   "id": "D149"
   },
   {
    "program": "BKVRULE",
@@ -1931,7 +2521,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D113"
+   "id": "D150"
   },
   {
    "program": "BKVRULE",
@@ -1950,7 +2540,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D114"
+   "id": "D151"
   },
   {
    "program": "BKVRULE",
@@ -1969,7 +2559,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D115"
+   "id": "D152"
   },
   {
    "program": "BKVRULE",
@@ -1988,7 +2578,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D116"
+   "id": "D153"
   },
   {
    "program": "BKVRULE",
@@ -2007,7 +2597,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D117"
+   "id": "D154"
   },
   {
    "program": "BKVRULE",
@@ -2026,7 +2616,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D118"
+   "id": "D155"
   },
   {
    "program": "BKVRULE",
@@ -2045,7 +2635,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D119"
+   "id": "D156"
   },
   {
    "program": "BKVRULE",
@@ -2064,7 +2654,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D120"
+   "id": "D157"
   },
   {
    "program": "BKVRULE",
@@ -2083,7 +2673,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D121"
+   "id": "D158"
   },
   {
    "program": "BKVRULE",
@@ -2102,7 +2692,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D122"
+   "id": "D159"
   }
  ],
  "computations": [
@@ -2243,9 +2833,33 @@
    "tag": "fact"
   },
   {
+   "program": "BKRACC",
+   "paragraph": "CHECK-REJECT",
+   "source": "banking/cobol/BKRACC.cbl:144",
+   "statement": "COMPUTE WS-AMOUNT = AC-BALANCE OF WS-BACK + EX-AMOUNT OF WS-WANT",
+   "rounded": false,
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-FEE",
+   "source": "banking/cobol/BKRACC.cbl:160",
+   "statement": "COMPUTE EX-AMOUNT OF WS-WANT = ZERO - WS-FEE",
+   "rounded": false,
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "CHECK-INTEREST",
+   "source": "banking/cobol/BKRACC.cbl:178",
+   "statement": "COMPUTE EX-AMOUNT OF WS-WANT = ZERO - WS-ODI",
+   "rounded": false,
+   "tag": "fact"
+  },
+  {
    "program": "BKREC",
    "paragraph": "WRITE-SUMMARY",
-   "source": "banking/cobol/BKREC.cbl:157",
+   "source": "banking/cobol/BKREC.cbl:190",
    "statement": "COMPUTE RA-VALUE = RT-HP-CREDITS + RT-HI-CREDITS",
    "rounded": false,
    "tag": "fact"
@@ -2253,8 +2867,24 @@
   {
    "program": "BKREC",
    "paragraph": "WRITE-SUMMARY",
-   "source": "banking/cobol/BKREC.cbl:160",
+   "source": "banking/cobol/BKREC.cbl:193",
    "statement": "COMPUTE RA-VALUE = RT-HP-DEBITS + RT-HI-DEBITS",
+   "rounded": false,
+   "tag": "fact"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "POSTED-ONE",
+   "source": "banking/cobol/BKREXP.cbl:68",
+   "statement": "COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT",
+   "rounded": false,
+   "tag": "fact"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "WRITE-REJECT",
+   "source": "banking/cobol/BKREXP.cbl:94",
+   "statement": "COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT",
    "rounded": false,
    "tag": "fact"
   },
@@ -2546,9 +3176,54 @@
    "tag": "fact"
   },
   {
+   "program": "BKRACC",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKRACC.cbl:71",
+   "statement": "READ DATE-IN",
+   "clause": "AT END",
+   "action": "MOVE SPACES TO DC-DATE",
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "READ-BACKUP",
+   "source": "banking/cobol/BKRACC.cbl:231",
+   "statement": "READ ACCT-BK INTO WS-BACK",
+   "clause": "AT END",
+   "action": "MOVE HIGH-VALUES TO AC-NO OF WS-BACK",
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "READ-MASTER",
+   "source": "banking/cobol/BKRACC.cbl:234",
+   "statement": "READ ACCT-MAST INTO WS-MAST",
+   "clause": "AT END",
+   "action": "MOVE HIGH-VALUES TO AC-NO OF WS-MAST",
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "READ-EXPECTED",
+   "source": "banking/cobol/BKRACC.cbl:237",
+   "statement": "READ EXP-IN INTO EXP-REC",
+   "clause": "AT END",
+   "action": "MOVE HIGH-VALUES TO EX-ACCT OF EXP-REC",
+   "tag": "fact"
+  },
+  {
+   "program": "BKRACC",
+   "paragraph": "READ-HISTORY",
+   "source": "banking/cobol/BKRACC.cbl:240",
+   "statement": "READ HIST-IN INTO HIST-REC",
+   "clause": "AT END",
+   "action": "MOVE HIGH-VALUES TO HI-ACCT",
+   "tag": "fact"
+  },
+  {
    "program": "BKREC",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKREC.cbl:80",
+   "source": "banking/cobol/BKREC.cbl:107",
    "statement": "READ DATE-IN",
    "clause": "AT END",
    "action": "MOVE SPACES TO DC-DATE",
@@ -2557,7 +3232,7 @@
   {
    "program": "BKREC",
    "paragraph": "SUM-BACKUP",
-   "source": "banking/cobol/BKREC.cbl:97",
+   "source": "banking/cobol/BKREC.cbl:125",
    "statement": "READ ACCT-BK INTO WS-ACCT",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2566,7 +3241,7 @@
   {
    "program": "BKREC",
    "paragraph": "ADD-BACKUP",
-   "source": "banking/cobol/BKREC.cbl:101",
+   "source": "banking/cobol/BKREC.cbl:129",
    "statement": "READ ACCT-BK INTO WS-ACCT",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2575,7 +3250,7 @@
   {
    "program": "BKREC",
    "paragraph": "SUM-MASTER",
-   "source": "banking/cobol/BKREC.cbl:105",
+   "source": "banking/cobol/BKREC.cbl:133",
    "statement": "READ ACCT-MAST INTO WS-ACCT",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2584,7 +3259,7 @@
   {
    "program": "BKREC",
    "paragraph": "ADD-MASTER",
-   "source": "banking/cobol/BKREC.cbl:109",
+   "source": "banking/cobol/BKREC.cbl:137",
    "statement": "READ ACCT-MAST INTO WS-ACCT",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2593,7 +3268,7 @@
   {
    "program": "BKREC",
    "paragraph": "SUM-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:114",
+   "source": "banking/cobol/BKREC.cbl:142",
    "statement": "READ HIST-IN INTO HIST-REC",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2602,7 +3277,7 @@
   {
    "program": "BKREC",
    "paragraph": "ADD-HISTORY",
-   "source": "banking/cobol/BKREC.cbl:129",
+   "source": "banking/cobol/BKREC.cbl:157",
    "statement": "READ HIST-IN INTO HIST-REC",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -2611,7 +3286,7 @@
   {
    "program": "BKREC",
    "paragraph": "READ-CONTROLS",
-   "source": "banking/cobol/BKREC.cbl:132",
+   "source": "banking/cobol/BKREC.cbl:160",
    "statement": "READ VAL-CTL INTO CTL-REC",
    "clause": "AT END",
    "action": "MOVE SPACES TO CTL-REC",
@@ -2620,7 +3295,7 @@
   {
    "program": "BKREC",
    "paragraph": "READ-CONTROLS",
-   "source": "banking/cobol/BKREC.cbl:137",
+   "source": "banking/cobol/BKREC.cbl:165",
    "statement": "READ POST-CTL INTO CTL-REC",
    "clause": "AT END",
    "action": "MOVE SPACES TO CTL-REC",
@@ -2629,10 +3304,37 @@
   {
    "program": "BKREC",
    "paragraph": "READ-CONTROLS",
-   "source": "banking/cobol/BKREC.cbl:144",
+   "source": "banking/cobol/BKREC.cbl:172",
    "statement": "READ INT-CTL INTO CTL-REC",
    "clause": "AT END",
    "action": "MOVE SPACES TO CTL-REC",
+   "tag": "fact"
+  },
+  {
+   "program": "BKREC",
+   "paragraph": "READ-CONTROLS",
+   "source": "banking/cobol/BKREC.cbl:179",
+   "statement": "READ DET-CTL INTO DET-REC",
+   "clause": "AT END",
+   "action": "MOVE ZERO TO DT-ACCTS DT-EXPECTED DT-FOUND DT-MOVES DT-MOVE-SEQ MOVE 'F' TO DT-R05 DT-R06",
+   "tag": "fact"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "READ-VALID",
+   "source": "banking/cobol/BKREXP.cbl:101",
+   "statement": "READ VALID-IN INTO WS-VALID",
+   "clause": "AT END",
+   "action": "MOVE 'Y' TO WS-VALID-EOF",
+   "tag": "fact"
+  },
+  {
+   "program": "BKREXP",
+   "paragraph": "READ-REJECT",
+   "source": "banking/cobol/BKREXP.cbl:104",
+   "statement": "READ REJ-IN INTO WS-REJ",
+   "clause": "AT END",
+   "action": "MOVE 'Y' TO WS-REJ-EOF",
    "tag": "fact"
   },
   {
@@ -3001,9 +3703,27 @@
    ]
   },
   {
+   "program": "BKRACC",
+   "source": "banking/cobol/BKRACC.cbl:6",
+   "text": "BR-R06: HISTORY HOLDS EXACTLY THESE MOVEMENTS.",
+   "tag": "comment",
+   "requirements": [
+    "BR-R06"
+   ]
+  },
+  {
+   "program": "BKRACC",
+   "source": "banking/cobol/BKRACC.cbl:7",
+   "text": "BR-R05: THE MASTER HOLDS THE RESULTING BALANCE AND ACCRUALS.",
+   "tag": "comment",
+   "requirements": [
+    "BR-R05"
+   ]
+  },
+  {
    "program": "BKREC",
    "source": "banking/cobol/BKREC.cbl:3",
-   "text": "DAILY STEP 5: END-OF-DAY RECONCILIATION (BR-R01..R04), THE GATE",
+   "text": "DAILY STEP 5: END-OF-DAY RECONCILIATION (BR-R01..R06), THE GATE",
    "tag": "comment",
    "requirements": [
     "BR-R01"
@@ -3011,11 +3731,20 @@
   },
   {
    "program": "BKREC",
-   "source": "banking/cobol/BKREC.cbl:131",
+   "source": "banking/cobol/BKREC.cbl:159",
    "text": "A MISSING CONTROL RECORD LEAVES ITS DATE BLANK: BR-R03 FAILS.",
    "tag": "comment",
    "requirements": [
     "BR-R03"
+   ]
+  },
+  {
+   "program": "BKREXP",
+   "source": "banking/cobol/BKREXP.cbl:3",
+   "text": "RECONCILIATION (BKREC), EXPECTED MOVEMENTS (BR-R06). MERGES THE",
+   "tag": "comment",
+   "requirements": [
+    "BR-R06"
    ]
   },
   {
@@ -3267,7 +3996,8 @@
    "requirement": "BR-P01",
    "facts": [
     "banking/cobol/BKPRULE.cbl:25",
-    "banking/cobol/BKPRULE.cbl:27"
+    "banking/cobol/BKPRULE.cbl:27",
+    "banking/cobol/BKRACC.cbl:117"
    ],
    "comment_claims": [
     "banking/cobol/BKETEXT.cbl:4",
@@ -3290,7 +4020,8 @@
   {
    "requirement": "BR-P03",
    "facts": [
-    "banking/cobol/BKPRULE.cbl:42"
+    "banking/cobol/BKPRULE.cbl:42",
+    "banking/cobol/BKRACC.cbl:148"
    ],
    "comment_claims": [
     "banking/cobol/BKPRULE.cbl:4"
@@ -3311,7 +4042,8 @@
    "requirement": "BR-P05",
    "facts": [
     "banking/cobol/BKPFEE.cbl:18",
-    "banking/cobol/BKPOST.cbl:144"
+    "banking/cobol/BKPOST.cbl:144",
+    "banking/cobol/BKRACC.cbl:156"
    ],
    "comment_claims": [
     "banking/cobol/BKPFEE.cbl:3"
@@ -3331,7 +4063,7 @@
   {
    "requirement": "BR-R01",
    "facts": [
-    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKREC.cbl:118",
     "banking/cobol/BKRRULE.cbl:23"
    ],
    "comment_claims": [
@@ -3344,7 +4076,7 @@
   {
    "requirement": "BR-R02",
    "facts": [
-    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKREC.cbl:118",
     "banking/cobol/BKRRULE.cbl:25",
     "banking/cobol/BKRRULE.cbl:27"
    ],
@@ -3356,13 +4088,13 @@
   {
    "requirement": "BR-R03",
    "facts": [
-    "banking/cobol/BKREC.cbl:91",
+    "banking/cobol/BKREC.cbl:118",
     "banking/cobol/BKRRULE.cbl:28",
     "banking/cobol/BKRRULE.cbl:31",
     "banking/cobol/BKRRULE.cbl:35"
    ],
    "comment_claims": [
-    "banking/cobol/BKREC.cbl:131",
+    "banking/cobol/BKREC.cbl:159",
     "banking/cobol/BKRRULE.cbl:8"
    ],
    "interpretations": []
@@ -3373,6 +4105,27 @@
    "comment_claims": [],
    "interpretations": [
     "I15"
+   ]
+  },
+  {
+   "requirement": "BR-R05",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKRACC.cbl:7"
+   ],
+   "interpretations": [
+    "I17"
+   ]
+  },
+  {
+   "requirement": "BR-R06",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKRACC.cbl:6",
+    "banking/cobol/BKREXP.cbl:3"
+   ],
+   "interpretations": [
+    "I17"
    ]
   },
   {

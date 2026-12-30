@@ -1,9 +1,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BKREC.
-      * DAILY STEP 5: END-OF-DAY RECONCILIATION (BR-R01..R04), THE GATE
+      * DAILY STEP 5: END-OF-DAY RECONCILIATION (BR-R01..R06), THE GATE
       * BEFORE STATEMENTS AND COMMIT. GATHERS THE TOTALS (BACKUP AND
       * MASTER BALANCES, WORK.HIST, THE THREE CONTROL FILES), CALLS
       * BKRRULE AND REPORTS EACH CHECK. RC 8 IF ANY CHECK FAILS.
+      * R05 AND R06 COME FROM BKRACC; THEY ARE PRINTED ONLY WHEN THEY
+      * FAIL, WITH THE FIRST ACCOUNT AND MOVEMENT IN ERROR.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -16,6 +18,7 @@
            SELECT VAL-CTL  ASSIGN TO UT-S-VALCTL.
            SELECT POST-CTL ASSIGN TO UT-S-POSTCTL.
            SELECT INT-CTL  ASSIGN TO UT-S-INTCTL.
+           SELECT DET-CTL  ASSIGN TO UT-S-DETCTL.
            SELECT RPT-OUT  ASSIGN TO UT-S-REPORT.
        DATA DIVISION.
        FILE SECTION.
@@ -47,6 +50,10 @@
            BLOCK CONTAINS 10 RECORDS
            RECORD CONTAINS 80 CHARACTERS.
        01  INT-CTL-REC                 PIC X(80).
+       FD  DET-CTL  LABEL RECORDS ARE STANDARD
+           BLOCK CONTAINS 10 RECORDS
+           RECORD CONTAINS 80 CHARACTERS.
+       01  DET-CTL-REC                 PIC X(80).
        FD  RPT-OUT  LABEL RECORDS ARE OMITTED
            RECORD CONTAINS 80 CHARACTERS.
        01  RPT-LINE                    PIC X(80).
@@ -55,6 +62,7 @@
        01  HIST-REC COPY HISTREC.
        01  CTL-REC COPY CTLREC.
        01  REC-TOTALS COPY RECTOT.
+       01  DET-REC COPY DETCTL.
        01  WS-EOF                      PIC X.
        01  RPT-HEAD.
            05  FILLER                  PIC X(32)
@@ -73,10 +81,29 @@
            05  RR-LABEL                PIC X(20).
            05  RR-VALUE                PIC -Z,ZZZ,ZZ9.999999.
            05  FILLER                  PIC X(43) VALUE SPACES.
+       01  RPT-NUMBER.
+           05  RN-LABEL                PIC X(30).
+           05  RN-VALUE                PIC ZZ,ZZ9.
+           05  FILLER                  PIC X(44) VALUE SPACES.
+       01  RPT-FIRST-ACCT.
+           05  FILLER                  PIC X(17)
+               VALUE '  FIRST: ACCOUNT '.
+           05  RF-ACCT                 PIC X(10).
+           05  RF-NOTE                 PIC X(53).
+       01  RPT-FIRST-MOVE.
+           05  FILLER                  PIC X(9)  VALUE '  FIRST: '.
+           05  RM-KIND                 PIC X(8).
+           05  FILLER                  PIC X(9)  VALUE ' ACCOUNT '.
+           05  RM-ACCT                 PIC X(10).
+           05  FILLER                  PIC X(5)  VALUE ' SEQ '.
+           05  RM-SEQ                  PIC 9(6).
+           05  FILLER                  PIC X(4)  VALUE ' ID '.
+           05  RM-ID                   PIC X(12).
+           05  FILLER                  PIC X(17) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-LOGIC.
            OPEN INPUT DATE-IN ACCT-BK ACCT-MAST HIST-IN VAL-CTL
-               POST-CTL INT-CTL OUTPUT RPT-OUT.
+               POST-CTL INT-CTL DET-CTL OUTPUT RPT-OUT.
            READ DATE-IN AT END MOVE SPACES TO DC-DATE.
            MOVE DC-DATE TO RT-DATE.
            PERFORM SUM-BACKUP.
@@ -87,8 +114,9 @@
            PERFORM WRITE-SUMMARY.
            PERFORM WRITE-CHECKS.
            CLOSE DATE-IN ACCT-BK ACCT-MAST HIST-IN VAL-CTL POST-CTL
-               INT-CTL RPT-OUT.
+               INT-CTL DET-CTL RPT-OUT.
            IF RT-R01 = 'F' OR RT-R02 = 'F' OR RT-R03 = 'F'
+               OR DT-R05 = 'F' OR DT-R06 = 'F'
                MOVE 8 TO RETURN-CODE.
            STOP RUN.
        SUM-BACKUP.
@@ -147,6 +175,11 @@
            MOVE CT-AMOUNT (1) TO RT-INT-CREDITS.
            MOVE CT-AMOUNT (2) TO RT-INT-DEBITS.
            MOVE CT-REMAINDER TO RT-INT-REMAINDER.
+      *    NO RESULT FROM BKRACC IS A FAILURE.
+           READ DET-CTL INTO DET-REC AT END
+               MOVE ZERO TO DT-ACCTS DT-EXPECTED DT-FOUND DT-MOVES
+                   DT-MOVE-SEQ
+               MOVE 'F' TO DT-R05 DT-R06.
        WRITE-SUMMARY.
            MOVE RT-DATE TO RH-DATE.
            WRITE RPT-LINE FROM RPT-HEAD.
@@ -175,6 +208,40 @@
            MOVE 'BR-R04 DISCARDED' TO RR-LABEL.
            MOVE RT-INT-REMAINDER TO RR-VALUE.
            WRITE RPT-LINE FROM RPT-REMAINDER.
+           IF DT-R05 = 'F' PERFORM WRITE-ACCOUNTS.
+           IF DT-R06 = 'F' PERFORM WRITE-MOVEMENTS.
+       WRITE-ACCOUNTS.
+           MOVE 'BR-R05 ACCOUNTS' TO RK-LABEL.
+           MOVE DT-R05 TO RK-RESULT.
+           PERFORM WRITE-CHECK.
+           MOVE '  ACCOUNTS IN ERROR' TO RN-LABEL.
+           MOVE DT-ACCTS TO RN-VALUE.
+           WRITE RPT-LINE FROM RPT-NUMBER.
+           MOVE DT-ACCT TO RF-ACCT.
+           MOVE SPACES TO RF-NOTE.
+           IF DT-EXPECTED = DT-FOUND
+               MOVE
+                 '  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING'
+                 TO RF-NOTE.
+           WRITE RPT-LINE FROM RPT-FIRST-ACCT.
+           MOVE '  EXPECTED BALANCE' TO RA-LABEL.
+           MOVE DT-EXPECTED TO RA-VALUE.
+           WRITE RPT-LINE FROM RPT-AMOUNT.
+           MOVE '  BALANCE FOUND' TO RA-LABEL.
+           MOVE DT-FOUND TO RA-VALUE.
+           WRITE RPT-LINE FROM RPT-AMOUNT.
+       WRITE-MOVEMENTS.
+           MOVE 'BR-R06 TRANSACTIONS' TO RK-LABEL.
+           MOVE DT-R06 TO RK-RESULT.
+           PERFORM WRITE-CHECK.
+           MOVE '  MOVEMENTS IN ERROR' TO RN-LABEL.
+           MOVE DT-MOVES TO RN-VALUE.
+           WRITE RPT-LINE FROM RPT-NUMBER.
+           MOVE DT-KIND TO RM-KIND.
+           MOVE DT-MOVE-ACCT TO RM-ACCT.
+           MOVE DT-MOVE-SEQ TO RM-SEQ.
+           MOVE DT-MOVE-ID TO RM-ID.
+           WRITE RPT-LINE FROM RPT-FIRST-MOVE.
        WRITE-CHECK.
            IF RK-RESULT = 'P'
                MOVE 'PASS' TO RK-RESULT

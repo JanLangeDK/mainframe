@@ -111,14 +111,18 @@ public final class Rules {
         for (Transaction t : transactions) t.duplicate = !seen.add(t.id());
     }
 
+    /** BR-P03: funds a debit may use; savings accounts have no overdraft limit. */
+    static BigDecimal available(Account a) {
+        return a.type.equals("S") ? a.balance : a.balance.add(a.overdraftLimit);
+    }
+
     /** BR-P01..P04: both accounts of a transfer are checked before either is updated. */
     static String postingReason(Transaction t, Account main, Account to) {
         boolean transfer = t.type().equals("XFR");
         if (main == null || (transfer && to == null)) return "P01";
         if (!main.active() || (transfer && !to.active())) return "P02";
         if (t.type().equals("DEP")) return "";
-        BigDecimal available = main.type.equals("S") ? main.balance : main.balance.add(main.overdraftLimit);
-        return t.amount().compareTo(available) > 0 ? "P03" : "";
+        return t.amount().compareTo(available(main)) > 0 ? "P03" : "";
     }
 
     /** BR-P05: a debit taking a current account from >= 0 to < 0 costs 25.00, once per day. */

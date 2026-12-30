@@ -34,7 +34,7 @@ public static partial class Jobs
         ["BKINIT"] = Setup.Init, ["BKLOADM"] = Setup.LoadMasters, ["BKVAL"] = Validate, ["BKBKUP"] = Backup,
         ["BKPOST"] = Post, ["BKINT"] = Interest, ["BKREC"] = EndOfDay.Reconcile, ["BKSTM"] = Statements.Run,
         ["BKEXC"] = EndOfDay.Exceptions, ["BKCOMIT"] = Commit, ["BKREST"] = Restart, ["BKDUMP"] = Listings.Dump,
-        ["BKHLIST"] = Listings.History,
+        ["BKHLIST"] = Listings.History, ["BKFIXV"] = Setup.ReplaceValid,
     };
 
     /// <summary>BKCTL guard: the refused result (RC 16, skipped steps), null when the function is allowed.</summary>

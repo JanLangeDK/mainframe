@@ -8,13 +8,14 @@ Dates (BKDATE: month end uses the same days-in-month as validity): 20000229 vali
   Interest: 1002 SA 25000.00 x .025 / 365 = 1.7123287.. -> 1.712329 (R1); month end INT 1.71 (R2),
   discarded +0.002329. 1001 and 2001 have positive balances and no credit rate; 3001 frozen: no interest.
   BKREC: before 27,550.00 (1500 + 25000 + 50 + 1000), credits 100.00 + 1.71 = 101.71, after 27,550.00 != 27,651.71
-  -> R01 FAIL; counts and control totals agree -> R02, R03 PASS; R04 +0.002329.
+  -> R01 FAIL, R05: 1001 (1600.00) and 1002 (25001.71) differ; counts and control totals agree -> R02, R03 PASS; R04 +0.002329.
   BKSTM: 1001 closes at 1500.00 + 100.00 = 1600.00, master 1500.00; 1002 at 25001.71, master 25000.00 -> BR-S02 FAIL, RC 8.
   Restart (BR-O03): restore, post once -> after 27,651.71, all PASS, statements PASS.
 20270201, BKPOST skipped (empty day): BKINT is refused (BR-O05), so WORK.HIST (DEP 100.00, INT 1.71), POSTCTL (1 posted) and
   INTCTL (remainder 0.002329) are those of 20270131. BKREC: before = after = 27,651.71, credits 101.71 -> R01 FAIL; valid 0 !=
-  1 + 0 -> R02 FAIL; control dates 20270131 -> R03 FAIL; R04 +0.002329. Restart: all PASS, no movements.
-20270202, BKINT skipped (empty day): INTCTL dated 20270201 -> R03 FAIL only. Restart: all PASS.
+  1 + 0 -> R02 FAIL; control dates 20270131 -> R03 FAIL; R04 +0.002329.
+  R05: the day's interest of 1002 is missing (accrual, balance equal). R06: the DEP and the INT of 20270131 are extra. Restart: all PASS.
+20270202, BKINT skipped (empty day): INTCTL dated 20270201 -> R03 FAIL; R05: accrual of 1002 missing. Restart: all PASS.
 """
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "statement"))
-from rec_report import report, signed  # noqa: E402
+from rec_report import accounts_failed, movements_failed, report, signed  # noqa: E402
 from cases import amt, card, CUSTOMER, NAMES  # noqa: E402
 
 
@@ -65,14 +66,17 @@ if __name__ == "__main__":
     for day in ("20000229", "20280229"):
         (HERE / f"expected_bkval_{day}.txt").write_text(bkval_empty(day))
     files = {
-        "bkrec_reloaded": report("20270131", "27550.00", "101.71", "0", "27550.00", "FAIL", "PASS", "PASS", "0.002329"),
+        "bkrec_reloaded": report("20270131", "27550.00", "101.71", "0", "27550.00", "FAIL", "PASS", "PASS", "0.002329")
+        + accounts_failed(2, "1001", "1600.00", "1500.00"),
         "bkstm_reloaded": statements({"1001": "1500.00", "1002": "25000.00"}),
         "bkrec_20270131": report("20270131", "27550.00", "101.71", "0", "27651.71", "PASS", "PASS", "PASS", "0.002329"),
         "bkstm_20270131": statements({}),
         "bkrec_no_post": report("20270201", "27651.71", "101.71", "0", "27651.71", "FAIL", "FAIL", "FAIL",
-                                "0.002329"),
+                                "0.002329") + accounts_failed(1, "1002", "25001.71", "25001.71")
+        + movements_failed(2, "EXTRA", "1001", "S00000000001"),
         "bkrec_20270201": report("20270201", "27651.71", "0", "0", "27651.71", "PASS", "PASS", "PASS"),
-        "bkrec_no_int": report("20270202", "27651.71", "0", "0", "27651.71", "PASS", "PASS", "FAIL"),
+        "bkrec_no_int": report("20270202", "27651.71", "0", "0", "27651.71", "PASS", "PASS", "FAIL")
+        + accounts_failed(1, "1002", "25001.71", "25001.71"),
         "bkrec_20270202": report("20270202", "27651.71", "0", "0", "27651.71", "PASS", "PASS", "PASS"),
     }
     for name, text in files.items():

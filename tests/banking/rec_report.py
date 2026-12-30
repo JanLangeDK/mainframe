@@ -15,3 +15,17 @@ def report(day, before, credits, debits, after, r01, r02, r03, remainder="0"):
                       *(label.ljust(20) + signed(v, 2, 20) for label, v in money),
                       *(label.ljust(30) + result for label, result in rules),
                       "BR-R04 DISCARDED".ljust(20) + signed(remainder, 6, 16)]) + "\n"
+
+
+def accounts_failed(count, acct, expected, found):
+    """BR-R05 lines: accounts in error and the first one (lowest number)."""
+    note = "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING" if expected == found else ""
+    return "\n".join(["BR-R05 ACCOUNTS".ljust(30) + "FAIL", "  ACCOUNTS IN ERROR".ljust(30) + f"{count:>6}",
+                      f"  FIRST: ACCOUNT {acct:0>10}{note}", "  EXPECTED BALANCE".ljust(20) + signed(expected, 2, 20),
+                      "  BALANCE FOUND".ljust(20) + signed(found, 2, 20)]) + "\n"
+
+
+def movements_failed(count, kind, acct, tran_id):
+    """BR-R06 lines: movements in error and the first one (all test cases: sequence 1)."""
+    return "\n".join(["BR-R06 TRANSACTIONS".ljust(30) + "FAIL", "  MOVEMENTS IN ERROR".ljust(30) + f"{count:>6}",
+                      f"  FIRST: {kind:<8} ACCOUNT {acct:0>10} SEQ 000001 ID {tran_id}"]) + "\n"

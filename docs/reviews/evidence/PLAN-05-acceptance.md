@@ -15,7 +15,7 @@
 - SYSCTL is rewritten in place; BKCOMIT changes it as its last action.
 
 ## Evidence
-- `commit_gate`: fifteen refusals, one failed reconciliation, close after the restart, history copied once. `commit_restart`: BKCOMIT ends with SD37
+- `commit_gate`: fourteen refusals, one failed reconciliation, close after the restart, history copied once. `commit_restart`: BKCOMIT ends with SD37
   while copying, the day stays open, the repeated BKCOMIT gives 5,076 records without duplicates. `month_end`: three skipped month ends refused.
 - Each mark missing alone, leap February and an empty SYSCTL: 5 of 5 as specified on MVS (plan-05-marks.txt; QA findings 2, 3 and 7).
 - Demonstration (plan-05-demo.txt): early closes refused, proper chain, posted balances in c3270, 24 screens.

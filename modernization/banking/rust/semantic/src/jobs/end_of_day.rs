@@ -1,8 +1,9 @@
-//! End of day: BKREC reconciliation (BR-R01..R04) and BKEXC exceptions report.
+//! End of day: BKREC reconciliation (BR-R01..R06) and BKEXC exceptions report.
+use super::detail::{self, Findings};
 use super::{Args, Outcome, record_check};
 use crate::domain::{Account, Control, Entry, Flow, Transaction};
 use crate::money::Money;
-use crate::report::{COUNT, check, edit_count, line, money, remainder};
+use crate::report::{COUNT, check, edit_count, errors, line, money, remainder};
 use crate::rules::reason_text;
 use crate::text::{collate, pad};
 
@@ -11,11 +12,13 @@ pub fn reconcile(a: &Args) -> Outcome {
     let mut out = Outcome::default();
     record_check(a, &mut out, "RECON", |c| c.reconciled.clear());
     if out.rc != 0 {
-        out.not_executed = vec!["REC".into(), "DONE".into()];
+        let skipped = ["EXPECT", "EMPTY", "EMPTY2", "SORTEXP", "SORTHIS", "DETAIL", "REC", "DONE"];
+        out.not_executed = skipped.map(String::from).to_vec();
         return out;
     }
-    let before: Money = s.generations::<Account>("acctbk").pop().unwrap_or_default().iter().map(|x| x.balance).sum();
-    let after: Money = s.accounts().values().map(|x| x.balance).sum();
+    let (backup, masters) = (s.generations::<Account>("acctbk").pop().unwrap_or_default(), s.accounts());
+    let before: Money = backup.iter().map(|x| x.balance).sum();
+    let after: Money = masters.values().map(|x| x.balance).sum();
     let hist: Vec<Entry> = s.read("hist");
     let hp = Flow::of(hist.iter().filter(|e| !e.interest()));
     let hi = Flow::of(hist.iter().filter(|e| e.interest()));
@@ -40,13 +43,40 @@ pub fn reconcile(a: &Args) -> Outcome {
     ];
     out.lines.extend(checks.iter().map(|(label, ok)| check(label, *ok)));
     out.lines.push(remainder("BR-R04 DISCARDED", intr.remainder));
-    if checks.iter().all(|c| c.1) {
+    let found = detail::check(&a.date, backup, &masters, &s.read("valid"), &s.read("postrej"), hist);
+    out.lines.extend(finding_lines(&found));
+    if checks.iter().all(|c| c.1) && found.clean() {
         record_check(a, &mut out, "RECONOK", |c| c.reconciled = "Y".into());
     } else {
         out.rc = 8;
         out.not_executed = vec!["DONE".into()];
     }
     out
+}
+
+/// BR-R05 and BR-R06, printed only when they fail: number of errors and the first one.
+fn finding_lines(found: &Findings) -> Vec<String> {
+    let mut lines = vec![];
+    if let Some(e) = found.accounts.first() {
+        let equal = "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING";
+        let note = if e.expected == e.found { equal } else { "" };
+        lines.extend([
+            check("BR-R05 ACCOUNTS", false),
+            errors("  ACCOUNTS IN ERROR", found.accounts.len()),
+            line(&["  FIRST: ACCOUNT ", &e.account, note]),
+            money("  EXPECTED BALANCE", e.expected),
+            money("  BALANCE FOUND", e.found),
+        ]);
+    }
+    if let Some(e) = found.movements.first() {
+        let seq = format!("{:06}", e.seq);
+        lines.extend([
+            check("BR-R06 TRANSACTIONS", false),
+            errors("  MOVEMENTS IN ERROR", found.movements.len()),
+            line(&["  FIRST: ", &pad(e.kind, 8), " ACCOUNT ", &e.account, " SEQ ", &seq, " ID ", &e.tran_id]),
+        ]);
+    }
+    lines
 }
 
 pub fn exceptions(a: &Args) -> Outcome {

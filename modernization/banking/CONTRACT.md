@@ -9,12 +9,13 @@ masters (tests/golden/). Implementations are registered in `implementations.json
 ## Call
     CMD JOB --data DIR [--date YYYYMMDD] [--set KEY=VALUE]... [--file KEY=PATH]...
 
-- `JOB`: BKINIT, BKLOADM, BKVAL, BKBKUP, BKPOST, BKINT, BKREC, BKSTM, BKEXC, BKCOMIT, BKREST, BKDUMP, BKHLIST
+- `JOB`: BKINIT, BKLOADM, BKVAL, BKBKUP, BKPOST, BKINT, BKREC, BKSTM, BKEXC, BKCOMIT, BKREST, BKDUMP, BKHLIST,
+  and the test-only BKFIXV
   (same names, inputs and semantics as banking/jcl/*.jcl).
 - `--data DIR`: the implementation's own persistent data (any file format). The runner gives each case a fresh
   directory and calls BKINIT then BKLOADM first, as on MVS.
 - `--date`: the business date card ({DATE} in the JCL). BKSTM uses its first 6 characters (YYYYMM).
-- `--file`: TRANSACTIONS (BKVAL; missing = no records), ACCOUNTS and CUSTOMERS (BKLOADM): text files, one
+- `--file`: TRANSACTIONS (BKVAL; missing = no records; BKFIXV: exactly one), ACCOUNTS and CUSTOMERS (BKLOADM): text files, one
   80-column card per line, as the instream data on MVS.
 - `--set`: HIST for BKHLIST (`HIST(0)`, `HIST(-n)`, `HIST` = every generation newest first, `WORK.HIST`);
   HISTSPC for BKPOST and COMTSPC for BKCOMIT (default `(TRK,(30,30))`), see "Fault injection".
@@ -47,11 +48,18 @@ masters (tests/golden/). Implementations are registered in `implementations.json
   before it reads anything and to Y after RC 0. BKCOMIT: refused unless INTDONE, reconciled, exceptions and (month end) statements = Y.
   BKBKUP: also refused unless the validation control record has this date. An empty SYSCTL refuses BKREC (no report) and ends BKEXC with 16 after its report.
   NOT EXECUTED lines: BKSTM refused: INITW SORT STM DONE; BKSTM or BKREC ended RC 8: DONE (exit status stays 8; the runner maps it to
-  2); BKREC refused: REC DONE; BKBKUP refused: BACKUP OPEN; BKCOMIT refused: COMMIT. Reasons: `DAY IS NOT COMPLETE: SEE BR-O06`, `NOT MONTH END, EARLY OR
+  2); BKREC refused: EXPECT EMPTY EMPTY2 SORTEXP SORTHIS DETAIL REC DONE; BKBKUP refused: BACKUP OPEN; BKCOMIT refused: COMMIT. Reasons: `DAY IS NOT COMPLETE: SEE BR-O06`, `NOT MONTH END, EARLY OR
   ALREADY RUN: BR-O06`, `LAST GOOD VALIDATION IS NOT OF THIS DATE`. A date of blanks is never the day in progress.
 - No skipped month end (BR-O07): BKVAL and BKBKUP also refuse a date that is neither in the month of the last completed date nor, when that date was
   a month end, in the next month (last completed 00000000: any date). Reason `A MONTH END WOULD BE SKIPPED: SEE BR-O07`, checked after
   the other two conditions of a new day.
+- Detail checks of BKREC (BR-R05, BR-R06; legacy source BKREXP.cbl and BKRACC.cbl, which define the counting). Expected movements are derived
+  from WORK.VALID and WORK.POSTREJ only, merged by sequence; per account in key order they are applied to the backup record with the fee and
+  interest rules and compared with WORK.HIST (by sequence and leg) and the master. One wrong movement counts once; an account counts once
+  when balance or accruals differ or it is missing on one side. A failure gives exit status 8 and, after the BR-R04 line, the lines of BKREC.cbl
+  WRITE-ACCOUNTS and/or WRITE-MOVEMENTS; nothing is printed when both pass.
+- BKFIXV (test only): replaces WORK.VALID by the one given transaction with sequence 000001, not a duplicate, no reason; changes nothing
+  else; no report, exit status 0.
 - Mainframe collating sequence (EBCDIC) for every sort and comparison of text keys.
 - Decimal arithmetic exactly as R1-R3; edited report fields as in the COBOL pictures.
 

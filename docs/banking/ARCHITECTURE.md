@@ -27,7 +27,7 @@ Daily input: TRANIN instream cards (TRANREC, 80 bytes, EBCDIC). COBOL reaches VS
 | BKBKUP | BKCTL VALIDATE, IDCAMS REPRO, BKCTL OPEN | guard (read-only), back up both masters (restart point), record the day in progress |
 | BKPOST | BKPOST (BKPRULE, BKPFEE) | post in input order; WORK.HIST, rejects, control totals |
 | BKINT | BKINT (BKIRULE, BKDATE) | accrual; month end: capitalise INT/ODI |
-| BKREC | BKREC (BKRRULE) | reconciliation gate, RC 8 stops the chain |
+| BKREC | BKREXP, BKRACC (BKPFEE, BKIRULE), BKREC (BKRRULE) | reconciliation gate: every movement and account, then totals; RC 8 stops the chain |
 | BKSTM | SORT (all HIST generations + WORK.HIST), BKSTM | month end only: statements, RC 8 if closing != master |
 | BKEXC | SORT, BKEXC (BKETEXT) | exception report of all rejects |
 | BKCOMIT | BKCTL COMMIT, BKCOMIT | guard; one step: WORK.HIST -> HIST(+1), date completed and day closed in SYSCTL |
@@ -39,11 +39,12 @@ restart and commit are refused for any other date. Tested by tests/banking/guard
 
 ## Utilities and test support
 BKLOADM (load masters from readable cards), BKDUMP (masters at full precision), BKHLIST (history listing),
+BKFIXV (test only: replaces WORK.VALID after posting, to make posting look wrong),
 BKINIT (GDG bases, model DSCBs, SYSCTL with last date 00000000, empty validation outputs, day-0 history). `scripts/banktest.py` runs tests/banking/*/case.json.
 
 ## Known limitations (v1)
 - Accounts and customers are never added or removed (BKREST relies on this: REPRO REPLACE).
-- An abend while BKCOMIT or BKCTL OPEN rewrites SYSCTL could leave it empty; all guards then refuse (fail safe), not tested.
-- BKCOMIT does not check that BKREC/BKSTM passed (the chain does); a day in progress cannot be abandoned, only restarted.
-- Reconciliation checks totals, not individual records; a compensating pair of errors would pass.
+- An empty SYSCTL refuses every guarded job (tested); it is rewritten in place, so an abend should not empty it (D-026).
+- A day in progress cannot be abandoned, only restarted.
+- Reconciliation uses the same fee and interest subprograms as posting and does not repeat validation or P01/P02 rejects (D-029).
 - Reject records written before an abend have no end-of-file mark; the restart recreates them (CLEAN steps).

@@ -115,6 +115,10 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
   then `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
   A plain `day` for that date is refused while the day is in progress.
 - BKBKUP failed in its backup step (day not yet in progress): rerun `bank.py day YYYYMMDD`.
+- BKREC prints BR-R05 or BR-R06 only when it fails: the number of errors and the first one. DIFFERS = the history record is not what was asked
+  for, MISSING = no such record, EXTRA = a record nobody asked for, REJECT = a reject that is not right. Compare WORK.VALID, WORK.POSTREJ
+  and WORK.HIST (BKHLIST, HIST=WORK.HIST) for that sequence number. The masters are wrong or unexplained: find the cause, then
+  restart the day (BKREST). Never correct a balance by hand.
 - BKCOMIT closes a day only when it is complete (BR-O06): interest done, BKREC passed, BKEXC printed, at month end BKSTM passed. Refused with
   `DAY IS NOT COMPLETE`: run the missing job; if BKSTM stopped or failed, only `day YYYYMMDD --restart` goes on (it may run once per posting).
 - BKCOMIT abended (for example SD37 on the new history generation): the generation is deleted and the day is still open. Fix the cause and

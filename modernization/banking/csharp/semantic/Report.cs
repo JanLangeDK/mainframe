@@ -47,6 +47,11 @@ public static partial class Report
 
     public static string Counted(string label, int n) => Line(Text.Pad(label, 20), Edit(n, Count));
 
+    /// <summary>Number of errors after a 30-column label.</summary>
+    public static string Errors(string label, int n) => Line(Text.Pad(label, 30), Edit(n, "ZZ,ZZ9"));
+
+    public static string Check(string label, bool ok) => Line(Text.Pad(label, 30), ok ? "PASS" : "FAIL");
+
     public static string Money(string label, decimal v) => Line(Text.Pad(label, 20), Edit(v, Amount));
 
     public static string Sub(string label, decimal v) => Line(Text.Pad(label, 20), Edit(v, Remainder));

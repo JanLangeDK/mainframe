@@ -3,6 +3,7 @@ package bank;
 import bank.Domain.Account;
 import bank.Domain.Customer;
 import bank.Domain.SysCtl;
+import bank.Domain.Transaction;
 import bank.Jobs.Args;
 import bank.Jobs.Result;
 import java.math.BigDecimal;
@@ -10,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
 
-/** BKINIT (empty datasets) and BKLOADM (masters from load cards). */
+/** BKINIT (empty datasets), BKLOADM (masters from load cards) and the test-only BKFIXV. */
 final class Setup {
     private Setup() {}
 
@@ -21,6 +22,12 @@ final class Setup {
         s.saveTransactions("valid", List.of());
         s.saveTransactions("valrej", List.of());
         s.delete("valctl");
+        return new Result();
+    }
+
+    /** Test only: WORK.VALID becomes the one given transaction. */
+    static Result replaceValid(Args a) {
+        a.store().saveTransactions("valid", List.of(new Transaction(a.cards("TRANSACTIONS").getFirst(), 1)));
         return new Result();
     }
 

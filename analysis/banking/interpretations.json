@@ -140,7 +140,7 @@
     "BR-O01"
    ],
    "about": [
-    "banking/cobol/BKREC.cbl:92#f7e88fd4",
+    "banking/cobol/BKREC.cbl:120#53e7a71d",
     "banking/cobol/BKSTM.cbl:121#66418c9f",
     "banking/cobol/BKLOAD.cbl:52#018b9602",
     "banking/cobol/BKVAL.cbl:122#c4fb0b7c",
@@ -183,12 +183,12 @@
   },
   {
    "id": "I15",
-   "text": "Reconciliation prints the discarded sub-cent total that BKINT stored in its control record (CT-REMAINDER), unchanged (BR-R04). Printed under the literal label 'BR-R04 DISCARDED' (BKREC.cbl:175).",
+   "text": "Reconciliation prints the discarded sub-cent total that BKINT stored in its control record (CT-REMAINDER), unchanged (BR-R04). Printed under the literal label 'BR-R04 DISCARDED' (BKREC.cbl:208).",
    "requirements": [
     "BR-R04"
    ],
    "about": [
-    "banking/cobol/BKREC.cbl:144#1e9efeef"
+    "banking/cobol/BKREC.cbl:172#1e9efeef"
    ]
   },
   {
@@ -198,6 +198,19 @@
     "BR-O04"
    ],
    "about": []
+  },
+  {
+   "id": "I17",
+   "text": "The detail checks follow the money a second time: expected movements come from the validated input and the rejects only (BKREXP), each account is carried from its backup through movements, fee and interest and compared with history and master (BKRACC). They share BKPFEE and BKIRULE with posting, so an error inside those two is not found here.",
+   "requirements": [
+    "BR-R05",
+    "BR-R06"
+   ],
+   "about": [
+    "banking/cobol/BKRACC.cbl:128#218d3092",
+    "banking/cobol/BKRACC.cbl:196#165014dc",
+    "banking/cobol/BKREXP.cbl:45#db0aab5c"
+   ]
   }
  ],
  "questions": [

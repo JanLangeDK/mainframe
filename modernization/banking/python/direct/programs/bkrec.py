@@ -1,7 +1,8 @@
-"""BKREC: reconcile balances, history and control totals of the day (BR-R01..R04); RC 8 when a check fails."""
+"""BKREC: reconcile balances, history and control totals of the day (BR-R01..R06); RC 8 when a check fails."""
 from decimal import Decimal
 
 import records
+from cobol import edit
 from programs import bkrrule
 from programs.bkval import amount_line, line
 from programs.bkint import remainder_line
@@ -41,7 +42,34 @@ def main(io) -> int:
                        ("BR-R03 CONTROL TOTALS", "R03")):
         w("REPORT", line(label.ljust(30), "PASS" if rt[key] == "P" else "FAIL"))
     w("REPORT", remainder_line("BR-R04 DISCARDED", rt["INT-REMAINDER"]))
-    return 8 if "F" in (rt["R01"], rt["R02"], rt["R03"]) else 0
+    dt = records.new("DETCTL", io.first("DETCTL"))
+    if dt["DT-R05"] == "F":
+        write_accounts(io, dt)
+    if dt["DT-R06"] == "F":
+        write_movements(io, dt)
+    return 8 if "F" in (rt["R01"], rt["R02"], rt["R03"], dt["DT-R05"], dt["DT-R06"]) else 0
+
+
+def number_line(label: str, n) -> bytes:
+    return line(label.ljust(30), edit(n, "ZZ,ZZ9"))
+
+
+def write_accounts(io, dt) -> None:
+    w = io.write
+    w("REPORT", line("BR-R05 ACCOUNTS".ljust(30), "FAIL"))
+    w("REPORT", number_line("  ACCOUNTS IN ERROR", dt["DT-ACCTS"]))
+    note = "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING" if dt["DT-EXPECTED"] == dt["DT-FOUND"] else ""
+    w("REPORT", line("  FIRST: ACCOUNT ", dt["DT-ACCT"], note))
+    w("REPORT", amount_line("  EXPECTED BALANCE", dt["DT-EXPECTED"]))
+    w("REPORT", amount_line("  BALANCE FOUND", dt["DT-FOUND"]))
+
+
+def write_movements(io, dt) -> None:
+    w = io.write
+    w("REPORT", line("BR-R06 TRANSACTIONS".ljust(30), "FAIL"))
+    w("REPORT", number_line("  MOVEMENTS IN ERROR", dt["DT-MOVES"]))
+    w("REPORT", line("  FIRST: ", dt["DT-KIND"], " ACCOUNT ", dt["DT-MOVE-ACCT"], " SEQ ", dt.raw("DT-MOVE-SEQ"), " ID ",
+                     dt["DT-MOVE-ID"]))
 
 
 def sum_balances(io, dd, acct) -> Decimal:

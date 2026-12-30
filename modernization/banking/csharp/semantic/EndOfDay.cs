@@ -1,4 +1,4 @@
-// End of day: BKREC reconciliation (BR-R01..R04) and BKEXC exceptions report.
+// End of day: BKREC reconciliation (BR-R01..R06) and BKEXC exceptions report.
 using static Bank.Report;
 
 namespace Bank;
@@ -24,11 +24,12 @@ public static class EndOfDay
         Jobs.RecordCheck(j, res, "RECON", c => c with { Reconciled = "" });
         if (res.Rc != 0)
         {
-            res.NotExecuted.AddRange(["REC", "DONE"]);
+            res.NotExecuted.AddRange(["EXPECT", "EMPTY", "EMPTY2", "SORTEXP", "SORTHIS", "DETAIL", "REC", "DONE"]);
             return res;
         }
-        decimal before = s.Generations<Account>("acctbk")[^1].Sum(a => a.Balance);
-        decimal after = s.Accounts().Values.Sum(a => a.Balance);
+        var backup = s.Generations<Account>("acctbk")[^1];
+        var masters = s.Accounts();
+        decimal before = backup.Sum(a => a.Balance), after = masters.Values.Sum(a => a.Balance);
         var hist = s.Entries("hist");
         var hp = Flow.Of(hist.Where(e => !e.IsInterest));
         var hi = Flow.Of(hist.Where(e => e.IsInterest));
@@ -45,15 +46,32 @@ public static class EndOfDay
         ];
         res.Lines.AddRange([Line("BKREC RECONCILE   BUSINESS DATE ", Text.Pad(j.Date, 8)), Money("BALANCES BEFORE", before),
             Money("CREDITS", hp.Credits + hi.Credits), Money("DEBITS", hp.Debits + hi.Debits), Money("BALANCES AFTER", after)]);
-        res.Lines.AddRange(checks.Select(c => Line(Text.Pad(c.Label, 30), c.Ok ? "PASS" : "FAIL")));
+        res.Lines.AddRange(checks.Select(c => Check(c.Label, c.Ok)));
         res.Lines.Add(Sub("BR-R04 DISCARDED", intr.Remainder));
-        if (checks.All(c => c.Ok)) Jobs.RecordCheck(j, res, "RECONOK", c => c with { Reconciled = "Y" });
+        var found = Detail.Check(j, backup, masters, hist);
+        res.Lines.AddRange(FindingLines(found));
+        if (checks.All(c => c.Ok) && found.Clean) Jobs.RecordCheck(j, res, "RECONOK", c => c with { Reconciled = "Y" });
         else
         {
             res.Rc = 8;
             res.NotExecuted.Add("DONE");
         }
         return res;
+    }
+
+    /// <summary>BR-R05 and BR-R06, printed only when they fail: number of errors and the first one.</summary>
+    static IEnumerable<string> FindingLines(Findings found)
+    {
+        List<string> lines = [];
+        if (found.Accounts is [var a, ..])
+            lines.AddRange([Check("BR-R05 ACCOUNTS", false), Errors("  ACCOUNTS IN ERROR", found.Accounts.Count),
+                Line("  FIRST: ACCOUNT ", a.Account,
+                    a.Expected == a.Found ? "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING" : ""),
+                Money("  EXPECTED BALANCE", a.Expected), Money("  BALANCE FOUND", a.Found)]);
+        if (found.Movements is [var m, ..])
+            lines.AddRange([Check("BR-R06 TRANSACTIONS", false), Errors("  MOVEMENTS IN ERROR", found.Movements.Count),
+                Line("  FIRST: ", Text.Pad(m.Kind, 8), " ACCOUNT ", m.Account, " SEQ ", m.Seq.ToString("D6"), " ID ", m.TranId)]);
+        return lines;
     }
 
     public static Result Exceptions(JobArgs j)

@@ -1,5 +1,6 @@
 //! The batch jobs: same inputs, datasets, reports and return codes as the legacy JCL jobs (CONTRACT.md).
 mod daily;
+mod detail;
 mod end_of_day;
 mod listings;
 mod setup;
@@ -81,6 +82,7 @@ pub fn run(job: &str, a: &Args) -> Option<Outcome> {
         "BKREST" => daily::restart(a),
         "BKDUMP" => listings::dump(a),
         "BKHLIST" => listings::history(a),
+        "BKFIXV" => setup::replace_valid(a),
         _ => return None,
     })
 }

@@ -63,6 +63,11 @@ public final class Report {
         return line(Text.pad(label, 20), edit(v, REMAINDER));
     }
 
+    /** Number of errors after a 30-column label. */
+    static String errors(String label, int n) {
+        return line(Text.pad(label, 30), edit(n, "ZZ,ZZ9"));
+    }
+
     static String check(String label, boolean ok) {
         return line(Text.pad(label, 30), ok ? "PASS" : "FAIL");
     }

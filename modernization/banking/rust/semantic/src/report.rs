@@ -89,6 +89,11 @@ pub fn remainder(label: &str, v: Money) -> String {
     line(&[&pad(label, 20), &edit(v, REMAINDER)])
 }
 
+/// Number of errors, ZZ,ZZ9 after a 30-column label.
+pub fn errors(label: &str, n: usize) -> String {
+    line(&[&pad(label, 30), &edit_count(n, "ZZ,ZZ9")])
+}
+
 pub fn check(label: &str, ok: bool) -> String {
     line(&[&pad(label, 30), if ok { "PASS" } else { "FAIL" }])
 }

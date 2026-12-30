@@ -1,8 +1,8 @@
-"""Use cases that create the bank: BKINIT (empty datasets) and BKLOADM (masters from load cards)."""
+"""Use cases that prepare data: BKINIT (empty datasets), BKLOADM (masters from load cards) and the test-only BKFIXV."""
 from decimal import Decimal
 
 from ..domain import collation
-from ..domain.model import Account, Customer, DayState
+from ..domain.model import Account, Customer, DayState, Request
 from ..domain.policies import NO_DAY_COMPLETED, digits
 from .common import Job, Outcome, record_check
 from .listings import dump
@@ -78,3 +78,9 @@ def load_masters(job: Job) -> Outcome:
     job.store.save_accounts(accounts)
     job.store.save_customers(customers)
     return Outcome(report=dump(job.store))
+
+
+def replace_valid(job: Job) -> Outcome:
+    """Test only: the day's valid requests become the one given card."""
+    job.store.save_requests("valid", [Request(c[:80].ljust(80), 1) for c in job.files["TRANSACTIONS"]])
+    return Outcome()

@@ -77,6 +77,15 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
 - **BR-R02** Records read = valid + validation rejects; valid = posted + posting rejects.
 - **BR-R03** Totals reported by BKVAL, BKPOST and BKINT (control file) equal totals recomputed from history.
 - **BR-R04** Report the discarded sub-cent total from R2.
+- **BR-R05** Every account by itself: starting with the backup, the expected movements (BR-R06), fees (BR-P05) and interest (BR-I01..I03) give
+  exactly the balance and the accruals of the master. An account in only one of backup and master is an error.
+- **BR-R06** Every valid transaction by itself: it is either in the posting rejects or has exactly its movements in the day's history, with
+  date, type, amount, account, transaction id and running balance: DEP +; WDL -; XFR XFO - on the from-account and XFI + on the to-account; FEE and
+  INT/ODI where the rules give them. Missing, extra and different movements are errors; so are a reject that is no valid transaction,
+  and a P03 reject although the amount was available. Whether a P01 or P02 reject was right is not checked, except that a movement
+  other than a P01 reject for an unknown account is an error.
+- The expected movements come from WORK.VALID and WORK.POSTREJ only, never from history or master. R05 and R06 are printed only when they fail:
+  number of errors and the first one in account (then sequence) order.
 - Any mismatch: RC 8, reconciliation report lists each failed check, the batch stops (no statements).
 
 ## 8. Statements (job BKSTM) — month-end only

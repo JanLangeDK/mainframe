@@ -3,6 +3,7 @@ Operator errors: BKPOST again without a restore is refused (BR-O05). Then the st
 1001 holds 1500.00 again, but WORK.HIST holds one DEP 100.00. Hand derivation:
   before 27550.00 (backup), credits 100.00, debits 0.00, after = 1500 + 25000 + 50 + 1000 = 27550.00
   expected after 27650.00 != 27550.00 -> BR-R01 FAIL; counts and control totals are consistent -> PASS; RC 8.
+  BR-R05: 1001 (1600.00 expected) and 1002 (its accrual of 1.712329 is gone) are in error; history is right.
 Restart (BKREST, then BKPOST..BKCOMIT): masters back to the backup, posted once: after 27650.00, all PASS.
 Interest: only 1002 accrues (savings 25000.00 at 0.025): 25000 x 0.025 / 365 = 1.7123287.. -> 1.712329.
 The final masters equal those of an uninterrupted run (BR-O04).
@@ -12,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from rec_report import report  # noqa: E402
+from rec_report import accounts_failed, report  # noqa: E402
 
 D = "20270101"
 CARD = f"T00000000001{D}DEP0000001001          00000010000BRRESTART TEST DEPOSIT"
@@ -21,7 +22,8 @@ ACR = " ACR +000000000.000000 +000000000.000000 "
 if __name__ == "__main__":
     (HERE / "transactions.txt").write_text(CARD + "\n")
     (HERE / "expected_bkrec_fail.txt").write_text(report(D, "27550.00", "100.00", "0.00", "27550.00",
-                                                         "FAIL", "PASS", "PASS"))
+                                                         "FAIL", "PASS", "PASS")
+                                                  + accounts_failed(2, "1001", "1600.00", "1500.00"))
     (HERE / "expected_bkrec_ok.txt").write_text(report(D, "27550.00", "100.00", "0.00", "27650.00",
                                                        "PASS", "PASS", "PASS"))
     (HERE / "expected_dump.txt").write_text("\n".join([

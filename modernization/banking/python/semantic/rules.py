@@ -106,16 +106,19 @@ def mark_duplicates(transactions: list[Transaction]) -> None:
         seen.add(t.id)
 
 
+def available(a: Account) -> Decimal:
+    """BR-P03: funds a debit may use; savings accounts have no overdraft limit."""
+    return a.balance if a.type == "S" else a.balance + a.od_limit
+
+
 def posting_reason(t: Transaction, main: Account | None, to: Account | None) -> str:
     """BR-P01..P04: both accounts of a transfer are checked before either is updated."""
     if main is None or (t.type == "XFR" and to is None):
         return "P01"
     if main.status != "A" or (t.type == "XFR" and to.status != "A"):
         return "P02"
-    if t.type != "DEP":
-        available = main.balance if main.type == "S" else main.balance + main.od_limit
-        if t.amount > available:
-            return "P03"
+    if t.type != "DEP" and t.amount > available(main):
+        return "P03"
     return ""
 
 

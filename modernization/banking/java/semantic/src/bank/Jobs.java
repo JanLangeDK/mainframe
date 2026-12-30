@@ -50,7 +50,8 @@ public final class Jobs {
             Map.entry("BKBKUP", Jobs::backup), Map.entry("BKPOST", Jobs::post), Map.entry("BKINT", Jobs::interest),
             Map.entry("BKREC", EndOfDay::reconcile), Map.entry("BKSTM", Statements::run),
             Map.entry("BKEXC", EndOfDay::exceptions), Map.entry("BKCOMIT", Jobs::commit), Map.entry("BKREST", Jobs::restart),
-            Map.entry("BKDUMP", Listings::dump), Map.entry("BKHLIST", Listings::history));
+            Map.entry("BKDUMP", Listings::dump), Map.entry("BKHLIST", Listings::history),
+            Map.entry("BKFIXV", Setup::replaceValid));
 
     /** The operations guard of a job: a refusal result (RC 16, later steps skipped) or null when allowed. */
     static Result refusal(Args a, String function, SysCtl ctl, String... skipped) {

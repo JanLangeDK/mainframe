@@ -8,12 +8,12 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 
 | Name | Language | Strategy | Source | Status |
 |---|---|---|---|---|
-| python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 16/16 cases, golden match |
-| python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 16/16 cases, golden match |
-| python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 16/16 cases, golden match |
-| csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 16/16 cases, golden match |
-| java-semantic | Java (OpenJDK 27, `BigDecimal`) | semantic | java/semantic | 16/16 cases, golden match |
-| rust-semantic | Rust (stdlib, `i128` micro-units) | semantic | rust/semantic | 16/16 cases, golden match |
+| python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 17/17 cases, golden match |
+| python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 17/17 cases, golden match |
+| python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 17/17 cases, golden match |
+| csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 17/17 cases, golden match |
+| java-semantic | Java (OpenJDK 27, `BigDecimal`) | semantic | java/semantic | 17/17 cases, golden match |
+| rust-semantic | Rust (stdlib, `i128` micro-units) | semantic | rust/semantic | 17/17 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
@@ -67,7 +67,7 @@ cost of the work itself. They are not a measure of MVS speed (the payroll COBOL 
 - **Field overflow:** COBOL drops high-order digits when storing into a too-small field. The direct translation does
   the same for record fields (records.py) but widens working variables; the semantic and architectural versions keep
   exact values and only drop digits in edited report fields. Balances beyond the S9(11)V99 fields would differ.
-- **Error paths outside the 16 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
+- **Error paths outside the 17 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
   is a JCL error on MVS but an exception (non-contract exit) in the modern versions.
 - **Abend state:** see above; masters partly updated (MVS, direct), unchanged (semantic), whole job discarded
   (architectural). All restart to the uninterrupted results (BR-O04), which volume_restart checks.

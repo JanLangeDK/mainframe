@@ -3,6 +3,7 @@ package bank;
 import static bank.Report.COUNT;
 import static bank.Report.check;
 import static bank.Report.edit;
+import static bank.Report.errors;
 import static bank.Report.line;
 import static bank.Report.money;
 import static bank.Report.sub;
@@ -18,10 +19,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** End of day: BKREC reconciliation (BR-R01..R04) and BKEXC exceptions report. */
+/** End of day: BKREC reconciliation (BR-R01..R06) and BKEXC exceptions report. */
 final class EndOfDay {
     private EndOfDay() {}
 
@@ -50,11 +52,12 @@ final class EndOfDay {
         Result res = new Result();
         Jobs.recordCheck(a, res, "RECON", c -> c.withReconciled(""));
         if (res.rc != 0) {
-            res.notExecuted.addAll(List.of("REC", "DONE"));
+            res.notExecuted.addAll(List.of("EXPECT", "EMPTY", "EMPTY2", "SORTEXP", "SORTHIS", "DETAIL", "REC", "DONE"));
             return res;
         }
-        BigDecimal before = total(s.generations("acctbk", Store::account).getLast().stream());
-        BigDecimal after = total(s.accounts().values().stream());
+        List<Account> backup = s.generations("acctbk", Store::account).getLast();
+        Map<String, Account> masters = s.accounts();
+        BigDecimal before = total(backup.stream()), after = total(masters.values().stream());
         List<Entry> hist = s.entries("hist");
         Flow hp = Flow.of(hist.stream().filter(e -> !e.interest()).toList());
         Flow hi = Flow.of(hist.stream().filter(Entry::interest).toList());
@@ -71,13 +74,34 @@ final class EndOfDay {
                 money("DEBITS", hp.debits().add(hi.debits())), money("BALANCES AFTER", after)));
         checks.forEach((label, ok) -> res.lines.add(check(label, ok)));
         res.lines.add(sub("BR-R04 DISCARDED", intr.remainder()));
-        if (checks.containsValue(false)) {
+        Detail.Findings found = Detail.check(s, a.date(), backup, masters, hist);
+        addFindings(res, found);
+        if (checks.containsValue(false) || !found.clean()) {
             res.rc = 8;
             res.notExecuted.add("DONE");
         } else {
             Jobs.recordCheck(a, res, "RECONOK", c -> c.withReconciled("Y"));
         }
         return res;
+    }
+
+    /** BR-R05 and BR-R06, printed only when they fail: number of errors and the first one. */
+    private static void addFindings(Result res, Detail.Findings found) {
+        if (!found.accounts.isEmpty()) {
+            Detail.AccountError e = found.accounts.getFirst();
+            String note = e.expected().compareTo(e.found()) == 0
+                    ? "  BALANCE EQUAL: ACCRUALS DIFFER OR ACCOUNT MISSING" : "";
+            res.lines.addAll(List.of(check("BR-R05 ACCOUNTS", false), errors("  ACCOUNTS IN ERROR", found.accounts.size()),
+                    line("  FIRST: ACCOUNT ", e.account(), note), money("  EXPECTED BALANCE", e.expected()),
+                    money("  BALANCE FOUND", e.found())));
+        }
+        if (!found.movements.isEmpty()) {
+            Detail.MovementError e = found.movements.getFirst();
+            res.lines.addAll(List.of(check("BR-R06 TRANSACTIONS", false),
+                    errors("  MOVEMENTS IN ERROR", found.movements.size()),
+                    line("  FIRST: ", Text.pad(e.kind(), 8), " ACCOUNT ", e.account(), " SEQ ", Jobs.seq(e.seq()), " ID ",
+                            e.tranId())));
+        }
     }
 
     static Result exceptions(Args a) {

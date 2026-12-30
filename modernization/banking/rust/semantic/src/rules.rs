@@ -133,6 +133,11 @@ pub fn mark_duplicates(transactions: &mut [Transaction]) {
     }
 }
 
+/// BR-P03: funds a debit may use; savings accounts have no overdraft limit.
+pub fn available(a: &Account) -> Money {
+    if a.kind == "S" { a.balance } else { a.balance + a.overdraft_limit }
+}
+
 /// BR-P01..P04: both accounts of a transfer are checked before either is updated.
 pub fn posting_reason(t: &Transaction, main: Option<&Account>, to: Option<&Account>) -> &'static str {
     let transfer = t.kind() == "XFR";
@@ -146,8 +151,7 @@ pub fn posting_reason(t: &Transaction, main: Option<&Account>, to: Option<&Accou
     if t.kind() == "DEP" {
         return "";
     }
-    let available = if main.kind == "S" { main.balance } else { main.balance + main.overdraft_limit };
-    if t.amount() > available { "P03" } else { "" }
+    if t.amount() > available(main) { "P03" } else { "" }
 }
 
 /// BR-P05: a debit taking a current account from >= 0 to < 0 costs 25.00, once per day.

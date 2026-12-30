@@ -116,13 +116,15 @@ class InventoryTest(unittest.TestCase):
             self.assertTrue(inventory_md.check_interpretations(entry, self.data), bad)
 
     def test_nested_if_stays_inside_its_branch(self):
-        """BKREC.cbl:117: the inner IF HI-AMOUNT > ZERO ... ELSE belongs to the first branch; one outer ELSE."""
-        first = self.decision("banking/cobol/BKREC.cbl:117")
+        """BKREC ADD-HISTORY: the inner IF HI-AMOUNT > ZERO ... ELSE belongs to the first branch; one outer ELSE."""
+        source = "banking/cobol/BKREC.cbl"
+        lines = (REPO / source).read_text().splitlines()
+        first = self.decision(f"{source}:{next(i for i, text in enumerate(lines, 1) if 'IF HI-SEQ = 999999' in text)}")
         self.assertIn("IF HI-AMOUNT > ZERO", first["action"])
         self.assertIn("ELSE", first["action"])
-        others = [d for d in self.data["rules"]["decisions"] if d["source"] in
-                  ("banking/cobol/BKREC.cbl:122", "banking/cobol/BKREC.cbl:128")]
-        self.assertEqual(others, [])
+        inner = [f"{source}:{i}" for i, text in enumerate(lines, 1) if "IF HI-AMOUNT > ZERO" in text]
+        self.assertEqual(len(inner), 2)
+        self.assertEqual([d for d in self.data["rules"]["decisions"] if d["source"] in inner], [])
 
     def test_only_pure_end_of_file_tests_are_control(self):
         self.assertEqual(self.decision("banking/cobol/BKSTM.cbl:129")["category"], "decision")  # BR-S01 selection

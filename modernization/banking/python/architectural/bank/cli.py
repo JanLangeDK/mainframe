@@ -11,7 +11,7 @@ USE_CASES = {
     "BKINIT": setup.initialise, "BKLOADM": setup.load_masters, "BKVAL": daily.validate, "BKBKUP": daily.open_day,
     "BKPOST": daily.post, "BKINT": daily.accrue_interest, "BKREC": control.reconcile, "BKSTM": statements.statements,
     "BKEXC": control.exceptions, "BKCOMIT": daily.commit, "BKREST": daily.restart, "BKDUMP": listings.dump_masters,
-    "BKHLIST": listings.list_history,
+    "BKHLIST": listings.list_history, "BKFIXV": setup.replace_valid,
 }
 
 

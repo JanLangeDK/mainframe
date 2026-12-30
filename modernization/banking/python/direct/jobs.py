@@ -1,6 +1,6 @@
 """The banking JCL (banking/jcl/*.jcl) as step lists: same steps, programs, DD statements and COND logic."""
-from programs import (bkcomit, bkctl, bkdump, bkexc, bkhlist, bkint, bkload, bkpost, bkrec, bkstm, bkval, bkvdup,
-                      bkvseq)
+from programs import (bkcomit, bkctl, bkdump, bkexc, bkhlist, bkint, bkload, bkpost, bkracc, bkrec, bkrexp, bkstm,
+                      bkval, bkvdup, bkvseq)
 from system import DD, Step, iebgener, iefbr14, sort
 
 B = "HERC02.BANK."
@@ -134,10 +134,21 @@ def job_bkint(date, sets, files):
 
 def job_bkrec(date, sets, files):
     return [ctl("CHECK", "RECON", date),
+            Step("EXPECT", bkrexp.main, {"VALID": DD(B + "WORK.VALID", lrecl=90),
+                                         "POSTREJ": DD(B + "WORK.POSTREJ", lrecl=90),
+                                         "EXPECT": DD("&&EXP", "NEW", "PASS")}, True),
+            empty("EMPTY", "&&EXPS", 80, cond=True), empty("EMPTY2", "&&HISTS", 80, cond=True),
+            sort_step("SORTEXP", "&&EXP", "&&EXPS", [(1, 17)], 80, True),
+            sort_step("SORTHIS", B + "WORK.HIST", "&&HISTS", [(9, 10), (19, 6), (77, 1)], 80, True),
+            Step("DETAIL", bkracc.main, {"BKDATE": card(date), "ACCTBK": DD(B + "ACCTBK(0)", lrecl=120),
+                                         "ACCTMAST": DD(B + "ACCTMAST", lrecl=120),
+                                         "EXPECT": DD("&&EXPS", "OLD", "DELETE"), "HIST": DD("&&HISTS", "OLD", "DELETE"),
+                                         "DETCTL": DD("&&DET", "NEW", "PASS")}, True),
             Step("REC", bkrec.main, {"BKDATE": card(date), "ACCTBK": DD(B + "ACCTBK(0)", lrecl=120),
                                      "ACCTMAST": DD(B + "ACCTMAST", lrecl=120), "HIST": DD(B + "WORK.HIST"),
                                      "VALCTL": DD(B + "WORK.VALCTL"), "POSTCTL": DD(B + "WORK.POSTCTL"),
-                                     "INTCTL": DD(B + "WORK.INTCTL"), "REPORT": DD(sysout="Z")}, True),
+                                     "INTCTL": DD(B + "WORK.INTCTL"), "DETCTL": DD("&&DET", "OLD", "DELETE"),
+                                     "REPORT": DD(sysout="Z")}, True),
             ctl("DONE", "RECONOK", date, True)]
 
 
@@ -182,6 +193,16 @@ def job_bkhlist(date, sets, files):
     return [Step("LIST", bkhlist.main, {"HIST": DD(B + sets.get("HIST", "HIST(0)")), "LISTOUT": DD(sysout="Z")})]
 
 
+def job_bkfixv(date, sets, files):
+    """Test only: WORK.VALID becomes the one given transaction (card, sequence 000001, no duplicate mark, no reason)."""
+    def fix(io):
+        for r in io.input("SYSUT1"):
+            io.write("SYSUT2", r + b"000001    ")
+        return 0
+    return [Step("FIX", fix, {"SYSUT1": DD(data=files["TRANSACTIONS"]), "SYSUT2": DD(B + "WORK.VALID", "OLD", lrecl=90)})]
+
+
 JOBS = {"BKINIT": job_bkinit, "BKLOADM": job_bkloadm, "BKVAL": job_bkval, "BKBKUP": job_bkbkup,
         "BKPOST": job_bkpost, "BKINT": job_bkint, "BKREC": job_bkrec, "BKSTM": job_bkstm, "BKEXC": job_bkexc,
-        "BKCOMIT": job_bkcomit, "BKREST": job_bkrest, "BKDUMP": job_bkdump, "BKHLIST": job_bkhlist}
+        "BKCOMIT": job_bkcomit, "BKREST": job_bkrest, "BKDUMP": job_bkdump, "BKHLIST": job_bkhlist,
+        "BKFIXV": job_bkfixv}
