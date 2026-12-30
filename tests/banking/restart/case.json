@@ -1,10 +1,11 @@
-{"about": "Reconciliation failure after an operator error (BKPOST twice, no restore), then restart (BKREST + rerun from BKPOST): results equal an uninterrupted run.",
+{"about": "Reconciliation failure after an operator error (start data loaded over the posted masters; a second BKPOST is refused), then restart (BKREST + rerun from BKPOST): results equal an uninterrupted run.",
  "steps": [
   {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}},
   {"job": "BKBKUP", "date": "20270101"},
   {"job": "BKPOST", "date": "20270101"},
-  {"job": "BKPOST", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "refused (BR-O05)"},
   {"job": "BKINT", "date": "20270101"},
+  {"job": "BKLOADM", "files": {"ACCOUNTS": "../base/accounts.txt", "CUSTOMERS": "../base/customers.txt"}, "about": "operator error: start data loaded over the posted masters"},
   {"job": "BKREC", "date": "20270101", "exit": 1, "expect": "expected_bkrec_fail.txt"},
   {"day": "20270101", "restart": true, "expect": {"BKREC": "expected_bkrec_ok.txt"}},
   {"job": "BKDUMP", "expect": "expected_dump.txt"},

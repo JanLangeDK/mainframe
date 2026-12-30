@@ -45,7 +45,7 @@ pub fn business_date(date: &str) -> (bool, bool) {
     (day <= last, day == last)
 }
 
-/// BR-O02/O03 guards: empty when allowed, else the reason.
+/// BR-O02/O03/O05 guards: empty when allowed, else the reason.
 pub fn operations_refusal(function: &str, date: &str, ctl: &SysCtl) -> &'static str {
     if ctl.last.trim().is_empty() {
         return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
@@ -56,6 +56,10 @@ pub fn operations_refusal(function: &str, date: &str, ctl: &SysCtl) -> &'static 
         "VALIDATE" | "OPEN" => "",
         "RESTART" | "COMMIT" if ctl.open == date => "",
         "RESTART" | "COMMIT" => "DATE IS NOT THE DAY IN PROGRESS",
+        "POST" | "INTEREST" if ctl.open != date => "DATE IS NOT THE DAY IN PROGRESS",
+        "POST" if ctl.stage == "OPENED" => "",
+        "INTEREST" if ctl.stage == "POSTED" => "",
+        "POST" | "INTEREST" => "OUT OF ORDER OR ALREADY RUN: SEE BR-O05",
         _ => "UNKNOWN FUNCTION",
     }
 }

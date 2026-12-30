@@ -79,17 +79,19 @@
   },
   {
    "id": "I07",
-   "text": "Operations state machine kept in SYSCTL: an empty SYSCTL (no last completed date) refuses everything; a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress; any other function is refused as unknown. Refusals end the job with RC 16.",
+   "text": "Operations state machine kept in SYSCTL: an empty SYSCTL (no last completed date) refuses everything; a new day may start only if no day is in progress and the date is after the last completed one; restart and commit only for the day in progress; posting and interest only for the day in progress and at the stage that must come before, which BKCTL records before and after the step (BR-O05); any other function is refused as unknown. Refusals end the job with RC 16.",
    "requirements": [
     "BR-O02",
-    "BR-O03"
+    "BR-O03",
+    "BR-O05"
    ],
    "about": [
-    "banking/cobol/BKORULE.cbl:25#ac1e12f0",
-    "banking/cobol/BKORULE.cbl:38#081612bd",
+    "banking/cobol/BKORULE.cbl:30#6f786bb0",
     "banking/cobol/BKORULE.cbl:42#081612bd",
-    "banking/cobol/BKORULE.cbl:46#d9d6fb45",
-    "banking/cobol/BKCTL.cbl:40#f0dda843",
+    "banking/cobol/BKORULE.cbl:46#081612bd",
+    "banking/cobol/BKORULE.cbl:50#d9d6fb45",
+    "banking/cobol/BKORULE.cbl:64#412076a8",
+    "banking/cobol/BKCTL.cbl:40#2813bbc1",
     "banking/cobol/BKVAL.cbl:104#66a3b040"
    ]
   },
@@ -139,7 +141,7 @@
     "banking/cobol/BKLOAD.cbl:52#018b9602",
     "banking/cobol/BKVAL.cbl:122#c4fb0b7c",
     "banking/cobol/BKINT.cbl:87#7c33068c",
-    "banking/cobol/BKCTL.cbl:45#f0dda843"
+    "banking/cobol/BKCTL.cbl:45#2813bbc1"
    ]
   },
   {
@@ -187,7 +189,7 @@
   },
   {
    "id": "I16",
-   "text": "Restart equality (BR-O04) follows from two things the code does, not from one statement: BKREST restores both masters from the backup BKBKUP took for the same date, and the work datasets of posting and interest are deleted and rebuilt by BKPOST and BKINT, so the rerun starts from the same inputs as the first run. Not provable statically; the restart and interrupted golden cases test it. Sources: BKREST.jcl:15-19 (REPRO from ACCTBK(0)/CUSTBK(0)), CLEAN steps of BKPOST.jcl and BKINT.jcl.",
+   "text": "Restart equality (BR-O04) follows from two things the code does, not from one statement: BKREST restores both masters from the backup BKBKUP took for the same date, and the work datasets of posting and interest are deleted and rebuilt by BKPOST and BKINT, so the rerun starts from the same inputs as the first run. Not provable statically; the restart and interrupted golden cases test it. Sources: BKREST.jcl step RESTORE (REPRO from ACCTBK(0)/CUSTBK(0)), CLEAN steps of BKPOST.jcl and BKINT.jcl.",
    "requirements": [
     "BR-O04"
    ],
@@ -207,15 +209,13 @@
    "id": "Q04",
    "text": "Nothing in the code requires consecutive business dates: a skipped date is accepted and its day of interest is never accrued. REQUIREMENTS section 2 assumes one run per calendar day and section 11 makes every calendar day a business date, but no rule says what happens when a day is skipped. Is a skipped day an error?",
    "about": [
-    "banking/cobol/BKORULE.cbl:42#081612bd"
+    "banking/cobol/BKORULE.cbl:46#081612bd"
    ]
   },
   {
    "id": "Q06",
-   "text": "Steps without COND run whatever return code the previous step ended with (BKPOST.POST, BKINT.INT and BKVAL.SEQ after cleanup or initialisation steps, BKLOADM.LOAD after its two SORT steps). Intended, given that a SORT ending with a high return code (not an abend, which skips the later steps) would let LOAD run on an incomplete file?",
+   "text": "Steps without COND run whatever return code the previous step ended with (BKVAL.SEQ after an initialisation step, BKLOADM.LOAD after its two SORT steps). Intended, given that a SORT ending with a high return code (not an abend, which skips the later steps) would let LOAD run on an incomplete file?",
    "about": [
-    "banking/jcl/BKPOST.jcl:14#e4c00922",
-    "banking/jcl/BKINT.jcl:8#4f62f9ba",
     "banking/jcl/BKVAL.jcl:22#8b9d1a89",
     "banking/jcl/BKLOADM.jcl:27#68d36887"
    ]

@@ -24,8 +24,9 @@ def empty(name: str, dsn: str, lrecl: int, normal="PASS", cond=False) -> Step:
                 cond)
 
 
-def ctl(name: str, function: str, date: str, cond=False) -> Step:
-    return Step(name, bkctl.main, {"CTLCARD": card(f"{function:<8}{date}"), "SYSCTL": DD(B + "SYSCTL", "OLD")}, cond)
+def ctl(name: str, function: str, date: str, cond=False, max_rc=0) -> Step:
+    return Step(name, bkctl.main, {"CTLCARD": card(f"{function:<8}{date}"), "SYSCTL": DD(B + "SYSCTL", "OLD")}, cond,
+                max_rc)
 
 
 def repro(pairs):
@@ -109,20 +110,24 @@ def job_bkbkup(date, sets, files):
 
 def job_bkpost(date, sets, files):
     clean = {n: DD(B + "WORK." + d, "MOD", "DELETE") for n, d in (("H", "HIST"), ("R", "POSTREJ"), ("C", "POSTCTL"))}
-    return [Step("CLEAN", iefbr14, clean),
+    return [ctl("CHECK", "POST", date),
+            Step("CLEAN", iefbr14, clean, True),
             Step("POST", bkpost.main, {
                 "BKDATE": card(date), "VALID": DD(B + "WORK.VALID", lrecl=90),
                 "ACCTMAST": DD(B + "ACCTMAST", "OLD", lrecl=120),
                 "HIST": DD(B + "WORK.HIST", "NEW", "CATLG", space=sets.get("HISTSPC", "(TRK,(30,30))")),
                 "POSTREJ": DD(B + "WORK.POSTREJ", "NEW", "CATLG", lrecl=90),
-                "CTL": DD(B + "WORK.POSTCTL", "NEW", "CATLG"), "REPORT": DD(sysout="Z")})]
+                "CTL": DD(B + "WORK.POSTCTL", "NEW", "CATLG"), "REPORT": DD(sysout="Z")}, True),
+            ctl("DONE", "POSTED", date, True, 4)]
 
 
 def job_bkint(date, sets, files):
-    return [Step("CLEAN", iefbr14, {"C": DD(B + "WORK.INTCTL", "MOD", "DELETE")}),
+    return [ctl("CHECK", "INTEREST", date),
+            Step("CLEAN", iefbr14, {"C": DD(B + "WORK.INTCTL", "MOD", "DELETE")}, True),
             Step("INT", bkint.main, {"BKDATE": card(date), "ACCTMAST": DD(B + "ACCTMAST", "OLD", lrecl=120),
                                      "HIST": DD(B + "WORK.HIST", "MOD"), "CTL": DD(B + "WORK.INTCTL", "NEW", "CATLG"),
-                                     "REPORT": DD(sysout="Z")})]
+                                     "REPORT": DD(sysout="Z")}, True),
+            ctl("DONE", "INTDONE", date, True, 4)]
 
 
 def job_bkrec(date, sets, files):
@@ -156,7 +161,8 @@ def job_bkcomit(date, sets, files):
 
 def job_bkrest(date, sets, files):
     return [ctl("CHECK", "RESTART", date),
-            Step("RESTORE", repro([(B + "ACCTBK(0)", B + "ACCTMAST"), (B + "CUSTBK(0)", B + "CUSTMAST")]), {}, True)]
+            Step("RESTORE", repro([(B + "ACCTBK(0)", B + "ACCTMAST"), (B + "CUSTBK(0)", B + "CUSTMAST")]), {}, True),
+            ctl("REOPEN", "REOPEN", date, True)]
 
 
 def job_bkdump(date, sets, files):

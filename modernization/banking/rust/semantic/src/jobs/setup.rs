@@ -8,7 +8,7 @@ use std::cmp::Ordering;
 
 pub fn init(a: &Args) -> Outcome {
     a.store.add_generation::<Entry>("hist", &[]); // day 0
-    a.store.write("sysctl", &[SysCtl { last: "00000000".into(), open: String::new() }]);
+    a.store.write("sysctl", &[SysCtl { last: "00000000".into(), ..Default::default() }]);
     a.store.write::<Transaction>("valid", &[]);
     a.store.write::<Transaction>("valrej", &[]);
     a.store.delete(&["valctl"]);

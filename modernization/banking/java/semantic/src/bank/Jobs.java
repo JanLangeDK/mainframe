@@ -58,7 +58,7 @@ public final class Jobs {
         Result r = new Result();
         r.rc = 16;
         r.log.add("BKCTL %s %s REFUSED: %s".formatted(function, a.date(), reason));
-        r.log.add("BKCTL LAST COMPLETED %s IN PROGRESS %s".formatted(ctl.last(), ctl.open()));
+        r.log.add("BKCTL LAST COMPLETED %s IN PROGRESS %s %s".formatted(ctl.last(), ctl.open(), ctl.stage()));
         r.notExecuted.addAll(List.of(skipped));
         return r;
     }
@@ -102,7 +102,7 @@ public final class Jobs {
         if (refused != null) return refused;
         a.store().addGeneration("acctbk", a.store().accounts().values(), Store::fields);
         a.store().addGeneration("custbk", a.store().customers().values(), Store::fields);
-        a.store().saveSysctl(new SysCtl(ctl.last(), a.date()));
+        a.store().saveSysctl(new SysCtl(ctl.last(), a.date(), "OPENED"));
         Result res = new Result();
         res.log.add("BKCTL OPEN %s OK".formatted(a.date()));
         return res;
@@ -120,12 +120,17 @@ public final class Jobs {
     static Result post(Args a) {
         Result res = new Result();
         Store s = a.store();
+        SysCtl ctl = s.sysctl();
+        Result refused = refusal(a, "POST", ctl, "CLEAN", "POST", "DONE");
+        if (refused != null) return refused;
+        s.saveSysctl(ctl.at("POSTING"));
         s.delete("hist", "postrej", "postctl");
         Posting p = new Posting(s.accounts(), a.date(), historyCapacity(a.sets().getOrDefault("HISTSPC", "(TRK,(30,30))")));
         try {
             s.transactions("valid").forEach(p::post);
         } catch (Abend e) {
             res.abends.add(e.getMessage());
+            res.notExecuted.add("DONE");
         }
         s.saveEntries("hist", p.history);        // after an abend the partial work files remain; masters unchanged
         s.saveTransactions("postrej", p.rejects);
@@ -133,6 +138,7 @@ public final class Jobs {
         s.saveAccounts(p.accounts);
         s.saveControl("postctl", new Control("BKPOST", a.date(), List.of(p.posted, p.rejects.size(), p.history.size(), p.fees),
                 List.of(p.credits, p.debits), BigDecimal.ZERO));
+        s.saveSysctl(ctl.at("POSTED"));
         res.lines.addAll(List.of(line("BKPOST POSTING    BUSINESS DATE ", Text.pad(a.date(), 8)),
                 counted("POSTED", p.posted), counted("REJECTED", p.rejects.size()), counted("HISTORY RECORDS", p.history.size()),
                 counted("OVERDRAFT FEES", p.fees), money("CREDITS", p.credits), money("DEBITS", p.debits)));
@@ -142,11 +148,16 @@ public final class Jobs {
     static Result interest(Args a) {
         Result res = new Result();
         Store s = a.store();
+        SysCtl ctl = s.sysctl();
+        Result refused = refusal(a, "INTEREST", ctl, "CLEAN", "INT", "DONE");
+        if (refused != null) return refused;
+        s.saveSysctl(ctl.at("INTEREST"));
         s.delete("intctl");
         Rules.BusinessDate day = Rules.businessDate(a.date());
         if (!day.valid()) {
             res.rc = 16;
             res.lines.add("BKINT REFUSED: INVALID BUSINESS DATE");
+            res.notExecuted.add("DONE");
             return res;
         }
         TreeMap<String, Account> accounts = s.accounts();
@@ -171,6 +182,7 @@ public final class Jobs {
         s.saveEntries("hist", hist);
         s.saveControl("intctl", new Control("BKINT", a.date(), List.of(accounts.size(), accrued, entries.size(), 0),
                 List.of(credits, debits), remainders));
+        s.saveSysctl(ctl.at("INTDONE"));
         res.lines.addAll(List.of(line("BKINT INTEREST    BUSINESS DATE ", Text.pad(a.date(), 8), "  MONTH END ",
                         day.monthEnd() ? "Y" : "N"),
                 counted("ACCOUNTS READ", accounts.size()), counted("ACCRUED", accrued),
@@ -184,7 +196,7 @@ public final class Jobs {
         if (refused != null) return refused;
         List<Entry> hist = a.store().entries("hist");
         a.store().addGeneration("hist", hist, Store::fields);
-        a.store().saveSysctl(new SysCtl(a.date(), ""));
+        a.store().saveSysctl(new SysCtl(a.date(), "", ""));
         Result res = new Result();
         res.log.add("BKCOMIT %s COMMITTED, HISTORY RECORDS %07d".formatted(a.date(), hist.size()));
         return res;
@@ -192,14 +204,17 @@ public final class Jobs {
 
     static Result restart(Args a) {
         Store s = a.store();
-        Result refused = refusal(a, "RESTART", s.sysctl(), "RESTORE");
+        SysCtl ctl = s.sysctl();
+        Result refused = refusal(a, "RESTART", ctl, "RESTORE", "REOPEN");
         if (refused != null) return refused;
+        s.saveSysctl(ctl.at("RESTORE"));
         TreeMap<String, Account> accounts = s.accounts();
         accounts.putAll(Store.keyed(s.generations("acctbk", Store::account).getLast(), x -> x.no));
         TreeMap<String, Customer> customers = s.customers();
         customers.putAll(Store.keyed(s.generations("custbk", Store::customer).getLast(), x -> x.id));
         s.saveAccounts(accounts);
         s.saveCustomers(customers);
+        s.saveSysctl(ctl.at("OPENED"));
         return new Result();
     }
 

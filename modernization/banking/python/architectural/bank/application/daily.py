@@ -13,6 +13,16 @@ RECORDS_PER_TRACK = 190  # day-history capacity emulation of SPACE=(TRK,(p,s)), 
 MAIN_KIND = {"DEP": "DEP", "WDL": "WDL", "XFR": "XFO"}
 
 
+def begin_stage(job: Job, stage: str) -> None:
+    """Record the stage on its own, so that it stays when the job abends (BR-O05)."""
+    end_stage(job, stage)
+    job.store.commit()
+
+
+def end_stage(job: Job, stage: str) -> None:
+    job.store.save_day_state(DayState(job.store.day_state().last_completed, job.date, stage))
+
+
 def card(line: str) -> str:
     return line[:80].ljust(80)
 
@@ -47,7 +57,7 @@ def open_day(job: Job) -> Outcome:
         return refused("VALIDATE", job.date, reason, state, ["BACKUP", "OPEN"])
     s.add_generation("account-backups", list(s.accounts().values()))
     s.add_generation("customer-backups", list(s.customers().values()))
-    s.save_day_state(DayState(state.last_completed, job.date))
+    s.save_day_state(DayState(state.last_completed, job.date, "OPENED"))
     return Outcome(log=[f"BKCTL OPEN {job.date} OK"])
 
 
@@ -68,7 +78,7 @@ class Ledger:
 
     def record(self, r: Request, a: Account, kind: str, amount: Decimal, leg: str) -> None:
         if len(self.movements) == self.capacity:
-            raise Abend("POST:SD37")
+            raise Abend("POST:SD37", "DONE")
         self.movements.append(Movement(self.date, a.no, r.seq, kind, amount, a.balance, r.id, r.text, leg))
         if amount > 0:
             self.credits += amount
@@ -103,15 +113,20 @@ class Ledger:
 
 
 def post(job: Job) -> Outcome:
-    s = job.store
+    s, state = job.store, job.store.day_state()
+    reason = policies.day_refusal("POST", job.date, state)
+    if reason:
+        return refused("POST", job.date, reason, state, ["CLEAN", "POST", "DONE"])
+    begin_stage(job, "POSTING")
     ledger = Ledger(s.accounts(), job.date, capacity(job.settings.get("HISTSPC", "(TRK,(30,30))")))
     for r in s.requests("valid"):
-        ledger.post(r)                      # an Abend leaves the store untouched (unit of work)
+        ledger.post(r)                      # an Abend leaves only the stage changed (unit of work)
     s.save_accounts(ledger.accounts)
     s.save_day_history(ledger.movements)
     s.save_requests("posting-rejected", ledger.rejected)
     s.save_controls(Controls("BKPOST", job.date, [ledger.posted, len(ledger.rejected), len(ledger.movements),
                                                    ledger.fees], [ledger.credits, ledger.debits]))
+    end_stage(job, "POSTED")
     rep = Report().line("BKPOST POSTING    BUSINESS DATE ", pad(job.date, 8))
     rep.count("POSTED", ledger.posted).count("REJECTED", len(ledger.rejected))
     rep.count("HISTORY RECORDS", len(ledger.movements)).count("OVERDRAFT FEES", ledger.fees)
@@ -132,10 +147,14 @@ def interest_movements(a: Account, date: str, credit: Decimal, debit: Decimal) -
 
 
 def accrue_interest(job: Job) -> Outcome:
-    s, day = job.store, BusinessDate(job.date)
+    s, state, day = job.store, job.store.day_state(), BusinessDate(job.date)
+    reason = policies.day_refusal("INTEREST", job.date, state)
+    if reason:
+        return refused("INTEREST", job.date, reason, state, ["CLEAN", "INT", "DONE"])
+    begin_stage(job, "INTEREST")
     s.delete_controls("BKINT")
     if not day.valid:
-        return Outcome(rc=16, report=Report().line("BKINT REFUSED: INVALID BUSINESS DATE"))
+        return Outcome(rc=16, report=Report().line("BKINT REFUSED: INVALID BUSINESS DATE"), skipped=["DONE"])
     accounts, movements, accrued = s.accounts(), [], 0
     credits = debits = remainders = ZERO
     for a in accounts.values():
@@ -150,6 +169,7 @@ def accrue_interest(job: Job) -> Outcome:
     s.save_day_history(s.day_history() + movements)
     s.save_controls(Controls("BKINT", job.date, [len(accounts), accrued, len(movements), 0], [credits, debits],
                              remainders))
+    end_stage(job, "INTDONE")
     rep = Report().line("BKINT INTEREST    BUSINESS DATE ", pad(job.date, 8), "  MONTH END ",
                         "Y" if day.month_end else "N")
     rep.count("ACCOUNTS READ", len(accounts)).count("ACCRUED", accrued).count("HISTORY RECORDS", len(movements))
@@ -172,8 +192,10 @@ def restart(job: Job) -> Outcome:
     s, state = job.store, job.store.day_state()
     reason = policies.day_refusal("RESTART", job.date, state)
     if reason:
-        return refused("RESTART", job.date, reason, state, ["RESTORE"])
+        return refused("RESTART", job.date, reason, state, ["RESTORE", "REOPEN"])
+    begin_stage(job, "RESTORE")
     accounts, customers = s.newest_backup()
     s.save_accounts(s.accounts() | {a.no: a for a in accounts})
     s.save_customers(s.customers() | {c.id: c for c in customers})
+    end_stage(job, "OPENED")
     return Outcome()

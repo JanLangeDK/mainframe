@@ -91,3 +91,9 @@
 - **D-024 Tests run on staging copies (2026-12-30).** Up to three restored backups run beside the normal MVS (scripts/staging.py).
   Reasons: tests no longer reset the demonstration data, unaccepted programs never reach the normal system, suites run in
   parallel. Cost: a program must be built on the copies and, after acceptance, on the normal MVS; copies age until they are recreated.
+- **D-025 Stage of the day in SYSCTL (2026-12-30, plan 04).** BKPOST and BKINT had no guard: run twice by hand they posted twice, and
+  reconciliation did not always notice. An 8-byte stage in free bytes of SYSCTL (BR-O05), checked and set by BKCTL steps in the same job. Record
+  length and existing data stay valid: a day in progress without a stage is refused and goes on with BKREST. The stage and the masters are not
+  one atomic update; that is why "started" is written first and only a restore leads back. Serialisation: every such job holds SYSCTL
+  DISP=OLD to its end. Rejected: an idempotency mark in each account record (larger change, does not protect history), trust in the operator.
+  Consequence: BKPOST needs a BKBKUP first, also in tests.

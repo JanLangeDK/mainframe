@@ -17,7 +17,7 @@ final class Setup {
     static Result init(Args a) {
         Store s = a.store();
         s.addGeneration("hist", List.<Domain.Entry>of(), Store::fields);   // day 0
-        s.saveSysctl(new SysCtl("00000000", ""));
+        s.saveSysctl(new SysCtl("00000000", "", ""));
         s.saveTransactions("valid", List.of());
         s.saveTransactions("valrej", List.of());
         s.delete("valctl");

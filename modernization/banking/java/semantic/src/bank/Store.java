@@ -156,12 +156,12 @@ public final class Store {
     }
 
     SysCtl sysctl() {
-        List<SysCtl> l = read("sysctl", f -> new SysCtl(f[0], f[1]));
-        return l.isEmpty() ? new SysCtl("", "") : l.getFirst();
+        List<SysCtl> l = read("sysctl", f -> new SysCtl(f[0], f[1], f.length > 2 ? f[2] : ""));
+        return l.isEmpty() ? new SysCtl("", "", "") : l.getFirst();
     }
 
     void saveSysctl(SysCtl c) {
-        write("sysctl", List.of(c), x -> new String[] {x.last(), x.open()});
+        write("sysctl", List.of(c), x -> new String[] {x.last(), x.open(), x.stage()});
     }
 
     List<Transaction> transactions(String name) {

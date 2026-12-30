@@ -131,9 +131,10 @@ def collect(record: dict, timeout: float) -> spool.Job:
     if job is None:
         raise JobTimeout(f"{name} is JES2 job {number} but its output was not complete on PRINTER1 within "
                          f"{timeout:.0f}s. Do not submit it again: uv run scripts/inflight.py")
-    if record["report"] and parse.parse(job.text).completed():
-        job.report = spool.wait_for_report(name, number, offsets["printer2"], 60)
-        if job.report is None:
+    result = parse.parse(job.text)
+    if record["report"] and result.completed():
+        job.report = spool.wait_for_report(name, number, offsets["printer2"], 60 if result.report_due() else 5)
+        if job.report is None and result.report_due():
             raise JobTimeout(f"{name} (job {number}) report (SYSOUT=Z) not found on PRINTER2")
     return job
 

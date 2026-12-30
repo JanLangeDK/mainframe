@@ -25,11 +25,13 @@ def cards(path: str) -> list[str]:
 
 
 def run(name: str, job: Job) -> Outcome:
-    """Run a use case as one unit of work: kept when it ends (any RC), discarded when it abends."""
+    """Run a use case as one unit of work: kept when it ends (any RC), discarded when it abends
+    (except the stage a job committed before its work, BR-O05)."""
     try:
         outcome = USE_CASES[name](job)
     except Abend as e:
-        return Outcome(abends=[str(e)])
+        code, *skipped = e.args
+        return Outcome(abends=[code], skipped=skipped)
     job.store.commit()
     return outcome
 

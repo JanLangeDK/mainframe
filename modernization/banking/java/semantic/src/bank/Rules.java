@@ -45,7 +45,7 @@ public final class Rules {
         return new BusinessDate(day <= last, day == last);
     }
 
-    /** BR-O02/O03 guards: empty when allowed, else the reason. */
+    /** BR-O02/O03/O05 guards: empty when allowed, else the reason. */
     static String operationsRefusal(String function, String date, SysCtl ctl) {
         if (ctl.last().isBlank()) return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
         return switch (function) {
@@ -54,6 +54,11 @@ public final class Rules {
                 yield Text.COLLATION.compare(date, ctl.last()) <= 0 ? "NOT AFTER LAST COMPLETED DATE" : "";
             }
             case "RESTART", "COMMIT" -> ctl.open().equals(date) ? "" : "DATE IS NOT THE DAY IN PROGRESS";
+            case "POST", "INTEREST" -> {
+                if (!ctl.open().equals(date)) yield "DATE IS NOT THE DAY IN PROGRESS";
+                String needed = function.equals("POST") ? "OPENED" : "POSTED";
+                yield ctl.stage().equals(needed) ? "" : "OUT OF ORDER OR ALREADY RUN: SEE BR-O05";
+            }
             default -> "UNKNOWN FUNCTION";
         };
     }

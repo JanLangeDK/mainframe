@@ -115,6 +115,7 @@ class Control:
 
 @dataclass
 class SysCtl:
-    """Operations state: last completed business date and the day in progress (blank: none)."""
+    """Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05)."""
     last: str = ""
     open: str = ""
+    stage: str = ""

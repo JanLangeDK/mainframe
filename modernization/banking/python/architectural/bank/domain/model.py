@@ -120,6 +120,7 @@ class Controls:
 
 @dataclass
 class DayState:
-    """Operations state (SYSCTL): last completed business date, day in progress (blank = none)."""
+    """Operations state (SYSCTL): last completed business date, day in progress (blank = none) and its stage (BR-O05)."""
     last_completed: str = ""
     in_progress: str = ""
+    stage: str = ""

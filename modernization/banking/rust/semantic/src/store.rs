@@ -147,10 +147,10 @@ impl Record for Control {
 
 impl Record for SysCtl {
     fn fields(&self) -> Vec<String> {
-        vec![self.last.clone(), self.open.clone()]
+        vec![self.last.clone(), self.open.clone(), self.stage.clone()]
     }
     fn parse(f: &[&str]) -> Self {
-        SysCtl { last: f[0].into(), open: f[1].into() }
+        SysCtl { last: f[0].into(), open: f[1].into(), stage: f.get(2).copied().unwrap_or_default().into() }
     }
 }
 

@@ -7,7 +7,7 @@ STATEMENT ACCOUNT 0000001001 CUSTOMER 00000001
 OPENING BALANCE                                                                    1,500.00
 20270131 000001 DEP S00000000001 DEPOSIT                           100.00          1,600.00
 CLOSING BALANCE                                                                    1,600.00
-*** BR-S02 CLOSING BALANCE DIFFERS FROM MASTER           1,700.00
+*** BR-S02 CLOSING BALANCE DIFFERS FROM MASTER           1,500.00
 
 STATEMENT ACCOUNT 0000001002 CUSTOMER 00000001
     ANNA EXAMPLE
@@ -17,6 +17,7 @@ STATEMENT ACCOUNT 0000001002 CUSTOMER 00000001
 OPENING BALANCE                                                                   25,000.00
 20270131 999999 INT INTEREST     CREDIT INTEREST                     1.71         25,001.71
 CLOSING BALANCE                                                                   25,001.71
+*** BR-S02 CLOSING BALANCE DIFFERS FROM MASTER          25,000.00
 
 STATEMENT ACCOUNT 0000002001 CUSTOMER 00000002
     BEN SYNTHETIC

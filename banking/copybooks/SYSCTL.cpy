@@ -6,4 +6,8 @@
       *        LAST COMPLETED (COMMITTED) BUSINESS DATE
            05  SC-OPEN-DATE            PIC X(8).
       *        DAY IN PROGRESS: MASTERS BACKED UP, NOT YET COMMITTED
-           05  FILLER                  PIC X(64).
+           05  SC-STAGE                PIC X(8).
+      *        HOW FAR THAT DAY IS (BR-O05): OPENED, POSTING, POSTED,
+      *        INTEREST, INTDONE; RESTORE WHILE BKREST RESTORES. AN
+      *        -ING STAGE LEFT BEHIND = MASTERS UNKNOWN: BKREST ONLY.
+           05  FILLER                  PIC X(56).

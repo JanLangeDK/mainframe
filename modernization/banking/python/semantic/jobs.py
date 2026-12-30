@@ -31,8 +31,13 @@ def cards(path: str | None) -> list[str]:
 
 
 def refused(function: str, date: str, ctl: SysCtl, reason: str, skipped: list[str]) -> Result:
-    log = [f"BKCTL {function} {date} REFUSED: {reason}", f"BKCTL LAST COMPLETED {ctl.last} IN PROGRESS {ctl.open}"]
+    log = [f"BKCTL {function} {date} REFUSED: {reason}", f"BKCTL LAST COMPLETED {ctl.last} IN PROGRESS {ctl.open} {ctl.stage}"]
     return Result(rc=16, not_executed=skipped, log=log)
+
+
+def record_stage(store: Store, ctl: SysCtl, stage: str) -> None:
+    ctl.stage = stage
+    store.write("sysctl", ctl)
 
 
 # ---------- setup ----------
@@ -135,7 +140,7 @@ def bkbkup(store: Store, date: str, sets: dict, files: dict) -> Result:
     store.add_generation("acctbk", list(store.accounts().values()))
     store.add_generation("custbk", list(store.customers().values()))
     ctl.open = date
-    store.write("sysctl", ctl)
+    record_stage(store, ctl, "OPENED")
     return Result(log=[f"BKCTL OPEN {date} OK"])
 
 
@@ -188,7 +193,11 @@ class Posting:
 
 
 def bkpost(store: Store, date: str, sets: dict, files: dict) -> Result:
-    res = Result()
+    res, ctl = Result(), store.sysctl()
+    reason = rules.operations_refusal("POST", date, ctl)
+    if reason:
+        return refused("POST", date, ctl, reason, ["CLEAN", "POST", "DONE"])
+    record_stage(store, ctl, "POSTING")
     store.delete("hist", "postrej", "postctl")
     p = Posting(store.accounts(), date, history_capacity(sets.get("HISTSPC", "(TRK,(30,30))")))
     try:
@@ -198,12 +207,14 @@ def bkpost(store: Store, date: str, sets: dict, files: dict) -> Result:
         store.write("hist", p.history)  # partial work files remain, as after an abend; masters unchanged
         store.write("postrej", p.rejects)
         res.abends.append(str(e))
+        res.not_executed.append("DONE")
         return res
     store.save_accounts(p.accounts)
     store.write("hist", p.history)
     store.write("postrej", p.rejects)
     store.write("postctl", Control("BKPOST", date, [p.posted, len(p.rejects), len(p.history), p.fees],
                                    [p.credits, p.debits]))
+    record_stage(store, ctl, "POSTED")
     res.lines = [r.line("BKPOST POSTING    BUSINESS DATE ", r.text(date, 8)),
                  r.labelled_count("POSTED", p.posted), r.labelled_count("REJECTED", len(p.rejects)),
                  r.labelled_count("HISTORY RECORDS", len(p.history)), r.labelled_count("OVERDRAFT FEES", p.fees),
@@ -223,11 +234,15 @@ def interest_entries(a: Account, date: str, credit: Decimal, debit: Decimal) -> 
 
 
 def bkint(store: Store, date: str, sets: dict, files: dict) -> Result:
-    res = Result()
+    res, ctl = Result(), store.sysctl()
+    reason = rules.operations_refusal("INTEREST", date, ctl)
+    if reason:
+        return refused("INTEREST", date, ctl, reason, ["CLEAN", "INT", "DONE"])
+    record_stage(store, ctl, "INTEREST")
     store.delete("intctl")
     valid_date, month_end = rules.business_date(date)
     if not valid_date:
-        res.rc, res.lines = 16, ["BKINT REFUSED: INVALID BUSINESS DATE"]
+        res.rc, res.lines, res.not_executed = 16, ["BKINT REFUSED: INVALID BUSINESS DATE"], ["DONE"]
         return res
     accounts, entries, accrued = store.accounts(), [], 0
     credits = debits = remainders = Decimal(0)
@@ -240,6 +255,7 @@ def bkint(store: Store, date: str, sets: dict, files: dict) -> Result:
     store.write("hist", store.entries("hist") + entries)
     store.write("intctl", Control("BKINT", date, [len(accounts), accrued, len(entries), 0], [credits, debits],
                                   remainders))
+    record_stage(store, ctl, "INTDONE")
     res.lines = [r.line("BKINT INTEREST    BUSINESS DATE ", r.text(date, 8), "  MONTH END ", "Y" if month_end else "N"),
                  r.labelled_count("ACCOUNTS READ", len(accounts)), r.labelled_count("ACCRUED", accrued),
                  r.labelled_count("HISTORY RECORDS", len(entries)),
@@ -357,12 +373,14 @@ def bkrest(store: Store, date: str, sets: dict, files: dict) -> Result:
     ctl = store.sysctl()
     reason = rules.operations_refusal("RESTART", date, ctl)
     if reason:
-        return refused("RESTART", date, ctl, reason, ["RESTORE"])
+        return refused("RESTART", date, ctl, reason, ["RESTORE", "REOPEN"])
+    record_stage(store, ctl, "RESTORE")
     accounts, customers = store.accounts(), store.customers()
     accounts |= {a.no: a for a in store.newest_backup("acctbk", Account)}
     customers |= {c.id: c for c in store.newest_backup("custbk", Customer)}
     store.save_accounts(accounts)
     store.save_customers(customers)
+    record_stage(store, ctl, "OPENED")
     return Result()
 
 

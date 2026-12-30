@@ -33,6 +33,13 @@ masters (tests/golden/). Implementations are registered in `implementations.json
   deletes then recreates WORK.HIST/POSTREJ/POSTCTL; BKINT deletes INTCTL and appends to WORK.HIST; BKCOMIT copies
   WORK.HIST to a new history generation and does not delete it; backups and history are generation groups
   (5 and 40 kept); BKREST replaces master records from the newest backups.
+- Stage of the day in progress (BR-O05), kept with the control record (last completed date, day in progress):
+  BKBKUP sets OPENED when it opens the day. BKPOST: refused unless the date is the day in progress and the stage is OPENED; sets POSTING before it
+  deletes or changes anything and POSTED at its normal end. BKINT: the same with POSTED, INTEREST, INTDONE. BKREST: sets RESTORE after its
+  date check, OPENED after a complete restore. BKCOMIT clears date and stage; it does not look at the stage. A refusal is exit status 16, no
+  stdout, no data changed, `BKCTL FUNCTION DATE REFUSED: reason` on stderr (reason for a wrong stage: `OUT OF ORDER OR ALREADY RUN: SEE
+  BR-O05`) and one `NOT EXECUTED STEP` line for each skipped step: BKPOST CLEAN POST DONE, BKINT CLEAN INT DONE, BKREST RESTORE REOPEN. After an
+  abend in POST the stage stays POSTING, and DONE is not executed. A control record without a stage counts as "not OPENED".
 - Mainframe collating sequence (EBCDIC) for every sort and comparison of text keys.
 - Decimal arithmetic exactly as R1-R3; edited report fields as in the COBOL pictures.
 

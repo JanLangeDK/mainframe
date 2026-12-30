@@ -44,7 +44,7 @@ public static partial class Jobs
         if (reason == "") return null;
         var res = new Result { Rc = 16 };
         res.Log.Add($"BKCTL {function} {j.Date} REFUSED: {reason}");
-        res.Log.Add($"BKCTL LAST COMPLETED {ctl.Last} IN PROGRESS {ctl.Open}");
+        res.Log.Add($"BKCTL LAST COMPLETED {ctl.Last} IN PROGRESS {ctl.Open} {ctl.Stage}");
         res.NotExecuted.AddRange(skipped);
         return res;
     }
@@ -89,7 +89,7 @@ public static partial class Jobs
         if (Refusal(j, "VALIDATE", ctl, "BACKUP", "OPEN") is { } refused) return refused;
         j.Store.AddGeneration("acctbk", j.Store.Accounts().Values.ToList());
         j.Store.AddGeneration("custbk", j.Store.Customers().Values.ToList());
-        j.Store.Write("sysctl", ctl with { Open = j.Date });
+        j.Store.Write("sysctl", ctl with { Open = j.Date, Stage = "OPENED" });
         var res = new Result();
         res.Log.Add($"BKCTL OPEN {j.Date} OK");
         return res;
@@ -107,6 +107,9 @@ public static partial class Jobs
 
     static Result Post(JobArgs j)
     {
+        var ctl = j.Store.SysCtl();
+        if (Refusal(j, "POST", ctl, "CLEAN", "POST", "DONE") is { } refused) return refused;
+        j.Store.Write("sysctl", ctl with { Stage = "POSTING" });
         var res = new Result();
         j.Store.Delete("hist", "postrej", "postctl");
         int capacity = HistoryCapacity(j.Sets.GetValueOrDefault("HISTSPC", "(TRK,(30,30))"));
@@ -118,6 +121,7 @@ public static partial class Jobs
         catch (Abend e)
         {
             res.Abends.Add(e.Message);
+            res.NotExecuted.Add("DONE");
         }
         j.Store.Write("hist", p.History);
         j.Store.Write("postrej", p.Rejects);
@@ -125,6 +129,7 @@ public static partial class Jobs
         j.Store.SaveAccounts(p.Accounts);
         j.Store.Write("postctl", new Control("BKPOST", j.Date, [p.Posted, p.Rejects.Count, p.History.Count, p.Fees],
             [p.Credits, p.Debits]));
+        j.Store.Write("sysctl", ctl with { Stage = "POSTED" });
         res.Lines.AddRange([Line("BKPOST POSTING    BUSINESS DATE ", Text.Pad(j.Date, 8)),
             Counted("POSTED", p.Posted), Counted("REJECTED", p.Rejects.Count), Counted("HISTORY RECORDS", p.History.Count),
             Counted("OVERDRAFT FEES", p.Fees), Money("CREDITS", p.Credits), Money("DEBITS", p.Debits)]);
@@ -133,6 +138,9 @@ public static partial class Jobs
 
     static Result Interest(JobArgs j)
     {
+        var ctl = j.Store.SysCtl();
+        if (Refusal(j, "INTEREST", ctl, "CLEAN", "INT", "DONE") is { } refused) return refused;
+        j.Store.Write("sysctl", ctl with { Stage = "INTEREST" });
         var res = new Result();
         j.Store.Delete("intctl");
         var (valid, monthEnd) = Rules.BusinessDate(j.Date);
@@ -140,6 +148,7 @@ public static partial class Jobs
         {
             res.Rc = 16;
             res.Lines.Add("BKINT REFUSED: INVALID BUSINESS DATE");
+            res.NotExecuted.Add("DONE");
             return res;
         }
         var accounts = j.Store.Accounts();
@@ -163,6 +172,7 @@ public static partial class Jobs
         j.Store.Write("hist", j.Store.Entries("hist").Concat(entries).ToList());
         j.Store.Write("intctl", new Control("BKINT", j.Date, [accounts.Count, accrued, entries.Count, 0], [credits, debits],
             remainders));
+        j.Store.Write("sysctl", ctl with { Stage = "INTDONE" });
         res.Lines.AddRange([Line("BKINT INTEREST    BUSINESS DATE ", Text.Pad(j.Date, 8), "  MONTH END ", monthEnd ? "Y" : "N"),
             Counted("ACCOUNTS READ", accounts.Count), Counted("ACCRUED", accrued), Counted("HISTORY RECORDS", entries.Count),
             Money("CREDIT INTEREST", credits), Money("DEBIT INTEREST", debits), Sub("DISCARDED SUB-CENT", remainders)]);
@@ -182,13 +192,16 @@ public static partial class Jobs
 
     static Result Restart(JobArgs j)
     {
-        if (Refusal(j, "RESTART", j.Store.SysCtl(), "RESTORE") is { } refused) return refused;
+        var ctl = j.Store.SysCtl();
+        if (Refusal(j, "RESTART", ctl, "RESTORE", "REOPEN") is { } refused) return refused;
+        j.Store.Write("sysctl", ctl with { Stage = "RESTORE" });
         var accounts = j.Store.Accounts();
         foreach (var a in j.Store.Generations<Account>("acctbk")[^1]) accounts[a.No] = a;
         var customers = j.Store.Customers();
         foreach (var c in j.Store.Generations<Customer>("custbk")[^1]) customers[c.Id] = c;
         j.Store.SaveAccounts(accounts);
         j.Store.SaveCustomers(customers);
+        j.Store.Write("sysctl", ctl with { Stage = "OPENED" });
         return new Result();
     }
 }

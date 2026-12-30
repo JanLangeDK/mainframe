@@ -85,7 +85,7 @@ class InventoryTest(unittest.TestCase):
     def test_decisions_outside_rule_programs_are_captured(self):
         self.assertEqual(self.decision("banking/cobol/BKVDUP.cbl:35")["declared_requirements"], ["BR-V08"])
         self.assertEqual(self.decision("banking/cobol/BKSTM.cbl:146")["category"], "decision")
-        self.assertEqual(self.decision("banking/cobol/BKCTL.cbl:47")["condition"], "CC-FUNCTION = 'OPEN'")
+        self.assertEqual(self.decision("banking/cobol/BKCTL.cbl:47")["condition"], "CC-FUNCTION NOT = 'VALIDATE' AND CC-FUNCTION NOT = 'COMMIT'")
 
     def test_sysctl_edges_from_the_backup_job(self):
         edges = {(e["from"], e["to"], e["when"]) for e in self.data["inventory"]["dataset_edges"]
@@ -94,7 +94,7 @@ class InventoryTest(unittest.TestCase):
         self.assertIn(("BKCOMIT", "BKVAL", "next day"), edges)
 
     def test_append_risk_is_raised(self):
-        self.assertIn("banking/jcl/BKINT.jcl:15",
+        self.assertIn("banking/jcl/BKINT.jcl:24",
                       {x["source"] for x in self.data["risks"] if x["kind"] == "append-disp-mod"})
 
     def test_every_fact_has_a_source_location(self):

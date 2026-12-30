@@ -44,7 +44,7 @@ fn refusal(a: &Args, function: &str, ctl: &SysCtl, skipped: &[&str]) -> Option<O
         not_executed: skipped.iter().map(|s| s.to_string()).collect(),
         log: vec![
             format!("BKCTL {function} {} REFUSED: {reason}", a.date),
-            format!("BKCTL LAST COMPLETED {} IN PROGRESS {}", ctl.last, ctl.open),
+            format!("BKCTL LAST COMPLETED {} IN PROGRESS {} {}", ctl.last, ctl.open, ctl.stage),
         ],
         ..Default::default()
     })

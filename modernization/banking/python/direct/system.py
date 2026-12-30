@@ -1,5 +1,5 @@
 """Just enough of MVS for the direct translation: catalogued datasets (fixed-length records in files), GDGs,
-dispositions, space limits, SORT, and a job runner with COND=(0,NE) step logic."""
+dispositions, space limits, SORT, and a job runner with COND step logic."""
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -80,7 +80,8 @@ class Step:
     name: str
     run: object                          # callable(Io) -> return code
     dds: dict[str, DD] = field(default_factory=dict)
-    cond_all_zero: bool = False          # COND=(0,NE): run only if every earlier step ended RC 0
+    cond: bool = False                   # run only if every earlier step ended with RC <= max_rc
+    max_rc: int = 0                      # 0: COND=(0,NE); 4: COND=(4,LT)
 
 
 class Io:
@@ -148,7 +149,7 @@ class Job:
 
     def run(self, steps: list[Step]) -> "Job":
         for s in steps:
-            if self.abends or (s.cond_all_zero and any(self.rcs)):
+            if self.abends or (s.cond and any(rc > s.max_rc for rc in self.rcs)):
                 self.not_executed.append(s.name)
                 continue
             io = Io(self, s)

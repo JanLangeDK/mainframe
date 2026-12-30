@@ -28,8 +28,11 @@ def business_date(date: str) -> tuple[bool, bool]:
     return day <= last, day == last
 
 
+STAGE_NEEDED = {"POST": "OPENED", "INTEREST": "POSTED"}  # BR-O05
+
+
 def operations_refusal(function: str, date: str, ctl: SysCtl) -> str:
-    """BR-O02/O03 guards: empty string when allowed, else the reason."""
+    """BR-O02/O03/O05 guards: empty string when allowed, else the reason."""
     if not ctl.last.strip():
         return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND"
     if function in ("VALIDATE", "OPEN"):
@@ -40,6 +43,10 @@ def operations_refusal(function: str, date: str, ctl: SysCtl) -> str:
         return ""
     if function in ("RESTART", "COMMIT"):
         return "" if ctl.open == date else "DATE IS NOT THE DAY IN PROGRESS"
+    if function in STAGE_NEEDED:
+        if ctl.open != date:
+            return "DATE IS NOT THE DAY IN PROGRESS"
+        return "" if ctl.stage == STAGE_NEEDED[function] else "OUT OF ORDER OR ALREADY RUN: SEE BR-O05"
     return "UNKNOWN FUNCTION"
 
 

@@ -55,8 +55,13 @@ pub fn backup(a: &Args) -> Outcome {
     }
     a.store.add_generation("acctbk", &a.store.accounts().into_values().collect::<Vec<_>>());
     a.store.add_generation("custbk", &a.store.customers().into_values().collect::<Vec<_>>());
-    a.store.write("sysctl", &[SysCtl { last: ctl.last, open: a.date.clone() }]);
+    a.store.write("sysctl", &[SysCtl { last: ctl.last, open: a.date.clone(), stage: "OPENED".into() }]);
     Outcome { log: vec![format!("BKCTL OPEN {} OK", a.date)], ..Default::default() }
+}
+
+/// Records how far the day in progress is (BR-O05).
+fn record_stage(a: &Args, ctl: &SysCtl, stage: &str) {
+    a.store.write("sysctl", &[SysCtl { stage: stage.into(), ..ctl.clone() }]);
 }
 
 /// Records WORK.HIST holds for SPACE=(TRK,(p,s)): 15 secondary extents, 190 records a track.
@@ -135,6 +140,11 @@ impl Posting {
 }
 
 pub fn post(a: &Args) -> Outcome {
+    let day: SysCtl = a.store.first("sysctl");
+    if let Some(r) = refusal(a, "POST", &day, &["CLEAN", "POST", "DONE"]) {
+        return r;
+    }
+    record_stage(a, &day, "POSTING");
     a.store.delete(&["hist", "postrej", "postctl"]);
     let space = a.sets.get("HISTSPC").map_or("(TRK,(30,30))", String::as_str);
     let mut p = Posting {
@@ -150,7 +160,7 @@ pub fn post(a: &Args) -> Outcome {
     a.store.write("hist", &p.history); // after an abend the partial work files remain; masters unchanged
     a.store.write("postrej", &p.rejects);
     if !completed {
-        return Outcome { abends: vec!["POST:SD37".into()], ..Default::default() };
+        return Outcome { abends: vec!["POST:SD37".into()], not_executed: vec!["DONE".into()], ..Default::default() };
     }
     a.store.save_accounts(&p.accounts);
     let flow = Flow::of(&p.history);
@@ -162,6 +172,7 @@ pub fn post(a: &Args) -> Outcome {
         remainder: Money::ZERO,
     };
     a.store.write("postctl", &[ctl]);
+    record_stage(a, &day, "POSTED");
     let lines = vec![
         line(&["BKPOST POSTING    BUSINESS DATE ", &pad(&a.date, 8)]),
         counted("POSTED", p.posted),
@@ -189,10 +200,20 @@ fn interest_entry(date: &str, a: &Account, kind: &str, amount: Money, balance: M
 }
 
 pub fn interest(a: &Args) -> Outcome {
+    let day: SysCtl = a.store.first("sysctl");
+    if let Some(r) = refusal(a, "INTEREST", &day, &["CLEAN", "INT", "DONE"]) {
+        return r;
+    }
+    record_stage(a, &day, "INTEREST");
     a.store.delete(&["intctl"]);
     let (valid, month_end) = rules::business_date(&a.date);
     if !valid {
-        return Outcome { rc: 16, lines: vec!["BKINT REFUSED: INVALID BUSINESS DATE".into()], ..Default::default() };
+        return Outcome {
+            rc: 16,
+            lines: vec!["BKINT REFUSED: INVALID BUSINESS DATE".into()],
+            not_executed: vec!["DONE".into()],
+            ..Default::default()
+        };
     }
     let mut accounts = a.store.accounts();
     let mut entries = vec![];
@@ -225,6 +246,7 @@ pub fn interest(a: &Args) -> Outcome {
         remainder: remainders,
     };
     a.store.write("intctl", &[ctl]);
+    record_stage(a, &day, "INTDONE");
     let lines = vec![
         line(&["BKINT INTEREST    BUSINESS DATE ", &pad(&a.date, 8), "  MONTH END ", if month_end { "Y" } else { "N" }]),
         counted("ACCOUNTS READ", accounts.len()),
@@ -243,14 +265,16 @@ pub fn commit(a: &Args) -> Outcome {
     }
     let hist: Vec<Entry> = a.store.read("hist");
     a.store.add_generation("hist", &hist);
-    a.store.write("sysctl", &[SysCtl { last: a.date.clone(), open: String::new() }]);
+    a.store.write("sysctl", &[SysCtl { last: a.date.clone(), ..Default::default() }]);
     Outcome { log: vec![format!("BKCOMIT {} COMMITTED, HISTORY RECORDS {:07}", a.date, hist.len())], ..Default::default() }
 }
 
 pub fn restart(a: &Args) -> Outcome {
-    if let Some(r) = refusal(a, "RESTART", &a.store.first("sysctl"), &["RESTORE"]) {
+    let day: SysCtl = a.store.first("sysctl");
+    if let Some(r) = refusal(a, "RESTART", &day, &["RESTORE", "REOPEN"]) {
         return r;
     }
+    record_stage(a, &day, "RESTORE");
     let mut accounts = a.store.accounts();
     for x in a.store.generations::<Account>("acctbk").pop().unwrap_or_default() {
         accounts.insert(Key(x.no.clone()), x);
@@ -261,5 +285,6 @@ pub fn restart(a: &Args) -> Outcome {
     }
     a.store.save_accounts(&accounts);
     a.store.save_customers(&customers);
+    record_stage(a, &day, "OPENED");
     Outcome::default()
 }

@@ -51,6 +51,10 @@ class Result:
         """Steps ran with no abend and no JCL error (output datasets such as a report may exist)."""
         return bool(self.steps) and not self.abends and not self.jcl_errors
 
+    def report_due(self) -> bool:
+        """Every step ran, so the report exists. With a skipped step (a guard refused the job) there may be none."""
+        return self.completed() and not self.not_executed
+
     def unexpected_diagnostics(self, allowed: list[str]) -> list[str]:
         """Compiler diagnostics ('card:IKFnnnnI') not in the suite's accepted baseline."""
         return sorted({f"{d['card']}:{d['id']}" for d in self.diagnostics} - set(allowed))

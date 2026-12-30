@@ -1,0 +1,22 @@
+{"about": "BR-O05: the masters are changed once per opened day. Every BKPOST and BKINT out of order is refused before anything is deleted; the day then ends as one correct posting (same results as the restart case after its restart).",
+ "masters": "../base",
+ "steps": [
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "no day in progress"},
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "../restart/transactions.txt"}},
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "validated but not backed up: the day is not open"},
+  {"job": "BKBKUP", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270102", "exit": 2, "about": "another date"},
+  {"job": "BKINT", "date": "20270101", "exit": 2, "about": "interest before posting"},
+  {"job": "BKPOST", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "posted already"},
+  {"job": "BKHLIST", "set": {"HIST": "WORK.HIST"}, "expect": "../restart/expected_history.txt", "about": "history of the posting is still there"},
+  {"job": "BKINT", "date": "20270101"},
+  {"job": "BKINT", "date": "20270101", "exit": 2, "about": "interest already run"},
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "posted already, interest run"},
+  {"job": "BKREC", "date": "20270101", "expect": "../restart/expected_bkrec_ok.txt"},
+  {"job": "BKCOMIT", "date": "20270101"},
+  {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "day committed"},
+  {"job": "BKINT", "date": "20270101", "exit": 2, "about": "day committed"},
+  {"job": "BKDUMP", "expect": "../restart/expected_dump.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "../restart/expected_history.txt"}
+ ]}

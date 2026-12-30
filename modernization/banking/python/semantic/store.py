@@ -68,7 +68,7 @@ class Store:
 
     def sysctl(self) -> SysCtl:
         data = self.read("sysctl")
-        return decode(SysCtl, data) if data else SysCtl()
+        return decode(SysCtl, {"stage": ""} | data) if data else SysCtl()
 
     def transactions(self, name: str) -> list[Transaction]:
         return [decode(Transaction, t) for t in self.read(name, [])]

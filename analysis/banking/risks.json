@@ -30,7 +30,7 @@
  {
   "kind": "display-output",
   "severity": "low",
-  "source": "banking/cobol/BKCTL.cbl:52",
+  "source": "banking/cobol/BKCTL.cbl:53",
   "detail": "DISPLAY to SYSOUT: operator-visible text",
   "tag": "fact"
  },
@@ -212,15 +212,8 @@
  {
   "kind": "append-disp-mod",
   "severity": "medium",
-  "source": "banking/jcl/BKINT.jcl:15",
+  "source": "banking/jcl/BKINT.jcl:24",
   "detail": "BKINT.INT appends to HERC02.BANK.WORK.HIST (DISP=MOD): a rerun appends twice",
-  "tag": "fact"
- },
- {
-  "kind": "no-cond",
-  "severity": "low",
-  "source": "banking/jcl/BKINT.jcl:8",
-  "detail": "BKINT.INT runs whatever the previous step's RC",
   "tag": "fact"
  },
  {
@@ -228,13 +221,6 @@
   "severity": "low",
   "source": "banking/jcl/BKLOADM.jcl:27",
   "detail": "BKLOADM.LOAD runs whatever the previous step's RC",
-  "tag": "fact"
- },
- {
-  "kind": "no-cond",
-  "severity": "low",
-  "source": "banking/jcl/BKPOST.jcl:14",
-  "detail": "BKPOST.POST runs whatever the previous step's RC",
   "tag": "fact"
  },
  {

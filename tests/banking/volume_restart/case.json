@@ -4,6 +4,7 @@
   {"job": "BKVAL", "date": "20270115", "files": {"TRANSACTIONS": "../volume/transactions.txt"}},
   {"job": "BKBKUP", "date": "20270115"},
   {"job": "BKPOST", "date": "20270115", "set": {"HISTSPC": "(TRK,(1,0))"}, "exit": 2},
+  {"job": "BKPOST", "date": "20270115", "exit": 2, "about": "blind retry of a partly posted day: refused (BR-O05), only a restart goes on"},
   {"day": "20270115", "restart": true,
    "expect": {"BKPOST": "../volume/expected_bkpost.txt", "BKREC": "../volume/expected_bkrec.txt"}},
   {"job": "BKDUMP", "expect": "../volume/expected_dump.txt"}

@@ -1,6 +1,7 @@
-{"about": "BR-P01..P06: posting rules in isolation (BKVAL then BKPOST, no interest).",
+{"about": "BR-P01..P06: posting rules in isolation (BKVAL, BKBKUP, BKPOST; no interest).",
  "steps": [
   {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}, "expect": "expected_bkval.txt"},
+  {"job": "BKBKUP", "date": "20270101"},
   {"job": "BKPOST", "date": "20270101", "expect": "expected_bkpost.txt"},
   {"job": "BKDUMP", "expect": "expected_dump.txt"},
   {"job": "BKHLIST", "set": {"HIST": "WORK.HIST"}, "expect": "expected_history.txt"}

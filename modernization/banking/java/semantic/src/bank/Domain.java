@@ -64,5 +64,9 @@ public final class Domain {
     }
 
     /** Operations state: last completed business date and the day in progress (blank: none). */
-    public record SysCtl(String last, String open) {}
+    public record SysCtl(String last, String open, String stage) {
+        SysCtl at(String newStage) {
+            return new SysCtl(last, open, newStage);
+        }
+    }
 }

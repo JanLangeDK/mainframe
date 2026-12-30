@@ -7,7 +7,7 @@ from ..reporting.report import Report
 
 
 class Abend(Exception):
-    """The job ended abnormally (STEP:CODE); none of its changes are kept."""
+    """The job ended abnormally (STEP:CODE, then the steps not run); only its recorded stage is kept."""
 
 
 @dataclass
@@ -31,4 +31,4 @@ def refused(action: str, date: str, reason: str, state: DayState, skipped: list[
     """An operations guard refused the job (RC 16); its later steps do not run."""
     return Outcome(rc=16, skipped=skipped, log=[
         f"BKCTL {action} {date} REFUSED: {reason}",
-        f"BKCTL LAST COMPLETED {state.last_completed} IN PROGRESS {state.in_progress}"])
+        f"BKCTL LAST COMPLETED {state.last_completed} IN PROGRESS {state.in_progress} {state.stage}"])

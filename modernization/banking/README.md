@@ -30,8 +30,8 @@ mixed with a strategy change.
 These legacy behaviours are visible in the golden masters and easy to "fix" by accident:
 - **EBCDIC collating sequence** for sorts and key comparisons (letters sort before digits). An ASCII sort reorders
   the exception report as soon as ids mix letters and digits.
-- **Dataset lifetimes:** WORK.HIST survives BKCOMIT; BKINT appends to whatever WORK.HIST exists. When BKPOST is
-  skipped, reconciliation therefore sees the previous day's postings (failures case, BR-R03 FAIL).
+- **Dataset lifetimes:** WORK.HIST survives BKCOMIT. When BKPOST is
+  skipped (BKINT is then refused, BR-O05), reconciliation therefore sees the previous day's postings (failures case, BR-R03 FAIL).
 - **Refusals do not touch outputs:** a refused BKVAL leaves the previous WORK.VALID/VALREJ/VALCTL in place.
 - **Edited numbers:** leading minus in a fixed position, zero suppression with commas, signed zero-filled dumps;
   a negative remainder prints `-        0.004383`.
@@ -39,7 +39,7 @@ These legacy behaviours are visible in the golden masters and easy to "fix" by a
   half-even and would differ.
 - **Abend state:** on MVS an abend in BKPOST leaves the masters partly updated (completed REWRITEs stay); the
   direct translation reproduces that, the semantic implementation leaves them unchanged, and the architectural one
-  discards the whole job (unit of work: even the CLEAN deletions of the previous day's work files are undone). Both restart to the same results (BR-O04), but an operator inspecting the masters after
+  discards the whole job (unit of work: even the CLEAN deletions of the previous day's work files are undone; only the stage POSTING, committed before, stays). Both restart to the same results (BR-O04), but an operator inspecting the masters after
   the abend would see different data.
 - **Calendar:** the legacy date check accepts year 0000 (Gregorian leap rule applied to it); Python's `calendar`
   rejects year 0, so the semantic version handles it explicitly.
@@ -47,7 +47,7 @@ These legacy behaviours are visible in the golden masters and easy to "fix" by a
 ## Architectural implementation (python/architectural)
 Layers: `domain` (entities with behaviour, ordered policy tables, business calendar, money/rounding),
 `application` (one use case per legacy job, grouped by business process), `infrastructure` (JSON datastore with a
-unit of work: a job's changes are committed together when it ends, discarded when it abends), `reporting`
+unit of work: a job's changes are committed together when it ends, discarded when it abends; the stage of the day is committed before the work), `reporting`
 (a general COBOL PICTURE formatter with MOVE truncation semantics, report builder), `cli` (the contract adapter).
 Job steps, temporary datasets and the JCL COND logic do not exist here; only their observable effect does.
 

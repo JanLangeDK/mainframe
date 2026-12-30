@@ -32,7 +32,7 @@ def resolve(record: dict, job, confirm: bool) -> int:
     if not job:
         show(record, job)
         return jobs.TIMEOUT
-    report_missing = record["report"] and job.report is None and parse.parse(job.text).completed()
+    report_missing = record["report"] and job.report is None and parse.parse(job.text).report_due()
     if report_missing and not confirm:
         print("report (SYSOUT=Z) not on PRINTER2 yet: try again; if it will never print: resolve --confirm", file=sys.stderr)
         return jobs.TIMEOUT

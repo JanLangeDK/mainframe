@@ -98,6 +98,11 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
   Clarified 2026-12-29 (QA finding H1): SYSCTL holds the last completed date and the day in progress (set
   by BKBKUP after a good backup, cleared by BKCOMIT). A new day is refused while a day is in progress;
   restart and commit are refused unless the date is the day in progress (BKORULE, RC 16).
+- **BR-O05** (2026-12-30, D-025) The masters are changed at most once per opened day. SYSCTL records the stage of the day in progress:
+  OPENED (BKBKUP or a complete BKREST) → POSTING → POSTED (BKPOST) → INTEREST → INTDONE (BKINT). BKPOST runs only at OPENED and BKINT
+  only at POSTED, for the day in progress; otherwise they are refused (RC 16) before any dataset is deleted or changed. The first of each
+  pair is recorded before the masters are touched, the second after the step ended with RC ≤ 4. A day found at POSTING, INTEREST or
+  RESTORE (BKREST did not finish) can only go on with BKREST, which returns it to OPENED.
 - **BR-O04** All money results after a restart equal those of an uninterrupted run.
 - Implementation (decision D-016): the day's history is kept in WORK.HIST until the last job, BKCOMIT, copies it
   to a new history generation and records the date as completed. A failed day therefore leaves no permanent

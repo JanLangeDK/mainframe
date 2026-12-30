@@ -77,7 +77,10 @@ def overdraft_fee(account: Account, balance_before: Decimal, date: str) -> Decim
     return FEE if account.type == CURRENT and crossed and account.fee_date != date else ZERO
 
 
-# ---------- operations (BR-O02, BR-O03) ----------
+# ---------- operations (BR-O02, BR-O03, BR-O05) ----------
+STAGE_NEEDED = {"POST": "OPENED", "INTEREST": "POSTED"}
+
+
 def day_refusal(action: str, date: str, state: DayState) -> str:
     """Empty when the action is allowed on this date, else the operator message."""
     if not state.last_completed.strip():
@@ -90,4 +93,8 @@ def day_refusal(action: str, date: str, state: DayState) -> str:
         return ""
     if action in ("RESTART", "COMMIT"):
         return "" if state.in_progress == date else "DATE IS NOT THE DAY IN PROGRESS"
+    if action in STAGE_NEEDED:
+        if state.in_progress != date:
+            return "DATE IS NOT THE DAY IN PROGRESS"
+        return "" if state.stage == STAGE_NEEDED[action] else "OUT OF ORDER OR ALREADY RUN: SEE BR-O05"
     return "UNKNOWN FUNCTION"

@@ -85,5 +85,5 @@ public sealed record Control(string Job, string Date, int[] Counts, decimal[] Am
     public static readonly Control Empty = new("", "", [0, 0, 0, 0], [0m, 0m]);
 }
 
-/// <summary>Operations state: last completed business date and the day in progress (blank: none).</summary>
-public sealed record SysCtl(string Last = "", string Open = "");
+/// <summary>Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05).</summary>
+public sealed record SysCtl(string Last = "", string Open = "", string Stage = "");

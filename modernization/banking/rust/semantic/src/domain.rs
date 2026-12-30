@@ -133,9 +133,10 @@ pub struct Control {
     pub remainder: Money,
 }
 
-/// Operations state: last completed business date and the day in progress (blank: none).
+/// Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05).
 #[derive(Clone, Debug, Default)]
 pub struct SysCtl {
     pub last: String,
     pub open: String,
+    pub stage: String,
 }

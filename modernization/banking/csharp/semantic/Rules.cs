@@ -26,7 +26,7 @@ public static class Rules
         return (day <= last, day == last);
     }
 
-    /// <summary>BR-O02/O03 guards: empty when allowed, else the reason.</summary>
+    /// <summary>BR-O02/O03/O05 guards: empty when allowed, else the reason.</summary>
     public static string OperationsRefusal(string function, string date, SysCtl ctl)
     {
         if (string.IsNullOrWhiteSpace(ctl.Last)) return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
@@ -36,6 +36,9 @@ public static class Rules
             "VALIDATE" or "OPEN" when Text.Compare(date, ctl.Last) <= 0 => "NOT AFTER LAST COMPLETED DATE",
             "VALIDATE" or "OPEN" => "",
             "RESTART" or "COMMIT" => ctl.Open == date ? "" : "DATE IS NOT THE DAY IN PROGRESS",
+            "POST" or "INTEREST" when ctl.Open != date => "DATE IS NOT THE DAY IN PROGRESS",
+            "POST" or "INTEREST" => ctl.Stage == (function == "POST" ? "OPENED" : "POSTED")
+                ? "" : "OUT OF ORDER OR ALREADY RUN: SEE BR-O05",
             _ => "UNKNOWN FUNCTION",
         };
     }
