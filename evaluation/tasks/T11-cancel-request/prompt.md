@@ -11,7 +11,7 @@ Requirements:
   gets a business day (`Day` stays null) and is not in the history.
 - **CR-6** Archiving treats it like the others: it leaves the current list with the first archiving after a business day later than the one shown when it was cancelled. It can still be opened by its number.
 - **CR-7** Everything the contract says "must hold" holds for cancelling as well.
-- **CR-8** On the page of a pending request there is a button that cancels it: a form that posts to `/requests/{number}/cancel` and shows the request with the outcome. There is no button when
+- **CR-8** On the page of a pending request there is a button that cancels it: a form that posts to `/requests/{number}/cancel` and shows the request with the outcome; its status reads "Cancelled". There is no button when
   the request cannot be cancelled.
 
 The existing workflow cases must still pass (`uv run scripts/equivalence.py --impl dotnet`, `--impl web`).

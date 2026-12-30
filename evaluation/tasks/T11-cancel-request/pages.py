@@ -22,8 +22,8 @@ def cases(folder: Path) -> dict[str, bool]:
         button = lambda number: re.search(rf'action="/requests/{number}/cancel"', teller.get(f"/requests/{number}").html) is not None
         offered = button(first)
         page = teller.post(f"/requests/{first}/cancel", teller.get(f"/requests/{first}"))
-        results = [offered and page.outcome == "cancelled" and page.codes.get("status") == "cancelled",
-                   teller.fetch(f"/requests/{second}/cancel", b"x=1").status == 400 and teller.get(f"/requests/{second}").codes.get("status") == "pending",
+        results = [offered and page.outcome == "cancelled" and page.field("status") == "Cancelled",
+                   teller.fetch(f"/requests/{second}/cancel", b"x=1").status == 400 and teller.get(f"/requests/{second}").field("status") == "Pending",
                    offered and not button(old) and not button(first)]
     bank.close()
     return dict(zip(NAMES, results))
