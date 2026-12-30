@@ -179,3 +179,8 @@
 - The demonstration, not the test suite, found that a validation for an extract opened the online day: BKCTL treated VALIDATE as an update.
 - QA read further than the tests: after a skipped month end the next one could never be closed. The user chose to forbid skipping (BR-O07).
 - Lesson: a changed comment is a changed analysis. Run analyse.py --check before committing, not only in the suite.
+
+## 2026-12-30 Improvement plan 06: reconciliation follows every transaction and account
+- BKREC compared totals only, so two errors that cancel each other passed. Two new programs derive the expected movements and follow every account.
+- Normal posting cannot produce most wrong states. A direct test feeds them to the two programs (14 branches), because QA pointed at code no test reached.
+- The day count of a case matters: a restart was impossible on a day whose validation had counted two (BR-R02). The hand-made expectation was wrong, not the program.

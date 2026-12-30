@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-06-acceptance.md) |
 | Prerequisites | 05 |
 | Session budget target | 10–14k generated tokens, subject to actual available usage |
 | Review traceability | F01/F02, review §6. |
@@ -21,8 +21,8 @@ Detect compensating account errors that aggregate reconciliation cannot detect.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Compensating errors are rejected and prevent commit; correct transfer, interest, fee, month-end and restart results pass.
-- [ ] Legacy and modern implementations agree on accepted behavior and applicable report/return-code contracts. New negative cases fail for the intended reason and no unrelated business rules change.
+- [x] Compensating errors are rejected and prevent commit; correct transfer, interest, fee, month-end and restart results pass.
+- [x] Legacy and modern implementations agree on accepted behavior and applicable report/return-code contracts. New negative cases fail for the intended reason and no unrelated business rules change.
 
 ## Demonstration checkpoint
 
