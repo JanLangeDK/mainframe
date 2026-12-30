@@ -170,10 +170,21 @@ def crash_batch() -> None:
     t.check("F05", "another submission is refused", jobs.run_and_report(obank.job_jcl("OBLIST", {}), 60), jobs.TIMEOUT)
     settle(record)
     batch.join(60)
-    t.check("F05", "the day continues with --restart", obank.day(DAY, True), jobs.OK)
+    t.check("F05", "the day continues (RUNBOOK step 4)", continue_day(), True)
     t.check("F05", "posted once", t.requests(), {number: t.row("A", A, B, "10.00", DAY)})
     t.check("F05", "balances", t.balances(), START | {A: "1490.00", B: "25010.00"})
     day_posts("20261203", {number: t.row("A", A, B, "10.00", DAY)}, "1490.00")
+
+
+def continue_day() -> bool:
+    """RUNBOOK step 4: restart the day, or run it if the crash lost its opening too. False: MVS says it was completed."""
+    if obank.day(DAY, True) == jobs.OK:
+        print("  the day was still in progress: restarted from its backup")
+    elif obank.day(DAY, False) == jobs.OK:
+        print("  the day had not been opened: it ran now")
+    else:
+        return False
+    return True
 
 
 def crash_done() -> None:
@@ -184,11 +195,7 @@ def crash_done() -> None:
     t.check("F08", "day complete before the crash", obank.day(DAY, False), jobs.OK)
     crash()
     verify()
-    if obank.day(DAY, True) == jobs.OK:
-        print("  the day was still in progress: restarted from its backup")
-    elif obank.day(DAY, False) == jobs.OK:
-        print("  the day had not been opened: it ran now")
-    else:
+    if not continue_day():
         print("  the day was completed")
         t.check("F08", "it reconciles", obank.run("BKREC", DAY), jobs.OK)
         t.check("F08", "OBDONE again ends with RC 0", jobs.run_and_report(obank.job_jcl("OBDONE", {"DATE": DAY}), 120, max_rc=0), jobs.OK)
