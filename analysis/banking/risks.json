@@ -177,7 +177,7 @@
  {
   "kind": "isam-interface",
   "severity": "medium",
-  "source": "banking/cobol/BKRACC.cbl:15",
+  "source": "banking/cobol/BKRACC.cbl:16",
   "detail": "ACCT-MAST: VSAM KSDS reached through the ISAM interface (DA-I); key AC-NO must not start at byte 0",
   "tag": "fact"
  },

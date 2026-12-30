@@ -46,5 +46,5 @@ BKINIT (GDG bases, model DSCBs, SYSCTL with last date 00000000, empty validation
 - Accounts and customers are never added or removed (BKREST relies on this: REPRO REPLACE).
 - An empty SYSCTL refuses every guarded job (tested); it is rewritten in place, so an abend should not empty it (D-026).
 - A day in progress cannot be abandoned, only restarted.
-- Reconciliation uses the same fee and interest subprograms as posting and does not repeat validation or P01/P02 rejects (D-029).
+- Reconciliation uses the same fee and interest subprograms as posting and does not repeat validation or P01/P02 rejects of transfers (D-029).
 - Reject records written before an abend have no end-of-file mark; the restart recreates them (CLEAN steps).

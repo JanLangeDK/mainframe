@@ -2,8 +2,10 @@
 // movements come from the validated input and the posting rejects only, never from history or master.
 namespace Bank;
 
-/// <summary>A movement that should exist; Type REJ = rejected by posting, ERR = a reject that is no valid transaction.</summary>
-public sealed record Expected(string Account, int Seq, string Leg, string Type, decimal Amount, string TranId, string Reason = "")
+/// <summary>A movement that should exist; Type REJ = rejected by posting, ERR = a reject that is no valid transaction. Single: the
+/// transaction concerns this account only.</summary>
+public sealed record Expected(string Account, int Seq, string Leg, string Type, decimal Amount, string TranId, string Reason = "",
+    bool Single = true)
 {
     public bool IsReject => Type is "REJ" or "ERR";
     public (int, string) Place => (Seq, Leg);
@@ -11,7 +13,7 @@ public sealed record Expected(string Account, int Seq, string Leg, string Type, 
 
 public sealed record AccountError(string Account, decimal Expected, decimal Found);
 
-/// <summary>Kind: MISSING, EXTRA, DIFFERS or REJECT.</summary>
+/// <summary>Kind: MISSING, EXTRA, DIFFERS, REJECT or RULE.</summary>
 public sealed record MovementError(string Kind, string Account, int Seq, string TranId);
 
 public sealed class Findings
@@ -28,21 +30,32 @@ public sealed class Findings
 
 public static class Detail
 {
-    /// <summary>The movements of a posted transaction, without the fee.</summary>
-    static IEnumerable<Expected> Legs(Transaction t) => t.Type switch
-    {
-        "DEP" => [new(t.Account, t.Seq, "1", "DEP", t.Amount, t.Id)],
-        "WDL" => [new(t.Account, t.Seq, "1", "WDL", -t.Amount, t.Id)],
-        _ => [new(t.Account, t.Seq, "1", "XFO", -t.Amount, t.Id), new(t.ToAccount, t.Seq, "2", "XFI", t.Amount, t.Id)],
-    };
+    static decimal MainAmount(Transaction t) => t.Type == "DEP" ? t.Amount : -t.Amount;
 
-    /// <summary>Every valid transaction is either rejected (same sequence and card) or has its legs. Rejects come first.</summary>
+    /// <summary>The movements of a posted transaction, without the fee.</summary>
+    static IEnumerable<Expected> Legs(Transaction t) => t.Type == "XFR"
+        ? [new(t.Account, t.Seq, "1", "XFO", -t.Amount, t.Id), new(t.ToAccount, t.Seq, "2", "XFI", t.Amount, t.Id)]
+        : [new(t.Account, t.Seq, "1", t.Type, MainAmount(t), t.Id)];
+
+    static Expected Rejected(Transaction t) =>
+        new(t.Account, t.Seq, "1", "REJ", MainAmount(t), t.Id, t.Reason, t.Type != "XFR");
+
+    /// <summary>A reject that is no valid transaction; leg 0 comes before a movement of the same account.</summary>
+    static Expected Stray(Transaction t) => Rejected(t) with { Leg = "0", Type = "ERR" };
+
+    /// <summary>Merge by sequence, one to one: a valid transaction is either rejected (same card) or has its legs.</summary>
     static IEnumerable<Expected> Movements(List<Transaction> valid, List<Transaction> rejects)
     {
-        var validKeys = valid.Select(t => (t.Seq, t.Card)).ToHashSet();
-        var rejectedKeys = rejects.Select(t => (t.Seq, t.Card)).ToHashSet();
-        return rejects.Select(t => new Expected(t.Account, t.Seq, "1", validKeys.Contains((t.Seq, t.Card)) ? "REJ" : "ERR",
-            -t.Amount, t.Id, t.Reason)).Concat(valid.Where(t => !rejectedKeys.Contains((t.Seq, t.Card))).SelectMany(Legs));
+        var waiting = new Queue<Transaction>(rejects);
+        foreach (var t in valid)
+        {
+            while (waiting.TryPeek(out var r) && (r.Seq < t.Seq || (r.Seq == t.Seq && r.Card != t.Card)))
+                yield return Stray(waiting.Dequeue());
+            if (waiting.TryPeek(out var next) && next.Seq == t.Seq) yield return Rejected(waiting.Dequeue());
+            else
+                foreach (var leg in Legs(t)) yield return leg;
+        }
+        foreach (var r in waiting) yield return Stray(r);
     }
 
     /// <summary>Errors in account, then sequence order. The backup accounts are changed to what they should be.</summary>
@@ -74,7 +87,8 @@ public static class Detail
     {
         if (back is not null || mast is not null)
             found.Accounts.Add(new(no, back?.Balance ?? 0m, mast?.Balance ?? 0m));
-        foreach (var w in wanted.Where(w => (w.Type, w.Reason) != ("REJ", "P01"))) found.Add("MISSING", w);
+        foreach (var w in wanted.Where(w => (w.Type, w.Reason) != ("REJ", "P01"))) 
+            found.Add(w.IsReject ? "REJECT" : "MISSING", w);
     }
 }
 
@@ -97,14 +111,27 @@ sealed class AccountCheck(Account account, Queue<Entry> history, string date, Fi
 
     void CheckReject(Expected want)
     {
-        bool funds = want.Reason == "P03" && -want.Amount <= Rules.Available(account);
-        if (want.Type == "ERR" || funds) found.Add("REJECT", want);
+        if (want.Type == "ERR" || !ReasonHolds(want)) found.Add("REJECT", want);
     }
+
+    bool Active => account.Status == "A";
+
+    /// <summary>BR-P03; a credit needs no funds.</summary>
+    bool HasFunds(decimal amount) => amount >= 0 || -amount <= Rules.Available(account);
+
+    /// <summary>P01 and P02 of a transfer may concern the other account: not checked.</summary>
+    bool ReasonHolds(Expected want) => want.Reason switch
+    {
+        "P01" => !want.Single,
+        "P02" => !want.Single || !Active,
+        "P03" => !HasFunds(want.Amount),
+        _ => false,
+    };
 
     void Apply(Expected want)
     {
         decimal old = account.Balance;
-        Match(want);
+        Match(want, Active && HasFunds(want.Amount));
         decimal fee = want.Amount < 0 ? Rules.OverdraftFee(account, old, date) : 0m;
         if (fee == 0) return;
         account.FeeDate = date;
@@ -121,13 +148,15 @@ sealed class AccountCheck(Account account, Queue<Entry> history, string date, Fi
         if (debit != 0) Match(new(account.No, Entry.InterestSeq, "2", "ODI", -debit, "INTEREST"));
     }
 
-    /// <summary>Applies the movement and finds it in the history; what stands before it there does not belong.</summary>
-    void Match(Expected want)
+    /// <summary>Applies the movement and finds it in the history; what stands before it there does not belong. Not
+    /// allowed: it was posted against BR-P02 or BR-P03.</summary>
+    void Match(Expected want, bool allowed = true)
     {
         account.Balance += want.Amount;
         while (history.TryPeek(out var e) && Place(e).CompareTo(want.Place) < 0) found.Extra([history.Dequeue()]);
         if (!history.TryPeek(out var next) || Place(next) != want.Place) found.Add("MISSING", want);
         else if (!Same(history.Dequeue(), want)) found.Add("DIFFERS", want);
+        else if (!allowed) found.Add("RULE", want);
     }
 
     static (int, string) Place(Entry e) => (e.Seq, e.Leg);

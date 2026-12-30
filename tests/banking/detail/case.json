@@ -1,6 +1,14 @@
-{"about": "Errors that compensate each other (BR-R05, BR-R06): wrong amount, wrong account, missing leg, masters changed; every total agrees, BKREC fails, the day cannot be closed, the restart is right.",
+{"about": "Errors that compensate each other (BR-R05, BR-R06): wrong amount, wrong account, missing leg, posted twice, rules broken, masters changed; every total agrees, BKREC fails, the day cannot be closed, the restart is right.",
  "masters": "../base",
  "steps": [
+  {"job": "BKVAL", "date": "20270103", "files": {"TRANSACTIONS": "posted_0.txt"}},
+  {"job": "BKBKUP", "date": "20270103"},
+  {"job": "BKLOADM", "files": {"ACCOUNTS": "accounts_open.txt", "CUSTOMERS": "../base/customers.txt"}, "about": "3001 active and a high limit for 1001, unlike the backup"},
+  {"job": "BKPOST", "date": "20270103"},
+  {"job": "BKINT", "date": "20270103"},
+  {"job": "BKREC", "date": "20270103", "exit": 2, "expect": "expected_bkrec_0_bad.txt"},
+  {"job": "BKCOMIT", "date": "20270103", "exit": 2, "about": "refused (BR-O06)"},
+  {"day": "20270103", "restart": true, "expect": {"BKREC": "expected_bkrec_0_ok.txt"}},
   {"job": "BKVAL", "date": "20270104", "files": {"TRANSACTIONS": "posted_1.txt"}},
   {"job": "BKBKUP", "date": "20270104"},
   {"job": "BKPOST", "date": "20270104"},
@@ -41,5 +49,12 @@
   {"job": "BKFIXV", "files": {"TRANSACTIONS": "asked_5.txt"}, "about": "a rejected withdrawal instead of the transfer"},
   {"job": "BKREC", "date": "20270108", "exit": 2, "expect": "expected_bkrec_5_bad.txt"},
   {"job": "BKCOMIT", "date": "20270108", "exit": 2, "about": "not reconciled: refused (BR-O06)"},
-  {"day": "20270108", "restart": true, "expect": {"BKREC": "expected_bkrec_5_ok.txt"}}
+  {"day": "20270108", "restart": true, "expect": {"BKREC": "expected_bkrec_5_ok.txt"}},
+  {"job": "BKVAL", "date": "20270109", "files": {"TRANSACTIONS": "posted_6.txt"}},
+  {"job": "BKBKUP", "date": "20270109"},
+  {"job": "BKPOST", "date": "20270109"},
+  {"job": "BKINT", "date": "20270109"},
+  {"job": "BKFIXV", "files": {"TRANSACTIONS": "asked_6.txt"}, "about": "posted twice under two ids"},
+  {"job": "BKREC", "date": "20270109", "exit": 2, "expect": "expected_bkrec_6_bad.txt"},
+  {"job": "BKCOMIT", "date": "20270109", "exit": 2, "about": "not reconciled: refused (BR-O06)"}
  ]}

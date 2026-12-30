@@ -42,12 +42,25 @@ def main(io) -> int:
                        ("BR-R03 CONTROL TOTALS", "R03")):
         w("REPORT", line(label.ljust(30), "PASS" if rt[key] == "P" else "FAIL"))
     w("REPORT", remainder_line("BR-R04 DISCARDED", rt["INT-REMAINDER"]))
-    dt = records.new("DETCTL", io.first("DETCTL"))
-    if dt["DT-R05"] == "F":
+    dt = read_detail(io)
+    if dt["DT-R05"] != "P":
         write_accounts(io, dt)
-    if dt["DT-R06"] == "F":
+    if dt["DT-R06"] != "P":
         write_movements(io, dt)
-    return 8 if "F" in (rt["R01"], rt["R02"], rt["R03"], dt["DT-R05"], dt["DT-R06"]) else 0
+    passed = all(x == "P" for x in (rt["R01"], rt["R02"], rt["R03"], dt["DT-R05"], dt["DT-R06"]))
+    return 0 if passed else 8
+
+
+def read_detail(io):
+    """No result from BKRACC is a failure."""
+    found = io.input("DETCTL")
+    if found:
+        return records.new("DETCTL", found[0])
+    dt = records.new("DETCTL")
+    for name in ("DT-ACCTS", "DT-EXPECTED", "DT-FOUND", "DT-MOVES", "DT-MOVE-SEQ"):
+        dt[name] = 0
+    dt["DT-R05"] = dt["DT-R06"] = "F"
+    return dt
 
 
 def number_line(label: str, n) -> bytes:

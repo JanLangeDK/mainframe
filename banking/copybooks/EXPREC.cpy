@@ -12,4 +12,6 @@
            05  EX-AMOUNT               PIC S9(9)V99 COMP-3.
            05  EX-TRAN-ID              PIC X(12).
            05  EX-REASON               PIC X(3).
-           05  FILLER                  PIC X(39).
+           05  EX-ALONE                PIC X.
+      *        Y = THE TRANSACTION CONCERNS THIS ACCOUNT ONLY
+           05  FILLER                  PIC X(38).

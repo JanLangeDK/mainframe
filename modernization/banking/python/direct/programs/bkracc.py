@@ -72,7 +72,7 @@ class Detail:
     def unknown_expected(self) -> None:
         self.want.buf[:] = self.exp.rec.buf
         if self.want["EX-TYPE"] != "REJ" or self.want["EX-REASON"] != "P01":
-            self.wanted_error("MISSING")
+            self.wanted_error("REJECT" if self.want["EX-TYPE"] in ("REJ", "ERR") else "MISSING")
         self.exp.read()
 
     def check_account(self) -> None:
@@ -91,18 +91,25 @@ class Detail:
             self.check_reject()
         else:
             old_balance = self.back.rec["AC-BALANCE"]
-            self.match_wanted()
+            self.match_wanted(allowed=self.back.rec["AC-STATUS"] == "A" and self.funds_available())
             if want["EX-AMOUNT"] < 0:
                 self.check_fee(old_balance)
         self.exp.read()
 
     def check_reject(self) -> None:
-        """P01 and P02 of a transfer may concern the other account: not checked. The amount is negative."""
-        back, want = self.back.rec, self.want
-        limit = back["AC-OD-LIMIT"] if back["AC-TYPE"] == "C" else 0
-        amount = back["AC-BALANCE"] + limit + want["EX-AMOUNT"]
-        if want["EX-TYPE"] == "ERR" or (want["EX-REASON"] == "P03" and not amount < 0):
+        """P01 and P02 of a transfer may concern the other account: not checked. The account exists, so P01 of one
+        account is wrong."""
+        want, reason, alone = self.want, self.want["EX-REASON"], self.want["EX-ALONE"] == "Y"
+        if (want["EX-TYPE"] == "ERR" or (reason == "P01" and alone)
+                or (reason == "P02" and alone and self.back.rec["AC-STATUS"] == "A")
+                or (reason == "P03" and self.funds_available()) or reason not in ("P01", "P02", "P03")):
             self.wanted_error("REJECT")
+
+    def funds_available(self) -> bool:
+        """BR-P03 for this account. A credit needs no funds."""
+        back, amount = self.back.rec, self.want["EX-AMOUNT"]
+        limit = back["AC-OD-LIMIT"] if back["AC-TYPE"] == "C" else 0
+        return not amount < 0 or not back["AC-BALANCE"] + limit + amount < 0
 
     def check_fee(self, old_balance) -> None:
         fee = bkpfee.call(self.back.rec, old_balance, self.bus_date)
@@ -124,16 +131,16 @@ class Detail:
             want["EX-LEG"], want["EX-TYPE"], want["EX-AMOUNT"] = "2", "ODI", 0 - lk_odi
             self.match_wanted()
 
-    def match_wanted(self) -> None:
+    def match_wanted(self, allowed: bool = True) -> None:
         """Apply the movement to the expected balance and find it in the history; what stands before it there does not
-        belong."""
+        belong. Not allowed (BR-P02, BR-P03): an error of kind RULE; fee and interest are always allowed."""
         back, want = self.back.rec, self.want
         back["AC-BALANCE"] = back["AC-BALANCE"] + want["EX-AMOUNT"]
         place = (want["EX-SEQ"], want["EX-LEG"])
         while self.hist.key == self.key and self.hist_place() < place:
             self.extra_movement()
         if self.hist.key == self.key and self.hist_place() == place:
-            self.compare_wanted()
+            self.compare_wanted(allowed)
             self.hist.read()
         else:
             self.wanted_error("MISSING")
@@ -141,12 +148,14 @@ class Detail:
     def hist_place(self) -> tuple:
         return self.hist.rec["HI-SEQ"], self.hist.rec["HI-LEG"]
 
-    def compare_wanted(self) -> None:
+    def compare_wanted(self, allowed: bool) -> None:
         hist, want = self.hist.rec, self.want
         if (hist["HI-DATE"] != self.bus_date or hist["HI-TYPE"] != want["EX-TYPE"]
                 or hist["HI-AMOUNT"] != want["EX-AMOUNT"] or hist["HI-TRAN-ID"] != want["EX-TRAN-ID"]
                 or hist["HI-BALANCE"] != self.back.rec["AC-BALANCE"]):
             self.wanted_error("DIFFERS")
+        elif not allowed:
+            self.wanted_error("RULE")
 
     def extra_movements(self) -> None:
         while self.hist.key == self.key:

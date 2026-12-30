@@ -4,7 +4,7 @@ use crate::domain::{Account, Entry, INTEREST_SEQ, Transaction};
 use crate::money::Money;
 use crate::rules;
 use crate::store::{Key, Masters};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, VecDeque};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
@@ -24,6 +24,8 @@ struct Expected {
     amount: Money,
     tran_id: String,
     reason: String,
+    /// The transaction concerns this account only.
+    single: bool,
 }
 
 pub struct AccountError {
@@ -33,7 +35,7 @@ pub struct AccountError {
 }
 
 pub struct MovementError {
-    /// MISSING, EXTRA, DIFFERS or REJECT
+    /// MISSING, EXTRA, DIFFERS, REJECT or RULE
     pub kind: &'static str,
     pub account: String,
     pub seq: u32,
@@ -61,32 +63,48 @@ impl Findings {
 }
 
 fn expected(t: &Transaction, account: &str, leg: &'static str, kind: Kind, amount: Money) -> Expected {
-    Expected { account: account.into(), seq: t.seq, leg, kind, amount, tran_id: t.id().into(), reason: t.reason.clone() }
+    let (tran_id, reason, single) = (t.id().into(), t.reason.clone(), t.kind() != "XFR");
+    Expected { account: account.into(), seq: t.seq, leg, kind, amount, tran_id, reason, single }
+}
+
+fn main_amount(t: &Transaction) -> Money {
+    if t.kind() == "DEP" { t.amount() } else { -t.amount() }
 }
 
 /// The movements of a posted transaction, without the fee.
 fn legs(t: &Transaction) -> Vec<Expected> {
-    let main = |kind, amount| expected(t, t.account(), "1", Kind::Movement(kind), amount);
+    let main = |kind| expected(t, t.account(), "1", Kind::Movement(kind), main_amount(t));
     match t.kind() {
-        "DEP" => vec![main("DEP", t.amount())],
-        "WDL" => vec![main("WDL", -t.amount())],
-        _ => vec![main("XFO", -t.amount()), expected(t, t.to_account(), "2", Kind::Movement("XFI"), t.amount())],
+        "DEP" => vec![main("DEP")],
+        "WDL" => vec![main("WDL")],
+        _ => vec![main("XFO"), expected(t, t.to_account(), "2", Kind::Movement("XFI"), t.amount())],
     }
 }
 
-fn keys(l: &[Transaction]) -> HashSet<(u32, &str)> {
-    l.iter().map(|t| (t.seq, t.card.as_str())).collect()
+fn rejected(t: &Transaction) -> Expected {
+    expected(t, t.account(), "1", Kind::Rejected, main_amount(t))
 }
 
-/// Every valid transaction is either rejected (same sequence and card) or has its legs. Rejects come first.
+/// Leg 0 comes before a movement of the same account.
+fn stray(t: &Transaction) -> Expected {
+    expected(t, t.account(), "0", Kind::Stray, main_amount(t))
+}
+
+/// Merge by sequence, one to one: a valid transaction is either rejected (same card) or has its legs.
 fn expected_movements(valid: &[Transaction], rejects: &[Transaction]) -> Vec<Expected> {
-    let (valid_keys, rejected_keys) = (keys(valid), keys(rejects));
-    let posted = valid.iter().filter(|t| !rejected_keys.contains(&(t.seq, t.card.as_str()))).flat_map(legs);
-    let rejected = rejects.iter().map(|t| {
-        let kind = if valid_keys.contains(&(t.seq, t.card.as_str())) { Kind::Rejected } else { Kind::Stray };
-        expected(t, t.account(), "1", kind, -t.amount())
-    });
-    rejected.chain(posted).collect()
+    let mut waiting = rejects.iter().peekable();
+    let mut out = vec![];
+    for t in valid {
+        while let Some(r) = waiting.next_if(|r| r.seq < t.seq || (r.seq == t.seq && r.card != t.card)) {
+            out.push(stray(r));
+        }
+        match waiting.next_if(|r| r.seq == t.seq) {
+            Some(r) => out.push(rejected(r)),
+            None => out.extend(legs(t)),
+        }
+    }
+    out.extend(waiting.map(stray));
+    out
 }
 
 /// Account to its records in sequence and leg order.
@@ -134,7 +152,7 @@ fn unknown(no: &str, back: Option<&Account>, mast: Option<&Account>, wanted: &Ve
         found.accounts.push(AccountError { account: no.into(), expected: balance(back), found: balance(mast) });
     }
     for w in wanted.iter().filter(|w| w.kind != Kind::Rejected || w.reason != "P01") {
-        found.wanted("MISSING", w);
+        found.wanted(if matches!(w.kind, Kind::Movement(_)) { "MISSING" } else { "REJECT" }, w);
     }
 }
 
@@ -164,19 +182,33 @@ impl AccountCheck<'_> {
     }
 
     fn check_reject(&mut self, want: &Expected) {
-        let funds = want.reason == "P03" && -want.amount <= rules::available(&self.account);
-        if want.kind == Kind::Stray || funds {
+        if want.kind == Kind::Stray || !self.reason_holds(want) {
             self.found.wanted("REJECT", want);
+        }
+    }
+
+    /// BR-P03; a credit needs no funds.
+    fn has_funds(&self, amount: Money) -> bool {
+        amount >= Money::ZERO || -amount <= rules::available(&self.account)
+    }
+
+    /// P01 and P02 of a transfer may concern the other account: not checked.
+    fn reason_holds(&self, want: &Expected) -> bool {
+        match want.reason.as_str() {
+            "P01" => !want.single,
+            "P02" => !want.single || !self.account.active(),
+            "P03" => !self.has_funds(want.amount),
+            _ => false,
         }
     }
 
     fn apply(&mut self, want: &Expected) {
         let old = self.account.balance;
-        self.expect(want);
+        self.expect(want, self.account.active() && self.has_funds(want.amount));
         let fee = if want.amount < Money::ZERO { rules::overdraft_fee(&self.account, old, self.date) } else { Money::ZERO };
         if !fee.is_zero() {
             self.account.fee_date = self.date.into();
-            self.expect(&Expected { leg: "3", kind: Kind::Movement("FEE"), amount: -fee, ..want.clone() });
+            self.expect(&Expected { leg: "3", kind: Kind::Movement("FEE"), amount: -fee, ..want.clone() }, true);
         }
     }
 
@@ -196,11 +228,13 @@ impl AccountCheck<'_> {
     fn expect_interest(&mut self, leg: &'static str, kind: &'static str, amount: Money) {
         let (account, kind) = (self.account.no.clone(), Kind::Movement(kind));
         let tran_id = "INTEREST".into();
-        self.expect(&Expected { account, seq: INTEREST_SEQ, leg, kind, amount, tran_id, reason: String::new() });
+        let want = Expected { account, seq: INTEREST_SEQ, leg, kind, amount, tran_id, reason: String::new(), single: true };
+        self.expect(&want, true);
     }
 
     /// Applies the movement and finds it in the history; what stands before it there does not belong.
-    fn expect(&mut self, want: &Expected) {
+    /// Not allowed: it was posted against BR-P02 or BR-P03.
+    fn expect(&mut self, want: &Expected, allowed: bool) {
         self.account.balance += want.amount;
         while self.next_place().is_some_and(|p| p < (want.seq, want.leg)) {
             let e = self.history.pop_front().unwrap();
@@ -213,6 +247,8 @@ impl AccountCheck<'_> {
         let e = self.history.pop_front().unwrap();
         if !self.same(&e, want) {
             self.found.wanted("DIFFERS", want);
+        } else if !allowed {
+            self.found.wanted("RULE", want);
         }
     }
 

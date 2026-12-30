@@ -112,4 +112,6 @@
   derives the expected movements from the validated input and the rejects (BKREXP) and follows every account from backup to master (BKRACC),
   with two sorts and one sequential merge, so the cost grows with the volume and no table can overflow. Compatibility: a passing report is
   unchanged; new lines appear only on failure. Limits: the fee and interest rules are the same subprograms as in posting (BKPFEE, BKIRULE), so an
-  error inside them is not found here but by the hand-derived tests; validation itself and P01/P02 rejects are not checked again.
+  error inside them is not found here but by the hand-derived tests; validation itself and
+  P01/P02 rejects of transfers are not checked again, and changes of other master fields (status, limit, rates, customer) or of history texts
+  are not noticed. Funds and status are tested a second time in BKRACC, on purpose not with BKPRULE (QA M1).

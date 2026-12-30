@@ -25,7 +25,7 @@ def accounts_failed(count, acct, expected, found):
                       "  BALANCE FOUND".ljust(20) + signed(found, 2, 20)]) + "\n"
 
 
-def movements_failed(count, kind, acct, tran_id):
-    """BR-R06 lines: movements in error and the first one (all test cases: sequence 1)."""
+def movements_failed(count, kind, acct, tran_id, seq=1):
+    """BR-R06 lines: movements in error and the first one (lowest account, then sequence)."""
     return "\n".join(["BR-R06 TRANSACTIONS".ljust(30) + "FAIL", "  MOVEMENTS IN ERROR".ljust(30) + f"{count:>6}",
-                      f"  FIRST: {kind:<8} ACCOUNT {acct:0>10} SEQ 000001 ID {tran_id}"]) + "\n"
+                      f"  FIRST: {kind:<8} ACCOUNT {acct:0>10} SEQ {seq:06d} ID {tran_id}"]) + "\n"

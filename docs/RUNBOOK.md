@@ -116,8 +116,9 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
   A plain `day` for that date is refused while the day is in progress.
 - BKBKUP failed in its backup step (day not yet in progress): rerun `bank.py day YYYYMMDD`.
 - BKREC prints BR-R05 or BR-R06 only when it fails: the number of errors and the first one. DIFFERS = the history record is not what was asked
-  for, MISSING = no such record, EXTRA = a record nobody asked for, REJECT = a reject that is not right. Compare WORK.VALID, WORK.POSTREJ
-  and WORK.HIST (BKHLIST, HIST=WORK.HIST) for that sequence number. The masters are wrong or unexplained: find the cause, then
+  for, MISSING = no such record, EXTRA = a record nobody asked for, REJECT = a reject that is not right, RULE = posted although the
+  account was not active or the money was not there. Only the first error of an account counts: the running balance is compared too, so later
+  movements differ as well. Compare the input file, the rejects (BKEXC) and WORK.HIST (BKHLIST, HIST=WORK.HIST) for that sequence number. The masters are wrong or unexplained: find the cause, then
   restart the day (BKREST). Never correct a balance by hand.
 - BKCOMIT closes a day only when it is complete (BR-O06): interest done, BKREC passed, BKEXC printed, at month end BKSTM passed. Refused with
   `DAY IS NOT COMPLETE`: run the missing job; if BKSTM stopped or failed, only `day YYYYMMDD --restart` goes on (it may run once per posting).

@@ -23,7 +23,7 @@ from mflib import chain, cobol, config, jobs, lock
 BANK = chain.BANK
 PREFIX = "HERC02.BANK."
 LOADLIB = PREFIX + "LOADLIB"
-LOADS_START_DATA = "TEST ENVIRONMENT ONLY"  # comment in the JCL of BKLOADM and OBINIT; may_run depends on it
+LOADS_START_DATA = "TEST ENVIRONMENT ONLY"  # comment in the JCL of BKLOADM, BKFIXV and OBINIT; may_run depends on it
 CARD = "//{name:<8} JOB (BANK),'{text}',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),\n//             USER=HERC02"
 
 

@@ -28,7 +28,9 @@ class ResetConfirmation(unittest.TestCase):
 
     def test_jobs_that_overwrite_data_need_confirmation(self):
         files = [f"--file={k}={obank.BASE / f}" for k, f in (("ACCOUNTS", "accounts.txt"), ("CUSTOMERS", "customers.txt"))]
-        for tool, args in ((obank, ["run", "OBINIT"]), (bank, ["run", "BKLOADM", *files])):
+        card = f"--file=TRANSACTIONS={bank.BANK.parent / 'tests/banking/detail/asked_1.txt'}"
+        for tool, args in ((obank, ["run", "OBINIT"]), (bank, ["run", "BKLOADM", *files]), (bank, ["run", "BKFIXV", card]),
+                           (obank, ["run", "BKFIXV"])):
             with self.subTest(tool=tool.__name__), mock.patch("sys.argv", ["x", *args]):
                 self.assertEqual(tool.main(), jobs.USAGE)
         self.submit.assert_not_called()

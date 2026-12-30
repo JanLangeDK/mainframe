@@ -35,27 +35,33 @@ class Expect:
         ex["EX-SEQ"], ex["EX-REASON"], ex["EX-LEG"] = self.wv["WT-SEQ"], " ", "1"
         ex["EX-ACCT"] = tr["TR-ACCT"]
         ex["EX-TYPE"] = "XFO" if tr["TR-TYPE"] == "XFR" else tr["TR-TYPE"]
-        ex["EX-AMOUNT"] = tr["TR-AMOUNT"] if tr["TR-TYPE"] == "DEP" else 0 - tr["TR-AMOUNT"]
-        self.write_expected()
+        self.write_main_leg()
         if tr["TR-TYPE"] == "XFR":
             ex["EX-LEG"], ex["EX-ACCT"], ex["EX-TYPE"], ex["EX-AMOUNT"] = "2", tr["TR-TO-ACCT"], "XFI", tr["TR-AMOUNT"]
             self.write_expected()
         self.read_valid()
 
     def rejected_one(self) -> None:
-        self.write_reject("REJ")
+        self.write_reject("REJ", "1")
         self.read_valid()
         self.read_reject()
 
     def stray_reject(self) -> None:
-        self.write_reject("ERR")
+        """Leg 0: sorts before a movement of the same account."""
+        self.write_reject("ERR", "0")
         self.read_reject()
 
-    def write_reject(self, kind: str) -> None:
+    def write_reject(self, kind: str, leg: str) -> None:
         tr, ex = self.tr, self.ex
         tr.buf[:] = self.wr.bytes()[:80]
-        ex["EX-TYPE"], ex["EX-SEQ"], ex["EX-REASON"], ex["EX-LEG"] = kind, self.wr["WT-SEQ"], self.wr["WT-REASON"], "1"
-        ex["EX-ACCT"], ex["EX-AMOUNT"] = tr["TR-ACCT"], 0 - tr["TR-AMOUNT"]
+        ex["EX-TYPE"], ex["EX-SEQ"], ex["EX-REASON"], ex["EX-LEG"] = kind, self.wr["WT-SEQ"], self.wr["WT-REASON"], leg
+        ex["EX-ACCT"] = tr["TR-ACCT"]
+        self.write_main_leg()
+
+    def write_main_leg(self) -> None:
+        tr, ex = self.tr, self.ex
+        ex["EX-ALONE"] = "N" if tr["TR-TYPE"] == "XFR" else "Y"
+        ex["EX-AMOUNT"] = tr["TR-AMOUNT"] if tr["TR-TYPE"] == "DEP" else 0 - tr["TR-AMOUNT"]
         self.write_expected()
 
     def write_expected(self) -> None:

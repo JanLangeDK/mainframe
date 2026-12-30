@@ -62,11 +62,7 @@
            MOVE TR-ACCT TO EX-ACCT.
            MOVE TR-TYPE TO EX-TYPE.
            IF TR-TYPE = 'XFR' MOVE 'XFO' TO EX-TYPE.
-           IF TR-TYPE = 'DEP'
-               MOVE TR-AMOUNT TO EX-AMOUNT
-           ELSE
-               COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT.
-           PERFORM WRITE-EXPECTED.
+           PERFORM WRITE-MAIN-LEG.
            IF TR-TYPE = 'XFR'
                MOVE '2' TO EX-LEG
                MOVE TR-TO-ACCT TO EX-ACCT
@@ -91,7 +87,14 @@
            MOVE WT-SEQ OF WS-REJ TO EX-SEQ.
            MOVE WT-REASON OF WS-REJ TO EX-REASON.
            MOVE TR-ACCT TO EX-ACCT.
-           COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT.
+           PERFORM WRITE-MAIN-LEG.
+       WRITE-MAIN-LEG.
+           MOVE 'Y' TO EX-ALONE.
+           IF TR-TYPE = 'XFR' MOVE 'N' TO EX-ALONE.
+           IF TR-TYPE = 'DEP'
+               MOVE TR-AMOUNT TO EX-AMOUNT
+           ELSE
+               COMPUTE EX-AMOUNT = ZERO - TR-AMOUNT.
            PERFORM WRITE-EXPECTED.
        WRITE-EXPECTED.
            MOVE TR-ID TO EX-TRAN-ID.

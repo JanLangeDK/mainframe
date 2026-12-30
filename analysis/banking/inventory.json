@@ -5829,7 +5829,7 @@
   {
    "name": "BKRACC",
    "source": "banking/cobol/BKRACC.cbl",
-   "lines": 240,
+   "lines": 268,
    "kind": "main",
    "using": [],
    "copybooks": [
@@ -5846,7 +5846,7 @@
       "WS-VALID-DATE",
       "WS-MONTH-END"
      ],
-     "line": 73,
+     "line": 76,
      "paragraph": "MAIN-LOGIC"
     },
     {
@@ -5857,7 +5857,7 @@
       "WS-BUS-DATE",
       "WS-FEE"
      ],
-     "line": 154,
+     "line": 177,
      "paragraph": "CHECK-FEE"
     },
     {
@@ -5870,7 +5870,7 @@
       "WS-REMAINDER",
       "WS-ACCRUED"
      ],
-     "line": 164,
+     "line": 189,
      "paragraph": "CHECK-INTEREST"
     }
    ],
@@ -5879,7 +5879,7 @@
      "fd": "DATE-IN",
      "dd": "BKDATE",
      "organisation": "UT-S",
-     "line": 13,
+     "line": 14,
      "record_key": null,
      "nominal_key": null,
      "record_size": 80,
@@ -5892,7 +5892,7 @@
      "fd": "ACCT-BK",
      "dd": "ACCTBK",
      "organisation": "UT-S",
-     "line": 14,
+     "line": 15,
      "record_key": null,
      "nominal_key": null,
      "record_size": 120,
@@ -5905,7 +5905,7 @@
      "fd": "ACCT-MAST",
      "dd": "ACCTMAST",
      "organisation": "DA-I",
-     "line": 15,
+     "line": 16,
      "record_key": "AC-NO",
      "nominal_key": null,
      "record_size": 120,
@@ -5918,7 +5918,7 @@
      "fd": "EXP-IN",
      "dd": "EXPECT",
      "organisation": "UT-S",
-     "line": 18,
+     "line": 19,
      "record_key": null,
      "nominal_key": null,
      "record_size": 80,
@@ -5931,7 +5931,7 @@
      "fd": "HIST-IN",
      "dd": "HIST",
      "organisation": "UT-S",
-     "line": 19,
+     "line": 20,
      "record_key": null,
      "nominal_key": null,
      "record_size": 80,
@@ -5944,7 +5944,7 @@
      "fd": "DET-OUT",
      "dd": "DETCTL",
      "organisation": "UT-S",
-     "line": 20,
+     "line": 21,
      "record_key": null,
      "nominal_key": null,
      "record_size": 80,
@@ -5957,98 +5957,103 @@
    "paragraphs": [
     {
      "name": "MAIN-LOGIC",
-     "line": 68,
-     "end_line": 87
+     "line": 71,
+     "end_line": 90
     },
     {
      "name": "NEXT-KEY",
-     "line": 88,
-     "end_line": 94
+     "line": 91,
+     "end_line": 97
     },
     {
      "name": "ONE-ACCOUNT",
-     "line": 95,
-     "end_line": 102
+     "line": 98,
+     "end_line": 105
     },
     {
      "name": "NO-ACCOUNT",
-     "line": 103,
-     "end_line": 114
+     "line": 106,
+     "end_line": 117
     },
     {
      "name": "UNKNOWN-EXPECTED",
-     "line": 115,
-     "end_line": 121
+     "line": 118,
+     "end_line": 126
     },
     {
      "name": "CHECK-ACCOUNT",
-     "line": 122,
-     "end_line": 131
+     "line": 127,
+     "end_line": 136
     },
     {
      "name": "CHECK-EXPECTED",
-     "line": 132,
-     "end_line": 140
+     "line": 137,
+     "end_line": 146
     },
     {
      "name": "CHECK-REJECT",
-     "line": 141,
-     "end_line": 152
+     "line": 147,
+     "end_line": 163
+    },
+    {
+     "name": "CHECK-ALLOWED",
+     "line": 164,
+     "end_line": 175
     },
     {
      "name": "CHECK-FEE",
-     "line": 153,
-     "end_line": 161
+     "line": 176,
+     "end_line": 185
     },
     {
      "name": "CHECK-INTEREST",
-     "line": 162,
-     "end_line": 179
+     "line": 186,
+     "end_line": 204
     },
     {
      "name": "MATCH-WANTED",
-     "line": 180,
-     "end_line": 194
-    },
-    {
-     "name": "COMPARE-WANTED",
-     "line": 195,
-     "end_line": 202
-    },
-    {
-     "name": "EXTRA-MOVEMENT",
-     "line": 203,
-     "end_line": 211
-    },
-    {
-     "name": "WANTED-ERROR",
-     "line": 212,
+     "line": 205,
      "end_line": 219
     },
     {
-     "name": "ACCOUNT-ERROR",
+     "name": "COMPARE-WANTED",
      "line": 220,
-     "end_line": 228
+     "end_line": 230
+    },
+    {
+     "name": "EXTRA-MOVEMENT",
+     "line": 231,
+     "end_line": 239
+    },
+    {
+     "name": "WANTED-ERROR",
+     "line": 240,
+     "end_line": 247
+    },
+    {
+     "name": "ACCOUNT-ERROR",
+     "line": 248,
+     "end_line": 256
     },
     {
      "name": "READ-BACKUP",
-     "line": 229,
-     "end_line": 231
+     "line": 257,
+     "end_line": 259
     },
     {
      "name": "READ-MASTER",
-     "line": 232,
-     "end_line": 234
+     "line": 260,
+     "end_line": 262
     },
     {
      "name": "READ-EXPECTED",
-     "line": 235,
-     "end_line": 237
+     "line": 263,
+     "end_line": 265
     },
     {
      "name": "READ-HISTORY",
-     "line": 238,
-     "end_line": 240
+     "line": 266,
+     "end_line": 268
     }
    ],
    "local_layouts": {
@@ -6056,7 +6061,7 @@
      {
       "name": "DATE-CARD",
       "size": 80,
-      "line": 25,
+      "line": 26,
       "fields": [
        {
         "name": "DATE-CARD",
@@ -6068,7 +6073,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 25,
+        "line": 26,
         "source": "BKRACC.cbl",
         "depth": 0
        },
@@ -6082,7 +6087,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 26,
+        "line": 27,
         "source": "BKRACC.cbl",
         "depth": 1
        },
@@ -6096,7 +6101,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 27,
+        "line": 28,
         "source": "BKRACC.cbl",
         "depth": 1
        }
@@ -6105,7 +6110,7 @@
      {
       "name": "ACCT-BK-REC",
       "size": 120,
-      "line": 31,
+      "line": 32,
       "fields": [
        {
         "name": "ACCT-BK-REC",
@@ -6117,7 +6122,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 31,
+        "line": 32,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6126,7 +6131,7 @@
      {
       "name": "EXP-IN-REC",
       "size": 80,
-      "line": 38,
+      "line": 39,
       "fields": [
        {
         "name": "EXP-IN-REC",
@@ -6138,7 +6143,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 38,
+        "line": 39,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6147,7 +6152,7 @@
      {
       "name": "HIST-IN-REC",
       "size": 80,
-      "line": 42,
+      "line": 43,
       "fields": [
        {
         "name": "HIST-IN-REC",
@@ -6159,7 +6164,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 42,
+        "line": 43,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6168,7 +6173,7 @@
      {
       "name": "DET-OUT-REC",
       "size": 80,
-      "line": 46,
+      "line": 47,
       "fields": [
        {
         "name": "DET-OUT-REC",
@@ -6180,7 +6185,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 46,
+        "line": 47,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6191,7 +6196,7 @@
      {
       "name": "WS-BUS-DATE",
       "size": 8,
-      "line": 55,
+      "line": 56,
       "fields": [
        {
         "name": "WS-BUS-DATE",
@@ -6203,7 +6208,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 55,
+        "line": 56,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6212,31 +6217,10 @@
      {
       "name": "WS-VALID-DATE",
       "size": 1,
-      "line": 56,
-      "fields": [
-       {
-        "name": "WS-VALID-DATE",
-        "level": 1,
-        "offset": 0,
-        "size": 1,
-        "pic": "X",
-        "usage": "DISPLAY",
-        "occurs": 1,
-        "redefines": null,
-        "conditions": [],
-        "line": 56,
-        "source": "BKRACC.cbl",
-        "depth": 0
-       }
-      ]
-     },
-     {
-      "name": "WS-MONTH-END",
-      "size": 1,
       "line": 57,
       "fields": [
        {
-        "name": "WS-MONTH-END",
+        "name": "WS-VALID-DATE",
         "level": 1,
         "offset": 0,
         "size": 1,
@@ -6252,16 +6236,16 @@
       ]
      },
      {
-      "name": "WS-KEY",
-      "size": 10,
+      "name": "WS-MONTH-END",
+      "size": 1,
       "line": 58,
       "fields": [
        {
-        "name": "WS-KEY",
+        "name": "WS-MONTH-END",
         "level": 1,
         "offset": 0,
-        "size": 10,
-        "pic": "X(10)",
+        "size": 1,
+        "pic": "X",
         "usage": "DISPLAY",
         "occurs": 1,
         "redefines": null,
@@ -6273,16 +6257,16 @@
       ]
      },
      {
-      "name": "WS-KIND",
-      "size": 8,
+      "name": "WS-KEY",
+      "size": 10,
       "line": 59,
       "fields": [
        {
-        "name": "WS-KIND",
+        "name": "WS-KEY",
         "level": 1,
         "offset": 0,
-        "size": 8,
-        "pic": "X(8)",
+        "size": 10,
+        "pic": "X(10)",
         "usage": "DISPLAY",
         "occurs": 1,
         "redefines": null,
@@ -6294,9 +6278,72 @@
       ]
      },
      {
+      "name": "WS-KIND",
+      "size": 8,
+      "line": 60,
+      "fields": [
+       {
+        "name": "WS-KIND",
+        "level": 1,
+        "offset": 0,
+        "size": 8,
+        "pic": "X(8)",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 60,
+        "source": "BKRACC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-ALLOWED",
+      "size": 1,
+      "line": 61,
+      "fields": [
+       {
+        "name": "WS-ALLOWED",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 61,
+        "source": "BKRACC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
+      "name": "WS-FUNDS",
+      "size": 1,
+      "line": 62,
+      "fields": [
+       {
+        "name": "WS-FUNDS",
+        "level": 1,
+        "offset": 0,
+        "size": 1,
+        "pic": "X",
+        "usage": "DISPLAY",
+        "occurs": 1,
+        "redefines": null,
+        "conditions": [],
+        "line": 62,
+        "source": "BKRACC.cbl",
+        "depth": 0
+       }
+      ]
+     },
+     {
       "name": "WS-OLD-BALANCE",
       "size": 7,
-      "line": 60,
+      "line": 63,
       "fields": [
        {
         "name": "WS-OLD-BALANCE",
@@ -6308,7 +6355,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 60,
+        "line": 63,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6317,7 +6364,7 @@
      {
       "name": "WS-FEE",
       "size": 6,
-      "line": 61,
+      "line": 64,
       "fields": [
        {
         "name": "WS-FEE",
@@ -6329,7 +6376,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 61,
+        "line": 64,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6338,7 +6385,7 @@
      {
       "name": "WS-INT",
       "size": 6,
-      "line": 62,
+      "line": 65,
       "fields": [
        {
         "name": "WS-INT",
@@ -6350,7 +6397,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 62,
+        "line": 65,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6359,7 +6406,7 @@
      {
       "name": "WS-ODI",
       "size": 6,
-      "line": 63,
+      "line": 66,
       "fields": [
        {
         "name": "WS-ODI",
@@ -6371,7 +6418,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 63,
+        "line": 66,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6380,7 +6427,7 @@
      {
       "name": "WS-REMAINDER",
       "size": 7,
-      "line": 64,
+      "line": 67,
       "fields": [
        {
         "name": "WS-REMAINDER",
@@ -6392,7 +6439,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 64,
+        "line": 67,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6401,7 +6448,7 @@
      {
       "name": "WS-ACCRUED",
       "size": 1,
-      "line": 65,
+      "line": 68,
       "fields": [
        {
         "name": "WS-ACCRUED",
@@ -6413,7 +6460,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 65,
+        "line": 68,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6422,7 +6469,7 @@
      {
       "name": "WS-AMOUNT",
       "size": 7,
-      "line": 66,
+      "line": 69,
       "fields": [
        {
         "name": "WS-AMOUNT",
@@ -6434,7 +6481,7 @@
         "occurs": 1,
         "redefines": null,
         "conditions": [],
-        "line": 66,
+        "line": 69,
         "source": "BKRACC.cbl",
         "depth": 0
        }
@@ -6452,7 +6499,7 @@
   {
    "name": "BKREC",
    "source": "banking/cobol/BKREC.cbl",
-   "lines": 250,
+   "lines": 251,
    "kind": "main",
    "using": [],
    "copybooks": [
@@ -6630,32 +6677,32 @@
     {
      "name": "READ-CONTROLS",
      "line": 158,
-     "end_line": 182
+     "end_line": 183
     },
     {
      "name": "WRITE-SUMMARY",
-     "line": 183,
-     "end_line": 197
+     "line": 184,
+     "end_line": 198
     },
     {
      "name": "WRITE-CHECKS",
-     "line": 198,
-     "end_line": 212
+     "line": 199,
+     "end_line": 213
     },
     {
      "name": "WRITE-ACCOUNTS",
-     "line": 213,
-     "end_line": 232
+     "line": 214,
+     "end_line": 233
     },
     {
      "name": "WRITE-MOVEMENTS",
-     "line": 233,
-     "end_line": 244
+     "line": 234,
+     "end_line": 245
     },
     {
      "name": "WRITE-CHECK",
-     "line": 245,
-     "end_line": 250
+     "line": 246,
+     "end_line": 251
     }
    ],
    "local_layouts": {
@@ -7422,7 +7469,7 @@
   {
    "name": "BKREXP",
    "source": "banking/cobol/BKREXP.cbl",
-   "lines": 104,
+   "lines": 107,
    "kind": "main",
    "using": [],
    "copybooks": [
@@ -7486,37 +7533,42 @@
     {
      "name": "POSTED-ONE",
      "line": 57,
-     "end_line": 76
+     "end_line": 72
     },
     {
      "name": "REJECTED-ONE",
-     "line": 77,
-     "end_line": 82
+     "line": 73,
+     "end_line": 78
     },
     {
      "name": "STRAY-REJECT",
-     "line": 83,
-     "end_line": 88
+     "line": 79,
+     "end_line": 84
     },
     {
      "name": "WRITE-REJECT",
-     "line": 89,
-     "end_line": 95
+     "line": 85,
+     "end_line": 90
     },
     {
-     "name": "WRITE-EXPECTED",
-     "line": 96,
+     "name": "WRITE-MAIN-LEG",
+     "line": 91,
      "end_line": 98
     },
     {
-     "name": "READ-VALID",
+     "name": "WRITE-EXPECTED",
      "line": 99,
      "end_line": 101
     },
     {
-     "name": "READ-REJECT",
+     "name": "READ-VALID",
      "line": 102,
      "end_line": 104
+    },
+    {
+     "name": "READ-REJECT",
+     "line": 105,
+     "end_line": 107
     }
    ],
    "local_layouts": {
@@ -11386,16 +11438,30 @@
        "depth": 1
       },
       {
-       "name": "FILLER",
+       "name": "EX-ALONE",
        "level": 5,
        "offset": 41,
-       "size": 39,
-       "pic": "X(39)",
+       "size": 1,
+       "pic": "X",
        "usage": "DISPLAY",
        "occurs": 1,
        "redefines": null,
        "conditions": [],
        "line": 15,
+       "source": "EXPREC.cpy",
+       "depth": 1
+      },
+      {
+       "name": "FILLER",
+       "level": 5,
+       "offset": 42,
+       "size": 38,
+       "pic": "X(38)",
+       "usage": "DISPLAY",
+       "occurs": 1,
+       "redefines": null,
+       "conditions": [],
+       "line": 17,
        "source": "EXPREC.cpy",
        "depth": 1
       }

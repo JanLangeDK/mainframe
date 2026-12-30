@@ -201,14 +201,17 @@
   },
   {
    "id": "I17",
-   "text": "The detail checks follow the money a second time: expected movements come from the validated input and the rejects only (BKREXP), each account is carried from its backup through movements, fee and interest and compared with history and master (BKRACC). They share BKPFEE and BKIRULE with posting, so an error inside those two is not found here.",
+   "text": "The detail checks follow the money a second time: expected movements come from the validated input and the rejects only (BKREXP), each account is carried from its backup through movements, fee and interest and compared with history and master (BKRACC). Status and funds are tested a second time, not with BKPRULE. They share BKPFEE and BKIRULE with posting, so an error inside those two is not found here.",
    "requirements": [
+    "BR-P02",
+    "BR-P03",
     "BR-R05",
     "BR-R06"
    ],
    "about": [
-    "banking/cobol/BKRACC.cbl:128#218d3092",
-    "banking/cobol/BKRACC.cbl:196#165014dc",
+    "banking/cobol/BKRACC.cbl:133#218d3092",
+    "banking/cobol/BKRACC.cbl:221#fb0b9670",
+    "banking/cobol/BKRACC.cbl:174#c9a6e8f1",
     "banking/cobol/BKREXP.cbl:45#db0aab5c"
    ]
   }

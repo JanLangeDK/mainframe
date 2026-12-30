@@ -10,7 +10,7 @@ from .calendar import BusinessDate
 from .model import INTEREST_SEQ, Account, Movement, Request
 from .money import ZERO
 
-UNKNOWN_ACCOUNT, NO_FUNDS = "P01", "P03"
+UNKNOWN_ACCOUNT, NOT_ACTIVE, NO_FUNDS = "P01", "P02", "P03"
 
 
 @dataclass(frozen=True)
@@ -30,14 +30,19 @@ class Expectation:
 
 @dataclass(frozen=True)
 class Refusal:
-    """A request that posting rejected; stray when it is no valid request of the day."""
+    """A request that posting rejected; stray when it is no valid request of the day, or a second copy."""
     account: str
     seq: int
     reason: str
     amount: Decimal
     reference: str
     stray: bool
-    leg: str = "1"
+    single: bool        # it concerns this account only
+
+    @property
+    def leg(self) -> str:
+        """A stray one comes before a movement of the same account."""
+        return "0" if self.stray else "1"
 
 
 @dataclass(frozen=True)
@@ -49,7 +54,7 @@ class AccountError:
 
 @dataclass(frozen=True)
 class MovementError:
-    kind: str           # MISSING EXTRA DIFFERS REJECT
+    kind: str           # MISSING EXTRA DIFFERS REJECT RULE
     account: str
     seq: int
     reference: str
@@ -69,25 +74,33 @@ class Findings:
 
 
 # ---------- what should have happened ----------
+def main_amount(r: Request) -> Decimal:
+    return r.amount if r.type == "DEP" else -r.amount
+
+
+def refusal(r: Request, stray: bool) -> Refusal:
+    return Refusal(r.account, r.seq, r.reason, main_amount(r), r.id, stray, single=r.type != "XFR")
+
+
 def legs(r: Request) -> Iterator[Expectation]:
     """The movements of a posted request; a fee depends on the balance and comes later."""
-    if r.type == "DEP":
-        yield Expectation(r.account, r.seq, "1", "DEP", r.amount, r.id)
-    elif r.type == "WDL":
-        yield Expectation(r.account, r.seq, "1", "WDL", -r.amount, r.id)
-    else:
-        yield Expectation(r.account, r.seq, "1", "XFO", -r.amount, r.id)
+    yield Expectation(r.account, r.seq, "1", "XFO" if r.type == "XFR" else r.type, main_amount(r), r.id)
+    if r.type == "XFR":
         yield Expectation(r.to_account, r.seq, "2", "XFI", r.amount, r.id)
 
 
 def expectations(valid: list[Request], rejected: list[Request]) -> Iterator[Expectation | Refusal]:
-    """Every valid request is either rejected (same sequence and card) or has its legs. Refusals come first."""
-    valid_keys, rejected_keys = {(r.seq, r.card) for r in valid}, {(r.seq, r.card) for r in rejected}
-    for r in rejected:
-        yield Refusal(r.account, r.seq, r.reason, r.amount, r.id, stray=(r.seq, r.card) not in valid_keys)
+    """Merge by sequence, one to one: a valid request is either rejected (same card) or has its legs."""
+    waiting = deque(rejected)
     for r in valid:
-        if (r.seq, r.card) not in rejected_keys:
+        while waiting and (waiting[0].seq < r.seq or waiting[0].seq == r.seq and waiting[0].card != r.card):
+            yield refusal(waiting.popleft(), stray=True)
+        if waiting and waiting[0].seq == r.seq:
+            yield refusal(waiting.popleft(), stray=False)
+        else:
             yield from legs(r)
+    for r in waiting:
+        yield refusal(r, stray=True)
 
 
 def by_account(records: Iterable) -> dict[str, deque]:
@@ -110,14 +123,25 @@ class AccountTrail:
             self.check_refusal(step)
             return
         before = self.account.balance
-        self.expect(step)
+        self.expect(step, allowed=self.account.active and self.has_funds(step.amount))
         if step.amount < 0:
             self.expect_fee(step, before)
 
     def check_refusal(self, r: Refusal) -> None:
-        """P01 and P02 may concern the other account of a transfer: not checked."""
-        if r.stray or (r.reason == NO_FUNDS and r.amount <= self.account.available()):
+        if r.stray or not self.justifies(r):
             self.findings.movement("REJECT", r)
+
+    def has_funds(self, amount: Decimal) -> bool:
+        """BR-P03; a credit needs no funds."""
+        return amount >= 0 or -amount <= self.account.available()
+
+    def justifies(self, r: Refusal) -> bool:
+        """The reason holds for this account; P01 and P02 of a transfer may concern the other one: not checked."""
+        if r.reason == UNKNOWN_ACCOUNT:
+            return not r.single
+        if r.reason == NOT_ACTIVE:
+            return not r.single or not self.account.active
+        return r.reason == NO_FUNDS and not self.has_funds(r.amount)
 
     def expect_fee(self, cause: Expectation, before: Decimal) -> None:
         fee = policies.overdraft_fee(self.account, before, self.day.text)
@@ -139,8 +163,9 @@ class AccountTrail:
         if debit:
             self.expect(Expectation(self.account.no, INTEREST_SEQ, "2", "ODI", -debit, "INTEREST"))
 
-    def expect(self, e: Expectation) -> None:
-        """Apply the movement and find it in the history; what stands before it there does not belong."""
+    def expect(self, e: Expectation, allowed: bool = True) -> None:
+        """Apply the movement and find it in the history; what stands before it there does not belong.
+        Not allowed: it was posted against BR-P02 or BR-P03."""
         self.account.balance += e.amount
         while self.history and self.place() < e.place:
             self.findings.movement("EXTRA", self.history.popleft())
@@ -148,6 +173,8 @@ class AccountTrail:
             self.findings.movement("MISSING", e)
         elif not self.confirms(self.history.popleft(), e):
             self.findings.movement("DIFFERS", e)
+        elif not allowed:
+            self.findings.movement("RULE", e)
 
     def place(self) -> tuple[int, str]:
         return self.history[0].seq, self.history[0].leg
@@ -169,8 +196,10 @@ def unmatched_account(no: str, backup: Account | None, master: Account | None,
     if backup or master:
         findings.accounts.append(AccountError(no, backup.balance if backup else ZERO, master.balance if master else ZERO))
     for step in steps:
-        if not isinstance(step, Refusal) or step.stray or step.reason != UNKNOWN_ACCOUNT:
+        if isinstance(step, Expectation):
             findings.movement("MISSING", step)
+        elif step.stray or step.reason != UNKNOWN_ACCOUNT:
+            findings.movement("REJECT", step)
 
 
 def audit(date: str, backup: list[Account], masters: dict[str, Account], valid: list[Request], rejected: list[Request],

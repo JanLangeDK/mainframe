@@ -111,7 +111,7 @@ ACCTLOAD = {"AL-NO": X(0, 10), "AL-CUST-ID": X(10, 8), "AL-TYPE": X(18, 1), "AL-
 CUSTLOAD = {"CL-TYPE": X(0, 1), "CL-ID": X(1, 8), "CL-STATUS": X(9, 1), "CL-NAME": X(10, 30), "CL-LINE": X(9, 1),
             "CL-ADDR": X(10, 30)}
 EXPREC = {"EX-ACCT": X(0, 10), "EX-SEQ": N(10, 6), "EX-LEG": X(16, 1), "EX-TYPE": X(17, 3), "EX-AMOUNT": P(20, 11, 2),
-          "EX-TRAN-ID": X(26, 12), "EX-REASON": X(38, 3)}
+          "EX-TRAN-ID": X(26, 12), "EX-REASON": X(38, 3), "EX-ALONE": X(41, 1)}
 DETCTL = {"DT-DATE": X(0, 8), "DT-R05": X(8, 1), "DT-R06": X(9, 1), "DT-ACCTS": N(10, 5), "DT-ACCT": X(15, 10),
           "DT-EXPECTED": P(25, 13, 2), "DT-FOUND": P(32, 13, 2), "DT-MOVES": N(39, 5), "DT-KIND": X(44, 8),
           "DT-MOVE-ACCT": X(52, 10), "DT-MOVE-SEQ": N(62, 6), "DT-MOVE-ID": X(68, 12)}

@@ -3,7 +3,8 @@
       * RECONCILIATION (BKREC), DETAIL CHECKS. FOR EACH ACCOUNT: START
       * WITH THE BACKUP, APPLY THE EXPECTED MOVEMENTS (BKREXP), THE FEE
       * (BKPFEE) AND THE INTEREST (BKIRULE) IN ORDER.
-      * BR-R06: HISTORY HOLDS EXACTLY THESE MOVEMENTS.
+      * BR-R06: HISTORY HOLDS EXACTLY THESE MOVEMENTS, AND EACH OBEYS
+      * BR-P02 AND BR-P03.
       * BR-R05: THE MASTER HOLDS THE RESULTING BALANCE AND ACCRUALS.
       * ALL FOUR INPUTS ARE IN ACCOUNT ORDER; EXPECT AND HIST ALSO IN
       * SEQUENCE AND LEG ORDER. RESULT: ONE RECORD (DETCTL), RC 0.
@@ -57,6 +58,8 @@
        01  WS-MONTH-END                PIC X.
        01  WS-KEY                      PIC X(10).
        01  WS-KIND                     PIC X(8).
+       01  WS-ALLOWED                  PIC X.
+       01  WS-FUNDS                    PIC X.
        01  WS-OLD-BALANCE              PIC S9(11)V99 COMP-3.
        01  WS-FEE                      PIC S9(9)V99 COMP-3.
        01  WS-INT                      PIC S9(9)V99 COMP-3.
@@ -114,9 +117,11 @@
            PERFORM EXTRA-MOVEMENT UNTIL HI-ACCT NOT = WS-KEY.
        UNKNOWN-EXPECTED.
            MOVE EXP-REC TO WS-WANT.
+           MOVE 'MISSING' TO WS-KIND.
+           IF EX-TYPE OF WS-WANT = 'REJ' OR EX-TYPE OF WS-WANT = 'ERR'
+               MOVE 'REJECT' TO WS-KIND.
            IF EX-TYPE OF WS-WANT NOT = 'REJ'
                OR EX-REASON OF WS-WANT NOT = 'P01'
-               MOVE 'MISSING' TO WS-KIND
                PERFORM WANTED-ERROR.
            PERFORM READ-EXPECTED.
        CHECK-ACCOUNT.
@@ -134,25 +139,44 @@
            IF EX-TYPE OF WS-WANT = 'REJ' OR EX-TYPE OF WS-WANT = 'ERR'
                PERFORM CHECK-REJECT
            ELSE
+               PERFORM CHECK-ALLOWED
                MOVE AC-BALANCE OF WS-BACK TO WS-OLD-BALANCE
                PERFORM MATCH-WANTED
                IF EX-AMOUNT OF WS-WANT < ZERO PERFORM CHECK-FEE.
            PERFORM READ-EXPECTED.
        CHECK-REJECT.
       *    P01 AND P02 OF A TRANSFER MAY CONCERN THE OTHER ACCOUNT: NOT
-      *    CHECKED. THE AMOUNT IS NEGATIVE.
+      *    CHECKED. THE ACCOUNT EXISTS, SO P01 OF ONE ACCOUNT IS WRONG.
+           PERFORM CHECK-ALLOWED.
+           IF EX-TYPE OF WS-WANT = 'ERR'
+               OR (EX-REASON OF WS-WANT = 'P01'
+                   AND EX-ALONE OF WS-WANT = 'Y')
+               OR (EX-REASON OF WS-WANT = 'P02'
+                   AND EX-ALONE OF WS-WANT = 'Y'
+                   AND AC-ACTIVE OF WS-BACK)
+               OR (EX-REASON OF WS-WANT = 'P03'
+                   AND WS-FUNDS = 'Y')
+               OR (EX-REASON OF WS-WANT NOT = 'P01'
+                   AND EX-REASON OF WS-WANT NOT = 'P02'
+                   AND EX-REASON OF WS-WANT NOT = 'P03')
+               MOVE 'REJECT' TO WS-KIND
+               PERFORM WANTED-ERROR.
+       CHECK-ALLOWED.
+      *    BR-P02 AND BR-P03 FOR THIS ACCOUNT. A CREDIT NEEDS NO FUNDS.
+           MOVE 'Y' TO WS-FUNDS.
            COMPUTE WS-AMOUNT = AC-BALANCE OF WS-BACK
                + EX-AMOUNT OF WS-WANT.
            IF AC-TYPE OF WS-BACK = 'C'
                ADD AC-OD-LIMIT OF WS-BACK TO WS-AMOUNT.
-           IF EX-TYPE OF WS-WANT = 'ERR'
-               OR (EX-REASON OF WS-WANT = 'P03'
-                   AND WS-AMOUNT NOT < ZERO)
-               MOVE 'REJECT' TO WS-KIND
-               PERFORM WANTED-ERROR.
+           IF EX-AMOUNT OF WS-WANT < ZERO AND WS-AMOUNT < ZERO
+               MOVE 'N' TO WS-FUNDS.
+           MOVE WS-FUNDS TO WS-ALLOWED.
+           IF NOT AC-ACTIVE OF WS-BACK
+               MOVE 'N' TO WS-ALLOWED.
        CHECK-FEE.
            CALL 'BKPFEE' USING WS-BACK WS-OLD-BALANCE WS-BUS-DATE
                WS-FEE.
+           MOVE 'Y' TO WS-ALLOWED.
            IF WS-FEE > ZERO
                MOVE WS-BUS-DATE TO AC-FEE-DATE OF WS-BACK
                MOVE '3' TO EX-LEG OF WS-WANT
@@ -160,6 +184,7 @@
                COMPUTE EX-AMOUNT OF WS-WANT = ZERO - WS-FEE
                PERFORM MATCH-WANTED.
        CHECK-INTEREST.
+           MOVE 'Y' TO WS-ALLOWED.
            MOVE AC-BALANCE OF WS-BACK TO WS-OLD-BALANCE.
            CALL 'BKIRULE' USING WS-BACK WS-MONTH-END WS-INT WS-ODI
                WS-REMAINDER WS-ACCRUED.
@@ -199,6 +224,9 @@
                OR HI-TRAN-ID NOT = EX-TRAN-ID OF WS-WANT
                OR HI-BALANCE NOT = AC-BALANCE OF WS-BACK
                MOVE 'DIFFERS' TO WS-KIND
+               PERFORM WANTED-ERROR
+           ELSE IF WS-ALLOWED = 'N'
+               MOVE 'RULE' TO WS-KIND
                PERFORM WANTED-ERROR.
        EXTRA-MOVEMENT.
            IF DT-R06 = 'P'

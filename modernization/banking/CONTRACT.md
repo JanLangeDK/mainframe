@@ -55,7 +55,8 @@ masters (tests/golden/). Implementations are registered in `implementations.json
   the other two conditions of a new day.
 - Detail checks of BKREC (BR-R05, BR-R06; legacy source BKREXP.cbl and BKRACC.cbl, which define the counting). Expected movements are derived
   from WORK.VALID and WORK.POSTREJ only, merged by sequence; per account in key order they are applied to the backup record with the fee and
-  interest rules and compared with WORK.HIST (by sequence and leg) and the master. One wrong movement counts once; an account counts once
+  interest rules and compared with WORK.HIST (by sequence and leg) and the master. The merge with the rejects is one to one: a reject or valid record that appears twice is an error. One wrong movement counts once
+  (kinds MISSING, EXTRA, DIFFERS, REJECT, RULE), but later movements of the account differ too because the balance is compared; an account counts once
   when balance or accruals differ or it is missing on one side. A failure gives exit status 8 and, after the BR-R04 line, the lines of BKREC.cbl
   WRITE-ACCOUNTS and/or WRITE-MOVEMENTS; nothing is printed when both pass.
 - BKFIXV (test only): replaces WORK.VALID by the one given transaction with sequence 000001, not a duplicate, no reason; changes nothing

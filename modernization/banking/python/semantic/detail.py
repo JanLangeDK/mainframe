@@ -24,6 +24,7 @@ class Expected:
     amount: Decimal
     tran_id: str
     reason: str = ""
+    single: bool = True  # the transaction concerns this account only
 
 
 class AccountError(NamedTuple):
@@ -33,7 +34,7 @@ class AccountError(NamedTuple):
 
 
 class MovementError(NamedTuple):
-    kind: str  # MISSING EXTRA DIFFERS REJECT
+    kind: str  # MISSING EXTRA DIFFERS REJECT RULE
     account: str
     seq: int
     tran_id: str
@@ -45,25 +46,34 @@ class Findings:
     movements: list[MovementError] = field(default_factory=list)
 
 
+def main_amount(t: Transaction) -> Decimal:
+    return t.amount if t.type == "DEP" else -t.amount
+
+
+def rejected(t: Transaction, kind: str, leg: str) -> Expected:
+    return Expected(t.account, t.seq, leg, kind, main_amount(t), t.id, t.reason, t.type != "XFR")
+
+
 def expected_legs(t: Transaction) -> Iterator[Expected]:
     """The movements of a posted transaction, without the fee."""
-    if t.type == "DEP":
-        yield Expected(t.account, t.seq, "1", "DEP", t.amount, t.id)
-        return
-    yield Expected(t.account, t.seq, "1", "XFO" if t.type == "XFR" else t.type, -t.amount, t.id)
+    yield Expected(t.account, t.seq, "1", "XFO" if t.type == "XFR" else t.type, main_amount(t), t.id)
     if t.type == "XFR":
         yield Expected(t.to_account, t.seq, "2", "XFI", t.amount, t.id)
 
 
 def expected_movements(valid: list[Transaction], rejects: list[Transaction]) -> Iterator[Expected]:
-    """Every valid transaction is either rejected (same sequence and card) or has its legs. Rejects come first."""
-    valid_keys, rejected_keys = {(t.seq, t.card) for t in valid}, {(t.seq, t.card) for t in rejects}
-    for t in rejects:
-        kind = "REJ" if (t.seq, t.card) in valid_keys else "ERR"
-        yield Expected(t.account, t.seq, "1", kind, -t.amount, t.id, t.reason)
+    """Merge by sequence, one to one: a valid transaction is either rejected (same card) or has its legs. A stray
+    reject has leg 0, before a movement of the same account."""
+    waiting = deque(rejects)
     for t in valid:
-        if (t.seq, t.card) not in rejected_keys:
+        while waiting and (waiting[0].seq < t.seq or waiting[0].seq == t.seq and waiting[0].card != t.card):
+            yield rejected(waiting.popleft(), "ERR", "0")
+        if waiting and waiting[0].seq == t.seq:
+            yield rejected(waiting.popleft(), "REJ", "1")
+        else:
             yield from expected_legs(t)
+    for r in waiting:
+        yield rejected(r, "ERR", "0")
 
 
 def by_account(records: Iterable[Expected] | Iterable[Entry]) -> dict[str, deque]:
@@ -85,15 +95,26 @@ class AccountCheck:
             self.check_reject(want)
             return
         old = self.account.balance
-        self.match(want)
+        self.match(want, allowed=self.account.status == "A" and self.has_funds(want.amount))
         fee = rules.overdraft_fee(self.account, old, self.date) if want.amount < 0 else Decimal(0)
         if fee:
             self.account.fee_date = self.date
             self.match(Expected(want.account, want.seq, "3", "FEE", -fee, want.tran_id))
 
+    def has_funds(self, amount: Decimal) -> bool:
+        """BR-P03; a credit needs no funds."""
+        return amount >= 0 or -amount <= rules.available(self.account)
+
+    def reason_holds(self, want: Expected) -> bool:
+        """P01 and P02 of a transfer may concern the other account: not checked."""
+        if want.reason == "P01":
+            return not want.single
+        if want.reason == "P02":
+            return not want.single or self.account.status != "A"
+        return want.reason == "P03" and not self.has_funds(want.amount)
+
     def check_reject(self, want: Expected) -> None:
-        available = want.reason == "P03" and -want.amount <= rules.available(self.account)
-        if want.type == "ERR" or available:
+        if want.type == "ERR" or not self.reason_holds(want):
             self.errors.append(MovementError("REJECT", want.account, want.seq, want.tran_id))
 
     def interest(self) -> None:
@@ -107,8 +128,9 @@ class AccountCheck:
         if debit:
             self.match(Expected(a.no, INTEREST_SEQ, "2", "ODI", -debit, "INTEREST"))
 
-    def match(self, want: Expected) -> None:
-        """Apply the movement and find it in the history; what stands before it there does not belong."""
+    def match(self, want: Expected, allowed: bool = True) -> None:
+        """Apply the movement and find it in the history; what stands before it there does not belong.
+        Not allowed: it was posted against BR-P02 or BR-P03."""
         self.account.balance += want.amount
         key = (want.seq, want.leg)
         while self.history and (self.history[0].seq, self.history[0].leg) < key:
@@ -117,6 +139,8 @@ class AccountCheck:
             self.errors.append(MovementError("MISSING", want.account, want.seq, want.tran_id))
         elif not self.same(self.history.popleft(), want):
             self.errors.append(MovementError("DIFFERS", want.account, want.seq, want.tran_id))
+        elif not allowed:
+            self.errors.append(MovementError("RULE", want.account, want.seq, want.tran_id))
 
     def same(self, e: Entry, want: Expected) -> bool:
         return (e.date, e.type, e.amount, e.tran_id, e.balance) == (
@@ -133,8 +157,8 @@ def unknown_account(no: str, back: Account | None, mast: Account | None, wanted:
     if back or mast:
         found.accounts.append(AccountError(no, back.balance if back else Decimal(0),
                                            mast.balance if mast else Decimal(0)))
-    found.movements += [MovementError("MISSING", w.account, w.seq, w.tran_id) for w in wanted
-                        if (w.type, w.reason) != ("REJ", "P01")]
+    found.movements += [MovementError("REJECT" if w.type in ("REJ", "ERR") else "MISSING", w.account, w.seq, w.tran_id)
+                        for w in wanted if (w.type, w.reason) != ("REJ", "P01")]
 
 
 def known_account(back: Account, mast: Account, wanted: deque[Expected], history: deque[Entry], date: str,
