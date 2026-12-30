@@ -489,9 +489,9 @@ def refresh_scenario() -> None:
     good, bad = completed_day(day)
     posted = {good: row("A", A, B, "10.00", day), bad: row("R", C, B, "9000.00", day, "P03")}
     stops = broken_refreshes(day)
-    one_customer = obank.job_jcl("OBCUSIN", {}).replace("OUTDATASET(HERC02.OBANK.CUSTONL)", "OUTDATASET(HERC02.OBANK.CUSTONL) COUNT(1)")
-    check("V01", "customer copy with one customer only", jobs.run_and_report(one_customer, 120), jobs.OK)
     for i, (stop, jcl) in enumerate(stops):
+        if stop["point"].startswith("customers"):  # the stops before it have completed the copy
+            one_customer_only()
         stopped_at(stop, jcl)
         view_closed(stop["point"], A, good)
         if i:  # the abend inside OBSTAT leaves PENDING open: the next OBDONE must cope with that by itself
@@ -527,6 +527,11 @@ def completed_day(day: str) -> tuple[str, str]:
         start(s)
         shows("V00", "day closed, OBDONE not started: old balance, in batch", inquiry(s, A), "1,500.00", "IN BATCH")
     return good, bad
+
+
+def one_customer_only() -> None:
+    jcl = obank.job_jcl("OBCUSIN", {}).replace("OUTDATASET(HERC02.OBANK.CUSTONL)", "OUTDATASET(HERC02.OBANK.CUSTONL) COUNT(1)")
+    check("V01", "customer copy with one customer only", jobs.run_and_report(jcl, 120), jobs.OK)
 
 
 def broken_refreshes(day: str) -> list[tuple[dict, str]]:
@@ -697,8 +702,8 @@ def customer_scenario() -> None:
 def many_accounts(case: dict, most: int) -> None:
     accounts_loaded(most)
     seconds = {(q["user"], q["text"]): long_search(q) for q in case["searches"]}
-    hidden, nobody = seconds["HERC02", "CARA"], seconds["HERC02", "NOBODY"]
-    check("C04", f"a teller cannot tell a hidden customer from none by the time ({hidden:.2f} s, {nobody:.2f} s)", abs(hidden - nobody) < 0.5, True)
+    teller = [seconds["HERC02", text] for text in ("ANNA", "CARA", "NOBODY")]  # ANNA fits hundreds of accounts he may not see
+    check("C04", f"the time tells a teller nothing about hidden customers {teller}", max(teller) - min(teller) < 0.5, True)
     with session(user="HERC01") as s:
         start(s)
         shows("C04", "the last line can be chosen", find_customer(s, "CARA", "10"), "ACCOUNT INQUIRY", "0000004008")
