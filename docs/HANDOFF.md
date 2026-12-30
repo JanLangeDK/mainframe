@@ -4,10 +4,11 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-09 are accepted, installed on the normal MVS and pushed; next: plan 10.
-- Last complete acceptance suite: 33/33 at 15533b5 (results/acceptance/20261230-155931): 25 MVS suites, six modern versions with 19/19 cases, 146 unit tests
-  and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
+- All phases A-I are done (PLAN.md). Improvement plans 01-10 are accepted, installed on the normal MVS and pushed; next: plan 11.
+- Last complete acceptance suite: 34 suites at 743406b (results/acceptance/20261230-164315; one test corrected and repeated at 2de2d10): 26 MVS suites, six modern versions
+  with 19/19 cases, 148 unit tests and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
 - Open for the user (D-032): transfers confirmed in the last 10 seconds before a crash can be lost; a shorter disk interval is a Hercules configuration change.
+- Open for the user (D-033): the roles keep users of the screens apart, but a TSO user can get around them; real protection is a RAKF configuration change.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The
   changes are in TK5 local hooks only: `local_conf/01` (original: `01.orig-20261228`), `tk5.parm`, `tk5_lab.cnf`,

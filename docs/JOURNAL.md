@@ -203,3 +203,9 @@
 - The first repair jobs worked in every test and still failed QA: nobody had asked what happens when the repair itself stops halfway. Rule since then: build the
   new file first, touch the old one last.
 - A lost line on a terminal looked like a failed banking test. Reconnecting to the stuck session showed READY; that settled it.
+
+## 2026-12-30 Improvement plan 10: who may do what
+- The user approved the roles. The hard part was ownership of a number that has no transfer yet: it is now written with its owner when it is issued.
+- That change made an older instruction wrong: after a crash a number "in the list" no longer means that the transfer is there. The independent review saw it, no
+  test did. Rule since then: when the meaning of a record changes, read every procedure that uses the list.
+- A crash test failed because the crash took one job more than usual with it. MVS and the RUNBOOK were right, the test was too narrow.

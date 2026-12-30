@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-10-acceptance.md) |
 | Prerequisites | 09 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | F04, review §§6,13. |
@@ -21,8 +21,8 @@ Make the synthetic multi-user banking demo demonstrate real authorization rather
 
 ## Plan-specific acceptance criteria
 
-- [ ] Both users can perform permitted actions; unauthorized inquiry, transfer and request recovery are refused server-side with no data modification.
-- [ ] Legitimate retry and ambiguous outcome recovery work for the authorized user; concurrency and full demo continue.
+- [x] Both users can perform permitted actions; unauthorized inquiry, transfer and request recovery are refused server-side with no data modification.
+- [x] Legitimate retry and ambiguous outcome recovery work for the authorized user; concurrency and full demo continue.
 
 ## Demonstration checkpoint
 
