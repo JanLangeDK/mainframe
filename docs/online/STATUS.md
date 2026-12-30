@@ -23,7 +23,7 @@ requests for their owner and a supervisor, exceptions for a supervisor. A statem
 
 ## Batch status (plan 15, D-038)
 Two independent facts: how far the batch is (last completed day, day in progress, stage, checks) and which day the online view shows. They differ between commit and publishing.
-**Limits of this platform, not to copy:** state read once per session, no start of the day from the screen.
+**Limits of this platform, not to copy:** state read once per session, no start of the day from the screen (whether a new version offers it is the user's decision: `modernization/online/CONTRACT.md`, Operator).
 
 ## How long a request is current, and what an inquiry reads (plan 11, D-034)
 Test data: `tests/online/archive.json`, used by `tests/online/volume.py`.

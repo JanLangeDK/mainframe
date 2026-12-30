@@ -25,6 +25,8 @@ STOPS = {"after_posting": ["OBEXTR", "BKVAL", "BKBKUP", "BKPOST"], "during_inter
          "before_closing": ["OBEXTR", *o.chain.DAILY[:-1]], "before_publishing": ["OBEXTR", *o.chain.DAILY]}
 STAGES = {"BACKED UP, NOTHING POSTED YET": "opened", "POSTED, INTEREST NOT YET": "posted", "INTEREST STOPPED HALFWAY": "interest_stopped", "POSTED WITH INTEREST, NOT CLOSED YET": "ready_to_close"}
 
+MARKS = {"YES": True, "NO": False, "-": None}
+
 
 def money(text: str) -> str:
     """'1,500.00', '- 25.00', '75.00-' -> exact decimal text."""
@@ -271,7 +273,7 @@ class KicksBank:
         day = lambda label: field(screen, label).replace("NONE", "") or None
         return {"outcome": "shown", "last_completed": day("LAST COMPLETED DAY"), "shown_day": day("ONLINE SHOWS DAY"), "open": field(screen, "ONLINE VIEW") == "OPEN",
                 "in_progress": day("DAY IN PROGRESS"), "stage": STAGES.get(field(screen, "STAGE")),
-                **{key: {"-": None}.get(field(screen, label), field(screen, label) == "YES") for key, label in (("reconciled", "RECONCILED"), ("exceptions", "EXCEPTIONS REPORTED"), ("statements", "STATEMENTS MADE"))}}
+                **{key: MARKS.get(field(screen, label).split(":")[0].split(" (")[0], "?") for key, label in (("reconciled", "RECONCILED"), ("exceptions", "EXCEPTIONS REPORTED"), ("statements", "STATEMENTS MADE"))}}
 
     # --- the operator ---
 
@@ -298,7 +300,8 @@ class KicksBank:
     def broken(jcl: str, step: str) -> None:
         """The job with a program that does not exist in the step: it abends there, after the steps before it have worked."""
         run = jobs.submit_and_wait(jcl.replace(step, step.split("PGM=")[0] + "PGM=OBNOSUCH"), 300)
-        if not run.result.abends:
+        name = step[2:].split()[0]
+        if not any(abend.startswith(f"{name}:") for abend in run.result.abends):
             raise RuntimeError(f"{step} did not stop")
 
     def restart(self, date: str) -> dict:

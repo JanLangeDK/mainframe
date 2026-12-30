@@ -52,17 +52,19 @@ Outcomes are words (`recorded`, `account_not_found`), never message texts: a new
 | user | inquiry | one account, with all requests counted as pending and at most five listed: the highest numbers, lowest first | shown, account_not_authorized, account_not_found, closed |
 | user | issue | ask for a new request and leave: a number is reserved, nothing is recorded | issued |
 | user | submit | ask for a new request and send it. `interrupt`: the connection breaks just before or just after recording, the user gets no answer | recorded, one refusal of case 02, no_answer |
-| user | finish | open a number that exists and, if it is still unused, send the request under it | recorded; found when it is used already; expired, belongs_to_another_user |
+| user | finish | open a number that exists and, if it is still unused, send the request under it | recorded; found when it is used already; one refusal of case 02; expired, belongs_to_another_user |
 | user | find | open a number | found, not_recorded, expired, never_issued, belongs_to_another_user |
 | both | same_number | teller and supervisor have the same unused number open, and both send. `together`: at the same moment, so the two answers come sorted | recorded, already_recorded, number_used_for_another_request |
 | both | together | both send their lists of requests at the same moment | counts |
-| user | history, statement | from the newest, or from the given `day` or `month`, back; `statement` answers the first one | shown, none |
+| user | history, statement | from the newest, or from the given `day` or `month`, back; `statement` answers the first one | shown, none, account_not_authorized, account_not_found |
 | supervisor | exceptions, reconciliation, status | report of one day; state of the batch | shown, none; supervisor_only for a teller |
 | operator | day, restart | a whole business day with publishing; go on after a stop | completed, refused with a reason, stopped |
 | operator | publish, archive, access | publish the completed day; move old requests; replace the access list | completed, refused, stopped |
 | operator | balances | every account, read past the application | - |
 
-Any step may answer `no_access` to a user who is not on the list. **Text** of a request is kept and shown. **Marks** of the day in progress: reconciled, exceptions, statements.
+Any step of a user may answer `no_access` (not on the access list) or `closed` (balances are being updated). A refused day or restart gives its reason: `not_after_last_completed`,
+`month_end_skipped`, `day_in_progress`, `not_the_day_in_progress`, `not_published`; a refused archiving `day_in_progress` or `not_published`. A day in progress has a **stage**: `opened`, `posted`,
+`interest_stopped`, `ready_to_close`. **Text** of a request is kept and shown. **Marks** of the day in progress: reconciled, exceptions, statements.
 
 **Stops a new version must be able to make in a test:** `after_posting`, `during_interest`, `before_closing`, `before_publishing` (day), `halfway` (publish), and `before_recording`,
 `after_recording` (submit). A test switch for them must not be reachable by users.
@@ -76,7 +78,7 @@ Any step may answer `no_access` to a user who is not on the list. **Text** of a 
 2. **No mixture.** A posted status, the history and the balance with it appear together, with the business day they belong to (guarantees 1–4 of STATUS.md).
 3. **All or nothing.** A transfer moves both sides or neither. A stopped day shows nothing as done, and after the restart every result equals that of a day without a stop.
 4. **Rights at every step,** also at submission, from the identity of the sign-in, never from input. What a refusal tells a teller:
-   - Search, inquiry, history, and the account that is debited or paid into: the same answer for "not yours" and "does not exist", and no data.
+   - Search, inquiry, history, statement, the account of a deposit or withdrawal and the from-account of a transfer: the same answer for "not yours" and "does not exist", and no data.
    - The to-account of a transfer may be anyone's, so the teller learns that it does not exist or is not active.
    - A number of another user: that it belongs to another user, and nothing of the request. A number never issued: that.
 5. **Funds are decided on the business day,** in the order of the numbers, not at submission and not in the order of recording.
@@ -87,7 +89,7 @@ Any step may answer `no_access` to a user who is not on the list. **Text** of a 
 
 ## Operator
 On MVS the operator is not a user of the online bank but the person at the computer who runs commands. That stays: C13, C15, C16, C17 and the access list are commands of the new version on
-the same computer, outside the roles of C01. Buttons for them in the browser would be a new right and need the user's decision.
+the same computer, outside the roles of C01 (MVS cannot start a day from the screen at all, D-038). Buttons for them in the browser would be a new right and need the user's decision.
 
 ## Intentional difference
 Only one; everything else in the cases is the same on both sides.
@@ -100,7 +102,7 @@ Completing a day and publishing it stay two steps: a completed day that is not p
 
 ## Limits of MVS, not to copy
 Texts cut to 20 characters in lists; 60 pages of history; 20,000 requests per inquiry; 1,000 accounts per search; archiving in a separate file and only without users;
-batch status read once per session; no start of a day from the screen; a request may be found in two files; protection against a power failure (D-032) is missing.
+batch status read once per session; a request may be found in two files; protection against a power failure (D-032) is missing.
 The rules behind them do apply: what is current, no partial totals, expiry of unused numbers.
 
 ## Independence
