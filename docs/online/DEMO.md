@@ -1,5 +1,7 @@
 # Operate the online banking pilot yourself
 
+In front of an audience: [PRESENTER.md](PRESENTER.md), 10 steps with the expected amounts.
+
 Needs MVS running (`uv run scripts/status.py`) and your HERC02 password. Test data only. Keys in c3270: Enter; F3
 (on a Mac laptop fn+F3); Clear = Ctrl-A then C; leave c3270 = Ctrl-] then `quit`. Commands with `$` are for a second
 Mac terminal in the repository folder.
@@ -27,9 +29,9 @@ Try also: a transfer to `0000003001` (frozen, refused at once, [screen](screens/
 `0000002001` (accepted online, rejected by the next batch day for lack of funds, [screen](screens/7-rejected-by-batch.png)).
 Roles: as HERC02 look at `0000003001`: not authorized. HERC01 (supervisor) sees it, and finds HERC02's request with option 3; HERC02 does not find
 one of HERC01.
-History: menu option 7, account `0000001001`, Enter: posted and rejected requests, newest day first; F8 and F7 turn pages. LIST `S`: the statement, there after a
-month end (`day 20261231`). LIST `X` (HERC01 only): the exception report.
-Batch status (HERC01): menu option 8 before the day, between its jobs and after it; option 7, LIST `R`: the reconciliation of the day.
+History: menu option 7, account `0000001001`, Enter: posted and rejected requests, newest day first ([screen](screens/8-history.png)); F8 and F7 turn pages. LIST `S`: the statement, there after a
+month end (`day 20261231`, [screen](screens/9-statement.png)). LIST `X` (HERC01 only): the exception report.
+Batch status (HERC01): menu option 8 before the day, between its jobs and after it ([screen](screens/10-batch-status.png)); option 7, LIST `R`: the reconciliation of the day.
 Cash: menu option 5, account `0000001001`, amount `100.00`, Enter; F3; option 6, same account, `25.00`, Enter. The inquiry shows both as pending; after the next
 batch day the balance is 75.00 higher.
 Customers: menu option 4, type `ANNA`, Enter: her accounts and address. Type `2` at SHOW ACCOUNT OF LINE NO, Enter: the inquiry of `0000001002`; F3 to the

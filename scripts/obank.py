@@ -5,7 +5,7 @@ Usage: uv run scripts/obank.py setup                  allocate HERC02.OBANK.LOAD
                                                       order; NAME: a program, a map set, COPYBOOKS, TABLES or CLIST)
        uv run scripts/obank.py reset [--confirm] [--accounts FILE]  (--confirm: required on the normal MVS) fresh test data (HERC02.OBANK.* only): BKINIT, BKLOADM, OBINIT
        uv run scripts/obank.py day YYYYMMDD [--restart]  OBEXTR, the unchanged daily batch chain, OBDONE
-                                                      (--restart: after a failure in or after BKBKUP)
+                                                      (--restart: after a failure later than BKBKUP's refusal)
        uv run scripts/obank.py run JOB [--date D] [--records "P S"]  one job (OBDONE, OBLIST, BKDUMP, ...;
                                                       records: size for OBPENDX, OBARCX and OBRPTX, primary and secondary)
 The batch programs are the existing ones (HERC02.BANK.LOADLIB, read only); their JCL is pointed at HERC02.OBANK.*.

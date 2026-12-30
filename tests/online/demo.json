@@ -1,0 +1,30 @@
+{
+ "about": "Plan 16: the demonstration of docs/online/PRESENTER.md. Written by hand from tests/banking/base and BR-I01, BR-I03, BR-P03. 1001: 1500.00 + 100.00 - 25.00 - 100.50. 1002: 25000.00 + 100.50, then one day of interest: 25100.50 x 0.025 / 365 = 1.7192, paid as 1.72 at the month end.",
+ "day": "20261231",
+ "pending_of_1001": [
+  "POSTED BALANCE . . 1,500.00",
+  "PENDING OUT. . . . 125.50",
+  "PENDING IN . . . . 100.00"
+ ],
+ "balances": {
+  "0000001001": "1474.50",
+  "0000001002": "25102.22",
+  "0000002001": "50.00",
+  "0000003001": "1000.00"
+ },
+ "history_of_1001": [
+  [
+   "DEP",
+   "100.00"
+  ],
+  [
+   "WDL",
+   "25.00"
+  ],
+  [
+   "XFO",
+   "100.50"
+  ]
+ ],
+ "closing_of_1002": "25,102.22"
+}

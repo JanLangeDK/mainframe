@@ -102,6 +102,7 @@ business day. Day 20261203 changes nothing.
 - Day 20261203 has no requests; it is looked at before the commit, after it, with OBDONE stopped before VIEW, and published. Balances stay the same.
 - Month end 20261231: looked at after the backup, after posting, with interest and then the restore stopped (S806), after the statements, and published.
   Interest of 1002, once although it was stopped and repeated: 3 days x (25010.00 x 0.025 / 365) = 5.139, so 5.14; balance 25015.14.
+- The day after it is the month end 20270131: both statements can be read, the newest first. Interest 25015.14 x 0.025 / 365 = 1.7134, so 1.71; balance 25016.85.
 
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:

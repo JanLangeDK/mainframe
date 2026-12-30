@@ -19,6 +19,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Banking tests (modern, offline) | `uv run scripts/banktest.py --impl NAME [case]` (names: modernization/banking/implementations.json) |
 | Modern versions compared | `uv run scripts/modcompare.py` |
 | Online pilot (KICKS, MVS) | `uv run scripts/obank.py build [NAME]` / `reset` / `day YYYYMMDD [--restart]` / `run OBLIST` (OBARCH: archive) (docs/online/DEMO.md) |
+| Demonstration for people | `docs/online/PRESENTER.md`; skills `/bank-status` `/bank-demo` `/bank-day` `/bank-test` |
 | Online pilot tests (MVS, 3270) | `uv run scripts/onlinetest.py [main] [guards] [concurrent]` |
 | Staging MVS a/b/c (own disks, ports +10000...) | `uv run scripts/staging.py [--name b] run SCRIPT ARGS` (ipl.py, obank.py ..., see RUNBOOK) |
 | Whole acceptance suite, parallel on staging | `uv run scripts/acceptance.py` |

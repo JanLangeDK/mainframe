@@ -1,6 +1,6 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash] [history] [status]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash] [history] [status] [demo]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
@@ -9,6 +9,7 @@ refresh:    OBDONE stopped at nine places: the online view stays closed until it
 access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
 customer:   customer search and account selection, also with many accounts (plan 12; needs HERC01)
 history:    history, statement and exceptions compared with the batch reports, paging, rights (plan 14; needs HERC01)
+demo:       the walkthrough of docs/online/PRESENTER.md, twice from fresh data with the same outcome (plan 16; needs HERC01)
 status:     batch status and reconciliation report in every state of a day (plan 15; needs HERC01)
 cash:       deposits and withdrawals, and requests recorded before they had a type (plan 13; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
@@ -911,11 +912,15 @@ def status_scenario() -> None:
     batch_status(case, "published")
     check("B01", "balances after the second day", balances(), case["balances"])
     month_end(case, "20261231")
+    check("B01", "the next month end", obank.day("20270131", False), jobs.OK)
+    check("B01", "balances after the next month end", balances(), case["after_the_next_month_end"])
     with session(user="HERC01") as s:
         start(s)
         printed = [line.rstrip() for line in kept_report("BKREC") if line.strip()]
         check("B03", "reconciliation of the last day, listed first, is that of the batch", listed(look(s, A, "R"))[:len(printed)], printed)
         shows("B03", "reconciliation of an earlier day", look(s, A, "R", first), f"BUSINESS DATE {first}", "PASS")
+        shows("B03", "statement of the newest month first", look(s, B, "S"), "PERIOD 202701")
+        shows("B03", "statement of the month before", look(s, B, "S", "202612"), "PERIOD 202612", "OPENING BALANCE")
 
 
 def month_end(case: dict, day: str) -> None:
@@ -933,6 +938,51 @@ def month_end(case: dict, day: str) -> None:
     batch_steps(day, "BKCOMIT", "OBDONE")
     batch_status(case, "month end published")
     check("B01", "balances after the month end", balances(), case["after_the_month_end"])
+
+
+def demo_scenario() -> None:
+    """Plan 16: tests/online/demo.json, played twice. The second run starts from fresh data again and must end the same.
+    On the normal MVS the first reset (run_scenarios) already needed --confirm, so the second one is not a new decision."""
+    case = json.loads((config.REPO / "tests" / "online" / "demo.json").read_text())
+    outcomes = [walkthrough(case, "run 1")]
+    check("W02", "fresh data for the second run", obank.reset(obank.BASE / "accounts.txt", True), jobs.OK)
+    outcomes.append(walkthrough(case, "run 2"))
+    check("W02", "both runs end the same", outcomes[1], outcomes[0])
+
+
+def walkthrough(case: dict, run: str) -> tuple:
+    """The presenter's steps 2 to 10; returns balances and requests at the end."""
+    with session() as s:
+        shows("W01", f"{run}: menu", start(s), "MAIN MENU")
+        menu(s, "4")
+        s.fill("ANNA")
+        shows("W01", f"{run}: customer found", s.key("Enter()"), "ANNA EXAMPLE", A, B)
+        s.key("PF(3)")
+        shows("W01", f"{run}: account", inquiry(s, A), "POSTED BALANCE . . 1,500.00")
+        shows("W01", f"{run}: account of another customer", inquiry(s, FROZEN), "YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT.")
+        for option, account, amount, text in (("5", A, "100.00", "DEMO DEPOSIT"), ("6", A, "25.00", "DEMO WITHDRAWAL"), ("6", C, "5000.00", "DEMO TOO MUCH")):
+            menu(s, option)
+            s.fill(account, amount, text)
+            shows("W01", f"{run}: {text} recorded", s.key("Enter()"), "PENDING")
+            s.key("PF(3)")
+        transfer(s, A, B, "100.50", "DEMO TRANSFER")
+        s.key("PF(3)")
+        shows("W01", f"{run}: pending, balance unchanged", inquiry(s, A), *case["pending_of_1001"])
+    check("W01", f"{run}: batch day", obank.day(case["day"], False), jobs.OK)
+    with session() as s:  # logged on again: everything is still there
+        start(s)
+        lines = [line.split() for line in listed(look(s, A))]
+        check("W01", f"{run}: history", [[line[1], amount] for line, (_, amount) in zip(lines, case["history_of_1001"]) if amount in " ".join(line)], case["history_of_1001"])
+        shows("W01", f"{run}: rejected request", look(s, C), "REJECTED P03", "NO FUNDS")
+        shows("W01", f"{run}: statement", look(s, B, "S"), "CLOSING BALANCE", case["closing_of_1002"])
+    with session(user="HERC01") as s:
+        start(s)
+        shows("W01", f"{run}: supervisor sees the batch status", menu(s, "8"), f"LAST COMPLETED DAY . . {case['day']}", "READY FOR THE NEXT DAY")
+        s.key("PF(3)")
+        shows("W01", f"{run}: reconciliation", look(s, A, "R"), "BR-R01 BALANCES PASS")
+        shows("W01", f"{run}: supervisor sees every account", inquiry(s, FROZEN), "1,000.00")
+    check("W01", f"{run}: balances", balances(), case["balances"])
+    return balances(), requests()
 
 
 def batch_steps(day: str, *names: str) -> None:
@@ -1186,7 +1236,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
              "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario, "history": history_scenario,
-             "status": status_scenario}
+             "status": status_scenario, "demo": demo_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:
