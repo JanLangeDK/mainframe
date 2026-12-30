@@ -29,11 +29,11 @@ PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
 BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS", "OBARCH"]
 ASM = ["OBWAIT"]
-MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES"]
-PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH"]
-TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR"}
+MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES", "OBSCUS"]
+PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH", "OBCUS"]
+TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS"}
 RECORDS = {"OBARCX": "60000 30000"}  # others "4000 2000", twice the size OBINIT gives PENDING
-FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC"]
+FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC", "CUSTONL"]
 ACCESS = ONLINE / "access.txt"  # who may do what, loaded by OBACCES
 INSTREAM_TRANIN = "//TRANIN   DD DATA,DLM=@@\n@@\n"
 
@@ -132,7 +132,7 @@ def decks(target: str) -> list[str]:
     if target in PROGRAMS:
         return [program_jcl(target)]
     if target == "COPYBOOKS":
-        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM"]))]
+        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM", "CUSTREC"]))]
     if target == "TABLES":
         return tables()
     if target == "CLIST":
@@ -183,11 +183,11 @@ def run(job: str, day: str = "", **values: str) -> int:
     return jobs.run_and_report(job_jcl(job, {"DATE": day} | values), 600)
 
 
-def reset(accounts: Path, confirm: bool = False) -> int:
+def reset(accounts: Path, confirm: bool = False, customers: Path = BASE / "customers.txt") -> int:
     code = bank.reset(PREFIX, (LOADLIB, CLIST), confirm)
     masters = {"ACCOUNTS": accounts.read_text().rstrip("\n"),
-               "CUSTOMERS": (BASE / "customers.txt").read_text().rstrip("\n")}
-    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBARCIN") or run("OBACCES")
+               "CUSTOMERS": customers.read_text().rstrip("\n")}
+    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBARCIN") or run("OBCUSIN") or run("OBACCES")
 
 
 def run_command(job: str, date: str, records: str, confirm: bool) -> int:

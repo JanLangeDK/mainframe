@@ -171,3 +171,13 @@
   - An unused number expires when it is archived. A recorded number can be asked for for ever and can never be recorded a second time.
   - Limits: PENDARC only grows (made for 20,000 requests, extended by VSAM while there is room, then OBARCX makes a larger one). Its size does not slow the
     screens, but OBARCX copies all of it. The screens list current requests only: an archived one needs its number.
+- **D-035 Customer search (plan 12).** Menu option 4 finds customers by number or by the beginning of the name and lists their accounts, one per line; a line
+  number opens the existing account inquiry. Rules and cases: `tests/online/customers.json`.
+  - Follows from the approved roles (D-033), no new policy: a teller finds a customer only through an account assigned to him. A customer without one is reported
+    like a customer who does not exist. The rights are checked for every account before its customer is read, so the time does not depend on hidden customers;
+    it grows with the number of all accounts, which a teller may know.
+  - It reads the accounts from the first to the last and stops at 1,000, showing nothing then (2,000 took a teller 3.3 of the 5 seconds KICKS allows,
+    because every account is a question to OBAUTH). An index would need another file to keep in step.
+  - Customers are read from a copy, CUSTONL, made by OBCUSIN and refreshed by OBDONE. Reading the master directly would let an open session block its restore
+    (BKREST). No daily job changes customers. OBVIEW opens the day only when the copy equals the
+    master; a customer removed from the master needs OBCUSIN before OBDONE.

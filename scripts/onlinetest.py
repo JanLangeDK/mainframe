@@ -1,12 +1,13 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
 extract:    an extract interrupted before and after it took the requests, and what it can leave behind (plan 07)
-refresh:    OBDONE stopped at five places: the online view stays closed until it has finished (plan 08)
+refresh:    OBDONE stopped at six places: the online view stays closed until it has finished (plan 08)
 access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
+customer:   customer search and account selection, also with many accounts (plan 12; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
 """
@@ -477,16 +478,19 @@ def view_closed(what: str, account: str, number: str) -> None:
         screen = menu(s, "3", number)
         check("V01", f"{what}: no status of a request", (closed in screen, "POSTED" in screen), (True, False))
         shows("V01", f"{what}: no new transfer", menu(s, "2"), closed)
+        shows("V01", f"{what}: no customer search", menu(s, "4"), closed)
         s.key("PF(3)")
 
 
 def refresh_scenario() -> None:
-    """Plan 08: OBDONE stops at five places; the view stays closed until a repeated OBDONE has finished."""
+    """Plan 08: OBDONE stops at six places; the view stays closed until a repeated OBDONE has finished."""
     day = "20261202"
     final = {A: "1490.00", B: "25010.00", C: "50.00", FROZEN: "1000.00"}
     good, bad = completed_day(day)
     posted = {good: row("A", A, B, "10.00", day), bad: row("R", C, B, "9000.00", day, "P03")}
     stops = broken_refreshes(day)
+    one_customer = obank.job_jcl("OBCUSIN", {}).replace("OUTDATASET(HERC02.OBANK.CUSTONL)", "OUTDATASET(HERC02.OBANK.CUSTONL) COUNT(1)")
+    check("V01", "customer copy with one customer only", jobs.run_and_report(one_customer, 120), jobs.OK)
     for i, (stop, jcl) in enumerate(stops):
         stopped_at(stop, jcl)
         view_closed(stop["point"], A, good)
@@ -529,10 +533,12 @@ def broken_refreshes(day: str) -> list[tuple[dict, str]]:
     """Every stop of tests/online/refresh.json with an OBDONE that ends there."""
     done = obank.job_jcl("OBDONE", {"DATE": day})
     copy = "REPRO INFILE(ACCTMAST) OUTFILE(ACCTONL) REPLACE"
+    customers = "REPRO INFILE(CUSTMAST) OUTFILE(CUSTONL) REPLACE"
     changes = {"inside OBSTAT": (f"{obank.PREFIX}WORK.VALREJ", f"{obank.PREFIX}TRANIN"),
                "between status and refresh": ("//REFRESH EXEC PGM=IDCAMS", "//REFRESH EXEC PGM=OBNOSUCH"),
                "during the refresh": (copy, f"{copy} COUNT(1)\n  REPRO INFILE(NOSUCH) OUTFILE(ACCTONL)"),
                "refresh incomplete but RC 0": (copy, f"{copy} COUNT(1)"),
+               "customers incomplete but RC 0": (customers, f"{customers} COUNT(1)"),
                "before the view is opened": ("PGM=OBVIEW", "PGM=OBNOSUCH")}
     stops = json.loads((config.REPO / "tests" / "online" / "refresh.json").read_text())["stops"]
     return [(stop, done.replace(*changes[stop["point"]])) for stop in stops]
@@ -643,7 +649,98 @@ def user_without_rights() -> None:
         s.leave_application()
         check("P05", "OBXF typed directly: no number issued", "ON00" in s.transaction("OBXF"), False)
         s.leave_application()
+        check("P05", "OBCU typed directly: no search screen", "OBMCUS" in s.transaction("OBCU"), False)
+        s.leave_application()
         s.transaction("OBMN")
+
+
+def find_customer(s: online.Session, text: str, line: str = "") -> str:
+    """Menu option 4, a search, and if wanted the choice of a line from its result."""
+    menu(s, "4")
+    s.fill(text)
+    screen = s.key("Enter()")
+    if line:
+        s.fill("", line)
+        screen = s.key("Enter()")
+    return screen
+
+
+def customer_scenario() -> None:
+    """Plan 12: tests/online/customers.json, then a transfer from an account found that way, then many accounts."""
+    case = json.loads((config.REPO / "tests" / "online" / "customers.json").read_text())
+    with session() as teller, session(user="HERC01") as supervisor:
+        users = {"HERC02": teller, "HERC01": supervisor}
+        for s in users.values():
+            start(s)
+        for q in case["searches"] + case["selections"]:
+            s = users[q["user"]]
+            screen = " ".join(find_customer(s, q["text"], q.get("line", "")).split())
+            s.snap(f"search-{q['user']}-{q['text']}-{q.get('line', '').strip()}")
+            found = [text for text in q["shows"] if text in screen], [text for text in q.get("hides", []) if text in screen]
+            check("C01", f"{q['user']} searches {q['text']} {q.get('line', '')}", found, (q["shows"], []))
+            shows("C01", "PF3 leads to the menu", s.key("PF(3)"), "MAIN MENU")
+        menu(teller, "4")
+        shows("C02", "nothing typed", teller.key("Enter()"), "TYPE THE BEGINNING OF A NAME, OR A NUMBER.")
+        shows("C02", "wrong key", teller.key("PF(5)"), "USE ENTER OR PF3.")
+        teller.fill("anna")
+        shows("C02", "small letters", teller.key("Enter()"), "0000001001")
+        teller.key("PF(3)")
+        number, screen = transfer(teller, A, B, "10.00", "C3 TRANSFER")
+        shows("C03", "a transfer as before", screen, "RECORDED. THE NEXT")
+        teller.key("PF(3)")
+        shows("C03", "pending in the inquiry opened from the search", find_customer(teller, "ANNA", "1"), "PENDING OUT. . . . 10.00", number)
+    check("C03", "day completes", obank.day("20261202", False), jobs.OK)
+    check("C03", "balances", balances(), {A: "1490.00", B: "25010.00", C: "50.00", FROZEN: "1000.00"})
+    many_accounts(case["many"], case["accounts_searched_at_most"])
+
+
+def many_accounts(case: dict, most: int) -> None:
+    accounts_loaded(most)
+    seconds = {(q["user"], q["text"]): long_search(q) for q in case["searches"]}
+    hidden, nobody = seconds["HERC02", "CARA"], seconds["HERC02", "NOBODY"]
+    check("C04", f"a teller cannot tell a hidden customer from none by the time ({hidden:.2f} s, {nobody:.2f} s)", abs(hidden - nobody) < 0.5, True)
+    with session(user="HERC01") as s:
+        start(s)
+        shows("C04", "the last line can be chosen", find_customer(s, "CARA", "10"), "ACCOUNT INQUIRY", "0000004008")
+        s.key("PF(3)")
+        shows("C04", "there is no line 11", find_customer(s, "CARA", "11"), "TYPE A NUMBER FROM THE LIST", "0000004008")
+    accounts_loaded(most + 1)
+    for q in case["one_more"]:
+        long_search(q)
+
+
+def accounts_loaded(count: int) -> None:
+    """Fresh data as tests/online/customers.json, "many", describes it."""
+    base = (obank.BASE / "accounts.txt").read_text().splitlines()
+    pattern = next(line for line in base if line.startswith(A))
+    added = count - len(base)
+    owners = [3] * 9 + [1 + i % 2 for i in range(added - 10)] + [9]
+    lines = [f"{4000 + i:010d}{owner:08d}{pattern[18:]}" for i, owner in enumerate(owners)]
+    lines[-1] = lines[-1][:19] + "C" + lines[-1][20:]
+    OUT.mkdir(parents=True, exist_ok=True)
+    accounts, customers = OUT / f"accounts-{count}.txt", OUT / "customers.txt"
+    accounts.write_text("\n".join(base + lines) + "\n")
+    names = (obank.BASE / "customers.txt").read_text()
+    customers.write_text(names.replace("100000002ABEN SYNTHETIC", "100000002XANNABEL OTHER"))
+    check("C04", f"{count} accounts loaded", obank.reset(accounts, customers=customers), jobs.OK)
+
+
+def long_search(q: dict) -> float:
+    """One search with many accounts; returns its seconds."""
+    with session(user=q["user"]) as s:
+        start(s)
+        menu(s, "4")
+        s.fill(q["text"])
+        began = time.monotonic()
+        screen = s.key("Enter()")
+        seconds = time.monotonic() - began
+        s.snap(f"many-{q['user']}-{q['text']}")
+    what = f"{q['user']} searches {q['text']}"
+    print(f"  {what}: {seconds:.2f} s")
+    lines = re.findall(r"^ *\d+ \d{8} .{30} \d{10} ", screen, re.M)
+    shows("C04", what, screen, *q["shows"])
+    check("C04", f"{what}: lines, nothing hidden shown, below 2.5 s", (len(lines), [t for t in q.get("hides", []) if t in screen], seconds < 2.5), (q["lines"], [], True))
+    return seconds
 
 
 def run_batch_ignoring_errors(day: str) -> None:
@@ -724,7 +821,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
-             "refresh": refresh_scenario, "access": access_scenario}
+             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

@@ -85,6 +85,8 @@
            MOVE 'N' TO CA-MODE.
            IF WS-OPT = '1'
                PERFORM GO-INQUIRY
+           ELSE IF WS-OPT = '4'
+               PERFORM GO-CUSTOMER
            ELSE IF WS-OPT = '2'
                MOVE SPACES TO CA-REQ-ID
                PERFORM GO-TRANSFER
@@ -95,11 +97,16 @@
                MOVE 'OPTION 3 NEEDS A REQUEST ID.' TO CA-MSG
                PERFORM START-MENU
            ELSE
-               MOVE 'CHOOSE OPTION 1, 2 OR 3.' TO CA-MSG
+               MOVE 'CHOOSE OPTION 1, 2, 3 OR 4.' TO CA-MSG
                PERFORM START-MENU.
        GO-INQUIRY.
            MOVE OB-COMM TO KIKCOMMAREA.
            EXEC KICKS XCTL PROGRAM('OBINQ')
+               COMMAREA(KIKCOMMAREA) LENGTH(80)
+           END-EXEC.
+       GO-CUSTOMER.
+           MOVE OB-COMM TO KIKCOMMAREA.
+           EXEC KICKS XCTL PROGRAM('OBCUS')
                COMMAREA(KIKCOMMAREA) LENGTH(80)
            END-EXEC.
        GO-TRANSFER.

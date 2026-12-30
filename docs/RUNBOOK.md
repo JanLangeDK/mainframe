@@ -95,6 +95,10 @@ After a completed day, all sessions ended: `obank.py run OBARCH` (it pauses for 
 - An existing system gets the empty archive once with `run OBARCIN`, before the new programs are used. Never run OBINIT alone on a system with an archive:
   numbers would start at 1 again. `reset` is safe.
 
+## Customer copy (D-035)
+`obank.py run OBCUSIN` makes the copy that the customer search reads: once on an existing system before the new programs are used, and again after
+BKLOADM. OBDONE refreshes it after every business day.
+
 ## Online access (D-033)
 `banking/online/access.txt`: user in columns 1-8, role in 10 (T teller, S supervisor), up to five accounts from column 12, one blank between them.
 Change the file, end all sessions, `obank.py run OBACCES`. It replaces the whole list; users in

@@ -64,7 +64,9 @@
            IF EIBCALEN > ZERO AND CA-MODE NOT = 'N'
                AND EIBAID = KIKPF3
                PERFORM GO-MENU.
-           IF CA-MODE = 'N' OR EIBAID = KIKCLEAR
+           IF CA-MODE = 'A'
+               PERFORM SHOW-CHOSEN
+           ELSE IF CA-MODE = 'N' OR EIBAID = KIKCLEAR
                MOVE LOW-VALUES TO OBMINQO
            ELSE IF EIBAID = KIKENTER
                PERFORM SHOW-ACCOUNT
@@ -85,6 +87,13 @@
            EXEC KICKS XCTL PROGRAM('OBMENU')
                COMMAREA(KIKCOMMAREA) LENGTH(80)
            END-EXEC.
+      *    CHOSEN IN THE CUSTOMER SEARCH (OBCUS).
+       SHOW-CHOSEN.
+           MOVE CA-REQ-ID TO WS-ACCT.
+           MOVE LOW-VALUES TO OBMINQO.
+           MOVE WS-ACCT TO ACCTO.
+           PERFORM CHECK-ACCESS.
+           MOVE SPACES TO CA-REQ-ID.
        SHOW-ACCOUNT.
            MOVE LOW-VALUES TO OBMINQI.
            EXEC KICKS RECEIVE MAP('OBMINQ') MAPSET('OBSINQ')

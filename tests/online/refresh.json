@@ -48,6 +48,12 @@
    "view": "closed"
   },
   {
+   "point": "customers incomplete but RC 0",
+   "step": "VIEW",
+   "ends": 16,
+   "view": "closed"
+  },
+  {
    "point": "before the view is opened",
    "step": "VIEW",
    "ends": "S806",

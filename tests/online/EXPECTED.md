@@ -49,7 +49,7 @@ The extract is repeated; the day posts each once: 1001 1500.00 - 30.00 = 1470.00
 
 ## Interrupted refresh (own data, plan 08)
 10.00 from 1001 to 1002 (posted) and 9000.00 from 2001 to 1002 (rejected P03: 2001 has 50.00), day 20261202. After BKCOMIT and before OBDONE the old
-view is still consistent: 1001 1500.00, request in batch. OBDONE is then stopped at five places: inside OBSTAT after the posted request (its
+view is still consistent: 1001 1500.00, request in batch. OBDONE is then stopped at six places (tests/online/refresh.json; with a customer copy made incomplete before it, VIEW refuses with RC 16): inside OBSTAT after the posted request (its
 second input has the wrong record length), before the refresh, during it (one account copied), with an incomplete refresh that ends RC 0, and
 before the view is opened. Each time menu, inquiry and transfer say CLOSED and show no amount and no status, and no extract for the next day is
 possible. OBDONE is repeated twice: 1001 1490.00, 1002 25010.00, 2001 50.00, 3001 1000.00 (total 27550.00), both users see them with the
@@ -61,6 +61,13 @@ business day. Day 20261203 changes nothing.
   PENDING IN 20.00, but no line for it. P04: supervisor records 30.00 (1001 to 1002) under the teller's number; it stays the teller's.
 - P05: a user who is not in the list gets no data, by menu or by typing the transaction. Day 20261202: 1001 1500 - 10 + 20 - 30 = 1480.00,
   1002 25020.00.
+
+## Customer search (plan 12, own data, scenario customer, D-035)
+- Searches, refusals and selections: tests/online/customers.json. The menu follows each time.
+- A transfer of 10.00 from 1001 is PENDING OUT in the inquiry opened from the search. Day 20261202: 1001 1490.00, 1002 25010.00.
+- 1,000 accounts, the customer changing at every one (customers.json, "many"): the slowest case for both roles, each search below 2.5 s. A teller waits as long for
+  a hidden customer as for one that does not exist.
+- With 1,001 accounts a search that must read all is refused and lists nothing; the supervisor's for ANNA is full after ten lines and answers as before.
 
 ## Many requests and the archive (plan 11, own data, staging only: tests/online/volume.py, D-034)
 - Day 20261202: 10.00 (teller) and 20.00 (supervisor) from 1001 to 1002 posted, 9000.00 from 2001 (balance 50.00) rejected, two numbers not used. Then

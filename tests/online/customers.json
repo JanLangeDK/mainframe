@@ -1,0 +1,49 @@
+{
+ "about": "Plan 12: customer search and account selection (D-035). Written by hand from tests/banking/base and the roles in access.json.",
+ "searches": [
+  {"user": "HERC02", "text": "ANNA", "shows": ["CUSTOMER 00000001 ANNA EXAMPLE ACTIVE", "12 TEST STREET 00100 SAMPLETOWN", "1 00000001 ANNA EXAMPLE 0000001001 CURRENT ACTIVE", "2 00000001 ANNA EXAMPLE 0000001002 SAVINGS ACTIVE"]},
+  {"user": "HERC02", "text": "A", "shows": ["1 00000001 ANNA EXAMPLE 0000001001 CURRENT ACTIVE"]},
+  {"user": "HERC02", "text": "00000002", "shows": ["CUSTOMER 00000002 BEN SYNTHETIC ACTIVE", "1 00000002 BEN SYNTHETIC 0000002001 CURRENT ACTIVE"], "hides": ["ANNA"]},
+  {"user": "HERC02", "text": "CARA", "shows": ["NO CUSTOMER FOUND WITH AN ACCOUNT YOU MAY SEE."], "hides": ["FICTIONAL", "0000003001"]},
+  {"user": "HERC02", "text": "00000003", "shows": ["NO CUSTOMER FOUND WITH AN ACCOUNT YOU MAY SEE."], "hides": ["FICTIONAL", "0000003001"]},
+  {"user": "HERC02", "text": "ANNAX", "shows": ["NO CUSTOMER FOUND WITH AN ACCOUNT YOU MAY SEE."], "hides": ["EXAMPLE"]},
+  {"user": "HERC02", "text": "EXAMPLE", "shows": ["NO CUSTOMER FOUND WITH AN ACCOUNT YOU MAY SEE."], "hides": ["ANNA"]},
+  {"user": "HERC02", "text": "0000000", "shows": ["NO CUSTOMER FOUND WITH AN ACCOUNT YOU MAY SEE."], "hides": ["ANNA"]},
+  {"user": "HERC01", "text": "CARA", "shows": ["CUSTOMER 00000003 CARA FICTIONAL ACTIVE", "1 00000003 CARA FICTIONAL 0000003001 CURRENT FROZEN"]}
+ ],
+ "selections": [
+  {"user": "HERC02", "text": "ANNA", "line": "2", "account": "0000001002", "shows": ["ACCOUNT INQUIRY", "0000001002", "SAVINGS", "POSTED BALANCE . . 25,000.00"]},
+  {"user": "HERC01", "text": "CARA", "line": "1", "account": "0000003001", "shows": ["ACCOUNT INQUIRY", "0000003001", "FROZEN", "POSTED BALANCE . . 1,000.00"]},
+  {"user": "HERC02", "text": "ANNA", "line": "3", "shows": ["LINE NO: TYPE A NUMBER FROM THE LIST."]},
+  {"user": "HERC02", "text": "ANNA", "line": "0", "shows": ["LINE NO: TYPE A NUMBER FROM THE LIST."]},
+  {"user": "HERC02", "text": "ANNA", "line": "X", "shows": ["LINE NO: TYPE A NUMBER FROM THE LIST.", "1 00000001 ANNA EXAMPLE 0000001001"]},
+  {"user": "HERC02", "text": "ANNA", "line": " 2", "account": "0000001002", "shows": ["ACCOUNT INQUIRY", "0000001002"]}
+ ],
+ "many": {
+  "about": "1,000 accounts: the four of the base data, nine more of customer 3 (so ten), one closed account of customer 9, who has no record, and the rest alternately of customers 1 and 2, so that the customer changes at every account. Customer 2 is called ANNABEL OTHER and has left.",
+  "searches": [
+   {"user": "HERC02", "text": "ANNA", "lines": 3, "shows": ["1 00000001 ANNA EXAMPLE 0000001001", "3 00000002 ANNABEL OTHER 0000002001"], "hides": ["CUSTOMER 0", "THERE ARE MORE"]},
+   {"user": "HERC02", "text": "00000002", "lines": 1, "shows": ["CUSTOMER 00000002 ANNABEL OTHER EXITED"]},
+   {"user": "HERC02", "text": "CARA", "lines": 0, "shows": ["NO CUSTOMER FOUND"], "hides": ["FICTIONAL"]},
+   {"user": "HERC02", "text": "NOBODY", "lines": 0, "shows": ["NO CUSTOMER FOUND"]},
+   {"user": "HERC01", "text": "ANNA", "lines": 10, "shows": ["THERE ARE MORE"]},
+   {"user": "HERC01", "text": "CARA", "lines": 10, "shows": ["CUSTOMER 00000003 CARA FICTIONAL ACTIVE"], "hides": ["THERE ARE MORE"]},
+   {"user": "HERC01", "text": "00000009", "lines": 1, "shows": ["CUSTOMER 00000009", "NO RECORD", "CLOSED"]}
+  ],
+  "one_more": [
+   {"user": "HERC02", "text": "ANNA", "lines": 0, "shows": ["TOO MANY ACCOUNTS TO SEARCH"]},
+   {"user": "HERC01", "text": "NOBODY", "lines": 0, "shows": ["TOO MANY ACCOUNTS TO SEARCH"]},
+   {"user": "HERC01", "text": "ANNA", "lines": 10, "shows": ["THERE ARE MORE"]}
+  ]
+ },
+ "accounts_searched_at_most": 1000,
+ "rules": [
+  "a name fits when it begins with the text; exactly eight digits and nothing else is a customer number",
+  "only accounts the user may see are listed; a customer with no such account is reported exactly like one that does not exist",
+  "the search ends when the screen is full (the first matches and a request to type more) or at the last account; one that has to look at more accounts than allowed, or meets a file error, shows nothing",
+  "the time of a search tells a teller nothing: rights are checked for every account, before its customer is read",
+  "an account whose customer has no record is found by the customer number only",
+  "the account inquiry checks the user's rights again",
+  "nothing is shown while balances are being updated"
+ ]
+}
