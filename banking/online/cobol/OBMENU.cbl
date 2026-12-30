@@ -10,6 +10,7 @@
        01  WS-OPT                      PIC X.
        01  WS-REQ-ID                   PIC X(12).
        01  PEND-REC COPY PENDREC.
+       01  AUTH-COMM COPY AUTHCOM.
        01  WS-RESP                     PIC S9(4) COMP.
        01  WS-KEY                      PIC X(12).
        COPY OBSMENU.
@@ -21,7 +22,12 @@
            MOVE SPACES TO OB-COMM.
            MOVE 'N' TO CA-MODE.
            IF EIBCALEN > ZERO MOVE KIKCOMMAREA TO OB-COMM.
-           IF CA-MODE = 'N'
+           PERFORM CHECK-USER.
+           IF AU-ANSWER NOT = 'Y'
+               AND (CA-MODE = 'N'
+                   OR (EIBAID NOT = KIKPF3 AND EIBAID NOT = KIKCLEAR))
+               PERFORM REFUSE-USER
+           ELSE IF CA-MODE = 'N'
                PERFORM START-MENU
            ELSE IF EIBAID = KIKCLEAR
                PERFORM BLANK-SCREEN
@@ -35,6 +41,20 @@
            EXEC KICKS RETURN TRANSID('OBMN')
                COMMAREA(OB-COMM) LENGTH(80)
            END-EXEC.
+       CHECK-USER.
+           MOVE SPACES TO AUTH-COMM.
+           MOVE SPACES TO AU-ACCT.
+           MOVE SPACES TO AU-OWNER.
+           EXEC KICKS LINK PROGRAM('OBAUTH')
+               COMMAREA(AUTH-COMM) LENGTH(30)
+           END-EXEC.
+       REFUSE-USER.
+           MOVE 'YOU ARE NOT AUTHORIZED FOR ONLINE BANKING. F3 ENDS IT.'
+               TO CA-MSG.
+           IF AU-ANSWER = 'X'
+               MOVE 'ACCESS LIST NOT AVAILABLE. ASK THE OPERATOR.'
+                   TO CA-MSG.
+           PERFORM START-MENU.
        START-MENU.
            IF CA-MSG = SPACES PERFORM CHECK-VIEW.
            MOVE LOW-VALUES TO OBMMENUO.

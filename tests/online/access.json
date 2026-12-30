@@ -1,0 +1,45 @@
+{
+ "about": "Plan 10: who may do what online (D-033). Written by hand from the roles the user approved on 2026-12-30. Start data as in tests/banking/base.",
+ "identity": "The user of the system logon. Never a field on a screen, never a value the caller passes.",
+ "access": [
+  {"user": "HERC02", "role": "teller", "accounts": ["0000001001", "0000001002", "0000002001"]},
+  {"user": "HERC01", "role": "supervisor", "accounts": "all"}
+ ],
+ "rules": [
+  "teller: inquiry and debit only for assigned accounts; credit to any active account; own requests and own unused numbers only",
+  "teller: pending totals of an assigned account include every user's requests, the list of requests only the teller's own",
+  "supervisor: every account, every request, every unused number",
+  "a request recorded by a supervisor under a teller's number belongs to the teller; the supervisor's name is kept and shown",
+  "a user who is not in the list, an unknown role, or a list that cannot be read: nothing is shown or changed",
+  "the decision is made again at every step, also at submission"
+ ],
+ "inquiries": [
+  {"user": "HERC02", "account": "0000002001", "shows": "POSTED BALANCE . . 50.00"},
+  {"user": "HERC02", "account": "0000003001", "refused": "NOT AUTHORIZED FOR THIS ACCOUNT", "hides": "1,000.00"},
+  {"user": "HERC02", "account": "9999999999", "refused": "NOT AUTHORIZED FOR THIS ACCOUNT", "hides": "NOT FOUND"},
+  {"user": "HERC01", "account": "0000003001", "shows": "POSTED BALANCE . . 1,000.00"},
+  {"user": "HERC01", "account": "9999999999", "shows": "ACCOUNT NOT FOUND"}
+ ],
+ "transfers_refused": [
+  {"user": "HERC02", "from": "0000003001", "to": "0000001002", "message": "NOT AUTHORIZED FOR THE FROM ACCOUNT"},
+  {"user": "HERC02", "from": "9999999999", "to": "0000001002", "message": "NOT AUTHORIZED FOR THE FROM ACCOUNT"},
+  {"user": "HERC01", "from": "0000003001", "to": "0000001002", "message": "FROM ACCOUNT IS NOT ACTIVE."},
+  {"user": "HERC01", "from": "9999999999", "to": "0000001002", "message": "FROM ACCOUNT NOT FOUND."}
+ ],
+ "requests_refused": [
+  {"user": "HERC02", "owner": "HERC01", "state": "recorded", "message": "BELONGS TO ANOTHER USER"},
+  {"user": "HERC02", "owner": "HERC01", "state": "number only", "message": "BELONGS TO ANOTHER USER"}
+ ],
+ "transfers": [
+  {"by": "HERC02", "owner": "HERC02", "from": "0000001001", "to": "0000001002", "amount": "10.00"},
+  {"by": "HERC01", "owner": "HERC01", "from": "0000001002", "to": "0000001001", "amount": "20.00"},
+  {"by": "HERC01", "owner": "HERC02", "from": "0000001001", "to": "0000001002", "amount": "30.00"}
+ ],
+ "wrong_lists": [
+  {"what": "unknown role", "cards": ["HERC02   X 0000001001"]},
+  {"what": "account with a letter", "cards": ["HERC02   T 00000A1001"]},
+  {"what": "user twice", "cards": ["HERC01   S", "HERC01   T 0000001001"]},
+  {"what": "not in order", "cards": ["HERC02   T 0000001001", "HERC01   S"]}
+ ],
+ "balances_after_posting": {"0000001001": "1480.00", "0000001002": "25020.00", "0000002001": "50.00", "0000003001": "1000.00"}
+}

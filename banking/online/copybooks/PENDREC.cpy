@@ -4,6 +4,7 @@
            05  PN-FLAG                 PIC X.
            05  PN-ID                   PIC X(12).
            05  PN-STATUS               PIC X.
+      *        I ISSUED: ONLY A NUMBER AND ITS OWNER, PN-USER
       *        P PENDING (RECORDED ONLINE, NOT YET TAKEN BY A BATCH)
       *        E EXTRACTED INTO THE BUSINESS DAY PN-BUS-DATE
       *        A POSTED ON PN-BUS-DATE
@@ -24,4 +25,7 @@
            05  PN-BUS-DATE             PIC X(8).
            05  PN-REASON               PIC X(3).
            05  PN-LAST-NO              PIC 9(10).
+           05  PN-SUPV REDEFINES PN-LAST-NO PIC X(10).
+      *        CONTROL RECORD: LAST NUMBER. REQUEST: SUPERVISOR WHO
+      *        RECORDED IT FOR ITS OWNER, ELSE ZEROS
            05  FILLER                  PIC X(4).

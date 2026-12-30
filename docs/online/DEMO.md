@@ -25,6 +25,8 @@ Mac terminal in the repository folder.
 
 Try also: a transfer to `0000003001` (frozen, refused at once, [screen](screens/5-transfer-refused.png)); 5000.00 from
 `0000002001` (accepted online, rejected by the next batch day for lack of funds, [screen](screens/7-rejected-by-batch.png)).
+Roles: as HERC02 look at `0000003001`: not authorized. HERC01 (supervisor) sees it, and finds HERC02's request with option 3; HERC02 does not find
+one of HERC01.
 Use the next date for each batch day (20261203, ...).
 
 ## If something goes wrong

@@ -10,6 +10,8 @@
        01  OB-COMM COPY OBCOMM.
        01  ACCT-REC COPY ACCTREC.
        01  PEND-REC COPY PENDREC.
+       01  AUTH-COMM COPY AUTHCOM.
+       01  WS-USER                     PIC X(8).
        01  WS-RESP                     PIC S9(4) COMP.
        01  WS-ACCT                     PIC X(10).
        01  WS-KEY                      PIC X(12).
@@ -86,7 +88,21 @@
            IF WS-ACCT NOT NUMERIC
                MOVE 'TYPE A 10 DIGIT ACCOUNT NUMBER.' TO IMSGO
            ELSE
-               PERFORM CHECK-VIEW.
+               PERFORM CHECK-ACCESS.
+       CHECK-ACCESS.
+           MOVE SPACES TO AUTH-COMM.
+           MOVE WS-ACCT TO AU-ACCT.
+           MOVE SPACES TO AU-OWNER.
+           EXEC KICKS LINK PROGRAM('OBAUTH')
+               COMMAREA(AUTH-COMM) LENGTH(30)
+           END-EXEC.
+           IF AU-ANSWER = 'Y'
+               PERFORM CHECK-VIEW
+           ELSE IF AU-ANSWER = 'N'
+               MOVE 'YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT.' TO IMSGO
+           ELSE
+               MOVE 'ACCESS LIST NOT AVAILABLE. ASK THE OPERATOR.'
+                   TO IMSGO.
       *    NO DATA WHILE OBDONE HAS NOT FINISHED (PENDREC, STATUS C).
        CHECK-VIEW.
            MOVE ZEROS TO WS-KEY.
@@ -165,10 +181,15 @@
                MOVE 'X' TO WS-EOF.
        COUNT-REQUEST.
            IF PN-ACCT = WS-ACCT OR PN-TO-ACCT = WS-ACCT
-               PERFORM ADD-LINE
+               PERFORM ADD-OWN-LINE
                IF PN-STATUS = 'P' OR PN-STATUS = 'E'
                    PERFORM ADD-TOTAL.
            PERFORM READ-NEXT.
+      *    A TELLER SEES THE TOTALS OF ALL REQUESTS OF THE ACCOUNT, BUT
+      *    ONLY HIS OWN REQUESTS ONE BY ONE.
+       ADD-OWN-LINE.
+           MOVE EIBUSRID TO WS-USER.
+           IF AU-ROLE = 'S' OR PN-USER = WS-USER PERFORM ADD-LINE.
        ADD-TOTAL.
            IF PN-ACCT = WS-ACCT
                ADD PN-AMOUNT TO WS-OUT-TOTAL

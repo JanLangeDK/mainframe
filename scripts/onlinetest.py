@@ -1,11 +1,12 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
 extract:    an extract interrupted before and after it took the requests, and what it can leave behind (plan 07)
 refresh:    OBDONE stopped at five places: the online view stays closed until it has finished (plan 08)
+access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
 """
@@ -98,7 +99,7 @@ def hold_at(s: online.Session, number: str, request: tuple[str, ...], status: st
         release(s)
         s.fill(*values)
         s.key("Enter()")
-    step_to(s, status, "WRITE FILE(PENDING )")
+    step_to(s, status, "REWRITE FILE(PENDING )")
     s.snap(f"kedf-{number}")
 
 
@@ -139,8 +140,9 @@ def report(job: str) -> str:
 
 
 def requests() -> dict[str, str]:
-    """Request id -> 'status from to amount [business date] [reason]' for every record in PENDING."""
-    return {line[:12]: " ".join(line[13:63].split()) for line in report("OBLIST").splitlines() if line.startswith("ON")}
+    """Request id -> 'status from to amount [business date] [reason]' for every recorded request (I: only a number was issued)."""
+    lines = [line for line in report("OBLIST").splitlines() if line.startswith("ON") and line[13] != "I"]
+    return {line[:12]: " ".join(line[13:63].split()) for line in lines}
 
 
 def balances() -> dict[str, str]:
@@ -166,9 +168,9 @@ REFUSED = [  # from, to, amount, message
     (A, B, "999999999999", "AMOUNT MAY BE AT MOST 50000.00."),
     (A, B, "100000000001", "AMOUNT MAY BE AT MOST 50000.00."),  # QA H2: high-order digits must not get lost
     (A, B, "100000000100", "AMOUNT MAY BE AT MOST 50000.00."),
-    ("9999999999", B, "1.00", "FROM ACCOUNT NOT FOUND."),
+    ("9999999999", B, "1.00", "YOU ARE NOT AUTHORIZED FOR THE FROM ACCOUNT."),
     (A, "9999999999", "1.00", "TO ACCOUNT NOT FOUND."),
-    (FROZEN, B, "1.00", "FROM ACCOUNT IS NOT ACTIVE."),
+    (FROZEN, B, "1.00", "YOU ARE NOT AUTHORIZED FOR THE FROM ACCOUNT."),
     (A, FROZEN, "1.00", "TO ACCOUNT IS NOT ACTIVE."),
 ]
 
@@ -179,7 +181,7 @@ def navigation_and_refusals(s: online.Session) -> None:
     shows("A01", "wrong option", menu(s, "7"), "MAIN MENU", "OPTION")
     shows("A02", "inquiry 1001", inquiry(s, A), "CURRENT", "ACTIVE", "POSTED BALANCE . . 1,500.00",
           "OVERDRAFT LIMIT .. 500.00", "PENDING OUT. . . . 0.00", "PENDING IN . . . . 0.00")
-    shows("A03", "unknown account", inquiry(s, "9999999999"), "ACCOUNT NOT FOUND")
+    shows("A03", "unknown account", inquiry(s, "9999999999"), "NOT AUTHORIZED FOR THIS ACCOUNT")
     shows("A03", "account not numeric", inquiry(s, "12AB"), "TYPE A 10 DIGIT ACCOUNT NUMBER.")
     shows("A03", "unknown request id", menu(s, "3", "ON9999999999"), "NEVER ISSUED")
     shows("A03", "control record is not a request", menu(s, "3", "000000000000"), "NEVER ISSUED")
@@ -543,6 +545,102 @@ def refused(job: str, date: str, message: str, code: int) -> None:
     check("V02", f"{job} for the next day refused", (jobs.exit_code(run), message in run.output.read_text()), (code, True))
 
 
+def access_scenario() -> None:
+    """Plan 10: the teller (HERC02) and the supervisor (HERC01) get what tests/online/access.json says; others get nothing."""
+    case = json.loads((config.REPO / "tests" / "online" / "access.json").read_text())
+    recorded = permitted_work(case)
+    check("P05", "only the permitted requests exist", requests(), recorded)
+    supervised = [line for line in report("OBLIST").splitlines() if line.startswith("ON") and line.rstrip().endswith("HERC01")]
+    check("P05", "the list names the supervisor for the teller's request only", [line[:12] for line in supervised], list(recorded)[-1:])
+    for wrong in case["wrong_lists"]:
+        run = jobs.submit_and_wait(obank.job_jcl("OBACCES", {"ACCESS": "\n".join(wrong["cards"])}), 120)
+        check("P05", f"access list refused: {wrong['what']}", "OBACCS REFUSED: WRONG CARD" in run.output.read_text(), True)
+    with session() as s:
+        start(s)
+        shows("P05", "the old list still works", inquiry(s, C), "POSTED BALANCE . . 50.00")
+    check("P05", "access list without the teller", obank.run("OBACCES", ACCESS="HERC01   S"), jobs.OK)
+    before = last_number()
+    user_without_rights()
+    check("P05", "no number was issued to that user", last_number(), before)
+    check("P05", "access list restored", obank.run("OBACCES"), jobs.OK)
+    check("P05", "day completes", obank.day("20261202", False), jobs.OK)
+    check("P05", "balances", balances(), case["balances_after_posting"])
+
+
+def permitted_work(case: dict) -> dict[str, str]:
+    """What both users may and may not do; returns the requests that must exist afterwards."""
+    with session() as teller, session(user="HERC01") as supervisor:
+        users = {"HERC02": teller, "HERC01": supervisor}
+        for s in users.values():
+            start(s)
+        for q in case["inquiries"]:
+            screen = " ".join(inquiry(users[q["user"]], q["account"]).split())
+            check("P01", f"{q['user']} asks for {q['account']}", (q.get("shows", q.get("refused")) in screen, q.get("hides", "NOTHING") in screen), (True, False))
+        for q in case["transfers_refused"]:
+            menu(users[q["user"]], "2")
+            users[q["user"]].fill(q["from"], q["to"], "1.00")
+            shows("P02", f"{q['user']} transfers from {q['from']}", users[q["user"]].key("Enter()"), q["message"])
+            users[q["user"]].key("PF(3)")
+        first, second, third = case["transfers"]
+        own, screen = transfer(teller, first["from"], first["to"], first["amount"], "P1 TELLER")
+        shows("P02", "teller: transfer from an assigned account", screen, "RECORDED. THE NEXT", "BY HERC02")
+        teller.key("PF(3)")
+        other, screen = transfer(supervisor, second["from"], second["to"], second["amount"], "P2 SUPERVISOR")
+        shows("P02", "supervisor: transfer", screen, "RECORDED. THE NEXT", "BY HERC01")
+        supervisor.key("PF(3)")
+        requests_of_others(teller, supervisor, own, other, *[q["message"] for q in case["requests_refused"]])
+        left = finished_by_supervisor(teller, supervisor, third)
+    return {number: row("P", t["from"], t["to"], t["amount"]) for number, t in zip((own, other, left), case["transfers"])}
+
+
+def requests_of_others(teller: online.Session, supervisor: online.Session, own: str, other: str, recorded: str, number_only: str) -> None:
+    screen = menu(teller, "3", other)
+    check("P03", "teller: request of another user refused, nothing shown", (recorded in screen, "20.00" in screen), (True, False))
+    shows("P03", "supervisor: request of the teller", menu(supervisor, "3", own), "THIS REQUEST IS RECORDED.", "10.00")
+    supervisor.key("PF(3)")
+    screen = inquiry(teller, A)
+    check("P03", "teller: totals of all requests, lines of own ones only",
+          ("PENDING IN . . . . 20.00" in " ".join(screen.split()), own in screen, other in screen), (True, True, False))
+    screen = inquiry(supervisor, A)
+    check("P03", "supervisor: all lines", (own in screen, other in screen), (True, True))
+    reserved = request_id(menu(supervisor, "2"))  # a number of the supervisor, no transfer yet
+    shows("P03", "teller: issued number of another user refused", menu(teller, "3", reserved), number_only)
+    supervisor.key("PF(3)")
+
+
+def finished_by_supervisor(teller: online.Session, supervisor: online.Session, request: dict[str, str]) -> str:
+    left = request_id(menu(teller, "2"))
+    teller.key("PF(3)")
+    shows("P04", "supervisor: finishes a number of the teller", menu(supervisor, "3", left), "NOT RECORDED YET")
+    supervisor.fill(request["from"], request["to"], request["amount"], "P3 FOR TELLER")
+    named = ("BY HERC01", "RECORDED BY A SUPERVISOR. IT BELONGS TO HERC02")
+    shows("P04", "recorded for the teller, by the supervisor", supervisor.key("Enter()"), "RECORDED. THE NEXT", *named)
+    supervisor.key("PF(3)")
+    shows("P04", "teller sees it as his own, with the supervisor's name", menu(teller, "3", left), "THIS REQUEST IS RECORDED.", request["amount"], *named)
+    teller.key("PF(3)")
+    return left
+
+
+def last_number() -> str:
+    return next(line for line in report("OBLIST").splitlines() if "LAST NUMBER ISSUED" in line)
+
+
+def user_without_rights() -> None:
+    refusal = "YOU ARE NOT AUTHORIZED FOR ONLINE BANKING"
+    with session() as s:
+        shows("P05", "user not in the list: refused on the menu", start(s), refusal)
+        shows("P05", "and after a choice", menu(s, "1"), refusal)
+        s.leave_application()
+        s.transaction("OBIN")
+        s.fill(A)
+        screen = s.key("Enter()")
+        check("P05", "OBIN typed directly: refused, no balance", ("NOT AUTHORIZED FOR THIS ACCOUNT" in screen, "1,500.00" in screen), (True, False))
+        s.leave_application()
+        check("P05", "OBXF typed directly: no number issued", "ON00" in s.transaction("OBXF"), False)
+        s.leave_application()
+        s.transaction("OBMN")
+
+
 def run_batch_ignoring_errors(day: str) -> None:
     for job in ("BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
         obank.run(job, day)
@@ -621,7 +719,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
-             "refresh": refresh_scenario}
+             "refresh": refresh_scenario, "access": access_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

@@ -27,12 +27,13 @@ LOADLIB, CLIST = PREFIX + "LOADLIB", PREFIX + "CLIST"
 KIK, KIKSYS = f"{kicks.HLQ}.KICKS.V1R5M0", f"{kicks.HLQ}.KICKSSYS.V1R5M0"
 PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
-BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT"]
+BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS"]
 MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES"]
-PROGRAMS = ["OBMENU", "OBINQ", "OBXFR"]
+PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH"]
 TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR"}
 RECORDS = "4000 2000"  # OBPENDX: twice the size OBINIT gives PENDING
-FILES = ["ACCTONL", "PENDING"]
+FILES = ["ACCTONL", "PENDING", "ACCESS"]
+ACCESS = ONLINE / "access.txt"  # who may do what, loaded by OBACCES
 INSTREAM_TRANIN = "//TRANIN   DD DATA,DLM=@@\n@@\n"
 
 
@@ -117,7 +118,7 @@ def decks(target: str) -> list[str]:
     if target in PROGRAMS:
         return [program_jcl(target)]
     if target == "COPYBOOKS":
-        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC"]))]
+        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM"]))]
     if target == "TABLES":
         return tables()
     if target == "CLIST":
@@ -153,7 +154,10 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
     """An online job, or a batch job pointed at the pilot's datasets with TRANIN from the extract."""
     path = ONLINE / "jcl" / f"{job}.jcl"
     if path.exists():
-        return path.read_text().replace("{DATE}", values.get("DATE", "")).replace("{RECORDS}", values.get("RECORDS", RECORDS))
+        text = path.read_text()
+        for name, default in (("DATE", ""), ("RECORDS", RECORDS), ("ACCESS", ACCESS.read_text().rstrip("\n"))):
+            text = text.replace(f"{{{name}}}", values.get(name, default))
+        return text
     text = chain.job_jcl(job, {"TRANSACTIONS": ""} | values)
     text = re.sub(rf"{re.escape(bank.PREFIX)}(?!LOADLIB)", PREFIX, text)
     if job == "BKBKUP":
@@ -169,7 +173,7 @@ def reset(accounts: Path, confirm: bool = False) -> int:
     code = bank.reset(PREFIX, (LOADLIB, CLIST), confirm)
     masters = {"ACCOUNTS": accounts.read_text().rstrip("\n"),
                "CUSTOMERS": (BASE / "customers.txt").read_text().rstrip("\n")}
-    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT")
+    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBACCES")
 
 
 def run_command(job: str, date: str, records: str, confirm: bool) -> int:

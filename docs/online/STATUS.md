@@ -1,10 +1,12 @@
 # Status and freshness contract of the online view (plan 08, D-030, D-031)
 
-For every version of the application. Test data: `tests/online/refresh.json`, `tests/online/extract.json`.
+For every version of the application. Test data: `tests/online/refresh.json`, `tests/online/extract.json`;
+roles and refusals: `tests/online/access.json` (D-033).
 
 ## Life of a request
 | Status | Shown as | Meaning | Next |
 |---|---|---|---|
+| I | NOT RECORDED YET | only a number was issued; it belongs to one user (plan 10); the batch ignores it | P, or stays |
 | P | PENDING | recorded, no balance changed | E |
 | E | IN BATCH | taken into a business day, result not published | E (taken again), A, R, or P if the completed day shows no result |
 | A | POSTED | posted on that business day; the balances shown include it | final |

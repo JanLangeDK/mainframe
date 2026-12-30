@@ -55,6 +55,13 @@ before the view is opened. Each time menu, inquiry and transfer say CLOSED and s
 possible. OBDONE is repeated twice: 1001 1490.00, 1002 25010.00, 2001 50.00, 3001 1000.00 (total 27550.00), both users see them with the
 business day. Day 20261203 changes nothing.
 
+## Roles (plan 10, own data, scenario access, D-033)
+- P01: teller sees 2001 (50.00), not 3001; supervisor sees 3001 (1,000.00). P02: teller transfers 10.00 from 1001 to 1002, supervisor 20.00 from 1002
+  to 1001; from 3001: not active. P03: neither the other user's recorded request nor an unused number is shown to the teller; inquiry of 1001 shows
+  PENDING IN 20.00, but no line for it. P04: supervisor records 30.00 (1001 to 1002) under the teller's number; it stays the teller's.
+- P05: a user who is not in the list gets no data, by menu or by typing the transaction. Day 20261202: 1001 1500 - 10 + 20 - 30 = 1480.00,
+  1002 25020.00.
+
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:
   1001 1470.00, 1002 25030.00.
@@ -62,7 +69,8 @@ business day. Day 20261203 changes nothing.
 - Crash after ten confirmed transfers of 1.00 to 10.00: all older than 15 s are there; lost ones are the latest without a gap; entered again,
   each amount exists once.
 - Crash as soon as MVS has BKPOST, with one transfer of 10.00: restart posts it once; 1001 1490.00, 1002 25010.00, also after the next day.
-- PENDING full (n requests of 1.00 from 1002 to 1001 fill it): 10.00 from 1001 is not recorded; after OBPENDX it is. All requests
+- PENDING full (n requests of 1.00 from 1002 to 1001 fill it): no number is issued; after OBPENDX a transfer of 10.00 from 1001
+  is recorded. All requests
   survive OBPENDX stopped while copying and before the rename. Day 20261202: 1001
   1500.00 + n - 10.00.
 - Control record removed: nothing shown or taken; after OBRECTL and OBDONE a second transfer of 10.00, equal to the

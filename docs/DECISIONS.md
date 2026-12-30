@@ -146,3 +146,16 @@
     failure could lose requests.)
   - Control record lost: nothing is shown, recorded or extracted until OBRECTL adds one. It goes on after the highest number in use and leaves
     the view closed until OBDONE. (First version began again at 1: a new transfer equal to an old one was then taken for the old one.)
+- **D-033 Who may do what online (approved by the user 2026-12-30, plan 10).** Teller: sees and debits assigned accounts, may transfer to any active
+  account, sees and recovers own requests only. Supervisor: every account and request. Anyone else: nothing. Assigned now: HERC02 teller with 1001,
+  1002 and 2001; HERC01 supervisor (`banking/online/access.txt`, no passwords).
+  - The user is the TSO user that KICKS reports, never a field on a screen. One program, OBAUTH, decides; every screen program asks it before it
+    shows or writes anything, also when its transaction is typed directly. No answer from the access file means no.
+  - A number is written to PENDING with its owner when it is issued (status I); submitting changes that record. So a number that was not used yet is
+    protected too, and the first user who asks for it cannot take it. A request a supervisor records for a teller stays the teller's;
+    the supervisor's name is kept beside it.
+  - A teller sees the totals of all pending requests of his accounts, because they explain the balance to expect, but not other users' requests.
+  - Consequence: a full PENDING is noticed when a number is requested, before anything is typed.
+  - Limit: this keeps users of the screens apart. It is no protection against a TSO user who wants to get around it: the datasets belong to HERC02 and can
+    be read and changed at READY, the access list is allocated by the user's own session, and the KICKS debugger (KEDF) shows records. Real protection
+    needs RAKF rules for the datasets, a user who only gets the application, and a start table without KEDF: a security configuration change, not made.

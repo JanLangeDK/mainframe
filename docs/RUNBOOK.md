@@ -65,13 +65,13 @@ Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
      last cold backup (approval); everything after it must be entered again.
 5. **Requests of the last minute may be missing although the teller saw RECORDED** (Hercules writes to disk every 10 seconds;
    after a power failure of the Mac it can be more). Before anyone enters
-   a new transfer, each teller compares the numbers written down with the list of step 3. A number that is not there was lost: enter that transfer
-   as a new one. Do not wait with this: a lost number is given out again.
+   a new transfer, each teller compares the numbers written down with the list of step 3. Status `I` means that only the number is there: the
+   transfer was lost, finish it with menu option 3. A number that is not there at all was lost too: enter that transfer as a new one. Do not wait with this: a lost number is given out again.
 A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the number); nothing confirmed is lost.
 
 ## Online request file: full, or without control record
-- Tellers see `NOT RECORDED. PRESS ENTER AGAIN OR REPORT IT.`: PENDING is full. End all sessions, `obank.py run OBPENDX`, then the teller submits
-  the same number again. Size: `--records "PRIMARY SECONDARY"`, default 4000 2000 (OBINIT makes 2000 1000; the second time give more).
+- Menu option 2 answers `TRANSFERS ARE NOT AVAILABLE NOW` although inquiry works: PENDING is full. End all sessions, `obank.py run OBPENDX`, then the teller asks
+  for a new number. Size: `--records "PRIMARY SECONDARY"`, default 4000 2000 (OBINIT makes 2000 1000; the second time give more).
   Failed: PENDING is unchanged, run it again. Does it not start because PENDING is not found, run `obank.py run OBPENDR`,
   then `run OBLIST`. The control record is the last one copied: if its line (LAST NUMBER ISSUED) is there, all requests are. If it is not, the
   copy is damaged (possible only after a crash): do not run OBRECTL, restore the last cold backup (approval).
@@ -79,6 +79,12 @@ A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the num
 - `NO CONTROL RECORD`, or everything is `NOT AVAILABLE NOW`: first `obank.py run OBLIST`: are the requests there? If there are none, stop and find out why (OBRECTL refuses). Then `obank.py run OBRECTL` and
   `run OBDONE --date` for the last completed day (OBRECTL prints it); the online view opens after that. During a day finish the day first
   (`day DATE --restart`; its OBDONE fails), then these two. A number that was issued but not used before the loss can be given out again.
+
+## Online access (D-033)
+`banking/online/access.txt`: user in columns 1-8, role in 10 (T teller, S supervisor), up to five accounts from column 12, one blank between them.
+Change the file, end all sessions, `obank.py run OBACCES`. It replaces the whole list; users in
+alphabetical order, each once; a wrong card changes nothing (RC 16). `ONLINE BANKING IS CLOSED` without a batch job running: the list is missing, run it. A user who is not in the list, or
+everyone while the list is missing, gets nothing. No passwords here: identity is the TSO logon.
 
 ## Staging copies (tests)
 `uv run scripts/staging.py create ARCHIVE` restores a backup to `~/mainframe/staging/a` and adds 10000 to every port;

@@ -1,0 +1,46 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBAUTH.
+      * THE ONLY PLACE THAT DECIDES WHAT AN ONLINE USER MAY DO (D-033).
+      * LINKED BY EVERY SCREEN PROGRAM BEFORE IT SHOWS OR WRITES DATA.
+      * THE USER COMES FROM KICKS (TSO LOGON). NOT IN THE FILE, OR FILE
+      * NOT READABLE: NOT ALLOWED.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AUTH-COMM COPY AUTHCOM.
+       01  ACCS-REC COPY ACCSREC.
+       01  WS-RESP                     PIC S9(4) COMP.
+       01  WS-USER                     PIC X(8).
+       01  WS-I                        PIC S9(4) COMP.
+       LINKAGE SECTION.
+       01  KIKCOMMAREA                 PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           MOVE KIKCOMMAREA TO AUTH-COMM.
+           MOVE 'N' TO AU-ANSWER.
+           MOVE SPACE TO AU-ROLE.
+           MOVE EIBUSRID TO WS-USER.
+           EXEC KICKS READ DATASET('ACCESS') INTO(ACCS-REC)
+               RIDFLD(WS-USER) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP = KIKRESP(NORMAL)
+               MOVE AZ-ROLE TO AU-ROLE
+               PERFORM DECIDE
+           ELSE IF WS-RESP NOT = KIKRESP(NOTFND)
+               MOVE 'X' TO AU-ANSWER.
+           MOVE AUTH-COMM TO KIKCOMMAREA.
+           EXEC KICKS RETURN END-EXEC.
+       DECIDE.
+           IF AZ-ROLE = 'S'
+               MOVE 'Y' TO AU-ANSWER
+           ELSE IF AZ-ROLE NOT = 'T'
+               NEXT SENTENCE
+           ELSE IF AU-OWNER NOT = SPACES AND AU-OWNER NOT = WS-USER
+               NEXT SENTENCE
+           ELSE IF AU-ACCT = SPACES
+               MOVE 'Y' TO AU-ANSWER
+           ELSE
+               PERFORM CHECK-ACCOUNT VARYING WS-I FROM 1 BY 1
+                   UNTIL WS-I > 5.
+       CHECK-ACCOUNT.
+           IF AZ-ACCT (WS-I) = AU-ACCT MOVE 'Y' TO AU-ANSWER.

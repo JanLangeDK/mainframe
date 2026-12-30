@@ -1,0 +1,64 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBACCS.
+      * TURNS THE ACCESS CARDS (USER 1-8, ROLE 10, ACCOUNTS FROM 12, UP
+      * TO 5, ONE BLANK BETWEEN) INTO RECORDS FOR FILE ACCESS.
+      * RC 16: A CARD IS WRONG, A USER IS THERE TWICE OR NOT IN ORDER,
+      * OR THERE IS NO CARD. NOTHING IS LOADED THEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CARD-IN  ASSIGN TO UT-S-CARDS.
+           SELECT REC-OUT  ASSIGN TO UT-S-RECOUT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CARD-IN  LABEL RECORDS ARE OMITTED
+           RECORD CONTAINS 80 CHARACTERS.
+       01  CARD-REC.
+           05  CD-USER                 PIC X(8).
+           05  FILLER                  PIC X.
+           05  CD-ROLE                 PIC X.
+           05  CD-ACCTS OCCURS 5 TIMES.
+               10  FILLER              PIC X.
+               10  CD-ACCT             PIC X(10).
+           05  CD-REST                 PIC X(15).
+       FD  REC-OUT  LABEL RECORDS ARE STANDARD
+           BLOCK CONTAINS 10 RECORDS
+           RECORD CONTAINS 120 CHARACTERS.
+       01  OUT-REC                     PIC X(120).
+       WORKING-STORAGE SECTION.
+       01  ACCS-REC COPY ACCSREC.
+       01  WS-EOF                      PIC X VALUE 'N'.
+       01  WS-LAST-USER                PIC X(8) VALUE LOW-VALUES.
+       01  WS-COUNT                    PIC 9(5) VALUE ZERO.
+       01  WS-I                        PIC S9(4) COMP.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN INPUT CARD-IN OUTPUT REC-OUT.
+           READ CARD-IN AT END MOVE 'Y' TO WS-EOF.
+           PERFORM ONE-CARD UNTIL WS-EOF = 'Y'.
+           IF WS-COUNT = ZERO
+               DISPLAY 'OBACCS REFUSED: NO CARDS'
+               MOVE 16 TO RETURN-CODE.
+           CLOSE CARD-IN REC-OUT.
+           STOP RUN.
+       ONE-CARD.
+           ADD 1 TO WS-COUNT.
+           MOVE SPACES TO ACCS-REC.
+           MOVE CD-USER TO AZ-USER.
+           MOVE CD-ROLE TO AZ-ROLE.
+           IF CD-USER NOT > WS-LAST-USER PERFORM WRONG-CARD.
+           MOVE CD-USER TO WS-LAST-USER.
+           IF CD-USER = SPACES OR CD-REST NOT = SPACES
+               OR (CD-ROLE NOT = 'T' AND CD-ROLE NOT = 'S')
+               PERFORM WRONG-CARD.
+           PERFORM ONE-ACCOUNT VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5.
+           WRITE OUT-REC FROM ACCS-REC.
+           READ CARD-IN AT END MOVE 'Y' TO WS-EOF.
+       ONE-ACCOUNT.
+           MOVE CD-ACCT (WS-I) TO AZ-ACCT (WS-I).
+           IF CD-ACCT (WS-I) NOT = SPACES
+               AND CD-ACCT (WS-I) NOT NUMERIC
+               PERFORM WRONG-CARD.
+       WRONG-CARD.
+           DISPLAY 'OBACCS REFUSED: WRONG CARD ' CARD-REC.
+           MOVE 16 TO RETURN-CODE.

@@ -38,7 +38,10 @@ def finish(number: str, amount: str, text: str) -> None:
     """What the teller does after a failure: option 3 with the same id; submit only if it is not recorded."""
     with t.session() as s:
         t.start(s)
-        if "NOT RECORDED YET" in t.menu(s, "3", number):
+        screen = t.menu(s, "3", number)
+        if "NEVER ISSUED" in screen:  # the number itself was lost in a crash: enter it as a new transfer
+            number = t.request_id(t.menu(s, "2"))
+        if "NEVER ISSUED" in screen or "NOT RECORDED YET" in screen:
             s.fill(A, B, amount, text)
             s.key("Enter()")
         t.shows("F02", f"{number} is recorded in the end", s.snap(f"finish-{number}"), "RECORDED", number)
@@ -139,13 +142,8 @@ def crash_confirmed() -> None:
     t.check("F05", f"{len(old)} transfers older than {HARDENED} s are kept", old and old <= set(kept), True)
     lost = [i for i, number in enumerate(confirmed, 1) if number not in kept]
     t.check("F05", "no gap: only the latest are lost", lost, list(range(11 - len(lost), 11)))
-    with t.session() as s:  # RUNBOOK: every teller asks for the last numbers; what is not there is entered again
-        t.start(s)
-        for i in lost:
-            t.shows("F05", f"number {i} is not there", t.menu(s, "3", list(confirmed)[i - 1]), "NEVER ISSUED")
-        for i in lost:
-            t.transfer(s, A, B, f"{i}.00", f"F5 AGAIN {i}")
-            s.key("PF(3)")
+    for i in lost:  # RUNBOOK: the teller asks for every number that is missing or has status I, and finishes or enters it again
+        finish(list(confirmed)[i - 1], f"{i}.00", f"F5 AGAIN {i}")
     amounts = sorted(value.split()[-1] for value in t.requests().values())
     t.check("F05", "every transfer once in the end", amounts, [f"{i:09d}.00" for i in range(1, 11)])
 
@@ -249,11 +247,8 @@ def full() -> None:
     print(f"  {len(before)} requests fill it")
     with t.session() as s:
         t.start(s)
-        number, screen = t.transfer(s, A, B, "10.00", "F6 FULL")
-        t.shows("F06", "the teller is told it is not recorded", screen, "NOT RECORDED. PRESS ENTER AGAIN OR REPORT IT.")
-        t.shows("F06", "Enter again: the same answer", s.key("Enter()"), "NOT RECORDED. PRESS ENTER AGAIN OR REPORT IT.")
-        s.key("PF(3)")
-        t.shows("F06", "option 3 says the same", t.menu(s, "3", number), "NOT RECORDED YET")
+        t.shows("F06", "no number is issued: a number needs a record", t.menu(s, "2"), "TRANSFERS ARE NOT AVAILABLE NOW")
+        t.shows("F06", "the same again", t.menu(s, "2"), "TRANSFERS ARE NOT AVAILABLE NOW")
     t.check("F06", "no request lost or added", t.requests(), before)
     enlarge = obank.job_jcl("OBPENDX", {})
     check_job("F06", "stopped while copying", enlarge.replace("OUTDATASET(HERC02.OBANK.PENDNEW)", "OUTDATASET(HERC02.OBANK.NOSUCH)"), False)
@@ -265,7 +260,10 @@ def full() -> None:
     check_job("F06", "OBPENDX again, larger", obank.job_jcl("OBPENDX", {"RECORDS": "8000 4000"}), True)
     check_job("F06", "OBPENDR is refused while there is a PENDING", obank.job_jcl("OBPENDR", {}), False)
     t.check("F06", "all requests still there after that", t.requests(), before)
-    finish(number, "10.00", "F6 FULL")
+    with t.session() as s:
+        t.start(s)
+        number, screen = t.transfer(s, A, B, "10.00", "F6 FULL")
+        t.shows("F06", "transfers are possible again", screen, "RECORDED. THE NEXT")
     posted = {k: f"{v.replace('P', 'A', 1)} {DAY}" for k, v in before.items()} | {number: t.row("A", A, B, "10.00", DAY)}
     day_posts(DAY, posted, str(Decimal(START[A]) + len(before) - 10))
 
