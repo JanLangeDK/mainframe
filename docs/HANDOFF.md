@@ -7,7 +7,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - All phases A-I are done (PLAN.md). Final checks 2026-12-29: MVS banktest 11/11
   (results/banktest/20261229-163811.json) plus the new case fee_days (golden, docs/qa/fee-days-golden-review.md),
   payroll 6/6 (results/regression/20261229-162953.json), compare incl. 20,000 records
-  (results/compare/20261229-163815.json), six modern versions 12/12, 99 unit tests. Evaluation: offline tasks and probe
+  (results/compare/20261229-163815.json), six modern versions 13/13 (2026-12-30), 141 unit tests. Evaluation: offline tasks and probe
   revalidated at 5ffd24c; the MVS tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before fee_days existed.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The

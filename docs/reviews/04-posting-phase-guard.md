@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: evidence/PLAN-04-acceptance.md |
 | Prerequisites | 03 |
 | Session budget target | 10–14k generated tokens, subject to actual available usage |
 | Review traceability | F01, QA R3-2. |
@@ -21,9 +21,9 @@ Make duplicate or out-of-sequence BKPOST execution fail safely even when submitt
 
 ## Plan-specific acceptance criteria
 
-- [ ] Direct BKPOST before day open, wrong date, and repeated invocation after a successful post are refused without modifying balances, history or prior work outputs.
-- [ ] Injected failure after a partial posting requires verified restore and restarts to the same independently calculated balances exactly once; normal and online batch flows still work.
-- [ ] Accepted legacy plus modern test suites reflect the same approved contract; no stale load modules or mixed schema.
+- [x] Direct BKPOST before day open, wrong date, and repeated invocation after a successful post are refused without modifying balances, history or prior work outputs.
+- [x] Injected failure after a partial posting requires verified restore and restarts to the same independently calculated balances exactly once; normal and online batch flows still work.
+- [x] Accepted legacy plus modern test suites reflect the same approved contract; no stale load modules or mixed schema.
 
 ## Demonstration checkpoint
 

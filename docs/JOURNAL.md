@@ -168,3 +168,8 @@
 - A timeout used to release the lock while the job could still run; repeating the command could post twice. Now the open submission blocks.
 - First live attempt proved nothing: MVS was faster than the 0.5 s timeout. The demonstration needs a step that waits (DELAY).
 - QA: printer files are emptied at every start of MVS, so "no output" after a restart does not mean "did not run".
+
+## 2026-12-30 Improvement plan 04: a day is posted once
+- Posting twice by hand was possible; only the balance check of BKREC could show it afterwards. The stage of the day is now in SYSCTL and checked before anything is deleted.
+- The approved golden masters contained the double posting as "expected failure". Six were replaced after the user's approval and a new review.
+- A golden master cannot show why a job was refused (the reason is on SYSOUT). post_once shows that nothing changed.
