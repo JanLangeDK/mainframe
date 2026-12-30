@@ -1,0 +1,39 @@
+{
+ "case": "validation",
+ "commit": "f9606ac1cb30e3517f5487d08313e3469947c1cd",
+ "source": "/private/tmp/claude-501/s/834351471151/scratchpad/p03/results/staging-b/banktest/20261230-121004.json",
+ "jobs": [
+  {
+   "job": "BKVAL",
+   "number": 8455,
+   "max_rc": 0,
+   "abends": [],
+   "file": "01-BKVAL.txt",
+   "sha256": "9fd2b87c1b92a953feaa11adf72b9ff4c6a341c1d3fab39d6ef3d2b728b7b497"
+  },
+  {
+   "job": "BKBKUP",
+   "number": 8456,
+   "max_rc": 0,
+   "abends": [],
+   "file": null,
+   "sha256": null
+  },
+  {
+   "job": "BKPOST",
+   "number": 8457,
+   "max_rc": 0,
+   "abends": [],
+   "file": "03-BKPOST.txt",
+   "sha256": "b9ebf67469461b1e41429a8326cbeb435dae864329af70df1adbe087d1174980"
+  },
+  {
+   "job": "BKEXC",
+   "number": 8458,
+   "max_rc": 0,
+   "abends": [],
+   "file": "04-BKEXC.txt",
+   "sha256": "06655e8925093760617ead40a0c6ef2a740e25e226e530396406923489fdff65"
+  }
+ ]
+}
