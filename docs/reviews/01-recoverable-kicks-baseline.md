@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: evidence/PLAN-01-acceptance.md |
 | Prerequisites | Existing accepted KICKS pilot; no later plan. |
 | Session budget target | 6–9k generated tokens, subject to actual available usage |
 | Review traceability | F05, review §§5, 8, 13. |
@@ -21,8 +21,8 @@ Adopt KICKS for the laboratory subject to operator approval; prove that the work
 
 ## Plan-specific acceptance criteria
 
-- [ ] Post-KICKS archive verified, restoration actually rehearsed, representative test and c3270 demonstration succeed on the restored instance.
-- [ ] Normal instance restarts, retains approved data and network bindings, and passes the baseline demonstration; no changes to original dataset contents beyond approved test activities.
+- [x] Post-KICKS archive verified, restoration actually rehearsed, representative test and c3270 demonstration succeed on the restored instance.
+- [x] Normal instance restarts, retains approved data and network bindings, and passes the baseline demonstration; no changes to original dataset contents beyond approved test activities.
 
 ## Demonstration checkpoint
 

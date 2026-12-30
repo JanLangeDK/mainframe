@@ -152,3 +152,14 @@
 - Two users (HERC01, HERC02): a held task makes the other wait; the same id is recorded once.
 - Test driver lessons: `READY` also matches ALREADY; TSO ignores Clear just after a full-screen program; a session left on
   another terminal survives for 60 minutes and can only be reached with RECONNECT.
+
+## 2026-12-30 Improvement plan 01: recoverable baseline
+- Restore into an empty directory failed to start: output directories missing. Fixed; backup with KICKS restored, started and tested (97/97).
+- Three staging copies run beside the normal MVS; the whole suite takes 7 minutes instead of 20 and leaves the demonstration data alone.
+- QA found that telling instances apart by the log file name missed a Hercules started by hand. The working directory is reliable.
+- Lesson: copy c got ports the normal MVS already used (27411 + 10500 = 37911). Hercules then waits for the port forever, even during its own
+  shutdown. It ended by itself once the normal MVS was shut down and freed the port. A unit test now compares all ports of all copies.
+
+## 2026-12-30 Improvement plan 02: safe reset and local checks
+- Resets and tests on the normal ports refuse without --confirm; the decision follows the ports, because that is where the jobs go.
+- The listener audit used to report "0 exposed" when lsof failed. It now exits 2 unless every listener was read and the known ports were seen.

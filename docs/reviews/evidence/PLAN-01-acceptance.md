@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Source | start 70667c9; tested 8caf1b0 (smoke.py and documents added after it) |
+| Source | start 70667c9; rehearsal with e86891a plus uncommitted staging.py; suite at 8caf1b0; later: smoke.py, suite order in acceptance.py |
 | MVS programs | not changed: load modules of 1f9c598 |
 | Environment | Hercules 4.9.1.0-SDL, TK5 Update 6, KICKS 1.5.0 (XMI SHA-256 checked by `kicks.py verify`) |
 | Approvals (user, 2026-12-30) | adopt KICKS (D-023), shutdown, backup, restore, restart, push |
@@ -38,3 +38,13 @@ No change to business rules, records, reports or the batch contract. Carried for
 - The restore was rehearsed on this Mac only; a new Mac also needs Hercules and c3270 from Homebrew.
 - Backups are on the same disk as the system. Copy them elsewhere to survive a disk failure.
 - Token use: not available to the agent.
+
+## Independent QA: PASS WITH FINDINGS (qa agent, 7e20c18)
+Backup checksum, 97 rehearsal checks, 24 suites and the balances were recomputed or read independently; no secrets; .NET gate PASS.
+- Fixed in edf63cf: a Hercules not started by ipl.py was not seen by the backup, start and shutdown guards (regression of 8caf1b0); `MF_HOME` alone
+  could bypass the new reset guard; staging backups shared the normal directory; copy c used ports macOS may hand out; `--only` typo passed;
+  a wait without limit in smoke.py.
+- Fixed: HANDOFF, plan status and this record.
+- Open, low, older than this plan: the Hercules HTTP server starts and is stopped within the same second at each start. Changing that needs
+  an approved configuration change.
+- No saved output, seen in the session only: file-by-file comparison, open-file count, shutdown and start times.

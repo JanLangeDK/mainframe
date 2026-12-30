@@ -1,4 +1,4 @@
-# Handoff — 2026-12-29
+# Handoff — 2026-12-30
 
 Current state only; history is in JOURNAL.md and git. Prerequisites and quick start: README.md. Evidence paths under
 `results/` exist only on this Mac.
@@ -13,9 +13,12 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The
   changes are in TK5 local hooks only: `local_conf/01` (original: `01.orig-20261228`), `tk5.parm`, `tk5_lab.cnf`,
   `local_scripts/SCR101A_lab`. They are not in this repo, but they are in the backup below.
-- Backup to restore from: `~/mainframe/backups/tk5-20261229-164928.tar.gz` (cold, checksum verified; hardening, changed
-  passwords and banking data included; restore of this archive not rehearsed). The older `tk5-20261228-235816.tar.gz`
-  predates all of that: see the warning in RUNBOOK, Backup.
+- Backup to restore from: `~/mainframe/backups/tk5-20261230-103214.tar.gz` (cold, with KICKS and the pilot; restored, started and
+  tested on 2026-12-30). Procedure: RUNBOOK, Backup. Older archives predate KICKS or the hardening.
+- Improvement plans (docs/reviews/, index 00): work in order, one plan at a time, evidence in docs/reviews/evidence/. Plan 19 needs
+  its own approval after 01-18.
+- Tests run on three staging copies (D-024): `scripts/staging.py`, `scripts/acceptance.py`. The normal MVS holds the demonstration data;
+  reset and test commands refuse there without `--confirm`.
 
 ## Where things are
 - Banking batch: docs/banking/ (requirements, architecture), `scripts/bank.py`; restart and guards D-016, D-017.
@@ -39,12 +42,12 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Runs use the claude.ai login, not ANTHROPIC_API_KEY (the environment is allowlisted).
 
 ## Online pilot on KICKS (2026-12-29)
-- Proof of concept finished (D-022); waiting for the decision to adopt KICKS. Not pushed. Operate it: docs/online/DEMO.md;
+- KICKS adopted for the laboratory (D-023), pushed. Operate it: docs/online/DEMO.md;
   results, limits and risks: docs/online/POC.md; installation: docs/online/INSTALL.md; QA: docs/qa/online-pilot-review.md.
 - Final run at 1f9c598: online 104/104 (results/online/20261229-195831). Banking 12/12 (results/banktest/20261229-195132.json) and payroll 6/6
   (results/regression/20261229-195151.json) ran at 6cc7490; the core batch did not change after that.
 - KICKS package: `~/mainframe/thirdparty/kicks-1.5.0/`. Backup from before the installation:
-  `~/mainframe/backups/tk5-20261229-172903.tar.gz` (restore not rehearsed). There is no backup with KICKS in it.
+  `~/mainframe/backups/tk5-20261229-172903.tar.gz`.
 - Tests log on as HERC01 and HERC02 (both in the Keychain) and reset the data of HERC02.OBANK.*. A session left over by a
   failed test: log on with `USERID RECONNECT`, end it with F3 and LOGOFF.
 
@@ -53,10 +56,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   including one failed pilot. Results and limits: evaluation/RESULTS.md. More runs need a new decision.
 
 ## Needs a human
-- Decide on KICKS for the complete banking application, and on pushing the pilot commits.
 - Core batch: BKPOST run twice by hand should post transfers twice and reconciliation would pass (QA R3-2, by reading). A
-  fix changes accepted programs and golden masters.
-- `a private draft` is an unfinished draft with placeholders: finish or remove it.
+  fix changes accepted programs and golden masters: plan 04.
 - D-009: HTTPD abends S0C1 and FTPD ends at each IPL (no listener, harmless). Clean fix needs a STARTSTD edit.
 - SYS1.DUMP datasets are full (IEA994E); clearing them needs an operator command.
 
@@ -73,5 +74,4 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - HTTP console starts and stops within the same second while the config loads (no bind option in Hercules HTTP).
 - Trailing blanks in report lines are not observable through the printer emulation. Read/report timeouts are 60 s.
 - compare: MVS step elapsed is unknown (None) when the IEFACTRT box is not printed; CPU then comes from IEF374I.
-- Pushing to origin/main was authorised during phases E-I (user, 2026-12-29). Ask again for later work; scan for
-  secrets first.
+- Shutdown, backup, restore and push are approved in advance for the improvement plans (user, 2026-12-30). Scan for secrets before a push.
