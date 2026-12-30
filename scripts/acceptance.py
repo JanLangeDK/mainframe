@@ -6,7 +6,9 @@ Evidence: results/acceptance/<time>/ (one log per suite, summary.json). Exit: 0 
 """
 import argparse
 import json
+import platform
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -33,7 +35,7 @@ class AcceptanceRun:
         self.results: dict[str, dict] = {}
 
     def run(self, where: str, args: list[str], command: list[str]) -> None:
-        name = " ".join(a.removeprefix(f"{HERE}/") for a in args)
+        name = suite_name(args)
         started = time.time()
         with open(self.out / f"{name.replace(' ', '_').replace('/', '-')}.log", "w") as log:
             code = subprocess.run(command, cwd=config.REPO, stdout=log, stderr=subprocess.STDOUT).returncode
@@ -63,6 +65,18 @@ class AcceptanceRun:
             t.join()
 
 
+def suite_name(args: list[str]) -> str:
+    return " ".join(a.removeprefix(f"{HERE}/") for a in args)
+
+
+def environment() -> dict[str, str]:
+    """What the run used; TK5 and KICKS cannot be asked for their version."""
+    hercules = subprocess.run(["hercules", "--version"], capture_output=True, text=True)
+    version = re.search(r"Hercules version (\S+)", hercules.stdout + hercules.stderr)
+    return {"mvs": "MVS 3.8j, TK5", "kicks": "KICKS for TSO 1.5.0", "hercules": version[1] if version else "unknown",
+            "python": platform.python_version(), "machine": f"{platform.system()} {platform.machine()}"}
+
+
 def staging(copy: str, args: list[str]) -> list[str]:
     return [sys.executable, str(HERE / "staging.py"), "--name", copy, "run", *args]
 
@@ -84,7 +98,7 @@ def main() -> int:
         ap.error(f"no suite contains {a.only!r}")
     acceptance, commit = AcceptanceRun(), chain.git_head()
     acceptance.run_all(a.copies, mvs, local)
-    (acceptance.out / "summary.json").write_text(json.dumps({"commit": commit, "suites": acceptance.results}, indent=2) + "\n")
+    (acceptance.out / "summary.json").write_text(json.dumps({"commit": commit, "environment": environment(), "suites": acceptance.results}, indent=2) + "\n")
     planned, passed = len(mvs + local), sum(r["exit"] == 0 for r in acceptance.results.values())
     print(f"{passed}/{planned} suites pass  commit {commit}  evidence: {acceptance.out}")
     return jobs.OK if passed == planned else jobs.FAILED

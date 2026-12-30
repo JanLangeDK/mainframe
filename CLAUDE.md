@@ -28,6 +28,8 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Golden masters | `uv run scripts/golden.py status` / `capture RUN.json` / `accept CASE --review docs/qa/F.md` |
 | Legacy analysis (offline) | `uv run scripts/analyse.py [--check]` -> analysis/banking/ (facts) + interpretations.json |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |
+| Everything without MVS (reviewer, CI) | `uv run scripts/offline.py` |
+| Release evidence | `uv run scripts/release.py create NAME --acceptance DIR --review F.md --verdict V` / `verify` (docs/releases/README.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
 | AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `report` (see evaluation/README.md) |
 | AI evaluation, real agents (approval: costs money) | `uv run scripts/evaluate.py run TASK --variant V --model M` |
