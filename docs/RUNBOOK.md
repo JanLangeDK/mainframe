@@ -33,6 +33,19 @@ scripts/ipl.py`. Only while the normal MVS is down: `MF_HOME` alone keeps the no
 to run beside it use a staging copy. Needs only Hercules 4.9.1, tmux and s3270/c3270; TSO passwords are the ones in the backup.
 The hardening files are also in `config/tk5-hardening/` (copies; the active ones are in the installation).
 
+## Job with unknown outcome
+After a timeout, a crash or Ctrl-C a job may still be queued, running or finished on MVS. Its record stays in
+`~/mainframe/.locks/inflight.json` (copies: `staging/<name>/locks/`) and every further submission is refused with exit 3, read-only jobs
+included. Do not repeat the command. `uv run scripts/inflight.py` shows the job and what MVS wrote about it.
+- Finished: `inflight.py resolve` saves its output as evidence and allows submissions again. Look at the result before the next step; a
+  business day that stopped this way continues with the rules under Banking batch.
+- Queued or running: wait, then `resolve`. Nothing is cancelled or repeated automatically.
+- No JES2 number: that is not proof that MVS did not get it. Check `console.py '/$DN'` and `'/d a,l'`. Only when it is not in the system
+  (never read, or purged by an approved operator command): `inflight.py discard --confirm`.
+Closed records: `results/inflight/`. Demonstration on a copy: submit `tests/recovery/append_slow.jcl --timeout 3`, try `append.jcl`, resolve,
+then `show.jcl` prints exactly one record.
+One s3270 action is given up after 60 s; the TSO session then stays on MVS: log on with `USERID RECONNECT` and log off.
+
 ## Staging copies (tests)
 `uv run scripts/staging.py create ARCHIVE` restores a backup to `~/mainframe/staging/a` and adds 10000 to every port;
 `--name b` / `c` give two more (+11000, +11200). Each has its own disks, lock, tmux session (`mvs-a`) and evidence

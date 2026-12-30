@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: evidence/PLAN-02-acceptance.md |
 | Prerequisites | 01 |
 | Session budget target | 6–9k generated tokens, subject to actual available usage |
 | Review traceability | F06, review §13 (listener audit and redaction). |
@@ -21,9 +21,9 @@ Remove avoidable operational hazards without changing the banking business rules
 
 ## Plan-specific acceptance criteria
 
-- [ ] Missing confirmation does not change any dataset; approved reset affects only the designated test/demo data.
-- [ ] Listener audit distinguishes verified loopback from inspection failure; redaction tests show fixture secrets absent from evidence, and normal job collection still works.
-- [ ] Full normal transfer demo succeeds.
+- [x] Missing confirmation does not change any dataset; approved reset affects only the designated test/demo data.
+- [x] Listener audit distinguishes verified loopback from inspection failure; redaction tests show fixture secrets absent from evidence, and normal job collection still works.
+- [x] Full normal transfer demo succeeds.
 
 ## Demonstration checkpoint
 

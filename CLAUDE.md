@@ -23,6 +23,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Staging MVS a/b/c (own disks, ports +10000...) | `uv run scripts/staging.py [--name b] run SCRIPT ARGS` (ipl.py, obank.py ..., see RUNBOOK) |
 | Whole acceptance suite, parallel on staging | `uv run scripts/acceptance.py` |
 | Real c3270 demonstration | `uv run scripts/smoke.py` (read-only) / `scripts/staging.py run smoke.py --transfer` |
+| Job with unknown outcome (after a timeout) | `uv run scripts/inflight.py [resolve]` (never resubmit; RUNBOOK) |
 | Golden masters | `uv run scripts/golden.py status` / `capture RUN.json` / `accept CASE --review docs/qa/F.md` |
 | Legacy analysis (offline) | `uv run scripts/analyse.py [--check]` -> analysis/banking/ (facts) + interpretations.json |
 | Capability probes (MVS) | `uv run scripts/probe.py [name]` (see docs/CAPABILITIES.md) |

@@ -1,0 +1,28 @@
+$ submit.py tests/recovery/append_slow.jcl --timeout 3
+timeout: LABAPP is JES2 job 8051 but its output was not complete on PRINTER1 within 3s. Do not submit it again: uv run scripts/inflight.py
+exit 3
+$ submit.py tests/recovery/append.jcl
+timeout: LABAPP NOT submitted: the outcome of LABAPP (JES2 job 8051, 2026-12-30T11:31:14) is not known. See: uv run scripts/inflight.py
+exit 3
+$ inflight.py
+LABAPP  JES2 job 8051  submitted 2026-12-30T11:31:14  operation 375b816dee15
+  no complete output yet. Queued or running? uv run scripts/console.py '/$DJ8051' and '/d a,l'
+  Do not submit it again. When it has finished: uv run scripts/inflight.py resolve
+exit 3
+$ submit.py tests/recovery/append.jcl
+timeout: LABAPP NOT submitted: the outcome of LABAPP (JES2 job 8051, 2026-12-30T11:31:14) is not known. See: uv run scripts/inflight.py
+exit 3
+$ inflight.py resolve
+JOB LABAPP (JES2 job 8051) -> OK  max RC=0
+  step HOLD              DELAY     RC=0000
+  step ADD               IEBGENER  RC=0000
+  evidence: results/staging-a/jobs/LABAPP-JOB08051-20261230-113134.txt
+exit 0
+$ inflight.py
+no submission with unknown outcome
+exit 0
+$ submit.py tests/recovery/show.jcl
+JOB LABSHOW (JES2 job 8052) -> OK  max RC=0
+  step SHOW              IEBGENER  RC=0000
+  evidence: results/staging-a/jobs/LABSHOW-JOB08052-20261230-113137.txt
+exit 0
