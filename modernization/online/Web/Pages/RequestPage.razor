@@ -10,8 +10,8 @@
             @if (r.Status != RequestStatus.Unused)
             {
                 <dt>Amount</dt><dd data-f="amount">@Say.Money(r.Amount)</dd>
-                <dt>Account</dt><dd><a href="/accounts/@r.Account">@r.Account</a></dd>
-                @if (r.To != "") { <dt>To account</dt><dd>@r.To</dd> }
+                <dt>Account</dt><dd data-f="account"><a href="/accounts/@r.Account">@r.Account</a></dd>
+                @if (r.To != "") { <dt>To account</dt><dd data-f="to">@r.To</dd> }
                 <dt>Text</dt><dd data-f="text">@r.Text</dd>
                 <dt>Recorded by</dt><dd data-f="by">@r.RecordedBy</dd>
             }

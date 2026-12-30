@@ -245,7 +245,7 @@ Harmless; a clean fix needs an authorised edit of `SYS1.PARMLIB(STARTSTD)` (DECI
 Old runs may be deleted; a report that a review names should stay.
 
 Enforced by the macOS sandbox, and proven again before every run: no write outside the output folder (a check on MVS also writes the lock file of its staging copy), and no
-direct connection, except to the three ports of the chosen staging copy (`web`: except on port 15080, for the application it starts itself). Also refused: signals to programs outside the check (so it cannot stop a Hercules), and all
+direct connection, except to the three ports of the chosen staging copy (`web`, `pages`: except on port 15080 or 15090, for the application it starts itself). Also refused: signals to programs outside the check (so it cannot stop a Hercules), and all
 macOS services except the Keychain, user names and the log. The QA agent's guard refuses every command it does not know, and everything a shell can do beyond starting a command.
 
 Not covered, so no claim of complete isolation:

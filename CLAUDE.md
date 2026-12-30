@@ -22,7 +22,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Demonstration for people | `docs/online/PRESENTER.md`; skills `/bank-status` `/bank-demo` `/bank-day` `/bank-test` |
 | Online pilot tests (MVS, 3270) | `uv run scripts/onlinetest.py [main] [guards] [concurrent]` |
 | Workflow cases of the online contract (modernization/online/CONTRACT.md) | `uv run scripts/equivalence.py --show` / `scripts/staging.py run equivalence.py [CASE]` |
-| .NET online bank (no MVS) | modernization/online/README.md; tests `uv run scripts/equivalence.py --impl dotnet` / `uv run scripts/webtest.py` |
+| .NET online bank (no MVS) | modernization/online/README.md; tests `uv run scripts/equivalence.py --impl dotnet` (or `web`: through its pages) / `uv run scripts/webtest.py` |
 | Staging MVS a/b/c (own disks, ports +10000...) | `uv run scripts/staging.py [--name b] run SCRIPT ARGS` (ipl.py, obank.py ..., see RUNBOOK) |
 | Whole acceptance suite, parallel on staging | `uv run scripts/acceptance.py` |
 | Real c3270 demonstration | `uv run scripts/smoke.py` (read-only) / `scripts/staging.py run smoke.py --transfer` |

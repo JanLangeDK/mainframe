@@ -7,7 +7,7 @@ header form { margin: 0 0 0 auto; }
 nav a { margin-right: 16px; }
 .brand { font-weight: 700; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
 .user { color: var(--soft); margin-right: 8px; }
-main { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px; overflow-x: auto; }
 footer { max-width: 960px; margin: 0 auto; padding: 24px 20px; color: var(--soft); font-size: .875rem; }
 h1 { font-size: 1.6rem; margin: 0 0 16px; } h2 { font-size: 1rem; margin: 24px 0 8px; } .card h2 { margin: 0; }
 a { color: var(--accent); }
@@ -17,9 +17,9 @@ a { color: var(--accent); }
 .figures .amount { font-size: 1.6rem; font-weight: 600; color: var(--ink); }
 .amount, .number, td, dd { font-variant-numeric: tabular-nums; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 12px 0 20px; } dt { color: var(--soft); } dd { margin: 0; }
-table { display: block; overflow-x: auto; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-thead, tbody { width: 100%; } th, td { padding: 9px 16px; text-align: left; white-space: nowrap; } th { color: var(--soft); font-weight: 500; font-size: .875rem; }
-tbody tr { border-top: 1px solid var(--line); } .number { text-align: right; }
+table { width: 100%; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+th, td { padding: 9px 16px; text-align: left; white-space: nowrap; } th { color: var(--soft); font-weight: 500; font-size: .875rem; }
+td { border-top: 1px solid var(--line); } .number { text-align: right; }
 .rejected td, .refusal, .state.rejected { color: var(--bad); }
 .refusal { border-left: 4px solid var(--bad); padding: 8px 16px; background: var(--card); }
 .state.pending, .state.in_batch { font-style: italic; }

@@ -3,6 +3,7 @@ No web page, no MVS: Bank.Driver plays the steps on the application's use cases,
 import json
 import subprocess
 import tempfile
+from pathlib import Path
 
 from mflib import config
 
@@ -30,11 +31,13 @@ def seed(project: str) -> str:
 class DotnetBank:
     def __init__(self) -> None:
         build()
-        self.driver, self.data = None, None
+        self.driver = None
 
-    def reset(self) -> None:
-        self.data = tempfile.TemporaryDirectory(prefix="bank-")
-        self.driver = subprocess.Popen([*program("Driver", "Bank.Driver"), self.data.name, seed("Driver")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    def reset(self, folder: Path | None = None) -> None:
+        """A new bank in `folder`, normally a temporary one."""
+        self.temporary = None if folder else tempfile.TemporaryDirectory(prefix="bank-")
+        self.data = folder or Path(self.temporary.name)
+        self.driver = subprocess.Popen([*program("Driver", "Bank.Driver"), str(self.data), seed("Driver")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def perform(self, step: dict) -> dict:
         self.driver.stdin.write(json.dumps(step) + "\n")
@@ -47,5 +50,6 @@ class DotnetBank:
     def close(self) -> None:
         if self.driver:
             self.driver.communicate()  # end of input ends the program
-            self.data.cleanup()
+            if self.temporary:
+                self.temporary.cleanup()
             self.driver = None

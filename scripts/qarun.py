@@ -4,13 +4,14 @@ Usage: uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy a|b|c]
 CHECK: offline              scripts/offline.py
        modern NAME          the banking cases on one modern version (modernization/banking/implementations.json)
        dotnet [CASE]        the workflow cases on the .NET online bank (scripts/equivalence.py --impl dotnet)
+       pages [CASE]         the workflow cases through its browser pages (scripts/equivalence.py --impl web)
        web [PART]           the .NET online bank as a running web application (scripts/webtest.py)
        online SCENARIO      3270 scenario on a staging copy of MVS
        workflow CASE        workflow case of the online contract (scripts/equivalence.py), on a staging copy
        bank CASE            banking case on a staging copy of MVS
        regress SUITE        compile and run regression on a staging copy of MVS
 Output: results/qa/<commit>-<time>-<check>/ with source/ (the snapshot), output/ (all evidence) and report.json. The macOS sandbox refuses every other write,
-and every connection except to the ports of the chosen staging copy (web: except to the port of the application it starts). If it cannot be used, nothing runs. Limits: docs/RUNBOOK.md, "Independent QA".
+and every connection except to the ports of the chosen staging copy (pages, web: except to the port of the application it starts). If it cannot be used, nothing runs. Limits: docs/RUNBOOK.md, "Independent QA".
 Exit: 0 passed and the source is unchanged | 2 failed, or the source changed (INVALID) | 5 refused
 """
 import argparse
@@ -25,6 +26,7 @@ import time
 from pathlib import Path
 
 import staging
+import webbank
 import webtest
 from mflib import config, jobs
 
@@ -33,9 +35,10 @@ DEVICES = "".join(f'(literal "/dev/{d}")' for d in ("null", "tty", "dtracehelper
 SERVICES = "".join(f'(global-name "com.apple.{n}")' for n in (  # Keychain, user names, log: what the checks need of macOS
     "SecurityServer", "securityd.xpc", "system.opendirectoryd.libinfo", "system.opendirectoryd.membership", "system.logger", "system.notification_center"))
 OTHER_PROGRAMS = f"(deny job-creation)(deny signal)(allow signal (target same-sandbox))(deny lsopen)(deny appleevent-send)(deny mach-lookup)(allow mach-lookup {SERVICES})"
-RUNNER = ("qarun.py", "staging.py", "webtest.py", "mflib/config.py")  # these decide what a check may reach
-OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"], "dotnet": ["equivalence.py", "--impl", "dotnet"], "web": ["webtest.py"]}
-NAME_IS_OPTIONAL = {"dotnet", "web"}
+RUNNER = ("qarun.py", "staging.py", "webbank.py", "webtest.py", "mflib/config.py")  # these decide what a check may reach
+OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"], "dotnet": ["equivalence.py", "--impl", "dotnet"], "pages": ["equivalence.py", "--impl", "web"], "web": ["webtest.py"]}
+OWN_PORT = {"pages": webbank.PORT, "web": webtest.PORT}
+NAME_IS_OPTIONAL = {"dotnet", "pages", "web"}
 BUILT = [f"modernization/{d}" for d in ("banking/csharp/semantic/bin", "banking/csharp/semantic/obj", "banking/java/semantic/out", "banking/rust/semantic/target", "online/artifacts")]  # compiler output, no source
 ON_MVS = {"online": ["onlinetest.py"], "workflow": ["equivalence.py"], "bank": ["banktest.py"], "regress": ["regress.py"]}
 
@@ -113,7 +116,7 @@ def run(commit: str, check: str, name: str, copy: str) -> int:
         print(f"refused: the sandbox does not confine this process; see {folder}/probe*.log", file=sys.stderr)
         return jobs.USAGE
     before, source_sha256 = fingerprint(source), fingerprint(source, ".git")  # the second is the same for every run of this commit
-    code = confined(command(check, name, copy, source), source, output, output / "check.log", "" if check in OFFLINE else copy, webtest.PORT if check == "web" else 0)
+    code = confined(command(check, name, copy, source), source, output, output / "check.log", "" if check in OFFLINE else copy, OWN_PORT.get(check, 0))
     unchanged = fingerprint(source) == before
     verdict = "INVALID: THE SOURCE CHANGED" if not unchanged else "PASS" if code == 0 else "FAIL"
     runner = b"".join((Path(__file__).parent / name).read_bytes() for name in RUNNER)
@@ -133,7 +136,7 @@ def main() -> int:
     ap.add_argument("--copy", default="a", choices=list(staging.SHIFT))
     a = ap.parse_args()
     if not re.fullmatch(r"[\w-]*", a.name) or (a.check not in NAME_IS_OPTIONAL and (a.check == "offline") == bool(a.name)):
-        ap.error("NAME: one word, needed by every check except offline, dotnet and web")
+        ap.error("NAME: one word, needed by every check except offline, dotnet, pages and web")
     return run(a.commit, a.check, a.name, a.copy)
 
 

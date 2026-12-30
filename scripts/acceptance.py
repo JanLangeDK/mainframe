@@ -28,7 +28,7 @@ MVS = sorted([*ONLINE, *WORKFLOW, *BANK, ["regress.py", "payroll"]], key=lambda 
 MODERN = json.loads((config.REPO / "modernization/banking/implementations.json").read_text())
 LOCAL = [["-m", "unittest", "discover", "-s", "tests/unit"], [str(HERE / "analyse.py"), "--check"],
          *([str(HERE / "banktest.py"), "--impl", name] for name in MODERN),
-         [str(HERE / "equivalence.py"), "--impl", "dotnet"], [str(HERE / "webtest.py")]]
+         *([str(HERE / "equivalence.py"), "--impl", name] for name in ("dotnet", "web")), [str(HERE / "webtest.py")]]
 
 
 class AcceptanceRun:

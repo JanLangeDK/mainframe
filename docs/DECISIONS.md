@@ -219,3 +219,8 @@
   - Data is one JSON document, replaced as a whole under a lock. Publishing a day is therefore one step, the only intended difference from MVS (contract). A database would be a new dependency for data of this size.
   - Server-rendered pages without a page framework or packages; the web program listens on the loopback addresses only, and settings from the environment cannot change that.
   - Users are `teller` and `supervisor`; operator commands have no user. The user approved all remaining plans, including the local browser pages, on 2026-12-31.
+- **D-042 Users of the .NET bank are chosen, not proven (plan 20).** The sign-in page lists the synthetic users and asks for no password. Whoever can open the page is at this computer and
+  could also read the data file, so a password would protect nothing and would be one more secret. The roles are real all the same: every use case checks them, and no page can pass them by.
+  With real data or another computer this must be replaced by a real sign-in first.
+  - Pages are server-rendered, without script and packages. A restart signs everyone out, because the keys of the cookie are never written down.
+  - The workflow cases are played twice: on the use cases, and through the pages as a browser does. A page that shows the wrong field fails a case.

@@ -1,8 +1,9 @@
 """Workflow cases of the online bank that every implementation must pass: tests/equivalence/v1/, contract modernization/online/CONTRACT.md.
 
-Usage: uv run scripts/equivalence.py [--show] [--impl kicks|dotnet] [--confirm] [CASE ...]     (default: all cases)
+Usage: uv run scripts/equivalence.py [--show] [--impl kicks|dotnet|web] [--confirm] [CASE ...]     (default: all cases)
 kicks: the reference, driven through 3270 screens and the batch jobs. It resets HERC02.OBANK.*: staging copies only, or --confirm.
 dotnet: the application of modernization/online on this computer, with temporary data; needs no MVS.
+web: the same application through its browser pages.
 A case is a list of steps with expected answers in words of the contract, derived by hand. Evidence: results/equivalence/<time>-<impl>.json
 Exit: 0 all pass | 2 any difference | 3 timeout | 4 not reachable | 5 usage
 """
@@ -18,10 +19,11 @@ import bank
 import dotnetbank
 import kicksbank
 import obank
+import webbank
 from mflib import chain, config, jobs, lock
 
 CASES = config.REPO / "tests" / "equivalence" / "v1"
-IMPLEMENTATIONS = {"kicks": kicksbank.KicksBank, "dotnet": dotnetbank.DotnetBank}  # an implementation: perform(step) -> answer, reset(), close()
+IMPLEMENTATIONS = {"kicks": kicksbank.KicksBank, "dotnet": dotnetbank.DotnetBank, "web": webbank.WebBank}  # an implementation: perform(step) -> answer, reset(), close()
 NOT_INPUT = {"expect", "note"}  # keys of a step; the others say who acts (as), what (do) and with which input
 
 
