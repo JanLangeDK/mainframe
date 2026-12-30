@@ -18,7 +18,7 @@ import dotnetbank
 from mflib import jobs
 
 PORT = 15080  # not the port people use (5080); qarun.py opens exactly this one
-OPEN_TO_ALL = {"ASPNETCORE_URLS": "http://0.0.0.0:15081", "Kestrel__Endpoints__Open__Url": "http://0.0.0.0:15082"}
+OPEN_TO_ALL = {"ASPNETCORE_URLS": "http://0.0.0.0:15081", "Kestrel__Endpoints__Open__Url": "http://0.0.0.0:15082", "PORT": "15083", "DATA": "/nowhere"}
 
 
 class Host:
@@ -70,14 +70,20 @@ def host_checks(folder: Path) -> dict[str, bool]:
     with Host(folder) as second:
         second.get("/health")
     checks["a restart keeps the data"] = second.exit == 0 and document.read_bytes() == created
-    document.write_text("damaged")
+    with Host(folder) as third:
+        document.write_text("damaged")
+        checks["health notices damaged data"] = third.get("/health")[0] == 503
+    checks |= {f"data that is {text!r} stops the start and is not replaced": refused(folder, document, text) for text in ("damaged", "null", "{}")}
+    return checks
+
+
+def refused(folder: Path, document: Path, text: str) -> bool:
+    document.write_text(text)
     try:
         with Host(folder):
-            started = True
+            return False
     except RuntimeError:
-        started = False
-    checks["damaged data stops the start and is not replaced"] = not started and document.read_text() == "damaged"
-    return checks
+        return document.read_text() == text
 
 
 PARTS = {"host": host_checks}

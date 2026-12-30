@@ -240,12 +240,12 @@ HTTPD abends S0C1 and FTPD ends with `FTPD056E ... NOT LISTENING ON PORT 2121` a
 Harmless; a clean fix needs an authorised edit of `SYS1.PARMLIB(STARTSTD)` (DECISIONS D-009).
 
 ## Independent QA (plan 18, D-039)
-`uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy c]` clones the commit, runs one named check on the clone and writes everything to `results/qa/<commit>-<time>/`. Verdict in
+`uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy c]` clones the commit, runs one named check on the clone and writes everything to `results/qa/<commit>-<time>-<check>/`. Verdict in
 `report.json`: PASS, FAIL, or INVALID when the source is not what it was before. The QA agent has no other way to run a program (`.claude/hooks/qa_bash_guard.py`).
 Old runs may be deleted; a report that a review names should stay.
 
 Enforced by the macOS sandbox, and proven again before every run: no write outside the output folder (a check on MVS also writes the lock file of its staging copy), and no
-direct connection, except to the three ports of the chosen staging copy. Also refused: signals to programs outside the check (so it cannot stop a Hercules), and all
+direct connection, except to the three ports of the chosen staging copy (`web`: except on port 15080, for the application it starts itself). Also refused: signals to programs outside the check (so it cannot stop a Hercules), and all
 macOS services except the Keychain, user names and the log. The QA agent's guard refuses every command it does not know, and everything a shell can do beyond starting a command.
 
 Not covered, so no claim of complete isolation:

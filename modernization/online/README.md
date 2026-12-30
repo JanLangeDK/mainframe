@@ -25,8 +25,9 @@ To begin again, stop the program and move that folder away.
 - Every use case takes the user and asks for the rights again. Operator commands (business day, restart, publish, archive, access list) take no user: they are not for users.
 - All data is one document. A change replaces the file in one step, one writer at a time, so a stop leaves the state before or after it, never between.
 - A business day runs the jobs of the batch in their order. Each stage is kept as it is reached, so a stopped day is restarted by the same rules as on MVS.
+- Operator commands exist as use cases and are played by the tests; plan 21 gives them a command line.
 - No packages: ASP.NET Core is part of .NET. Pages will be rendered on the server (plan 20).
 
 ## Tests
 `uv run scripts/equivalence.py --impl dotnet` (the cases that KICKS passes too), `uv run scripts/webtest.py` (the running program), `tests/unit/test_dotnet_boundaries.py` (the layers).
-Limits: the whole document is read for every request and written for every change; that is right for a demonstration, not for many users or years of history.
+Limits: the whole document is read for every request and written for every change; that is right for a demonstration, not for many users or years of history. A business day may post 91,200 movements, the limit of the batch library.

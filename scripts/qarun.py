@@ -9,7 +9,7 @@ CHECK: offline              scripts/offline.py
        workflow CASE        workflow case of the online contract (scripts/equivalence.py), on a staging copy
        bank CASE            banking case on a staging copy of MVS
        regress SUITE        compile and run regression on a staging copy of MVS
-Output: results/qa/<commit>-<time>/ with source/ (the snapshot), output/ (all evidence) and report.json. The macOS sandbox refuses every other write,
+Output: results/qa/<commit>-<time>-<check>/ with source/ (the snapshot), output/ (all evidence) and report.json. The macOS sandbox refuses every other write,
 and every connection except to the ports of the chosen staging copy (web: except to the port of the application it starts). If it cannot be used, nothing runs. Limits: docs/RUNBOOK.md, "Independent QA".
 Exit: 0 passed and the source is unchanged | 2 failed, or the source changed (INVALID) | 5 refused
 """
@@ -33,7 +33,7 @@ DEVICES = "".join(f'(literal "/dev/{d}")' for d in ("null", "tty", "dtracehelper
 SERVICES = "".join(f'(global-name "com.apple.{n}")' for n in (  # Keychain, user names, log: what the checks need of macOS
     "SecurityServer", "securityd.xpc", "system.opendirectoryd.libinfo", "system.opendirectoryd.membership", "system.logger", "system.notification_center"))
 OTHER_PROGRAMS = f"(deny job-creation)(deny signal)(allow signal (target same-sandbox))(deny lsopen)(deny appleevent-send)(deny mach-lookup)(allow mach-lookup {SERVICES})"
-RUNNER = ("qarun.py", "staging.py", "mflib/config.py")  # these decide what a check may reach
+RUNNER = ("qarun.py", "staging.py", "webtest.py", "mflib/config.py")  # these decide what a check may reach
 OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"], "dotnet": ["equivalence.py", "--impl", "dotnet"], "web": ["webtest.py"]}
 NAME_IS_OPTIONAL = {"dotnet", "web"}
 BUILT = [f"modernization/{d}" for d in ("banking/csharp/semantic/bin", "banking/csharp/semantic/obj", "banking/java/semantic/out", "banking/rust/semantic/target", "online/artifacts")]  # compiler output, no source
@@ -105,7 +105,7 @@ def command(check: str, name: str, copy: str, source: Path) -> list[str]:
 
 def run(commit: str, check: str, name: str, copy: str) -> int:
     commit = git("rev-parse", "--verify", f"{commit}^{{commit}}")
-    folder = (config.RESULTS / "qa").resolve() / f"{commit[:7]}-{time.strftime('%Y%m%d-%H%M%S')}"
+    folder = (config.RESULTS / "qa").resolve() / f"{commit[:7]}-{time.strftime('%Y%m%d-%H%M%S')}-{'-'.join(filter(None, [check, name]))}"
     source, output = folder / "source", folder / "output"
     output.mkdir(parents=True)
     snapshot(commit, source)

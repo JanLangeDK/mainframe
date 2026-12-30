@@ -6,6 +6,9 @@ namespace Bank.Online;
 
 public sealed partial class OnlineBank
 {
+    /// <summary>As many characters as the batch keeps of a text.</summary>
+    public const int MaxText = 24;
+
     /// <summary>Reserves a number for a request of this type; nothing is recorded.</summary>
     public Task<Answer<Request>> NewRequest(string user, RequestType type) => Change((s, keep) =>
     {
@@ -61,6 +64,7 @@ public sealed partial class OnlineBank
         if (!decimal.TryParse(d.Amount, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount) || amount > Rules.MaxAmount)
             return Outcome.AmountTooLarge;
         if (amount == 0) return Outcome.AmountNotPositive;
+        if (d.Text.Length > MaxText || d.Text.Any(c => char.IsControl(c) || char.IsSurrogate(c))) return Outcome.TextInvalid;
         if (!rights.MaySee(d.Account)) return Outcome.AccountNotAuthorized;
         if (s.Shown(d.Account) is not { } from) return Outcome.AccountNotFound;
         if (from.Status != "A") return Outcome.AccountNotActive;

@@ -32,7 +32,7 @@ public sealed partial class OnlineBank
 
     /// <summary>The 80 columns of the daily input (REQUIREMENTS section 3).</summary>
     static string Card(Request r, string date) =>
-        $"{r.Number}{date}{Words.BatchType(r.Type)}{r.Account}{r.To,10}{(long)(r.Amount * 100):D11}ON{Text.Pad(r.Text, 24)}";
+        $"{r.Number}{date}{Words.BatchType(r.Type)}{r.Account}{r.To,10}{(long)(r.Amount * 100):D11}ON{Text.Pad(r.Text, MaxText)}";
 
     static bool Fails(string job, JobArgs args) =>
         Jobs.All[job](args) is var r && (r.Rc > HighestGoodCode || r.Abends.Count > 0 || r.NotExecuted.Count > 0);
@@ -88,6 +88,7 @@ public sealed partial class OnlineBank
         var ctl = Batch(s).SysCtl();
         if (ctl.Open != "") return Refused("day_in_progress");
         if (LastDay(ctl) != s.ShownDay()) return Refused("not_published");
+        if (LastDay(ctl) is null) return new(Outcome.Completed);    // before the first day nothing is old
         bool Old(Request r) => !r.Waiting && string.CompareOrdinal((r.Status == RequestStatus.Unused ? r.ShownDay : r.Day) ?? "", ctl.Last) < 0;
         foreach (var r in s.Requests.Values.Where(Old).ToList()) s.Requests[r.Number] = r with { Archived = true };
         keep();

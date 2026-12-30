@@ -2,10 +2,14 @@
  "about": "Old requests leave the current list and stay findable by number; unused numbers expire.",
  "by_hand": [
   "R1 10.00 from 1001 to 1002, posted 20261202; R2 7.00 into 1001, posted 20261203: 1497.00 and 25010.00.",
-  "Current are pending requests and those of the last completed day (D-034), so after 20261203 R1 and the number N1 may go, R2 and the number N2 stay."
+  "Current are pending requests and those of the last completed day (D-034), so after 20261203 R1 and the number N1 may go, R2 and the number N2 stay.",
+  "Before the first business day there is no last completed day, so archiving moves nothing and N0 stays good."
  ],
  "steps": [
   {"as": "teller", "do": "issue", "ref": "N1", "type": "transfer", "expect": {"outcome": "issued"}},
+  {"as": "teller", "do": "issue", "ref": "N0", "type": "deposit", "expect": {"outcome": "issued"}},
+  {"as": "operator", "do": "archive", "expect": {"outcome": "completed"}, "note": "before the first business day nothing is old"},
+  {"as": "teller", "do": "find", "ref": "N0", "expect": {"outcome": "not_recorded"}},
   {"as": "teller", "do": "submit", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "recorded", "status": "pending"}},
   {"as": "operator", "do": "day", "date": "20261202", "expect": {"outcome": "completed"}},
   {"as": "supervisor", "do": "submit", "ref": "R2", "type": "deposit", "account": "0000001001", "amount": "7.00", "expect": {"outcome": "recorded", "status": "pending"}},

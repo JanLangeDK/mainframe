@@ -9,6 +9,8 @@ public sealed record DayResult(string Date, List<Account> Accounts, List<Entry> 
 
 public sealed class State
 {
+    public const int CurrentFormat = 1;
+    public required int Format { get; init; }
     public long LastNumber { get; set; }
     public SortedDictionary<string, Request> Requests { get; set; } = new(StringComparer.Ordinal);
     public List<AccessEntry> Access { get; set; } = [];

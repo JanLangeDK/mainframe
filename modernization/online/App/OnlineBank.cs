@@ -1,4 +1,6 @@
 // The use cases of the online bank. Every call reads the document again and asks for the rights of the user again.
+using System.Text.Json;
+
 namespace Bank.Online;
 
 public sealed partial class OnlineBank(IStateStore store)
@@ -23,9 +25,10 @@ public sealed partial class OnlineBank(IStateStore store)
     {
         using var held = await store.Lock();
         if (await store.Load() is not null) return;
-        var state = new State { Access = ReadAccess(Path.Combine(seed, "access.json")) };
+        var state = new State { Format = State.CurrentFormat, Access = await ReadAccess(Path.Combine(seed, "access.json")) };
         var batch = new BatchStore(state, () => { });
-        var cards = new[] { "accounts", "customers" }.ToDictionary(n => n.ToUpperInvariant(), n => File.ReadAllLines(Path.Combine(seed, n + ".txt")).ToList());
+        async Task<List<string>> Cards(string name) => [.. await File.ReadAllLinesAsync(Path.Combine(seed, name + ".txt"))];
+        var cards = new Dictionary<string, List<string>> { ["ACCOUNTS"] = await Cards("accounts"), ["CUSTOMERS"] = await Cards("customers") };
         foreach (var job in new[] { "BKINIT", "BKLOADM" })
             if (Jobs.All[job](new JobArgs(batch, "", [], cards)) is { Rc: not 0 } failed)
                 throw new InvalidDataException($"{job}: {string.Join("; ", failed.Log)}");
@@ -33,11 +36,15 @@ public sealed partial class OnlineBank(IStateStore store)
         await store.Save(state);
     }
 
-    public static List<AccessEntry> ReadAccess(string file) =>
-        System.Text.Json.JsonSerializer.Deserialize<List<AccessEntry>>(File.ReadAllText(file), Words.Json)!;
+    public static async Task<List<AccessEntry>> ReadAccess(string file) =>
+        JsonSerializer.Deserialize<List<AccessEntry>>(await File.ReadAllBytesAsync(file), Words.Json)!;
 
     /// <summary>The document is there and can be read.</summary>
-    public async Task<bool> Ready() => await store.Load() is not null;
+    public async Task<bool> Ready()
+    {
+        try { return await store.Load() is not null; }
+        catch (JsonException) { return false; }
+    }
 
     static Store Batch(State s) => new BatchStore(s, () => { });
 

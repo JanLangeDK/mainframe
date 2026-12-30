@@ -1,4 +1,4 @@
-// The document as a JSON file of this computer. Synthetic data only.
+// The document as a JSON file of this computer. Synthetic data only. Enums are written as words, so that a new word never changes the meaning of old data.
 using System.Text.Json;
 
 namespace Bank.Online;
@@ -20,17 +20,25 @@ public sealed class StateFile(string folder) : IStateStore
         }
     }
 
-    public async Task<State?> Load() => File.Exists(Document) ? JsonSerializer.Deserialize<State>(await File.ReadAllBytesAsync(Document)) : null;
+    /// <summary>null only when there is no file; a file that is not this bank's document is an error.</summary>
+    public async Task<State?> Load()
+    {
+        if (!File.Exists(Document)) return null;
+        var state = JsonSerializer.Deserialize<State>(await File.ReadAllBytesAsync(Document), Words.Json);
+        return state?.Format == State.CurrentFormat ? state : throw new JsonException($"{Document} is not a document of this version");
+    }
 
-    /// <summary>A complete new file replaces the old one in a single step.</summary>
+    /// <summary>A complete new file replaces the old one in a single step, and is on the disk before anyone is told so.</summary>
     public async Task Save(State state)
     {
         string next = Document + ".new";
         await using (var file = File.Create(next))
         {
-            await JsonSerializer.SerializeAsync(file, state);
+            await JsonSerializer.SerializeAsync(file, state, Words.Json);
             file.Flush(flushToDisk: true);
         }
         File.Move(next, Document, overwrite: true);
+        using var replaced = File.OpenHandle(Document, FileMode.Open, FileAccess.ReadWrite);
+        RandomAccess.FlushToDisk(replaced);    // the new name too
     }
 }

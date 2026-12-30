@@ -141,7 +141,9 @@ class KicksBank:
         by = re.search(r"BY (HERC\d\d)", screen)
         owner = re.search(r"BELONGS TO (HERC\d\d)", screen)
         name = {user: who for who, user in USERS.items()}
-        return answer | {"type": field(screen, "TYPE").lower(), "amount": money_field(screen, "AMOUNT"), "text": field(screen, "TEXT"), "status": field(screen, "STATUS").split(":")[0].lower().replace(" ", "_"),
+        source, target = field(screen, "FROM ACCOUNT"), field(screen, "TO ACCOUNT")  # CASH is the other side of a deposit or withdrawal
+        return answer | {"type": field(screen, "TYPE").lower(), "amount": money_field(screen, "AMOUNT"), "text": field(screen, "TEXT"),
+                         "account": target if source == "CASH" else source, "to": "" if "CASH" in (source, target) else target, "status": field(screen, "STATUS").split(":")[0].lower().replace(" ", "_"),
                          "day": field(screen, "BATCH DAY") or None, "reason": field(screen, "REASON")[:3] or None,
                          "by": name[by[1]], "owner": name[(owner or by)[1]]}
 
@@ -230,7 +232,7 @@ class KicksBank:
 
     def history(self, s, account: str, day: str = "") -> dict:
         screen, lines = self.pages(s, account, "H", day)
-        return {"outcome": "shown", "count": len(lines), "movements": [self.movement(line) for line in lines]} if lines else {"outcome": outcome(screen)}
+        return {"outcome": "shown", "count": len(lines), "movements": [self.movement(line) for line in lines], "texts": [line[26:46].strip() for line in lines]} if lines else {"outcome": outcome(screen)}
 
     def statement(self, s, account: str, month: str = "") -> dict:
         screen, lines = self.pages(s, account, "S", month)

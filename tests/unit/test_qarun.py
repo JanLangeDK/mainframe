@@ -77,6 +77,14 @@ class SandboxTest(unittest.TestCase):
                 self.assertEqual([self.connects(normal, "c"), self.connects(own, "c"), self.connects(own, "")], [False, True, False])
         self.assertFalse(self.connects(443, "c", "192.0.2.1"))
 
+    def test_a_server_only_on_its_own_port(self):
+        with socket.create_server(("127.0.0.1", 0)) as free, socket.create_server(("127.0.0.1", 0)) as other:
+            own, normal = free.getsockname()[1], other.getsockname()[1]
+        serve = "import socket; s = socket.create_server(('{}', {})); socket.create_connection(s.getsockname(), 5)"
+        for host, port, works in (("127.0.0.1", own, True), ("127.0.0.1", normal, False), ("0.0.0.0", normal, False)):
+            code = qarun.confined([sys.executable, "-c", serve.format(host, port)], self.source, self.output, self.folder / "log", own_port=own)
+            self.assertEqual(code == 0, works, (host, port, (self.folder / "log").read_text()))
+
     def connects(self, port: int, copy: str, host: str = "127.0.0.1") -> bool:
         code = qarun.confined([sys.executable, "-c", f"import socket; socket.create_connection(({host!r}, {port}), 5)"], self.source, self.output, self.folder / "log", copy)
         if code:

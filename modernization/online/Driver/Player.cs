@@ -45,7 +45,7 @@ public sealed class Player
             "restart" => await Operate("", b => b.RestartBusinessDay(Get("date")), Get("date")),
             "publish" => await Operate(Get("stop"), b => b.PublishDay(Get("date")), Get("date")),
             "archive" => await Operate("", b => b.ArchiveRequests(), ""),
-            "access" => await Operate("", b => b.SetAccess(List(Get("list"))), ""),
+            "access" => await SetAccess(await List(Get("list"))),
             "balances" => Object((await bank.MasterAccounts()).Select(a => (a.No, (JsonNode?)Money(a.Balance)))),
             var other => throw new ArgumentException($"unknown step {other}"),
         };
@@ -112,9 +112,9 @@ public sealed class Player
 
     // --- operator ---
 
-    List<AccessEntry> List(string name)
+    async Task<List<AccessEntry>> List(string name)
     {
-        var usual = OnlineBank.ReadAccess(Path.Combine(seed, "access.json"));
+        var usual = await OnlineBank.ReadAccess(Path.Combine(seed, "access.json"));
         return name == "usual" ? usual : usual.FindAll(e => e.Supervisor);
     }
 
@@ -139,6 +139,8 @@ public sealed class Player
         }
         catch (PlannedStop) { return new() { ["outcome"] = "stopped" }; }
     }
+
+    Task<JsonObject> SetAccess(List<AccessEntry> list) => Operate("", b => b.SetAccess(list), "");
 
     BreakableStore After(Func<SysCtl, bool> reached) => new(file, after: s => reached(new BatchStore(s, () => { }).SysCtl()));
 
@@ -167,24 +169,24 @@ public sealed class Player
 
     JsonObject One(Answer<Request> a) => a.Data is not { } r ? Plain(a.Outcome) : Fill(a.Outcome,
         ("type", Words.Of(r.Type)), ("amount", r.Status == RequestStatus.Unused ? null : Money(r.Amount)), ("text", r.Text), ("status", Words.Of(r.Status)),
-        ("day", r.Day), ("reason", r.Reason), ("by", r.RecordedBy), ("owner", r.Owner));
+        ("account", r.Account), ("to", r.To), ("day", r.Day), ("reason", r.Reason), ("by", r.RecordedBy), ("owner", r.Owner));
 
     static JsonObject Search(Answer<SearchResult> a) => Fill(a.Outcome,
         ("customer", a.Data?.Customer is { } c ? Texts([c.Id, c.Name, c.Status]) : null), ("address", a.Data?.Customer is { } d ? string.Join(" ", d.Address) : null),
         ("accounts", Rows((a.Data?.Accounts ?? []).Select(l => Texts([l.Account, l.Type, l.Status])))));
 
     JsonObject Inquiry(Answer<AccountView> a) => a.Data is not { } v ? Plain(a.Outcome) : Fill(a.Outcome,
-        ("customer", v.Customer), ("type", v.Type), ("status", v.Status), ("balance", Money(v.Balance)), ("limit", Money(v.Limit)), ("as_of", v.AsOf),
+        ("customer", v.Customer), ("last_active", v.LastActive), ("type", v.Type), ("status", v.Status), ("balance", Money(v.Balance)), ("limit", Money(v.Limit)), ("as_of", v.AsOf),
         ("pending_out", Sum(v.Out)), ("pending_in", Sum(v.In)), ("latest", Rows(v.Latest.Select(r => Texts([Name(r.Number), Money(r.Amount), Words.Of(r.Status)])))));
 
     static JsonArray Sum(Pending p) => new(Money(p.Amount), p.Count);
 
     JsonArray Line(Movement m) => Texts([m.Date, m.Type, Name(m.Number), Money(m.Amount), m.Balance is { } balance ? Money(balance) : $"rejected {m.Reason}"]);
 
-    JsonObject History(Answer<List<Movement>> a) => a.Data is not { } lines ? Plain(a.Outcome) : Fill(a.Outcome, ("movements", Rows(lines.Select(Line))));
+    JsonObject History(Answer<List<Movement>> a) => a.Data is not { } lines ? Plain(a.Outcome) : Fill(a.Outcome, ("movements", Rows(lines.Select(Line))), ("texts", Texts(lines.Select(m => m.Text))));
 
     JsonObject Statement(Answer<StatementView> a) => a.Data is not { } s ? Plain(a.Outcome) : Fill(a.Outcome,
-        ("month", s.Month), ("account", s.Account), ("address", Texts([s.Name, .. s.Address])), ("opening", Money(s.Opening)), ("movements", Rows(s.Movements.Select(Line))), ("closing", Money(s.Closing)));
+        ("month", s.Month), ("account", s.Account), ("customer", s.Customer), ("address", Texts([s.Name, .. s.Address])), ("opening", Money(s.Opening)), ("movements", Rows(s.Movements.Select(Line))), ("closing", Money(s.Closing)));
 
     JsonObject Exceptions(Answer<List<Rejected>> a) => a.Data is not { } list ? Plain(a.Outcome) : Fill(a.Outcome,
         ("total", list.Count), ("rejected", Rows(list.Select(r => Texts([r.Reason, Name(r.Number), r.Type, r.Account, Money(r.Amount)])))));
@@ -194,6 +196,6 @@ public sealed class Player
         ("discarded", r.Discarded.ToString("0.000000", CultureInfo.InvariantCulture)), ("checks", Texts(r.Checks.Select(c => c.Ok ? "PASS" : "FAIL"))), ("details", r.Details));
 
     static JsonObject Status(Answer<BatchStatus> a) => a.Data is not { } b ? Plain(a.Outcome) : Fill(a.Outcome,
-        ("last_completed", b.LastCompleted), ("shown_day", b.ShownDay), ("open", true), ("in_progress", b.InProgress), ("stage", b.Stage),
+        ("last_completed", b.LastCompleted), ("shown_day", b.ShownDay), ("open", true) /* never closed: the contract's intended difference */, ("in_progress", b.InProgress), ("stage", b.Stage),
         ("reconciled", b.Reconciled), ("exceptions", b.Exceptions), ("statements", b.Statements));
 }

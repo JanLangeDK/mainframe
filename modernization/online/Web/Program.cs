@@ -3,7 +3,7 @@ using Bank.Online;
 using Bank.Web;
 
 var builder = WebApplication.CreateBuilder(["--hostBuilder:reloadConfigOnChange=false", .. args]);    // settings are read once; no file watcher
-builder.AddLocalBank();
+builder.AddLocalBank(args);
 var app = builder.Build();
 await app.CreateBank();
 
