@@ -54,6 +54,24 @@
    "view": "closed"
   },
   {
+   "point": "before the history is published",
+   "step": "PUBLISH",
+   "ends": "S806",
+   "view": "closed"
+  },
+  {
+   "point": "between history and view",
+   "step": "LOAD",
+   "ends": "S806",
+   "view": "closed"
+  },
+  {
+   "point": "history incomplete but RC 0",
+   "step": "VIEW",
+   "ends": 16,
+   "view": "closed"
+  },
+  {
    "point": "before the view is opened",
    "step": "VIEW",
    "ends": "S806",

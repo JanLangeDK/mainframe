@@ -1,13 +1,14 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash] [history]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
 extract:    an extract interrupted before and after it took the requests, and what it can leave behind (plan 07)
-refresh:    OBDONE stopped at six places: the online view stays closed until it has finished (plan 08)
+refresh:    OBDONE stopped at nine places: the online view stays closed until it has finished (plan 08)
 access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
 customer:   customer search and account selection, also with many accounts (plan 12; needs HERC01)
+history:    history, statement and exceptions compared with the batch reports, paging, rights (plan 14; needs HERC01)
 cash:       deposits and withdrawals, and requests recorded before they had a type (plan 13; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
@@ -185,7 +186,7 @@ REFUSED = [  # from, to, amount, message
 def navigation_and_refusals(s: online.Session) -> None:
     shows("A01", "menu", start(s), "ONLINE BANKING PILOT - MAIN MENU")
     s.snap("menu")
-    shows("A01", "wrong option", menu(s, "7"), "MAIN MENU", "OPTION")
+    shows("A01", "wrong option", menu(s, "9"), "MAIN MENU", "OPTION")
     shows("A02", "inquiry 1001", inquiry(s, A), "CURRENT", "ACTIVE", "POSTED BALANCE . . 1,500.00",
           "OVERDRAFT LIMIT .. 500.00", "PENDING OUT. . . . 0.00", "PENDING IN . . . . 0.00")
     shows("A03", "unknown account", inquiry(s, "9999999999"), "NOT AUTHORIZED FOR THIS ACCOUNT")
@@ -480,19 +481,20 @@ def view_closed(what: str, account: str, number: str) -> None:
         check("V01", f"{what}: no status of a request", (closed in screen, "POSTED" in screen), (True, False))
         shows("V01", f"{what}: no new transfer", menu(s, "2"), closed)
         shows("V01", f"{what}: no customer search", menu(s, "4"), closed)
+        shows("V01", f"{what}: no history", menu(s, "7"), closed)
         s.key("PF(3)")
 
 
 def refresh_scenario() -> None:
-    """Plan 08: OBDONE stops at six places; the view stays closed until a repeated OBDONE has finished."""
+    """Plan 08: OBDONE stops at nine places; the view stays closed until a repeated OBDONE has finished."""
     day = "20261202"
     final = {A: "1490.00", B: "25010.00", C: "50.00", FROZEN: "1000.00"}
     good, bad = completed_day(day)
     posted = {good: row("A", A, B, "10.00", day), bad: row("R", C, B, "9000.00", day, "P03")}
     stops = broken_refreshes(day)
     for i, (stop, jcl) in enumerate(stops):
-        if stop["point"].startswith("customers"):  # the stops before it have completed the copy
-            one_customer_only()
+        if stop["point"] in PREPARATIONS:  # the stops before it have completed the copy
+            PREPARATIONS[stop["point"]]()
         stopped_at(stop, jcl)
         view_closed(stop["point"], A, good)
         if i:  # the abend inside OBSTAT leaves PENDING open: the next OBDONE must cope with that by itself
@@ -535,16 +537,29 @@ def one_customer_only() -> None:
     check("V01", "customer copy with one customer only", jobs.run_and_report(jcl, 120), jobs.OK)
 
 
+def empty_history() -> None:
+    whole = obank.job_jcl("OBRPTIN", {})
+    jcl = whole[:whole.index("//STMT ")].replace("  DEFINE CLUSTER", "  DELETE HERC02.OBANK.REPORTS CLUSTER PURGE\n  DEFINE CLUSTER", 1)
+    check("V01", "history without lines", jobs.run_and_report(jcl, 120), jobs.OK)
+
+
+PREPARATIONS = {"customers incomplete but RC 0": one_customer_only, "history incomplete but RC 0": empty_history}
+
+
 def broken_refreshes(day: str) -> list[tuple[dict, str]]:
     """Every stop of tests/online/refresh.json with an OBDONE that ends there."""
     done = obank.job_jcl("OBDONE", {"DATE": day})
     copy = "REPRO INFILE(ACCTMAST) OUTFILE(ACCTONL) REPLACE"
+    lines = "REPRO INFILE(LINES) OUTFILE(REPORTS) REPLACE"
     customers = "REPRO INFILE(CUSTMAST) OUTFILE(CUSTONL) REPLACE"
     changes = {"inside OBSTAT": (f"{obank.PREFIX}WORK.VALREJ", f"{obank.PREFIX}TRANIN"),
                "between status and refresh": ("//REFRESH EXEC PGM=IDCAMS", "//REFRESH EXEC PGM=OBNOSUCH"),
                "during the refresh": (copy, f"{copy} COUNT(1)\n  REPRO INFILE(NOSUCH) OUTFILE(ACCTONL)"),
                "refresh incomplete but RC 0": (copy, f"{copy} COUNT(1)"),
                "customers incomplete but RC 0": (customers, f"{customers} COUNT(1)"),
+               "before the history is published": ("PGM=OBPUB", "PGM=OBNOSUCH"),
+               "between history and view": ("//LOAD    EXEC PGM=IDCAMS", "//LOAD    EXEC PGM=OBNOSUCH"),
+               "history incomplete but RC 0": (lines, f"{lines} COUNT(1)"),
                "before the view is opened": ("PGM=OBVIEW", "PGM=OBNOSUCH")}
     stops = json.loads((config.REPO / "tests" / "online" / "refresh.json").read_text())["stops"]
     return [(stop, done.replace(*changes[stop["point"]])) for stop in stops]
@@ -834,15 +849,165 @@ def supervisor_cash(teller: online.Session, shared: dict, own: dict) -> list[str
     return [number, second]
 
 
+def history_scenario() -> None:
+    """Plan 14: tests/online/history.json. Three days, the last one a month end; every line is compared with the batch's own report."""
+    case = json.loads((config.REPO / "tests" / "online" / "history.json").read_text())
+    first, second, third = case["days"]
+    with session() as s:
+        start(s)
+        shows("H1", "nothing yet", look(s, A), "NO HISTORY.", "LAST DAY NONE")
+        transfer(s, A, B, "100.50", "H1 FIRST")
+        s.key("PF(3)")
+        menu(s, "6")
+        s.fill(C, "1050.01", "H1 REJECTED")
+        s.key("Enter()")
+    with session(user="HERC01") as s:
+        start(s)
+        menu(s, "6")
+        s.fill(C, "9000.00", "H1 REJECTED")
+        s.key("Enter()")
+    check("H1", "first day", obank.day(first, False), jobs.OK)
+    generated("H1", "0000020P")
+    check("H1", "second day", obank.day(second, False), jobs.OK)
+    with session() as s:
+        start(s)
+        shows("H3", "no month end yet", look(s, A, "S"), "NO STATEMENT.")
+    check("H1", "third day, a month end", obank.day(third, False), jobs.OK)
+    before = (requests(), balances())
+    teller_reads(case, first)
+    supervisor_reads(case)
+    check("H5", "looking changed nothing", (requests(), balances()), before)
+    larger_history()
+
+
+def look(s: online.Session, account: str, kind: str = "H", date: str = "") -> str:
+    menu(s, "7")
+    s.fill(account, kind, date)
+    screen = s.key("Enter()")
+    s.snap(f"history-{account}-{kind}{date}")
+    return screen if s.key("PF(3)") else screen
+
+
+def listed(screen: str) -> list[str]:
+    """The 15 lines of the list, without those that are blank."""
+    return [line[1:79].rstrip() for line in screen.splitlines()[5:20] if line.strip()]
+
+
+def kept_report(job: str, day: str = "") -> list[str]:
+    """The last report that this batch job printed (of `day`)."""
+    newest_first = sorted(config.JOBS_DIR.glob(f"{job}-*.report.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return next(text for text in (p.read_text() for p in newest_first) if day in text).splitlines()
+
+
+def statement_of(account: str) -> list[str]:
+    """The account's statement as BKSTM printed it, in the layout of the screen: without sequence number and the last 4 characters of the text."""
+    report = kept_report("BKSTM")
+    period, begin = report[0][25:31], next(i for i, line in enumerate(report) if line.startswith(f"STATEMENT ACCOUNT {account}"))
+    end = next(i for i in range(begin, len(report)) if report[i].startswith("CLOSING BALANCE"))
+    lines = [f"{report[begin]:<46}  PERIOD {period}"]
+    for line in (f"{line:<91}" for line in report[begin + 1:end + 1]):
+        if line[:8].isdigit():
+            line = f"{line[:8]} {line[16:19]} {line[20:32]} {line[33:53]}{line[58:73]}{line[74:91]}"
+        elif "BALANCE" in line[:15]:
+            line = line[:61] + line[74:]
+        lines.append(line.rstrip())
+    return [line for line in lines if line]
+
+
+def exceptions_of(day: str) -> list[str]:
+    report = [f"{line:<120}" for line in kept_report("BKEXC", f"BUSINESS DATE {day}")]
+    return [(f"{line[:29]}{line[37:49]} {line[49:57]} {line[57:60]} {line[60:70]} {line[80:91]}" if line[30:36].isdigit() else line[:78]).rstrip()
+            for line in report if line.strip()]
+
+
+def all_pages(s: online.Session, account: str, kind: str) -> list[str]:
+    menu(s, "7")
+    s.fill(account, kind)
+    page = s.key("Enter()")
+    lines = listed(page)
+    while "MORE: PF8." in page:
+        page = s.key("PF(8)")
+        lines += listed(page)
+    s.key("PF(3)")
+    return lines
+
+
+def teller_reads(case: dict, first: str) -> None:
+    with session() as s:
+        start(s)
+        shows("H2", "account not assigned", look(s, FROZEN), "YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT.")
+        shows("H2", "exceptions are not for a teller", look(s, A, "X"), "ONLY A SUPERVISOR MAY SEE")
+        shows("H2", "unknown list", look(s, A, "Q"), "LIST: TYPE H, S OR X.")
+        shows("H2", "wrong date", look(s, A, "H", "2026AB"), "FROM DATE: TYPE")
+        page = look(s, A)
+        lines = listed(page)
+        check("H1", "page 1: 15 lines, the newest day", (len(lines), {line[:12] for line in lines}, "MORE: PF8." in page), (15, {"20261203 XFI"}, True))
+        menu(s, "7")
+        s.fill(A)
+        s.key("Enter()")
+        page = s.key("PF(8)")
+        s.snap("history-page-2")
+        rest = listed(page)
+        check("H1", "page 2: the rest", (len(rest), rest[-1].split(), "END OF THE LIST." in page),
+              (case["movements"][A]["on_page_2"], [first, "XFO", rest[-1].split()[2], "H1", "FIRST", "-", "100.50", "1,399.50"], True))
+        check("H1", "balance after the last transfer", rest[-2].split()[-2:], ["1.00", "1,419.50"])
+        check("H1", "back to page 1", listed(s.key("PF(7)")), lines)
+        s.key("PF(3)")
+        check("H1", "from a date and back", listed(look(s, A, "H", first)), rest[-1:])
+        interest = listed(look(s, B))[0].split()
+        check("H1", "interest of the month end", (interest[:2], interest[-2:]), (["20261231", "INT"], ["5.15", "25,085.65"]))
+        refused_lines = listed(look(s, C))
+        check("H4", "teller: only the own rejected request", [line.split()[3:] for line in refused_lines], [["REJECTED", "P03", "1,050.01", "NO", "FUNDS"]])
+        for account in (A, B, C):
+            statement = statement_of(account)
+            check("H3", f"statement of {account} is that of the batch", all_pages(s, account, "S"), statement)
+            history = [line for line in all_pages(s, account, "H") if "REJECTED" not in line]
+            check("H3", f"history of {account}: every line is one of the statement", sorted(history), sorted(line for line in statement if line[:8].isdigit()))
+        shows("H3", "a month without a statement", look(s, A, "S", "202611"), "NO STATEMENT.")
+
+
+def supervisor_reads(case: dict) -> None:
+    with session(user="HERC01") as s:
+        start(s)
+        check("H4", "supervisor: both rejected requests", [line.split()[5] for line in listed(look(s, C))], case["rejected_of_2001"]["HERC01"])
+        shows("H1", "account without movements", look(s, FROZEN), "NO HISTORY.")
+        for day in case["days"]:
+            batch = exceptions_of(day)
+            check("H3", f"exceptions of {day} are those of the batch", listed(look(s, A, "X", day))[:len(batch)], batch)
+        first_day = listed(look(s, A, "X", case["days"][0]))
+        check("H4", "exceptions of an earlier day", ([line.split()[-1] for line in first_day[1:3]], first_day[-1].split()), (["00000105001", "00000900000"], ["TOTAL", "EXCEPTIONS", "2"]))
+
+
+def larger_history() -> None:
+    """OBRPTX copies all lines to a larger file; stopped between delete and rename, OBRPTR finishes it."""
+    def lines() -> list[str]:
+        with session() as s:
+            start(s)
+            return all_pages(s, A, "H")
+    before, whole = lines(), obank.job_jcl("OBRPTX", {})
+    check("H6", "a larger file", jobs.run_and_report(whole, 300), jobs.OK)
+    check("H6", "the same lines", lines(), before)
+    stopped = whole.replace("ALTER HERC02.OBANK.RPTNEW NEWNAME(HERC02.OBANK.REPORTS)", "LISTCAT ENTRIES(HERC02.OBANK.RPTNEW)")
+    check("H6", "stopped before the new name", jobs.run_and_report(stopped, 300), jobs.OK)
+    check("H6", "OBRPTR gives it", obank.run("OBRPTR"), jobs.OK)
+    check("H6", "still the same lines", lines(), before)
+
+
+def generated(criterion: str, card: str) -> None:
+    """Requests of 1.00 from 1002 to 1001 written by the generator OBVOLG; `card`: count, status, day, type."""
+    source = (config.REPO / "tests/online/OBVOLG.cbl").read_text()
+    build = bank.build_jcl("OBVOLG", source, obank.copybooks(["PENDREC"]), obank.LOADLIB)
+    check(criterion, "generator built", jobs.run_and_report(build, 300), jobs.OK)
+    jcl = (config.REPO / "tests/online/obvol.jcl").read_text().replace("{COUNT}A20261201", card)
+    check(criterion, "requests generated", jobs.run_and_report(jcl, 300), jobs.OK)
+
+
 def old_transfer(finished: dict[str, str], after: dict[str, str]) -> None:
     """A request without a type stops the extract; OBTYPE makes it a transfer, once."""
     old = "ON5000000001"
-    jcl = (config.REPO / "tests/online/obvol.jcl").read_text().replace("{COUNT}A20261201", "0000001P        OLD")
-    source = (config.REPO / "tests/online/OBVOLG.cbl").read_text()
-    build = bank.build_jcl("OBVOLG", source, obank.copybooks(["PENDREC"]), obank.LOADLIB)
-    check("D05", "test program built", jobs.run_and_report(build, 300), jobs.OK)
-    check("D05", "a request of before plan 13", jobs.run_and_report(jcl, 300), jobs.OK)
-    archived = jcl.replace("0000001P        ", "0000002A20261101").replace("OBANK.PENDING", "OBANK.PENDARC")
+    generated("D05", "0000001P        OLD")
+    jcl = (config.REPO / "tests/online/obvol.jcl").read_text().replace("{COUNT}A20261201", "0000002A20261101OLD")
+    archived = jcl.replace("OBANK.PENDING", "OBANK.PENDARC")
     check("D05", "two more in the archive", jobs.run_and_report(archived, 300), jobs.OK)
     with session(user="HERC01") as s:
         start(s)
@@ -940,7 +1105,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
-             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario}
+             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario, "history": history_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

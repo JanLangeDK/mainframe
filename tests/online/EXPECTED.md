@@ -49,7 +49,7 @@ The extract is repeated; the day posts each once: 1001 1500.00 - 30.00 = 1470.00
 
 ## Interrupted refresh (own data, plan 08)
 10.00 from 1001 to 1002 (posted) and 9000.00 from 2001 to 1002 (rejected P03: 2001 has 50.00), day 20261202. After BKCOMIT and before OBDONE the old
-view is still consistent: 1001 1500.00, request in batch. OBDONE is then stopped at six places (tests/online/refresh.json; with a customer copy made incomplete before it, VIEW refuses with RC 16): inside OBSTAT after the posted request (its
+view is still consistent: 1001 1500.00, request in batch. OBDONE is then stopped at nine places (tests/online/refresh.json; with a customer copy made incomplete before it, VIEW refuses with RC 16): inside OBSTAT after the posted request (its
 second input has the wrong record length), before the refresh, during it (one account copied), with an incomplete refresh that ends RC 0, and
 before the view is opened. Each time menu, inquiry and transfer say CLOSED and show no amount and no status, and no extract for the next day is
 possible. OBDONE is repeated twice: 1001 1490.00, 1002 25010.00, 2001 50.00, 3001 1000.00 (total 27550.00), both users see them with the
@@ -88,6 +88,14 @@ business day. Day 20261203 changes nothing.
 - 1002: a withdrawal of 10.00 broken before the write is not there and is finished under its number; a deposit of 5.00 broken after it is there. 25000 - 10 + 5 + 7 = 25002.00.
 - One transfer of 1.00 from 1002 to 1001 without a type: the extract refuses, two more in the archive. OBTYPE is stopped after the archive: the extract
   still refuses. Repeated it changes 0 and 1, then 0 and 0; day 20261203: 1001 1576.00, 1002 25001.00.
+
+## History and statements (plan 14, own data: tests/online/history.json)
+- Day 20261202: 100.50 from 1001 to 1002; 1050.01 (teller) and 9000.00 (supervisor) from 2001 rejected with P03. Day 20261203: 20 transfers of 1.00 from 1002 to 1001.
+- 1001 then has 21 movements: 15 on page 1, 6 on page 2, the oldest -100.50 with balance 1399.50, the newest with balance 1419.50.
+- Month end 20261231: interest of 1002 is 25100.50 x 0.025 / 365 + 2 x (25080.50 x 0.025 / 365) = 5.154896, paid as 5.15; balance 25085.65.
+- 2001: the teller sees the 1050.01 only, the supervisor both. Statements and exceptions equal the printed reports of BKSTM and BKEXC line by line, and every posted line
+  of the history is a line of the statement.
+- The larger file (OBRPTX) holds the same lines, also when it was stopped before the new name and finished with OBRPTR.
 
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:

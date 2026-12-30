@@ -16,6 +16,11 @@ roles and refusals: `tests/online/access.json` (D-033).
 XFR transfer, DEP deposit, WDL withdrawal, with the same life, owner rules and numbers. A deposit counts as pending in, a withdrawal as pending out. The type
 belongs to the number and never changes. Test data: `tests/online/cash.json`.
 
+## History, statements and exceptions (plan 14, D-037)
+Published together with balances and status, so they never show a day that the balances do not include. Posted movements for everyone who may see the account, rejected
+requests for their owner and a supervisor, exceptions for a supervisor. A statement exists only after a processed month end. Test data: `tests/online/history.json`.
+**Limits of this platform, not to copy:** shortened text, 60 pages, ready-made lines instead of a query.
+
 ## How long a request is current, and what an inquiry reads (plan 11, D-034)
 Test data: `tests/online/archive.json`, used by `tests/online/volume.py`.
 - **Current:** every request with status P or E, and every A, R and unused number of the last completed business day. **May be archived:** A, R and unused

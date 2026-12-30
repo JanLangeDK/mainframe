@@ -99,6 +99,13 @@ After a completed day, all sessions ended: `obank.py run OBARCH` (it pauses for 
 `obank.py run OBCUSIN` makes the copy that the customer search reads: once on an existing system before the new programs are used, and again after
 BKLOADM. OBDONE refreshes it after every business day.
 
+## Online history (D-037)
+`obank.py run OBRPTIN` creates the file REPORTS that menu option 7 reads: once on an existing system with no day in progress, before the new programs are used. OBDONE fills it from the day's
+results; the history starts with the first day after that. It only grows, a month end needs some lines for every movement.
+- Step LOAD of OBDONE fails each time: the file is full and the screens stay closed. `run OBRPTX` makes a larger one (`--records`, default 60000 30000), then
+  `run OBDONE --date DATE`. OBRPTX failed: run it again. It does not start because REPORTS is not found: `run OBRPTR`.
+- Step VIEW says `ONLINE HISTORY IS INCOMPLETE`: run OBDONE again.
+
 ## Type of a request (D-036)
 `obank.py run OBTYPE` gives requests recorded before plan 13 the type transfer: once on an existing system, after the build and before the new programs are used. Both steps
 must end with RC 0; otherwise, or after a crash meanwhile, run it again: it changes only what has no type. Until then OBEXTR refuses with `REQUESTS WITHOUT A TYPE` and menu

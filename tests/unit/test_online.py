@@ -1,4 +1,5 @@
 """Offline tests of the KICKS tooling: binary deck, generated jobs, screen parsing."""
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -44,9 +45,20 @@ class PilotJobsTest(unittest.TestCase):
     def test_view_is_opened_only_after_every_step_of_the_refresh(self):
         text = obank.job_jcl("OBDONE", {"DATE": "20261202"})
         view = text[text.index("PGM=OBVIEW"):]
-        self.assertIn("COND=((0,NE,VERIFY),(4,LT,STAT),(4,LT,REFRESH))", view)
+        condition = view[:view.index("//STEPLIB")]
+        steps = re.findall(r"^//(\w+) +EXEC", text, re.M)[:-1]  # every step before VIEW
+        self.assertEqual(re.findall(r"\(\d,\w\w,(\w+)\)", condition), steps)
         for dd in ("//SYSCTL ", "//ACCTMAST ", "//ACCTONL ", "//PENDING "):
             self.assertIn(dd, view)
+
+    def test_batch_reports_are_kept_and_still_printed_once(self):
+        for job, dataset in (("BKSTM", "STMT"), ("BKEXC", "EXCEPT")):
+            text = obank.job_jcl(job, {"DATE": "20261231"})
+            self.assertEqual(text.count("SYSOUT=Z"), 1)
+            self.assertIn(f"//REPORT   DD DSN=HERC02.OBANK.WORK.{dataset},DISP=OLD\n", text)
+            self.assertLess(text.index("//REPORT "), text.index("//PRINT "))
+            self.assertLess(text.index("//PRINT "), text.index("//DONE "))
+            jobs.lint(text)
 
     def test_only_real_dates_are_accepted(self):
         for date, valid in (("20261202", True), ("20261399", False), ("2026123", False), ("20260229", False)):

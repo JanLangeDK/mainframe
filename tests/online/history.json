@@ -1,0 +1,21 @@
+{
+ "about": "Plan 14: history, statements and exceptions online (D-037). Balances and interest by hand from tests/banking/base, BR-I01 to BR-I03 and BR-P03; layout from the statement of the batch.",
+ "days": ["20261202", "20261203", "20261231"],
+ "first_day": "transfer 100.50 from 1001 to 1002 (posted), withdrawals from 2001 of 1050.01 by the teller and 9000.00 by the supervisor (both P03)",
+ "second_day": "20 transfers of 1.00 from 1002 to 1001",
+ "third_day": "month end, nothing posted: interest of 1002, 25100.50 x 0.025 / 365 + 2 x (25080.50 x 0.025 / 365) = 5.154896, so 5.15",
+ "movements": {
+  "0000001001": {"on_page_1": 15, "on_page_2": 6, "after_the_last_transfer": "1,419.50", "oldest": ["20261202", "XFO", "- 100.50", "1,399.50"]},
+  "0000001002": {"newest": ["20261231 INT", "5.15", "25,085.65"]}
+ },
+ "rejected_of_2001": {"HERC02": ["1,050.01"], "HERC01": ["1,050.01", "9,000.00"]},
+ "statement_periods": ["202612"],
+ "rules": [
+  "newest day first, within a day in the order of posting; a date shows that day and everything before it",
+  "posted movements and statements are the batch results, with every amount and balance unchanged; pending requests are not in the history",
+  "who may see the account sees all its posted movements; a rejected request only its owner and a supervisor",
+  "the exception report is for a supervisor only",
+  "a statement exists only for a month whose end was processed; otherwise the screen says there is none",
+  "looking changes nothing"
+ ]
+}

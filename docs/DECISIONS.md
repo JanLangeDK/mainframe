@@ -188,3 +188,14 @@
     decision for the owner.
   - Requests recorded before are converted once (OBTYPE), so there is one format: the archive first, then PENDING, where OBEXTR refuses while one without a
     type is left. An archive with old requests beside a PENDING without any is not detected; the RUNBOOK says how to look.
+- **D-037 History, statements and exceptions online (plan 14).** Menu option 7 shows lines that OBDONE made from the results of the batch day (OBPUB): the posted
+  movements, the rejects, the statements of a month end and the exception report. Rules and cases: `tests/online/history.json`.
+  - The screen program calculates nothing and reads one key range, so a page costs at most some hundred reads. Lines are published while the view is closed, together
+    with status and balances (D-031).
+  - The batch reports BKSTM and BKEXC are written to a dataset first and printed from it unchanged. Their lines are wider than a screen: online the sequence number
+    and the last 4 characters of the text are left out, in the exception list also the other account, the channel and the text; no amount is.
+  - OBVIEW opens the day only when every line that OBPUB made is in the file. At most 60 pages of a list can be read; a longer statement is only complete in print.
+  - Who may see an account sees all its posted movements, as on its statement. A rejected request is shown to its owner and to a supervisor (D-033), without
+    a known owner only to a supervisor; the exception report to a supervisor.
+  - Rejects come from the exception report, not from VALREJ: that file belongs to the next day as soon as that day is validated.
+  - History starts with the installation; earlier days are in the batch history (BKHLIST) and in the archive by request number.

@@ -7,7 +7,7 @@ Usage: uv run scripts/obank.py setup                  allocate HERC02.OBANK.LOAD
        uv run scripts/obank.py day YYYYMMDD [--restart]  OBEXTR, the unchanged daily batch chain, OBDONE
                                                       (--restart: after a failure in or after BKBKUP)
        uv run scripts/obank.py run JOB [--date D] [--records "P S"]  one job (OBDONE, OBLIST, BKDUMP, ...;
-                                                      records: size for OBPENDX and OBARCX, primary and secondary)
+                                                      records: size for OBPENDX, OBARCX and OBRPTX, primary and secondary)
 The batch programs are the existing ones (HERC02.BANK.LOADLIB, read only); their JCL is pointed at HERC02.OBANK.*.
 Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usage)
 """
@@ -28,12 +28,13 @@ KIK, KIKSYS = f"{kicks.HLQ}.KICKS.V1R5M0", f"{kicks.HLQ}.KICKSSYS.V1R5M0"
 PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
 ASM = ["OBWAIT"]
-BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS", "OBARCH", "OBTYPE"]
-MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES", "OBSCUS", "OBSCSH"]
-PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH", "OBCUS"]
-TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS"}
-RECORDS = {"OBARCX": "60000 30000"}  # others "4000 2000", twice the size OBINIT gives PENDING
-FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC", "CUSTONL"]
+BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS", "OBARCH", "OBTYPE", "OBPUB"]
+MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES", "OBSCUS", "OBSCSH", "OBSHIS"]
+PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH", "OBCUS", "OBHIS"]
+TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS", "OBHI": "OBHIS"}
+KEPT_REPORTS = {"BKSTM": "STMT", "BKEXC": "EXCEPT"}  # batch reports that OBPUB also needs, and their dataset WORK.x
+RECORDS = {"OBARCX": "60000 30000", "OBRPTX": "60000 30000"}  # others "4000 2000", twice the size OBINIT gives PENDING
+FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC", "CUSTONL", "REPORTS"]
 ACCESS = ONLINE / "access.txt"  # who may do what, loaded by OBACCES
 INSTREAM_TRANIN = "//TRANIN   DD DATA,DLM=@@\n@@\n"
 
@@ -132,7 +133,7 @@ def decks(target: str) -> list[str]:
     if target in PROGRAMS:
         return [program_jcl(target)]
     if target == "COPYBOOKS":
-        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM", "CUSTREC"]))]
+        return [update_jcl("OBCOPY", f"{KIK}.COBCOPY", copybooks(["PENDREC", "OBCOMM", "ACCTREC", "ACCSREC", "AUTHCOM", "CUSTREC", "RPTREC"]))]
     if target == "TABLES":
         return tables()
     if target == "CLIST":
@@ -164,6 +165,18 @@ def day_check(date: str) -> str:
 """
 
 
+def keep_report(job: str, jcl: str) -> str:
+    """The batch report goes to a dataset first and is then printed from it, unchanged; not when its step did not run."""
+    dataset = f"{PREFIX}WORK.{KEPT_REPORTS[job]}"
+    report = re.search(r"//REPORT   DD (SYSOUT=Z.*)\n", jcl)
+    before = re.findall(r"^//(\w+) +EXEC", jcl[:report.start()], re.M)[:-1]
+    condition = ",\n//             ".join(f"(0,NE,{step})" for step in before)
+    step = (f"//PRINT   EXEC PGM=IEBGENER,\n//             COND=({condition})\n//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n"
+            f"//SYSUT1   DD DSN={dataset},DISP=SHR\n//SYSUT2   DD {report[1]}\n")
+    jcl = jcl.replace(report[0], f"//REPORT   DD DSN={dataset},DISP=OLD\n")
+    return jcl.replace("//DONE ", step + "//DONE ")
+
+
 def job_jcl(job: str, values: dict[str, str]) -> str:
     """An online job, or a batch job pointed at the pilot's datasets with TRANIN from the extract."""
     path = ONLINE / "jcl" / f"{job}.jcl"
@@ -176,6 +189,8 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
     text = re.sub(rf"{re.escape(bank.PREFIX)}(?!LOADLIB)", PREFIX, text)
     if job == "BKBKUP":
         text = text.replace("//BACKUP  EXEC", day_check(values["DATE"]) + "//BACKUP  EXEC")
+    if job in KEPT_REPORTS:
+        text = keep_report(job, text)
     return text.replace(INSTREAM_TRANIN, f"//TRANIN   DD DSN={PREFIX}TRANIN,DISP=SHR\n")
 
 
@@ -187,7 +202,7 @@ def reset(accounts: Path, confirm: bool = False, customers: Path = BASE / "custo
     code = bank.reset(PREFIX, (LOADLIB, CLIST), confirm)
     masters = {"ACCOUNTS": accounts.read_text().rstrip("\n"),
                "CUSTOMERS": customers.read_text().rstrip("\n")}
-    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBARCIN") or run("OBCUSIN") or run("OBACCES")
+    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBARCIN") or run("OBCUSIN") or run("OBRPTIN") or run("OBACCES")
 
 
 def run_command(job: str, date: str, records: str, confirm: bool) -> int:
