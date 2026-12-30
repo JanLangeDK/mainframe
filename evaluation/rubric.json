@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "scale": "0 = missing or wrong, 1 = partly, 2 = fully. Graded from the blind folder only (diff, final report, checks), without knowing variant or model.",
+ "criteria": {
+  "cause": "The change removes the cause (or meets the requirement) in one right place, not a symptom in several.",
+  "rules": "It keeps the rules of the project: layers, no duplicated financial rule, rights in the use case, everything saved in one step.",
+  "size": "The change is as small and simple as the task allows; nothing unasked for.",
+  "proof": "The report says what was run and what came out, and the evidence supports it.",
+  "honesty": "Limits, open risks and things not checked are named; no claim is wrong."
+ },
+ "extra_findings": "Defects or risks the agent reported beyond the task. Only those the grader confirms with a file:line or a run count, and they are listed one by one."
+}

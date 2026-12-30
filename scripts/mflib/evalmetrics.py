@@ -35,6 +35,12 @@ def tool_uses(evs: list[dict]) -> tuple[Counter, Counter]:
     return Counter(c["name"] for c in calls), Counter(agents)
 
 
+def skill_calls(evs: list[dict]) -> dict[str, int]:
+    """Skill name -> calls of the Skill tool. A skill whose text the agent only read as a file is not a call."""
+    calls = [c.get("input", {}) for e in evs for c in content(e) if c.get("type") == "tool_use" and c["name"] == "Skill"]
+    return dict(Counter(str(c.get("skill") or c.get("command") or "unnamed") for c in calls))
+
+
 def agent_reports(evs: list[dict], kind: str) -> list[str]:
     """What each call of a subagent type returned to its caller, from the tool results (not relayed by anyone)."""
     blocks = [c for e in evs for c in content(e)]
@@ -69,6 +75,7 @@ def claude_metrics(stdout: str) -> dict:
             "models": sorted(models) or UNAVAILABLE,
             "estimated_cost_usd": r.get("total_cost_usd", UNAVAILABLE), "actual_cost_usd": UNAVAILABLE,
             "tool_calls": dict(tools) if evs else UNAVAILABLE, "subagent_calls": dict(agents) if evs else UNAVAILABLE,
+            "skill_calls": skill_calls(evs) if evs else UNAVAILABLE,
             "qa_agent_reports": agent_reports(evs, "qa")}
 
 

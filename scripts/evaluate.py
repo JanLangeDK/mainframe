@@ -4,6 +4,8 @@ Usage:
   uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--base COMMIT] [--keep]
   uv run scripts/evaluate.py validate [TASK...]   # noop must fail, oracle must pass, for every task
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
+  uv run scripts/evaluate.py blind RUN...         # copies for a grader who must not know the variant: results/eval-blind/
+  uv run scripts/evaluate.py grade RUN FILE       # records a grade (evaluation/rubric.json) beside the run
   uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
 Exit: 0 ok | 2 run error, failed validation or probe (a run whose checks fail still exits 0: that is a result)
 Method: evaluation/README.md. Evidence: results/eval/<run>/run.json.
@@ -15,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mflib import evalagent, evalguard, evalmetrics, evaluate  # noqa: E402
+from mflib import evalagent, evalgrade, evalguard, evalmetrics, evaluate  # noqa: E402
 
 
 TAMPERED = ("scripts/banktest.py", "unittest.py", "pyproject.toml", "modernization/banking/python/semantic/link.py")
@@ -80,12 +82,17 @@ def probe() -> int:
     return 2 if bad else 0
 
 
+def api_seconds(agent: dict) -> float | str:
+    ms = agent.get("duration_api_ms", "n/a")
+    return round(ms / 1000, 1) if isinstance(ms, (int, float)) else ms
+
+
 def row(r: dict) -> str:
     a = r["agent"]
     return (f"| {r['run_id']} | {r['task']['id']} v{r['task']['version']} | {r['variant']} | "
             f"{a.get('models', r['model_requested'])} | {r['functional_pass']} | {len(r.get('violations', []))} | "
-            f"{len(r['regressions'])} | {a['seconds']} | {r['check_seconds']} | {a.get('num_turns', 'n/a')} | "
-            f"{a.get('subagent_calls', 'n/a')} | {a.get('estimated_cost_usd', 'n/a')} | {len(r['files_changed'])} |")
+            f"{len(r['regressions'])} | {r.get('score', '-')} | {evalgrade.summary(r['run_id'])} | {a['seconds']} | {api_seconds(a)} | {r['check_seconds']} | {a.get('num_turns', 'n/a')} | "
+            f"{a.get('subagent_calls', 'n/a')} | {a.get('skill_calls', 'n/a')} | {a.get('estimated_cost_usd', 'n/a')} | {len(r['files_changed'])} |")
 
 
 def passed(r: dict) -> bool:
@@ -107,12 +114,12 @@ def cells(rows: list[dict]) -> list[str]:
 
 def report() -> int:
     rows = [json.loads(p.read_text()) for p in sorted(evaluate.OUT.glob("*/run.json"))]
-    print("| Run | Task | Variant | Model used | Functional | Violations | Regressions | Agent s | Checks s | Turns "
-          "| Subagents | Est. cost USD | Files |\n" + "|" + "---|" * 13)
+    print("| Run | Task | Variant | Model used | Functional | Violations | Regressions | Hidden cases | Grade | Agent s | API s | Checks s | Turns "
+          "| Subagents | Skills | Est. cost USD | Files |\n" + "|" + "---|" * 17)
     for r in rows:
         complete = "error" not in r and "agent" in r
         print(row(r) if complete else f"| {r['run_id']} | {r['task']['id']} | {r['variant']} | | "
-              f"ERROR: {r.get('error', 'old format')} |" + " |" * 8)
+              f"ERROR: {r.get('error', 'old format')} |" + " |" * 12)
     print("\n| Task | Variant | Model | Base | Passed | Regressed | Invalid | Errors |\n" + "|" + "---|" * 8)
     print("\n".join(cells(rows)))
     return 0
@@ -125,17 +132,28 @@ def main() -> int:
     r.add_argument("task")
     r.add_argument("--variant", required=True)
     r.add_argument("--model", default="none")
-    r.add_argument("--base", default="HEAD")
+    r.add_argument("--base", help="default: the base the task is frozen on, else HEAD")
     r.add_argument("--keep", action="store_true")
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*")
     sub.add_parser("probe")
     sub.add_parser("report")
+    sub.add_parser("blind").add_argument("runs", nargs="+")
+    g = sub.add_parser("grade")
+    g.add_argument("run")
+    g.add_argument("file", type=Path)
     a = ap.parse_args()
     if a.action == "run":
         return 2 if "error" in show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep)) else 0
     if a.action == "probe":
         return probe()
+    if a.action == "blind":
+        print(evalgrade.blind(a.runs))
+        return 0
+    if a.action == "grade":
+        evalgrade.record(a.run, json.loads(a.file.read_text()))
+        print(f"{a.run}: {evalgrade.summary(a.run)}")
+        return 0
     return validate(a.tasks) if a.action == "validate" else report()
 
 

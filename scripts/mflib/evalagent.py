@@ -23,7 +23,7 @@ PASSED_ENV = ("HOME", "USER", "LANG", "TERM")  # USER: the claude.ai login is fo
 
 def commands(task: dict) -> list[str]:
     """Bash commands the task's agent may run besides read-only ones; MVS tools only for tasks that hold its lock."""
-    return OFFLINE + (MVS if task.get("mvs") else [])
+    return OFFLINE + (MVS if task.get("mvs") else []) + task.get("commands", [])
 
 
 def tools(variant: dict) -> list[str]:

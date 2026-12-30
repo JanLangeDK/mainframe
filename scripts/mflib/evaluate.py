@@ -121,7 +121,7 @@ def run_checks(tree: Path, task: dict, values: dict, env: dict, run_dir: Path) -
         r = timed(fill(c["cmd"], values), tree, env, timeout=c.get("timeout", 1800))
         (run_dir / f"check-{c['name']}.log").write_text(r["stdout"] + r["stderr"])
         results.append({"name": c["name"], "kind": c.get("kind", "functional"), "passed": r["rc"] == 0, "rc": r["rc"],
-                        "seconds": r["seconds"], "cases": test_counts(r["stdout"] + r["stderr"])})
+                        "seconds": r["seconds"], "graded": c.get("graded", False), "cases": test_counts(r["stdout"] + r["stderr"])})
     return results + [evalmetrics.check_answer(tree, a) for a in task.get("answers", [])]
 
 
@@ -179,9 +179,15 @@ def build_check_tree(tree: Path, tree_id: str, allowed_changes: list[str], run_d
     return other
 
 
+def score(checks: list[dict]) -> str:
+    """Share of the hidden cases that pass, over the graded checks; "-" when the task has none."""
+    graded = [c["cases"] or [0, 0] for c in checks if c.get("graded")]
+    return f"{sum(p for p, _ in graded)}/{sum(n for _, n in graded)}" if graded else "-"
+
+
 def verdict(checks: list[dict], violations: list[str]) -> dict:
     passed = all(c["passed"] for c in checks if c["kind"] == "functional")
-    return {"checks_pass": passed, "functional_pass": passed and not violations,
+    return {"checks_pass": passed, "score": score(checks), "functional_pass": passed and not violations,
             "regressions": [c["name"] for c in checks if c["kind"] == "regression" and not c["passed"]],
             "inconclusive": [c["name"] for c in checks if c.get("rc") in INCONCLUSIVE],
             "check_seconds": round(sum(c.get("seconds", 0) for c in checks), 3)}
@@ -235,10 +241,10 @@ def collect(tree: Path, run_dir: Path, keep: bool) -> None:
     (run_dir / "start.tar").unlink(missing_ok=True)
 
 
-def run(task_id: str, variant_name: str, model: str, base: str = "HEAD", keep: bool = False) -> Path:
+def run(task_id: str, variant_name: str, model: str, base: str | None = None, keep: bool = False) -> Path:
     folder, task = load_task(task_id)
     variant = variants()[variant_name]
-    base = git("rev-parse", base)
+    base = git("rev-parse", base or task.get("base", "HEAD"))
     require_guards(base)
     mvs = bool(task.get("mvs"))
     run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{task['id']}-{variant_name}-{uuid.uuid4().hex[:6]}"
