@@ -57,7 +57,7 @@ docs/qa/online-pilot-review.md.
 - A KICKS session killed from outside (operator cancel, MVS crash) while a file is open. The jobs run IDCAMS VERIFY first,
   but its effect in that situation is unproven. In one manual try the
   attention key did not end KICKS (no saved evidence).
-- Abends inside OBEXTR, OBSTAT or the refresh step; PENDING full; control record damaged; more than two users.
+- Abends inside OBSTAT or the refresh step (OBEXTR: tested since plan 07, tests/online/EXPECTED.md, E01-E03); PENDING full; control record damaged; more than two users.
 - Restore of the backup taken before KICKS; installation from zero with INSTALL.md.
 
 ### Limits and risks

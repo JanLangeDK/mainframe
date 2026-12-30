@@ -406,15 +406,18 @@ def tran_in(*cards: str) -> None:
     check("E02", f"simulated extract output of {len(cards)} cards", jobs.exit_code(jobs.submit_and_wait(jcl, 120)), jobs.OK)
 
 
-def refused_to_open(what: str, day: str) -> None:
-    """The input passes validation, but the day cannot be opened."""
+def refused_to_open(what: str, day: str, differs_at: str) -> None:
+    """The input passes validation, but the day cannot be opened, and the message names the first difference."""
     check("E02", f"{what}: BKVAL", obank.run("BKVAL", day), jobs.OK)
-    check("E02", f"{what}: BKBKUP refused", obank.run("BKBKUP", day), jobs.FAILED)
+    job = jobs.submit_and_wait(obank.job_jcl("BKBKUP", {"DATE": day}), 120)
+    named = [i.strip() for i in re.findall(r"INPUT AND EXTRACT DIFFER AT (.{12}): RUN", job.output.read_text())]
+    check("E02", f"{what}: BKBKUP refused", (jobs.exit_code(job), named), (jobs.FAILED, [differs_at]))
 
 
 def extract_scenario() -> None:
     """Plan 07: an interrupted extract neither loses nor repeats a request, and its input cannot open a day."""
-    day, taken = "20261202", {}
+    case = json.loads((config.REPO / "tests" / "online" / "extract.json").read_text())
+    day = case["business_date"]
     with session() as s:
         start(s)
         first, _ = transfer(s, A, B, "10.00", "E1 INTERRUPTED")
@@ -432,14 +435,10 @@ def extract_scenario() -> None:
     check("E01", "extract abends after both were taken (no space)", jobs.run_and_report(no_space, 120), jobs.FAILED)
     check("E01", "both taken, no output", requests(), taken)
     check("E03", "balances unchanged by the interruption", balances(), {A: 1500.0, B: 25000.0, C: 50.0, FROZEN: 1000.0})
-    cards = [f"{number}{day}XFR{A}{B}{cents:011d}ON{text}" for number, cents, text in
-             ((first, 1000, "E1 INTERRUPTED"), (second, 2000, "E2 INTERRUPTED"))]
-    refused_to_open("no output", day)
-    for what, left in (("second request missing", cards[:1]), ("first request missing", cards[1:]),
-                       ("a card of an older extract left", [*cards, cards[0].replace(first, "ON9999999999").replace(day, "20261201")]),
-                       ("a card twice", [*cards, cards[1]]), ("other amount", [cards[0], cards[1].replace("2000ON", "3000ON")])):
-        tran_in(*left)
-        refused_to_open(what, day)
+    for left in case["leftovers"]:
+        if left["cards"]:
+            tran_in(*left["cards"])
+        refused_to_open(left["name"], day, left["differs_at"])
     check("E01", "extract again", obank.run("OBEXTR", day), jobs.OK)
     check("E01", "the same two requests, once", requests(), taken)
     for job in ("BKVAL", "BKBKUP"):

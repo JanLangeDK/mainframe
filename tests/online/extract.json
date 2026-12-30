@@ -1,0 +1,85 @@
+{
+ "about": "Plan 07: two requests taken by a day, and what an interrupted extract can leave as the day's input. A day may open only with 'complete'. 'differs_at': id in the refusal. Field mapping: docs/online/EXTRACTION.md. Written by hand from D-030.",
+ "business_date": "20261202",
+ "requests": [
+  {
+   "id": "ON0000000001",
+   "from": "0000001001",
+   "to": "0000001002",
+   "amount": "10.00",
+   "text": "E1 INTERRUPTED"
+  },
+  {
+   "id": "ON0000000002",
+   "from": "0000001001",
+   "to": "0000001002",
+   "amount": "20.00",
+   "text": "E2 INTERRUPTED"
+  }
+ ],
+ "complete": [
+  "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED",
+  "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED"
+ ],
+ "leftovers": [
+  {
+   "name": "no output",
+   "cards": [],
+   "differs_at": "ON0000000001"
+  },
+  {
+   "name": "second request missing",
+   "cards": [
+    "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED"
+   ],
+   "differs_at": "ON0000000002"
+  },
+  {
+   "name": "first request missing",
+   "cards": [
+    "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED"
+   ],
+   "differs_at": "ON0000000001"
+  },
+  {
+   "name": "a card of an older extract left",
+   "cards": [
+    "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED",
+    "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED",
+    "ON999999999920261201XFR0000001001000000100200000001000ONE1 INTERRUPTED"
+   ],
+   "differs_at": "ON9999999999"
+  },
+  {
+   "name": "a card twice",
+   "cards": [
+    "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED",
+    "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED",
+    "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED"
+   ],
+   "differs_at": "ON0000000002"
+  },
+  {
+   "name": "other amount",
+   "cards": [
+    "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED",
+    "ON000000000220261202XFR0000001001000000100200000003000ONE2 INTERRUPTED"
+   ],
+   "differs_at": "ON0000000002"
+  },
+  {
+   "name": "a blank card hides another",
+   "cards": [
+    "ON000000000120261202XFR0000001001000000100200000001000ONE1 INTERRUPTED",
+    "ON000000000220261202XFR0000001001000000100200000002000ONE2 INTERRUPTED",
+    "",
+    "ON999999999920261202XFR0000001001000000100200000001000ONHIDDEN"
+   ],
+   "differs_at": ""
+  }
+ ],
+ "balances_after": {
+  "0000001001": "1470.00",
+  "0000001002": "25030.00"
+ }
+}

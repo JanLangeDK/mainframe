@@ -69,8 +69,9 @@
            PERFORM READ-VREJ.
            PERFORM READ-NEXT.
            PERFORM CHECK-ONE UNTIL WS-EOF = 'Y'.
-           PERFORM NEXT-CARD.
-           IF WS-CARD NOT = SPACES
+           IF WT-SEQ OF WS-VALID NOT = 999999
+               OR WT-SEQ OF WS-VREJ NOT = 999999
+               PERFORM NEXT-CARD
                MOVE WS-CARD TO TRAN-REC
                PERFORM INPUT-DIFFERS.
            CLOSE PEND-F VALID-IN VREJ-IN.

@@ -42,6 +42,7 @@ Last, 70.00 is extracted for 20261209 but the batch jobs are run for 20261210 (Q
 
 ## Interrupted extract (own data, plan 07)
 10.00 and 20.00, both 1001 -> 1002, taken by 20261202. The extract stops with a JCL error (nothing changed: both P) and with an abend for lack
-of space when it closes its output (both E, no card written). Genuine MVS failures, both. Then five simulated leftovers in TRANIN: second card
-missing, first missing, a card of an older extract, a card twice, another amount. Each passes BKVAL (a reject is no failure) and BKBKUP is refused.
+of space for its output, which here is a scratch dataset (both E; TRANIN stays empty). Genuine MVS failures, both. Then simulated leftovers in TRANIN (tests/online/extract.json): second
+card missing, first missing, a card of an older extract, a card twice, another amount, a blank card before another one. Each passes BKVAL (a reject is no failure) and BKBKUP is refused,
+naming the first id that differs.
 The extract is repeated; the day posts each once: 1001 1500.00 - 30.00 = 1470.00, 1002 25030.00. Day 20261203 posts nothing more.

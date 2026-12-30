@@ -36,7 +36,10 @@ class PilotJobsTest(unittest.TestCase):
 
     def test_day_is_checked_before_it_is_opened(self):
         text = obank.job_jcl("BKBKUP", {"DATE": "20261202"})
-        self.assertLess(text.index("PGM=OBDAYCK"), text.index("//BACKUP  EXEC"))
+        check, backup = text.index("PGM=OBDAYCK"), text.index("//BACKUP  EXEC")
+        self.assertLess(check, backup)
+        for dd in ("//PENDING ", "//VALCTL ", "//VALID ", "//VALREJ "):
+            self.assertIn(dd, text[check:backup])
 
     def test_only_real_dates_are_accepted(self):
         for date, valid in (("20261202", True), ("20261399", False), ("2026123", False), ("20260229", False)):
