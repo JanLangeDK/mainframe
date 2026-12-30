@@ -1,0 +1,24 @@
+{
+ "about": "Lost answers and repeated numbers: a request is recorded once, whatever is repeated.",
+ "by_hand": [
+  "Posted: R1 10.00, R2 5.00 and R3 30.00, all from 1001 to 1002: 1500.00 - 45.00 = 1455.00 and 25000.00 + 45.00 = 25045.00."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "interrupt": "before_recording", "expect": {"outcome": "no_answer"}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "not_recorded"}},
+  {"as": "teller", "do": "finish", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "recorded", "status": "pending", "amount": "10.00"}},
+  {"as": "teller", "do": "submit", "ref": "R2", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "5.00", "interrupt": "after_recording", "expect": {"outcome": "no_answer"}},
+  {"as": "teller", "do": "find", "ref": "R2", "expect": {"outcome": "found", "status": "pending", "amount": "5.00"}},
+  {"as": "both", "do": "same_number", "ref": "R3", "type": "transfer", "first": {"account": "0000001001", "to": "0000001002", "amount": "30.00"}, "second": {"account": "0000001001", "to": "0000001002", "amount": "30.00"}, "expect": {"outcomes": ["recorded", "already_recorded"]}},
+  {"as": "both", "do": "same_number", "ref": "R4", "type": "withdrawal", "first": {"account": "0000002001", "amount": "1.00"}, "second": {"account": "0000002001", "amount": "2.00"}, "expect": {"outcomes": ["recorded", "number_used_for_another_request"]}},
+  {"as": "teller", "do": "find", "ref": "R4", "expect": {"outcome": "found", "amount": "1.00", "by": "teller"}},
+  {"as": "teller", "do": "issue", "ref": "R5", "type": "deposit", "expect": {"outcome": "issued"}},
+  {"as": "supervisor", "do": "finish", "ref": "R5", "type": "deposit", "account": "0000002001", "amount": "4.00", "expect": {"outcome": "recorded", "status": "pending", "type": "deposit", "by": "supervisor", "owner": "teller"}, "note": "a supervisor may finish a teller's number; it stays the teller's"},
+  {"as": "teller", "do": "find", "ref": "R5", "expect": {"outcome": "found", "by": "supervisor", "owner": "teller"}},
+  {"as": "supervisor", "do": "issue", "ref": "R6", "type": "deposit", "expect": {"outcome": "issued"}},
+  {"as": "teller", "do": "finish", "ref": "R6", "type": "deposit", "account": "0000001001", "amount": "4.00", "expect": {"outcome": "belongs_to_another_user"}},
+  {"as": "operator", "do": "day", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1455.00", "0000001002": "25045.00", "0000002001": "53.00", "0000003001": "1000.00"}, "note": "2001: 50.00 - 1.00 + 4.00"},
+  {"as": "teller", "do": "finish", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "found"}, "note": "after posting the number still answers with its one request"}
+ ]
+}

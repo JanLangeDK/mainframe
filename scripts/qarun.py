@@ -4,6 +4,7 @@ Usage: uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy a|b|c]
 CHECK: offline              scripts/offline.py
        modern NAME          the banking cases on one modern version (modernization/banking/implementations.json)
        online SCENARIO      3270 scenario on a staging copy of MVS
+       workflow CASE        workflow case of the online contract (scripts/equivalence.py), on a staging copy
        bank CASE            banking case on a staging copy of MVS
        regress SUITE        compile and run regression on a staging copy of MVS
 Output: results/qa/<commit>-<time>/ with source/ (the snapshot), output/ (all evidence) and report.json. The macOS sandbox refuses every other write,
@@ -32,7 +33,7 @@ OTHER_PROGRAMS = f"(deny job-creation)(deny signal)(allow signal (target same-sa
 RUNNER = ("qarun.py", "staging.py", "mflib/config.py")  # these decide what a check may reach
 OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"]}
 BUILT = [f"modernization/banking/{d}" for d in ("csharp/semantic/bin", "csharp/semantic/obj", "java/semantic/out", "rust/semantic/target")]  # compiler output, no source
-ON_MVS = {"online": ["onlinetest.py"], "bank": ["banktest.py"], "regress": ["regress.py"]}
+ON_MVS = {"online": ["onlinetest.py"], "workflow": ["equivalence.py"], "bank": ["banktest.py"], "regress": ["regress.py"]}
 
 
 def git(*args: str, cwd: Path = config.REPO) -> str:

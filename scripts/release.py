@@ -20,7 +20,7 @@ import acceptance
 from mflib import config, jobs, secrets
 
 RELEASES = config.REPO / "docs" / "releases"
-FIXTURES = ("tests/golden", "tests/banking", "tests/online", "tests/cases")  # expected results; a release is only as good as these
+FIXTURES = ("tests/golden", "tests/banking", "tests/online", "tests/equivalence", "tests/cases")  # expected results; a release is only as good as these
 JOB = re.compile(r"^JOB (\S+) \(JES2 job (\d+)\) -> (.+)$", re.M)
 REGRESSION = re.compile(r"^(PASS|FAIL)\s+(\S+)\s+job=(\d+)", re.M)  # scripts/regress.py
 ALL_SUITES = {acceptance.suite_name(args) for args in [*acceptance.MVS, *acceptance.LOCAL]}

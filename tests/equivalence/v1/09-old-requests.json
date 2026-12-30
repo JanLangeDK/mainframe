@@ -1,0 +1,22 @@
+{
+ "about": "Old requests leave the current list and stay findable by number; unused numbers expire.",
+ "by_hand": [
+  "R1 10.00 from 1001 to 1002, posted 20261202; R2 7.00 into 1001, posted 20261203: 1497.00 and 25010.00.",
+  "Current are pending requests and those of the last completed day (D-034), so after 20261203 R1 and the number N1 may go, R2 stays."
+ ],
+ "steps": [
+  {"as": "teller", "do": "issue", "ref": "N1", "type": "transfer", "expect": {"outcome": "issued"}},
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "supervisor", "do": "submit", "ref": "R2", "type": "deposit", "account": "0000001001", "amount": "7.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261203", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "archive", "expect": {"outcome": "completed"}},
+  {"as": "supervisor", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1497.00", "latest": [["R2", "7.00", "posted"]]}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "posted", "day": "20261202", "amount": "10.00"}},
+  {"as": "supervisor", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "posted", "by": "teller"}},
+  {"as": "teller", "do": "find", "ref": "N1", "expect": {"outcome": "expired"}},
+  {"as": "teller", "do": "finish", "ref": "N1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "expired"}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "shown", "movements": [["20261203", "DEP", "R2", "7.00", "1497.00"], ["20261202", "XFO", "R1", "-10.00", "1490.00"]]}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1497.00", "0000001002": "25010.00", "0000002001": "50.00", "0000003001": "1000.00"}}
+ ]
+}

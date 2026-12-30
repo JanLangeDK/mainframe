@@ -1,0 +1,24 @@
+{
+ "about": "A completed day appears online all at once: balance, status and day together, never a mixture.",
+ "by_hand": [
+  "R1 10.00 from 1001 to 1002: 1490.00 and 25010.00. R2 9000.00 out of 2001: rejected P03, 1050.00 is available."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "10.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "supervisor", "do": "submit", "ref": "R2", "type": "withdrawal", "account": "0000002001", "amount": "9000.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261202", "stop": "before_publishing", "expect": {"outcome": "stopped"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1500.00", "as_of": null, "latest": [["R1", "10.00", "in_batch"]]}},
+  {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": "20261202", "shown_day": null, "open": true, "in_progress": null}},
+  {"as": "operator", "do": "day", "date": "20261203", "expect": {"outcome": "refused", "reason": "not_published"}},
+  {"as": "operator", "do": "publish", "date": "20261202", "stop": "halfway", "expect": {"outcome": "stopped"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"any_of": [{"outcome": "closed"}, {"outcome": "shown", "balance": "1500.00", "as_of": null, "latest": [["R1", "10.00", "in_batch"]]}]}, "note": "closed, or still completely the day before"},
+  {"as": "operator", "do": "publish", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1490.00", "as_of": "20261202", "latest": [["R1", "10.00", "posted"]]}},
+  {"as": "supervisor", "do": "find", "ref": "R2", "expect": {"outcome": "found", "status": "rejected", "reason": "P03"}},
+  {"as": "supervisor", "do": "history", "account": "0000002001", "expect": {"outcome": "shown", "movements": [["20261202", "WDL", "R2", "9000.00", "rejected P03"]]}},
+  {"as": "teller", "do": "history", "account": "0000002001", "expect": {"outcome": "none"}, "note": "a rejected request is seen by its owner and a supervisor only"},
+  {"as": "operator", "do": "publish", "date": "20261202", "expect": {"outcome": "completed"}, "note": "repeating it posts nothing"},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1490.00", "0000001002": "25010.00", "0000002001": "50.00", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "shown", "movements": [["20261202", "XFO", "R1", "-10.00", "1490.00"]]}}
+ ]
+}

@@ -15,14 +15,16 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import equivalence
 import onlinetest
 from mflib import chain, config, jobs
 
 HERE = config.REPO / "scripts"
 ONLINE = [["onlinetest.py", name] for name in onlinetest.SCENARIOS]
+WORKFLOW = [["equivalence.py", name] for name in equivalence.cases()]
 BANK = [["banktest.py", p.parent.name] for p in sorted(config.REPO.glob("tests/banking/*/case.json"))]
 SLOW = ["guards", "main", "failures", "volume", "interest"]  # started first, so that no copy is left with a long one at the end
-MVS = sorted([*ONLINE, *BANK, ["regress.py", "payroll"]], key=lambda m: SLOW.index(m[1]) if m[1] in SLOW else len(SLOW))
+MVS = sorted([*ONLINE, *WORKFLOW, *BANK, ["regress.py", "payroll"]], key=lambda m: SLOW.index(m[1]) if m[1] in SLOW else len(SLOW))
 MODERN = json.loads((config.REPO / "modernization/banking/implementations.json").read_text())
 LOCAL = [["-m", "unittest", "discover", "-s", "tests/unit"], [str(HERE / "analyse.py"), "--check"],
          *([str(HERE / "banktest.py"), "--impl", name] for name in MODERN)]

@@ -1,0 +1,30 @@
+{
+ "about": "Interest, statements and the rule that a month end is never skipped.",
+ "by_hand": [
+  "Rates: 1002 credit 2.5 %, 2001 debit 18 %, 365 days, 6 decimals half up (R1); each processed day counts once.",
+  "1002: day 1 25000.00 x 0.025 / 365 = 1.712329; day 2 26000.00 x 0.025 / 365 = 1.780822; sum 3.493151, posted 3.49. 26003.49.",
+  "2001: 50.00 - 1050.00 - fee 25.00 = -1025.00; twice 1025.00 x 0.18 / 365 = 0.505479; sum 1.010958, posted 1.01. -1026.01.",
+  "Discarded: 0.003151 + 0.000958 = 0.004109. Before 26475.00; credits 1000.00 + 3.49; debits 1.01; after 27477.48.",
+  "Third day: R3 5.00 into 1001: 1505.00."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "withdrawal", "account": "0000002001", "amount": "1050.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261230", "expect": {"outcome": "completed"}},
+  {"as": "teller", "do": "statement", "account": "0000001002", "expect": {"outcome": "none"}},
+  {"as": "teller", "do": "submit", "ref": "R2", "type": "deposit", "account": "0000001002", "amount": "1000.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261231", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1500.00", "0000001002": "26003.49", "0000002001": "-1026.01", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "history", "account": "0000001002", "expect": {"outcome": "shown", "movements": [["20261231", "DEP", "R2", "1000.00", "26000.00"], ["20261231", "INT", "", "3.49", "26003.49"]]}},
+  {"as": "teller", "do": "statement", "account": "0000001002", "expect": {"outcome": "shown", "month": "202612", "account": "0000001002", "address": ["ANNA EXAMPLE", "12 TEST STREET", "00100 SAMPLETOWN"], "opening": "25000.00", "movements": [["20261231", "DEP", "R2", "1000.00", "26000.00"], ["20261231", "INT", "", "3.49", "26003.49"]], "closing": "26003.49"}},
+  {"as": "teller", "do": "statement", "account": "0000002001", "expect": {"outcome": "shown", "month": "202612", "opening": "50.00", "movements": [["20261230", "WDL", "R1", "-1050.00", "-1000.00"], ["20261230", "FEE", "R1", "-25.00", "-1025.00"], ["20261231", "ODI", "", "-1.01", "-1026.01"]], "closing": "-1026.01"}},
+  {"as": "supervisor", "do": "statement", "account": "0000003001", "expect": {"outcome": "shown", "opening": "1000.00", "movements": [], "closing": "1000.00"}},
+  {"as": "supervisor", "do": "reconciliation", "day": "20261231", "expect": {"outcome": "shown", "before": "26475.00", "credits": "1003.49", "debits": "1.01", "after": "27477.48", "discarded": "0.004109", "checks": ["PASS", "PASS", "PASS"]}},
+  {"as": "teller", "do": "submit", "ref": "R3", "type": "deposit", "account": "0000001001", "amount": "5.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20270201", "expect": {"outcome": "refused", "reason": "month_end_skipped"}},
+  {"as": "teller", "do": "find", "ref": "R3", "expect": {"outcome": "found", "status": "pending"}, "note": "a refused day changes nothing"},
+  {"as": "operator", "do": "day", "date": "20261231", "expect": {"outcome": "refused", "reason": "not_after_last_completed"}},
+  {"as": "operator", "do": "day", "date": "20270115", "expect": {"outcome": "completed"}},
+  {"as": "teller", "do": "find", "ref": "R3", "expect": {"outcome": "found", "status": "posted", "day": "20270115"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1505.00", "0000001002": "26003.49", "0000002001": "-1026.01", "0000003001": "1000.00"}}
+ ]
+}

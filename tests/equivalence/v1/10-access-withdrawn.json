@@ -1,0 +1,18 @@
+{
+ "about": "Rights are read again: a user taken off the list can do nothing, not even look.",
+ "by_hand": [
+  "No movement: balances as loaded."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "deposit", "account": "0000001001", "amount": "1.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "access", "list": "supervisor only", "expect": {"outcome": "completed"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "no_access", "balance": null}},
+  {"as": "teller", "do": "find_customer", "text": "ANNA", "expect": {"outcome": "no_access", "accounts": []}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "no_access"}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "no_access", "amount": null}},
+  {"as": "supervisor", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "pending", "amount": "1.00", "owner": "teller"}},
+  {"as": "operator", "do": "access", "list": "usual", "expect": {"outcome": "completed"}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "pending"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1500.00", "0000001002": "25000.00", "0000002001": "50.00", "0000003001": "1000.00"}}
+ ]
+}

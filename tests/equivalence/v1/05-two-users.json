@@ -1,0 +1,13 @@
+{
+ "about": "Two users at the same moment: no request lost, doubled or mixed up.",
+ "by_hand": [
+  "Teller 1.01 + 1.02 + 1.03 = 3.06, supervisor 2.01 + 2.02 + 2.03 = 6.06, same number 3.00: 12.12 from 1002 to 1001. 1500.00 + 12.12 = 1512.12; 25000.00 - 12.12 = 24987.88."
+ ],
+ "steps": [
+  {"as": "both", "do": "together", "type": "transfer", "by_teller": [{"account": "0000001002", "to": "0000001001", "amount": "1.01"}, {"account": "0000001002", "to": "0000001001", "amount": "1.02"}, {"account": "0000001002", "to": "0000001001", "amount": "1.03"}], "by_supervisor": [{"account": "0000001002", "to": "0000001001", "amount": "2.01"}, {"account": "0000001002", "to": "0000001001", "amount": "2.02"}, {"account": "0000001002", "to": "0000001001", "amount": "2.03"}], "expect": {"recorded": 6, "different_numbers": 6}},
+  {"as": "both", "do": "same_number", "ref": "S1", "type": "transfer", "together": true, "first": {"account": "0000001002", "to": "0000001001", "amount": "3.00"}, "second": {"account": "0000001002", "to": "0000001001", "amount": "3.00"}, "expect": {"outcomes": ["already_recorded", "recorded"]}},
+  {"as": "supervisor", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "pending_in": ["12.12", 7]}},
+  {"as": "operator", "do": "day", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1512.12", "0000001002": "24987.88", "0000002001": "50.00", "0000003001": "1000.00"}}
+ ]
+}

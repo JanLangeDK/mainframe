@@ -1,0 +1,27 @@
+{
+ "about": "A business day that stops and is restarted gives the same result as one that did not stop.",
+ "by_hand": [
+  "R1 75.00 from 1001 to 1002: 1425.00 and 25075.00. R2 25.00 out of 1001: 1400.00."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "R1", "type": "transfer", "account": "0000001001", "to": "0000001002", "amount": "75.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "operator", "do": "day", "date": "20261202", "stop": "after_posting", "expect": {"outcome": "stopped"}},
+  {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": null, "shown_day": null, "open": true, "in_progress": "20261202", "stage": "posted"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1500.00", "as_of": null, "pending_out": ["75.00", 1], "latest": [["R1", "75.00", "in_batch"]]}, "note": "old balance and 'in batch' together: nothing of the unfinished day is shown as done"},
+  {"as": "teller", "do": "submit", "ref": "R2", "type": "withdrawal", "account": "0000001001", "amount": "25.00", "expect": {"outcome": "recorded", "status": "pending"}, "note": "working goes on; this request belongs to the next day"},
+  {"as": "operator", "do": "archive", "expect": {"outcome": "refused", "reason": "day_in_progress"}},
+  {"as": "operator", "do": "restart", "date": "20261203", "expect": {"outcome": "refused", "reason": "not_the_day_in_progress"}},
+  {"as": "operator", "do": "restart", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1425.00", "0000001002": "25075.00", "0000002001": "50.00", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "posted", "day": "20261202"}},
+  {"as": "teller", "do": "find", "ref": "R2", "expect": {"outcome": "found", "status": "pending"}},
+  {"as": "operator", "do": "restart", "date": "20261202", "expect": {"outcome": "refused", "reason": "not_the_day_in_progress"}},
+  {"as": "operator", "do": "day", "date": "20261203", "stop": "during_interest", "expect": {"outcome": "stopped"}},
+  {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": "20261202", "in_progress": "20261203", "stage": "interest_stopped"}},
+  {"as": "operator", "do": "day", "date": "20261204", "expect": {"outcome": "refused", "reason": "day_in_progress"}},
+  {"as": "operator", "do": "restart", "date": "20261203", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1400.00", "0000001002": "25075.00", "0000002001": "50.00", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "find", "ref": "R2", "expect": {"outcome": "found", "status": "posted", "day": "20261203"}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "shown", "movements": [["20261203", "WDL", "R2", "-25.00", "1400.00"], ["20261202", "XFO", "R1", "-75.00", "1425.00"]]}}
+ ]
+}

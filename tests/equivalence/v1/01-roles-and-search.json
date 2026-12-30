@@ -1,0 +1,25 @@
+{
+ "about": "Who may see what: customer search, account inquiry and lists.",
+ "by_hand": [
+  "Accounts and customers: tests/banking/base. The teller has 1001, 1002 and 2001; the supervisor everything (docs/adr and D-033)."
+ ],
+ "steps": [
+  {"as": "teller", "do": "find_customer", "text": "ANNA", "expect": {"outcome": "found", "customer": ["00000001", "ANNA EXAMPLE", "active"], "accounts": [["0000001001", "current", "active"], ["0000001002", "savings", "active"]]}},
+  {"as": "teller", "do": "find_customer", "text": "00000002", "expect": {"outcome": "found", "customer": ["00000002", "BEN SYNTHETIC", "active"], "accounts": [["0000002001", "current", "active"]]}},
+  {"as": "teller", "do": "find_customer", "text": "CARA", "expect": {"outcome": "no_customer", "customer": null, "accounts": []}, "note": "exists, but has no account the teller may see: same answer as for a name nobody has"},
+  {"as": "teller", "do": "find_customer", "text": "NOBODY", "expect": {"outcome": "no_customer", "customer": null, "accounts": []}},
+  {"as": "supervisor", "do": "find_customer", "text": "CARA", "expect": {"outcome": "found", "customer": ["00000003", "CARA FICTIONAL", "active"], "accounts": [["0000003001", "current", "frozen"]]}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "customer": "00000001", "type": "current", "status": "active", "balance": "1500.00", "limit": "500.00", "as_of": null, "pending_out": ["0.00", 0], "pending_in": ["0.00", 0], "latest": []}},
+  {"as": "teller", "do": "inquiry", "account": "0000003001", "expect": {"outcome": "account_not_authorized", "balance": null}},
+  {"as": "teller", "do": "inquiry", "account": "9999999999", "expect": {"outcome": "account_not_authorized"}, "note": "a teller does not learn whether an account exists"},
+  {"as": "supervisor", "do": "inquiry", "account": "0000003001", "expect": {"outcome": "shown", "status": "frozen", "balance": "1000.00"}},
+  {"as": "supervisor", "do": "inquiry", "account": "9999999999", "expect": {"outcome": "account_not_found"}},
+  {"as": "teller", "do": "history", "account": "0000003001", "expect": {"outcome": "account_not_authorized"}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "none"}},
+  {"as": "teller", "do": "statement", "account": "0000001001", "expect": {"outcome": "none"}},
+  {"as": "teller", "do": "exceptions", "day": "20261202", "expect": {"outcome": "supervisor_only"}},
+  {"as": "teller", "do": "reconciliation", "day": "20261202", "expect": {"outcome": "supervisor_only"}},
+  {"as": "teller", "do": "status", "expect": {"outcome": "supervisor_only"}},
+  {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": null, "shown_day": null, "open": true, "in_progress": null}}
+ ]
+}

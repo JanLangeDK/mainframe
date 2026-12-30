@@ -1,0 +1,28 @@
+{
+ "about": "What is refused at the moment of submission: nothing is recorded and no balance changes.",
+ "by_hand": [
+  "First failing check wins, in the order: accounts well formed, different, amount, rights, account exists, account active (OBXFR CHECK-INPUT).",
+  "Limits: BR-V05, BR-V06. Funds are not checked here but on the business day (BR-P03)."
+ ],
+ "steps": [
+  {"as": "teller", "do": "submit", "ref": "N", "type": "deposit", "account": "123", "amount": "1.00", "expect": {"outcome": "account_invalid"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "transfer", "account": "0000001001", "amount": "1.00", "to": "12", "expect": {"outcome": "to_account_invalid"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "transfer", "account": "0000001001", "amount": "1.00", "to": "0000001001", "expect": {"outcome": "same_account"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "deposit", "account": "0000001001", "amount": "1,00", "expect": {"outcome": "amount_invalid"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "deposit", "account": "0000001001", "amount": "1.005", "expect": {"outcome": "amount_invalid"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "withdrawal", "account": "0000001001", "amount": "-5", "expect": {"outcome": "amount_invalid"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "deposit", "account": "0000001001", "amount": "0.00", "expect": {"outcome": "amount_not_positive"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "withdrawal", "account": "0000001001", "amount": "50000.01", "expect": {"outcome": "amount_too_large"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "withdrawal", "account": "0000003001", "amount": "1.00", "expect": {"outcome": "account_not_authorized"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "deposit", "account": "0000003001", "amount": "1.00", "expect": {"outcome": "account_not_authorized"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "transfer", "account": "9999999999", "amount": "1.00", "to": "0000001002", "expect": {"outcome": "account_not_authorized"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "transfer", "account": "0000001001", "amount": "1.00", "to": "0000003001", "expect": {"outcome": "to_account_not_active"}},
+  {"as": "teller", "do": "submit", "ref": "N", "type": "transfer", "account": "0000001001", "amount": "1.00", "to": "9999999999", "expect": {"outcome": "to_account_not_found"}},
+  {"as": "supervisor", "do": "submit", "ref": "N", "type": "transfer", "account": "0000003001", "amount": "1.00", "to": "0000001002", "expect": {"outcome": "account_not_active"}},
+  {"as": "supervisor", "do": "submit", "ref": "N", "type": "deposit", "account": "0000003001", "amount": "1.00", "expect": {"outcome": "account_not_active"}},
+  {"as": "supervisor", "do": "submit", "ref": "N", "type": "withdrawal", "account": "9999999999", "amount": "1.00", "expect": {"outcome": "account_not_found"}},
+  {"as": "supervisor", "do": "find", "ref": "UNKNOWN", "expect": {"outcome": "never_issued"}},
+  {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1500.00", "pending_out": ["0.00", 0], "pending_in": ["0.00", 0], "latest": []}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1500.00", "0000001002": "25000.00", "0000002001": "50.00", "0000003001": "1000.00"}}
+ ]
+}
