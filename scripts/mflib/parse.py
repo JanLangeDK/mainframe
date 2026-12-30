@@ -12,7 +12,8 @@ NOT_RUN = re.compile(r"^IEF272I \S+ (?P<step>.+?) - STEP WAS NOT EXECUTED", re.M
 JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEF722I\s.*|IEF174I\s.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
 IKF = re.compile(r"^\s*(?P<card>\d+)?\s+(?P<id>IKF\d{4}I)-(?P<sev>[WCEDU])\s+(?P<msg>.*?)\s*$", re.M)
 RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?|\S+ +NOT CATLGD +\d.*?)\s*$", re.M)
-ENDED = re.compile(r"\$HASP395 \S+\s+ENDED")
+ENDED = re.compile(r"^\s?\d?\d\.\d\d\.\d\d JOB\s+\d+\s+\$HASP395 \S+\s+ENDED", re.M)
+END_OF_LOG = "JES2 JOB STATISTICS"  # what follows is the job's own output, which may quote the log of another job
 SEVERITY = {"W": 4, "C": 8, "E": 12, "D": 16, "U": 16}
 
 
@@ -71,7 +72,7 @@ class Result:
 
 
 def parse(text: str) -> Result:
-    r = Result(ended=bool(ENDED.search(text)))
+    r = Result(ended=bool(ENDED.search(text.split(END_OF_LOG)[0])))
     for m in STEP.finditer(text):
         rc = int(m["rc"]) if m["rc"] else None
         r.steps.append(Step(m["step"], m["proc"], m["pgm"], rc, m["abend"]))

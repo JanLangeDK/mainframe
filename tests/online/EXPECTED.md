@@ -73,7 +73,7 @@ business day. Day 20261203 changes nothing.
 - Day 20261202: 10.00 (teller) and 20.00 (supervisor) from 1001 to 1002 posted, 9000.00 from 2001 (balance 50.00) rejected, two numbers not used. Then
   3,000, 12,000 and 19,900 finished requests of 20261201: totals are shown. 30,000 and 60,000: no totals, no list. Each inquiry below 2.5 s.
 - Day 20261203 posts 30.00. The archive job is refused while the day is in progress and before OBDONE. Then 40.00 is recorded and one number issued.
-- Stopped before the archive is written, before the new PENDING is complete and during the pause: PENDING is unchanged. Then one of the two old numbers, already
+- Stopped before the archive is written, before the new PENDING is complete and before the pause: PENDING is unchanged. Then one of the two old numbers, already
   copied to the archive as unused, is used for 60.00.
 - What stays (tests/online/archive.json): the 30.00, the 40.00, the 60.00 and the fresh number. The other 60,004 leave.
 - The fresh number is used for 50.00. With three requests IN BATCH the archive job leaves them. Day 20261204: 1001 1500 - 10 - 20 - 30 - 40 - 50 - 60 = 1290.00,

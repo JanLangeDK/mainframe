@@ -77,6 +77,10 @@ class JobCard(unittest.TestCase):
         with self.assertRaises(ValueError):
             jobs.jobname("//PAYROLL JOB (LAB),'X',MSGCLASS=X\n//S DD MSGCLASS=A")
 
+    def test_end_message_of_another_job_in_the_output_does_not_count(self):
+        text = (FIX / "cut_off_by_crash.txt").read_text()
+        self.assertFalse(parse.parse(text + "17.40.00 JOB 1470  $HASP395 OTHER    ENDED\n").ended)
+
     def test_job_cut_off_by_a_crash_is_not_ok(self):
         r = parse.parse((FIX / "cut_off_by_crash.txt").read_text())  # OBARCH job 1468: Hercules killed during step WAIT
         self.assertEqual([(s.step, s.rc) for s in r.steps], [("VERIFY", 0), ("SPLIT", 0), ("ARCHIVE", 0), ("COPY", 0)])

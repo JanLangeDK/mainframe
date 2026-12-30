@@ -87,7 +87,7 @@ def archive_interrupted(last_day: str, late: str) -> None:
     t.check("H02", "nothing has changed", (records("OBLIST") == before, records("OBARCL")), (True, {}))
     old = {k: v for k, v in before.items() if not stays(v, last_day)}
     for what, there, elsewhere in (("while the new PENDING is written", "OUTDATASET(HERC02.OBANK.PENDNEW)", "OUTDATASET(HERC02.OBANK.NOSUCH)"),
-                                   ("during the pause", "PGM=OBWAIT", "PGM=NOSUCH")):
+                                   ("before the pause", "PGM=OBWAIT", "PGM=NOSUCH")):
         archive_job(f"stopped {what}", whole.replace(there, elsewhere), False)
         t.check("H02", "old requests are in both files", (records("OBLIST") == before, records("OBARCL") == old), (True, True))
     with t.session() as s:  # an old number, copied to the archive as unused, is used before the archive job runs again
