@@ -1,7 +1,8 @@
 """Banking application on MVS: set up libraries, build programs, run batch jobs.
 
 Usage: uv run scripts/bank.py setup                   allocate HERC02.BANK.LOADLIB (once)
-       uv run scripts/bank.py reset                   delete all HERC02.BANK.* test data except LOADLIB
+       uv run scripts/bank.py reset [--confirm]       delete all HERC02.BANK.* test data except LOADLIB
+                                                      (--confirm: required on the normal MVS)
        uv run scripts/bank.py build NAME [NAME ...]   compile + link banking/cobol/NAME.cbl into the load library
        uv run scripts/bank.py day YYYYMMDD [--transactions FILE] [--restart]
                                                       run the daily chain (--restart: restore masters, resume
@@ -12,6 +13,7 @@ Usage: uv run scripts/bank.py setup                   allocate HERC02.BANK.LOADL
 Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usage)
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -51,7 +53,19 @@ def reset_jcl(entries: list[tuple[str, str]], prefix: str = PREFIX, keep: tuple[
     return "\n".join(cards) + "\n"
 
 
-def reset(prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,)) -> int:
+def may_reset(prefix: str, confirm: bool) -> bool:
+    """Data may be deleted on a staging copy, inside an evaluation experiment, or when the operator confirms."""
+    if confirm or not config.IS_NORMAL or os.environ.get("MF_EXPERIMENT"):
+        return True
+    print(f"refused: this deletes every {prefix}* dataset on the normal MVS (accounts, history, pending requests), "
+          "keeping only programs.\nTests belong on a staging copy (scripts/staging.py run ...). To do it here, add --confirm. "
+          "Nothing was changed.", file=sys.stderr)
+    return False
+
+
+def reset(prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,), confirm: bool = False) -> int:
+    if not may_reset(prefix, confirm):
+        return jobs.USAGE
     run = jobs.submit_and_wait(datasets.listcat_jcl(prefix.rstrip(".")), 120)
     if jobs.exit_code(run):
         print(jobs.describe(run), file=sys.stderr)
@@ -100,11 +114,12 @@ def main() -> int:
     ap.add_argument("--file", action="append", default=[], metavar="K=PATH", type=config.sandbox_path)
     ap.add_argument("--transactions", metavar="FILE", type=config.sandbox_path)
     ap.add_argument("--restart", action="store_true")
+    ap.add_argument("--confirm", action="store_true")
     a = ap.parse_args()
     if a.action == "setup":
         return jobs.run_and_report(setup_jcl(), 120)
     if a.action == "reset":
-        return jobs.guarded(reset)
+        return jobs.guarded(lambda: reset(confirm=a.confirm))
     if a.action == "build":
         worst = 0
         for name in map(str.upper, a.names):

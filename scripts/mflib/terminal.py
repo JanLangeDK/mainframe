@@ -2,7 +2,7 @@
 import subprocess
 import time
 
-from . import config
+from . import config, credentials
 
 # Input typed immediately after NETSOL draws the logon screen is lost ~20% of the time (7/34 runs:
 # field ignored or INPUT NOT RECOGNIZED); with 0.5 s: 0/20 raw + 0/20 via tso.py (+0/20 soak, results/tso/).
@@ -36,7 +36,7 @@ class S3270:
                 data.append(line[6:])
 
     def screen(self) -> str:
-        return "\n".join(self.do("Ascii()"))
+        return credentials.redact("\n".join(self.do("Ascii()")))
 
     def wait_for(self, texts: list[str], timeout: float) -> tuple[str, str]:
         """Poll the screen until one of `texts` appears; return (text, screen)."""

@@ -110,6 +110,9 @@ def submit_and_wait(jcl: str, timeout: float = 300, binary: bytes | None = None)
 
 
 def save(job: spool.Job) -> Run:
+    """Keep the output as evidence, with passwords masked."""
+    job.text = credentials.redact(job.text)
+    job.report = job.report and credentials.redact(job.report)
     config.JOBS_DIR.mkdir(parents=True, exist_ok=True)
     stem = config.JOBS_DIR / f"{job.name}-JOB{job.number:05d}-{time.strftime('%Y%m%d-%H%M%S')}"
     result = parse.parse(job.text)

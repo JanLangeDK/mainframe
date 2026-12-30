@@ -9,6 +9,7 @@ import argparse
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 
 import obank
 from mflib import config, credentials, jobs, lock
@@ -20,9 +21,9 @@ DAY = "20261202"
 class Terminal:
     """c3270 in its own tmux server, so that the console session of MVS cannot be hit."""
 
-    def __init__(self) -> None:
+    def __init__(self, pages: list[str]) -> None:
         self.tmux = [config.TMUX, "-L", f"smoke-{config.TSO_PORT}"]
-        self.pages: list[str] = []
+        self.pages = pages  # evidence, shared by all parts of one run
 
     def __enter__(self) -> "Terminal":
         self.do("new-session", "-d", "-s", "d", "-x", "82", "-y", "46",
@@ -36,7 +37,7 @@ class Terminal:
         return subprocess.run([*self.tmux, *args], check=True, capture_output=True, text=True, **options).stdout
 
     def screen(self) -> str:
-        return self.do("capture-pane", "-p", "-t", "d")
+        return credentials.redact(self.do("capture-pane", "-p", "-t", "d"))
 
     def expect(self, *texts: str) -> None:
         """Wait until every text is on the screen; keep the page as evidence."""
@@ -50,7 +51,10 @@ class Terminal:
         raise RuntimeError(f"expected {texts}, screen:\n{self.screen()}")
 
     def key(self, name: str) -> None:
-        while "X Wait" in self.screen() or "X SYSTEM" in self.screen():
+        deadline = time.monotonic() + 60
+        while "X Wait" in (page := self.screen()) or "X SYSTEM" in page:
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"keyboard stays locked, screen:\n{page}")
             time.sleep(0.2)
         self.do("send-keys", "-t", "d", name)
         time.sleep(1)
@@ -135,29 +139,36 @@ def posted(t: Terminal) -> None:
     end(t)
 
 
+def run_parts(parts: list[Callable[[Terminal], None]], pages: list[str]) -> int:
+    """Each part in a new terminal; the batch day runs after the transfer."""
+    for part in parts:
+        with Terminal(pages) as t:
+            part(t)
+        if part is transfer and obank.day(DAY, False):
+            return jobs.FAILED
+    return jobs.OK
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--transfer", action="store_true")
+    ap.add_argument("--confirm", action="store_true", help="allow --transfer to reset the data of the normal MVS")
     a = ap.parse_args()
-    if a.transfer and obank.reset(obank.BASE / "accounts.txt"):
-        return jobs.FAILED
+    if a.transfer and (code := obank.reset(obank.BASE / "accounts.txt", a.confirm)):
+        return code
     out = config.RESULTS / "smoke" / f"{time.strftime('%Y%m%d-%H%M%S')}.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     pages: list[str] = []
     try:
-        for part in ([transfer, posted] if a.transfer else [look]):
-            with Terminal() as t:
-                t.pages = pages  # one evidence file for both parts
-                part(t)
-            if part is transfer and obank.day(DAY, False):
-                return jobs.FAILED
+        code = run_parts([transfer, posted] if a.transfer else [look], pages)
     except RuntimeError as e:
         print(f"FAIL {e}", file=sys.stderr)
-        return jobs.FAILED
+        code = jobs.FAILED
     finally:
         out.write_text(("\n" + "-" * 80 + "\n").join(pages) + "\n")
-    print(f"PASS {len(pages)} screens as expected  evidence: {out}")
-    return jobs.OK
+    if code == jobs.OK:
+        print(f"PASS {len(pages)} screens as expected  evidence: {out}")
+    return code
 
 
 if __name__ == "__main__":

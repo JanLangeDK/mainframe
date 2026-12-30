@@ -5,9 +5,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 MVS_HOME = Path(os.environ.get("MF_HOME", Path.home() / "mainframe/tk5/mvs-tk5"))
 HOST = "127.0.0.1"
-TSO_PORT = int(os.environ.get("MF_TSO_PORT", 3270))
-READER_PORT = int(os.environ.get("MF_READER_PORT", 3505))
-EBCDIC_READER_PORT = int(os.environ.get("MF_EBCDIC_READER_PORT", 3506))  # JES2 READER2 (10C): binary decks
+PORTS = {"MF_TSO_PORT": 3270, "MF_READER_PORT": 3505, "MF_EBCDIC_READER_PORT": 3506}  # of the normal MVS
+TSO_PORT, READER_PORT, EBCDIC_READER_PORT = (int(os.environ.get(key, port)) for key, port in PORTS.items())
+# (EBCDIC reader: JES2 READER2, device 10C, for binary decks)
+NORMAL_PORTS = set(PORTS.values())
+# Jobs and terminals go where the ports lead, whatever MF_HOME says: any normal port means the demonstration data.
+IS_NORMAL = bool(NORMAL_PORTS & {TSO_PORT, READER_PORT, EBCDIC_READER_PORT})
 
 PRINTER1 = MVS_HOME / "prt/prt00e.txt"  # JES2 PRINTER1, SYSOUT class A (job output)
 PRINTER2 = MVS_HOME / "prt/prt00f.txt"  # JES2 PRINTER2, SYSOUT class Z (report DD)

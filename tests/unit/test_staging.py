@@ -24,12 +24,20 @@ class StagingTest(unittest.TestCase):
         line = "010C 3505 localhost:3506 sockdev ebcdic trunc eof"
         self.assertEqual(staging.move_ports(line, 10000), "010C 3505 localhost:13506 sockdev ebcdic trunc eof")
 
+    def test_no_port_is_shared(self):
+        text = "".join((REPO / "config/tk5-hardening/local_conf" / f).read_text() for f in ("tk5_lab.cnf", "tk5.parm"))
+        normal = {int(p) for p in re.findall(r"(?:PORT:=|127\.0\.0\.1:|localhost:)(\d+)", text)} | config.NORMAL_PORTS
+        every = [p + shift for shift in (0, *staging.SHIFT.values()) for p in normal]
+        self.assertEqual(len(every), len(set(every)))
+        self.assertLess(max(every), 49152)
+
     def test_environment_is_separate(self):
-        env = staging.environment("a")
-        self.assertNotEqual(env["MF_HOME"], str(config.MVS_HOME))
-        self.assertNotEqual(env["MF_LOCK_DIR"], str(config.LOCK_DIR))
-        self.assertNotEqual(env["MF_TMUX_SESSION"], config.TMUX_SESSION)
-        self.assertEqual(env["MF_TSO_PORT"], "13270")
+        environments = [staging.environment(name) for name in staging.SHIFT]
+        for key in environments[0].keys() - {"MF_BACKUPS"}:
+            self.assertEqual(len({env[key] for env in environments}), 3, key)
+        for env in environments:
+            self.assertNotEqual(env["MF_HOME"], str(config.MVS_HOME))
+            self.assertFalse(config.NORMAL_PORTS & {int(env[k]) for k in env if k.endswith("_PORT")})
 
 
 if __name__ == "__main__":

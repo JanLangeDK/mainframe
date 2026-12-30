@@ -15,6 +15,7 @@ import threading
 import time
 import traceback
 
+import bank
 import obank
 import tso
 from mflib import chain, config, jobs, lock, online
@@ -478,11 +479,11 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario}
 
 
-def run_scenarios(names: list[str]) -> int:
+def run_scenarios(names: list[str], confirm: bool = False) -> int:
     for name in names:
         print(f"== {name}")
         try:
-            if obank.reset(obank.BASE / "accounts.txt"):
+            if obank.reset(obank.BASE / "accounts.txt", confirm):
                 raise RuntimeError("reset failed")
             SCENARIOS[name]()
         except Exception as e:  # the evidence file must be written whatever happens
@@ -498,8 +499,11 @@ def run_scenarios(names: list[str]) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scenarios", nargs="*", choices=[*SCENARIOS, []])
+    ap.add_argument("--confirm", action="store_true", help="allow the test on the normal MVS (deletes HERC02.OBANK.* data)")
     a = ap.parse_args()
-    return jobs.guarded(lambda: run_scenarios(a.scenarios or list(SCENARIOS)))
+    if not bank.may_reset(obank.PREFIX, a.confirm):
+        return jobs.USAGE
+    return jobs.guarded(lambda: run_scenarios(a.scenarios or list(SCENARIOS), a.confirm))
 
 
 if __name__ == "__main__":

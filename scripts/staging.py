@@ -2,7 +2,7 @@
 
 Usage: uv run scripts/staging.py create ARCHIVE     restore ARCHIVE to ~/mainframe/staging/NAME (must not exist) and move its ports
        uv run scripts/staging.py run SCRIPT [ARG...]    run a script of this directory against it, e.g. ipl.py, banktest.py posting
-       --name NAME before the action chooses another copy (default a; b, c, ... get other ports)
+       --name NAME before the action chooses another copy (a, b or c; default a)
 Exit:  that of the script; create: 0 ok | 2 checksum mismatch | 5 refused
 """
 import argparse
@@ -12,21 +12,21 @@ import subprocess
 import sys
 from pathlib import Path
 
+from mflib import config, jobs
+
 ROOT = Path.home() / "mainframe/staging"
-SCRIPTS = Path(__file__).resolve().parent
+SCRIPTS = config.REPO / "scripts"
 
 
-def shift(name: str) -> int:
-    """a -> 10000, b -> 11000, ...: every port of the copy is the normal one plus this."""
-    return 10000 + 1000 * (ord(name) - ord("a"))
+SHIFT = {"a": 10000, "b": 11000, "c": 11200}  # added to every normal port; all stay below 49152 (ports macOS hands out)
 
 
 def environment(name: str) -> dict[str, str]:
-    ports = {"MF_TSO_PORT": 3270, "MF_READER_PORT": 3505, "MF_EBCDIC_READER_PORT": 3506}
     home = ROOT / name
     return {"MF_HOME": str(home), "MF_LOCK_DIR": str(home / "locks"), "MF_TMUX_SESSION": f"mvs-{name}",
-            "MF_RESULTS": str(SCRIPTS.parent / "results" / f"staging-{name}"),
-            **{key: str(port + shift(name)) for key, port in ports.items()}}
+            "MF_BACKUPS": str(ROOT / "backups"),
+            "MF_RESULTS": str(config.REPO / "results" / f"staging-{name}"),
+            **{key: str(port + SHIFT[name]) for key, port in config.PORTS.items()}}
 
 
 def move_ports(text: str, offset: int) -> str:
@@ -38,12 +38,12 @@ def create(name: str, archive: Path) -> int:
     home = ROOT / name
     if home.exists():
         print(f"refused: {home} exists", file=sys.stderr)
-        return 5
+        return jobs.USAGE
     code = run(name, ["backup.py", "restore", str(archive.resolve()), "--confirm"])
     if code == 0:
         for file in ("conf/tk5.cnf", "local_conf/tk5.parm", "local_conf/tk5_lab.cnf"):
             path = home / file
-            path.write_text(move_ports(path.read_text(), shift(name)))
+            path.write_text(move_ports(path.read_text(), SHIFT[name]))
         (home / "locks").mkdir()
     return code
 
@@ -55,7 +55,7 @@ def run(name: str, command: list[str]) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--name", default="a", choices=list("abc"))
+    ap.add_argument("--name", default="a", choices=list(SHIFT))
     ap.add_argument("action", choices=["create", "run"])
     ap.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()

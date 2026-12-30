@@ -77,6 +77,7 @@ class Local:
 
 
 LOCAL: Local | None = None
+CONFIRM = False  # --confirm: the test data of the normal MVS may be deleted
 
 
 def run_job(case: Path, step: dict) -> tuple[jobs.Run, list[dict]]:
@@ -91,7 +92,7 @@ def run_job(case: Path, step: dict) -> tuple[jobs.Run, list[dict]]:
 def setup(case: Path, spec: dict) -> list[str]:
     if LOCAL:
         return LOCAL.setup(case, spec)
-    problems = [] if bank.reset() == jobs.OK else ["reset failed"]
+    problems = [] if bank.reset(confirm=CONFIRM) == jobs.OK else ["reset failed"]
     for step in setup_steps(case, spec):
         run, _ = run_job(case, step)
         if jobs.exit_code(run):
@@ -166,8 +167,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="*", type=config.sandbox_path)
     ap.add_argument("--impl", help="modern implementation name (local run, no MVS)")
+    ap.add_argument("--confirm", action="store_true", help="allow the test on the normal MVS (deletes HERC02.BANK.* data)")
     a = ap.parse_args()
-    global LOCAL
+    global LOCAL, CONFIRM
+    CONFIRM = a.confirm
+    if not a.impl and not bank.may_reset(bank.PREFIX, CONFIRM):
+        return jobs.USAGE
     out_dir = OUT
     if a.impl:
         out_dir = OUT / a.impl / time.strftime("%Y%m%d-%H%M%S")

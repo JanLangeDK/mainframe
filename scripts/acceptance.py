@@ -26,7 +26,7 @@ LOCAL = [["-m", "unittest", "discover", "-s", "tests/unit"], [str(HERE / "analys
          *([str(HERE / "banktest.py"), "--impl", name] for name in MODERN)]
 
 
-class Suite:
+class AcceptanceRun:
     def __init__(self) -> None:
         self.out = config.RESULTS / "acceptance" / time.strftime("%Y%m%d-%H%M%S")
         self.out.mkdir(parents=True)
@@ -40,13 +40,27 @@ class Suite:
         self.results[name] = {"exit": code, "where": where, "seconds": round(time.time() - started)}
         print(f"{'PASS' if code == 0 else 'FAIL'}  {name}  ({where}, {self.results[name]['seconds']} s, exit {code})", flush=True)
 
-    def work(self, copy: str, todo: "queue.Queue[list[str]]") -> None:
+    def run_queue(self, copy: str, todo: "queue.Queue[list[str]]") -> None:
         while True:
             try:
                 args = todo.get_nowait()
             except queue.Empty:
                 return
             self.run(f"copy {copy}", args, staging(copy, args))
+
+    def run_all(self, copies: str, mvs: list[list[str]], local: list[list[str]]) -> None:
+        """MVS suites on the copies, one at a time on each; at the same time the local suites, two at a time."""
+        todo: queue.Queue[list[str]] = queue.Queue()
+        for args in mvs:
+            todo.put(args)
+        threads = [threading.Thread(target=self.run_queue, args=(copy, todo)) for copy in copies]
+        for t in threads:
+            t.start()
+        with ThreadPoolExecutor(2) as pool:
+            for args in local:
+                pool.submit(self.run, "Mac", args, [sys.executable, *args])
+        for t in threads:
+            t.join()
 
 
 def staging(copy: str, args: list[str]) -> list[str]:
@@ -62,21 +76,14 @@ def main() -> int:
         if subprocess.run(staging(copy, ["status.py"]), capture_output=True).returncode:
             print(f"copy {copy} is not healthy: uv run scripts/staging.py --name {copy} run status.py", file=sys.stderr)
             return jobs.INFRA
-    suite, commit = Suite(), chain.git_head()
-    todo: queue.Queue[list[str]] = queue.Queue()
-    for args in (m for m in MVS if a.only in " ".join(m)):
-        todo.put(args)
-    threads = [threading.Thread(target=suite.work, args=(copy, todo)) for copy in a.copies]
-    for t in threads:
-        t.start()
-    with ThreadPoolExecutor(2) as pool:
-        for args in (m for m in LOCAL if a.only in " ".join(m)):
-            pool.submit(suite.run, "Mac", args, [sys.executable, *args])
-    for t in threads:
-        t.join()
-    (suite.out / "summary.json").write_text(json.dumps({"commit": commit, "suites": suite.results}, indent=2) + "\n")
-    failed = [name for name, r in suite.results.items() if r["exit"]]
-    print(f"{len(suite.results) - len(failed)}/{len(suite.results)} suites pass  commit {commit}  evidence: {suite.out}")
+    mvs, local = ([args for args in suites if a.only in " ".join(args)] for suites in (MVS, LOCAL))
+    if not mvs + local:
+        ap.error(f"no suite contains {a.only!r}")
+    acceptance, commit = AcceptanceRun(), chain.git_head()
+    acceptance.run_all(a.copies, mvs, local)
+    (acceptance.out / "summary.json").write_text(json.dumps({"commit": commit, "suites": acceptance.results}, indent=2) + "\n")
+    failed = [name for name, r in acceptance.results.items() if r["exit"]]
+    print(f"{len(acceptance.results) - len(failed)}/{len(acceptance.results)} suites pass  commit {commit}  evidence: {acceptance.out}")
     return jobs.FAILED if failed else jobs.OK
 
 

@@ -4,7 +4,7 @@ Needs MVS running (`uv run scripts/status.py`) and your HERC02 password. Test da
 (on a Mac laptop fn+F3); Clear = Ctrl-A then C; leave c3270 = Ctrl-] then `quit`. Commands with `$` are for a second
 Mac terminal in the repository folder.
 
-0. Fresh data (deletes earlier pilot requests): `$ uv run scripts/obank.py reset`
+0. Fresh data (deletes earlier pilot requests): `$ uv run scripts/obank.py reset --confirm`
 1. Connect: `$ c3270 127.0.0.1:3270`. The logo appears; press Clear if there is no `Logon ===>`.
 2. Log in: type `HERC02`, Enter, then the password, Enter. Press Enter at `***`. In the ISPF menu type `X`, Enter, until
    `READY`.

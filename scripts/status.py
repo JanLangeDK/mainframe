@@ -1,13 +1,13 @@
 """Mainframe health: Hercules process, console channel, local ports, listener exposure, MVS activity.
 
 Usage: uv run scripts/status.py [--no-mvs]
-Exit:  0 healthy | 1 Hercules up but MVS/console not responding | 2 listener on a non-loopback address | 4 Hercules down
+Exit:  0 healthy | 1 Hercules up but MVS/console not responding | 2 listener on a non-loopback address, or not verifiable | 4 Hercules down
 """
 import argparse
-import re
 import socket
 import subprocess
 import sys
+from pathlib import Path
 
 from mflib import config, console
 
@@ -15,11 +15,19 @@ PORTS = {"TSO 3270": config.TSO_PORT, "ASCII reader": config.READER_PORT}
 LOOPBACK = ("127.0.0.1:", "[::1]:", "localhost:", "udp:127.0.0.1:", "udp:[::1]:")
 
 
+class AuditError(Exception):
+    """The listeners could not be inspected: this is not proof that nothing is exposed."""
+
+
 def hercules_pids() -> list[int]:
-    """Hercules of this installation: ipl.py names its log file on the command line (a staging copy has another one)."""
-    pattern = f"^{config.HERCULES_BIN} .*tk5.cnf -o {re.escape(str(config.HERCULES_LOG))}$"
-    out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
-    return [int(p) for p in out.stdout.split()]
+    """Hercules processes of this installation, however started. One whose directory is unknown counts as ours."""
+    found = subprocess.run(["pgrep", "-x", "hercules"], capture_output=True, text=True).stdout.split()
+    return [int(pid) for pid in found if working_directory(pid) in (None, config.MVS_HOME.resolve())]
+
+
+def working_directory(pid: str) -> Path | None:
+    out = subprocess.run(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], capture_output=True, text=True).stdout
+    return next((Path(line[1:]) for line in out.splitlines() if line.startswith("n/")), None)
 
 
 def port_open(port: int) -> bool:
@@ -32,19 +40,47 @@ def port_open(port: int) -> bool:
 
 def listeners(pid: int) -> list[str]:
     """TCP listeners and bound UDP sockets of `pid`."""
-    tcp = subprocess.run(["lsof", "-nP", "-a", "-p", str(pid), "-iTCP", "-sTCP:LISTEN"], capture_output=True, text=True)
-    udp = subprocess.run(["lsof", "-nP", "-a", "-p", str(pid), "-iUDP"], capture_output=True, text=True)
-    return ([line.split()[-2] for line in tcp.stdout.splitlines()[1:]]
-            + [f"udp:{line.split()[-1]}" for line in udp.stdout.splitlines()[1:]])
+    tcp = sockets(pid, "-iTCP", "-sTCP:LISTEN")
+    missing = [port for port in PORTS.values() if not any(name.endswith(f":{port}") for name in tcp)]
+    if missing:
+        raise AuditError(f"lsof does not show port {missing}, which this MVS must have open")
+    return tcp + [f"udp:{name}" for name in sockets(pid, "-iUDP")]
 
 
-def exposed(pid: int) -> list[str]:
-    return [n for n in listeners(pid) if not n.startswith(LOOPBACK)]
+def sockets(pid: int, *select: str) -> list[str]:
+    """Socket names from lsof. No socket found is exit 1 with no output at all; anything unclear raises AuditError."""
+    try:
+        r = subprocess.run(["lsof", "-nP", "-Fn", "-a", "-p", str(pid), *select], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise AuditError(f"lsof did not run: {e}") from e
+    fields = r.stdout.splitlines()
+    if r.stderr.strip() or r.returncode > 1 or (r.returncode == 1) != (not fields):
+        raise AuditError(f"lsof exit {r.returncode}: {r.stderr.strip() or 'unexpected output'}")
+    names = [f[1:] for f in fields if f.startswith("n")]
+    if len(names) != sum(f.startswith("f") for f in fields) or not all(":" in n for n in names):
+        raise AuditError("lsof output not understood")
+    return names
 
 
 def mvs_activity() -> list[str] | None:
     lines = console.command("/d a,l")
     return lines if any("IEE102I" in line for line in lines) else None
+
+
+def report_mvs() -> bool:
+    """Print the MVS activity; False if the console or MVS does not respond."""
+    try:
+        lines = mvs_activity()
+    except OSError as e:
+        print(f"MVS: console unavailable ({e})")
+        return False
+    if lines is None:
+        print("MVS: no response to D A,L")
+        return False
+    print("MVS: responding")
+    for line in lines[1:]:
+        print("  " + line.lstrip("/").strip())
+    return True
 
 
 def main() -> int:
@@ -58,23 +94,16 @@ def main() -> int:
     print(f"  console channel: tmux session '{config.TMUX_SESSION}' {'present' if console.available() else 'MISSING'}")
     for label, port in PORTS.items():
         print(f"  {label:<14} 127.0.0.1:{port:<5} {'open' if port_open(port) else 'CLOSED'}")
-    all_listeners = [n for p in pids for n in listeners(p)]
-    bad = [n for p in pids for n in exposed(p)]
-    print(f"  listeners: {len(all_listeners)} total, {len(bad)} on non-loopback addresses")
+    try:
+        names = [n for p in pids for n in listeners(p)]
+        bad = [n for n in names if not n.startswith(LOOPBACK)]
+        print(f"  listeners: {len(names)} total, {len(bad)} on non-loopback addresses")
+    except AuditError as e:
+        bad = [f"UNKNOWN, audit failed: {e}"]
     for name in bad:
         print(f"  EXPOSED: {name}")
-    if not a.no_mvs:
-        try:
-            lines = mvs_activity()
-        except OSError as e:
-            print(f"MVS: console unavailable ({e})")
-            return 1
-        if lines is None:
-            print("MVS: no response to D A,L")
-            return 1
-        print("MVS: responding")
-        for line in lines[1:]:
-            print("  " + line.lstrip("/").strip())
+    if not a.no_mvs and not report_mvs():
+        return 1
     return 2 if bad else 0
 
 

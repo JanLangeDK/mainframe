@@ -7,7 +7,7 @@ import re
 import subprocess
 import time
 
-from . import config
+from . import config, credentials
 
 STAMP = re.compile(r"^\d\d:\d\d:\d\d ")
 
@@ -36,7 +36,7 @@ def log_size() -> int:
 def lines_since(offset: int) -> list[str]:
     with open(config.HERCULES_LOG, "rb") as fh:
         fh.seek(offset)
-        text = fh.read().decode("latin-1")
+        text = credentials.redact(fh.read().decode("latin-1"))
     return [STAMP.sub("", line).rstrip() for line in text.splitlines() if line.strip()]
 
 

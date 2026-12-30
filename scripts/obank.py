@@ -3,7 +3,7 @@
 Usage: uv run scripts/obank.py setup                  allocate HERC02.OBANK.LOADLIB and .CLIST (once)
        uv run scripts/obank.py build [NAME ...]       batch and online programs, maps, tables, clist (default: all, in
                                                       order; NAME: a program, a map set, COPYBOOKS, TABLES or CLIST)
-       uv run scripts/obank.py reset [--accounts FILE]  fresh test data (HERC02.OBANK.* only): BKINIT, BKLOADM, OBINIT
+       uv run scripts/obank.py reset [--confirm] [--accounts FILE]  (--confirm: required on the normal MVS) fresh test data (HERC02.OBANK.* only): BKINIT, BKLOADM, OBINIT
        uv run scripts/obank.py day YYYYMMDD [--restart]  OBEXTR, the unchanged daily batch chain, OBDONE
                                                       (--restart: after a failure in or after BKBKUP)
        uv run scripts/obank.py run JOB [--date D]     one job (OBDONE, OBLIST, BKDUMP, ...)
@@ -161,8 +161,8 @@ def run(job: str, day: str = "", **values: str) -> int:
     return jobs.run_and_report(job_jcl(job, {"DATE": day} | values), 600)
 
 
-def reset(accounts: Path) -> int:
-    code = bank.reset(PREFIX, (LOADLIB, CLIST))
+def reset(accounts: Path, confirm: bool = False) -> int:
+    code = bank.reset(PREFIX, (LOADLIB, CLIST), confirm)
     masters = {"ACCOUNTS": accounts.read_text().rstrip("\n"),
                "CUSTOMERS": (BASE / "customers.txt").read_text().rstrip("\n")}
     return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT")
@@ -191,11 +191,12 @@ def main() -> int:
     ap.add_argument("--accounts", type=Path, default=BASE / "accounts.txt")
     ap.add_argument("--date", default="")
     ap.add_argument("--restart", action="store_true")
+    ap.add_argument("--confirm", action="store_true")
     a = ap.parse_args()
     if a.action in ("day", "run") and len(a.names) != 1:
         ap.error(f"{a.action} takes one argument")
     actions = {"setup": lambda: jobs.run_and_report(setup_jcl(), 120), "build": lambda: build(a.names),
-               "reset": lambda: reset(a.accounts), "day": lambda: day(a.names[0], a.restart),
+               "reset": lambda: reset(a.accounts, a.confirm), "day": lambda: day(a.names[0], a.restart),
                "run": lambda: run(a.names[0].upper(), a.date)}
     return jobs.guarded(actions[a.action])
 

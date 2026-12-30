@@ -29,15 +29,20 @@ restored and used (plan 01, docs/reviews/evidence/PLAN-01-acceptance.md). Older:
 Go back to a backup: `shutdown.py --confirm`, `backup.py restore ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0). Work
 done on MVS after the backup is lost; the replaced files stay in `pre-restore-<ts>/`.
 New Mac or empty directory: `MF_HOME=DIR uv run scripts/backup.py restore ARCHIVE --confirm`, then `MF_HOME=DIR uv run
-scripts/ipl.py`. Needs only Hercules 4.9.1, tmux and s3270/c3270; TSO passwords are the ones in the backup.
+scripts/ipl.py`. Only while the normal MVS is down: `MF_HOME` alone keeps the normal ports, so jobs would go to the normal MVS;
+to run beside it use a staging copy. Needs only Hercules 4.9.1, tmux and s3270/c3270; TSO passwords are the ones in the backup.
 The hardening files are also in `config/tk5-hardening/` (copies; the active ones are in the installation).
 
 ## Staging copies (tests)
 `uv run scripts/staging.py create ARCHIVE` restores a backup to `~/mainframe/staging/a` and adds 10000 to every port;
-`--name b` / `c` give two more (+11000, +12000). Each has its own disks, lock, tmux session (`mvs-a`) and evidence
+`--name b` / `c` give two more (+11000, +11200). Each has its own disks, lock, tmux session (`mvs-a`) and evidence
 (`results/staging-a/`), so they run beside the normal MVS. Any script: `uv run scripts/staging.py [--name b] run ipl.py`,
 `... run obank.py reset`, `... run shutdown.py --confirm`. Terminal: `c3270 127.0.0.1:13270`. About 6% of one CPU core and 45 MB
 memory each when idle.
+Reset and test commands refuse to run against the normal ports without `--confirm` (exit 5, nothing changed); on a copy they
+need none. Evidence files, console lines and screens are masked: job-card passwords and every password the script has used become
+`********`. `status.py` exit 2 also means that the listeners could not be inspected: treat it as exposed until it is explained.
+Never shift a copy's ports by hand: Hercules waits for a port in use and cannot shut down until that port is free.
 Whole acceptance suite: `uv run scripts/acceptance.py` (needs the three copies running). The normal MVS gets no test job, so its data stays.
 After a program change, build it on the copies first, then on the normal MVS.
 
@@ -72,12 +77,12 @@ Keychain, and since the online pilot also HERC01 (two-user test).
 Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` → VTAM USS screen `Logon ===>`.
 
 ## Online banking pilot (KICKS, HERC02.OBANK.*)
-Operate it: docs/online/DEMO.md (with recovery table). Install: docs/online/INSTALL.md. `uv run scripts/obank.py reset`,
+Operate it: docs/online/DEMO.md (with recovery table). Install: docs/online/INSTALL.md. `uv run scripts/obank.py reset --confirm`,
 `day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [guards] [concurrent]`. It never touches
 HERC02.BANK.* except to read the programs in its LOADLIB.
 
 ## Banking batch (HERC02.BANK.*)
-- Fresh test environment: `uv run scripts/bank.py reset` (deletes all HERC02.BANK.* data except LOADLIB), then
+- Fresh test environment: `uv run scripts/bank.py reset` (on the normal MVS: `--confirm`; deletes all HERC02.BANK.* data except LOADLIB), then
   `bank.py run BKINIT`, then `bank.py run BKLOADM --file ACCOUNTS=... --file CUSTOMERS=...`.
 - Build programs: `uv run scripts/bank.py build BKPOST [...]` (subprograms before their callers).
 - Run a business day: `uv run scripts/bank.py day YYYYMMDD --transactions FILE`. Evidence: results/bank/DATE-*.json
