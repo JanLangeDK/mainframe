@@ -75,14 +75,17 @@ READER = r"JOB\s+(\d+)\s+\$HASP100 {name}\s+ON READER[12]\b"
 
 def wait_for_number(name: str, offset: int, timeout: float) -> int | None:
     """JES2 job number from '$HASP100 NAME ON READERn' in the hardcopy log after `offset`."""
-    pattern = re.compile(READER.format(name=re.escape(name)))
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        m = pattern.search(read_from(config.HARDCOPY, offset).decode("latin-1"))
-        if m:
-            return int(m.group(1))
+        if number := find_number(name, offset):
+            return number
         time.sleep(1)
     return None
+
+
+def find_number(name: str, offset: int) -> int | None:
+    m = re.search(READER.format(name=re.escape(name)), read_from(config.HARDCOPY, offset).decode("latin-1"))
+    return int(m[1]) if m else None
 
 
 def wait_for(fetch, timeout: float):

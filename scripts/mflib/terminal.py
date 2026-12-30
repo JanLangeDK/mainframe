@@ -1,5 +1,7 @@
 """Minimal s3270 driver: send actions, read screens, wait for text."""
+import queue
 import subprocess
+import threading
 import time
 
 from . import config, credentials
@@ -8,6 +10,7 @@ from . import config, credentials
 # field ignored or INPUT NOT RECOGNIZED); with 0.5 s: 0/20 raw + 0/20 via tso.py (+0/20 soak, results/tso/).
 # Fixed delay, not a handshake: may need raising if NETSOL is slow under load. See docs/JOURNAL.md 2026-12-29.
 USS_SETTLE = 0.5
+ACTION_TIMEOUT = 60  # seconds for one s3270 action; the longest wait we ask for is Wait(30,Unlock)
 
 
 class TerminalError(Exception):
@@ -18,20 +21,33 @@ class S3270:
     def __init__(self):
         self.proc = subprocess.Popen(["/opt/homebrew/bin/s3270"], stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.lines: queue.Queue[str] = queue.Queue()
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self) -> None:
+        """Pass on what s3270 writes; '' at the end. A thread, because a pipe cannot be read with a time limit."""
+        for line in self.proc.stdout:
+            self.lines.put(line)
+        self.lines.put("")
 
     def do(self, action: str) -> list[str]:
         self.proc.stdin.write(action + "\n")
         self.proc.stdin.flush()
-        data = []
+        name, data, deadline = action.split("(")[0], [], time.monotonic() + ACTION_TIMEOUT
         while True:
-            line = self.proc.stdout.readline()
+            try:
+                line = self.lines.get(timeout=max(0, deadline - time.monotonic()))
+            except queue.Empty:
+                self.proc.kill()  # our own s3270, not Hercules; the TSO session stays and can be reconnected
+                raise TerminalError(f"timeout: s3270 did not finish {name} within {ACTION_TIMEOUT} s") from None
             if not line:
-                raise TerminalError(f"s3270 exited during {action.split('(')[0]}")
+                self.lines.put("")  # later actions see the end too
+                raise TerminalError(f"s3270 exited during {name}")
             line = line.rstrip("\n")
             if line == "ok":
                 return data
             if line == "error":
-                raise TerminalError(f"{action.split('(')[0]} failed: {' '.join(data[-2:])}")
+                raise TerminalError(f"{name} failed: {' '.join(data[-2:])}")
             if line.startswith("data: "):
                 data.append(line[6:])
 
@@ -72,6 +88,6 @@ class S3270:
         try:
             self.do("Disconnect()")
             self.do("Quit()")
-        except TerminalError:
+        except (TerminalError, BrokenPipeError):
             pass
         self.proc.wait(timeout=10)

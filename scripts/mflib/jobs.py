@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import config, credentials, lock, parse, reader, spool
+from . import config, credentials, inflight, lock, parse, reader, spool
 
 # Exit codes shared by all CLI scripts.
 OK, RC_HIGH, FAILED, TIMEOUT, INFRA, USAGE = 0, 1, 2, 3, 4, 5
@@ -71,6 +71,10 @@ class JobTimeout(Exception):
     pass
 
 
+class Unresolved(JobTimeout):
+    """An earlier submission has an unknown outcome; nothing was submitted now."""
+
+
 READ_TIMEOUT = 60  # seconds for JES2 to read the deck ($HASP100) after the socket closes
 
 
@@ -85,28 +89,53 @@ def submit_and_wait(jcl: str, timeout: float = 300, binary: bytes | None = None)
     """Serialised under the mainframe lock: submit, learn the JES2 job number, collect output.
 
     `binary` replaces the reader.BINARY card and sends the deck through the EBCDIC reader.
-    Raises JobTimeout (with the stage reached) instead of returning partial results.
+    Raises JobTimeout (with the stage reached) instead of returning partial results. The job may then still run: further
+    submissions raise Unresolved until scripts/inflight.py has settled it.
     """
     name, wants_report = jobname(jcl), report_dds(jcl)
     with lock.mainframe_lock(timeout=timeout):
-        offsets = [spool.size(p) for p in (config.HARDCOPY, config.PRINTER1, config.PRINTER2)]
+        refuse_if_unresolved(name)
         deck = with_credentials(jcl)
+        record = inflight.begin(name, bool(wants_report))
+        send(deck, binary)
+        run = save(collect(record, timeout))
+        inflight.clear()
+    return run
+
+
+def refuse_if_unresolved(name: str) -> None:
+    if earlier := inflight.load():
+        raise Unresolved(f"{name} NOT submitted: the outcome of {earlier['job']} (JES2 job {earlier['number'] or 'unknown'}, "
+                         f"{earlier['started']}) is not known. See: uv run scripts/inflight.py")
+
+
+def send(deck: str, binary: bytes | None) -> None:
+    try:
         if binary is None:
             reader.submit(deck)
         else:
             reader.submit_binary(deck, binary)
-        number = spool.wait_for_number(name, offsets[0], READ_TIMEOUT)
-        if number is None:
-            raise JobTimeout(f"JES2 did not read {name} within {READ_TIMEOUT}s (reader 00C / JES2 down?)")
-        job = spool.wait_for_job(name, number, offsets[1], timeout)
-        if job is None:
-            raise JobTimeout(f"{name} is JES2 job {number} but its output was not complete on PRINTER1 within "
-                             f"{timeout:.0f}s; check: uv run scripts/console.py '/$DJ{number}'")
-        if wants_report and parse.parse(job.text).completed():
-            job.report = spool.wait_for_report(name, number, offsets[2], 60)
-            if job.report is None:
-                raise JobTimeout(f"{name} (job {number}) report (SYSOUT=Z) not found on PRINTER2")
-    return save(job)
+    except (ConnectionRefusedError, ValueError):  # nothing was sent; any other error leaves the outcome open
+        inflight.clear()
+        raise
+
+
+def collect(record: dict, timeout: float) -> spool.Job:
+    """Wait for the job number, the output and the report; JobTimeout names the stage that was not reached."""
+    name, offsets = record["job"], record["offsets"]
+    number = spool.wait_for_number(name, offsets["hardcopy"], READ_TIMEOUT)
+    if number is None:
+        raise JobTimeout(f"JES2 did not read {name} within {READ_TIMEOUT}s (reader 00C / JES2 down?)")
+    inflight.identified(record, number)
+    job = spool.wait_for_job(name, number, offsets["printer1"], timeout)
+    if job is None:
+        raise JobTimeout(f"{name} is JES2 job {number} but its output was not complete on PRINTER1 within "
+                         f"{timeout:.0f}s. Do not submit it again: uv run scripts/inflight.py")
+    if record["report"] and parse.parse(job.text).completed():
+        job.report = spool.wait_for_report(name, number, offsets["printer2"], 60)
+        if job.report is None:
+            raise JobTimeout(f"{name} (job {number}) report (SYSOUT=Z) not found on PRINTER2")
+    return job
 
 
 def save(job: spool.Job) -> Run:
