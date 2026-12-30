@@ -233,3 +233,21 @@ Only banking/, scripts/ and tests/ count for `-dirty`; a requirements change alo
 ## Known IPL noise after hardening
 HTTPD abends S0C1 and FTPD ends with `FTPD056E ... NOT LISTENING ON PORT 2121` at every IPL (TCP/IP disabled).
 Harmless; a clean fix needs an authorised edit of `SYS1.PARMLIB(STARTSTD)` (DECISIONS D-009).
+
+## Independent QA (plan 18, D-039)
+`uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy c]` clones the commit, runs one named check on the clone and writes everything to `results/qa/<commit>-<time>/`. Verdict in
+`report.json`: PASS, FAIL, or INVALID when the source is not what it was before. The QA agent has no other way to run a program (`.claude/hooks/qa_bash_guard.py`).
+Old runs may be deleted; a report that a review names should stay.
+
+Enforced by the macOS sandbox, and proven again before every run: no write outside the output folder (a check on MVS also writes the lock file of its staging copy), and no
+direct connection, except to the three ports of the chosen staging copy. Also refused: signals to programs outside the check (so it cannot stop a Hercules), and all
+macOS services except the Keychain, user names and the log. The QA agent's guard refuses every command it does not know, and everything a shell can do beyond starting a command.
+
+Not covered, so no claim of complete isolation:
+- The check can read whatever the Mac user can read, the Keychain passwords of the test users included.
+- The rules are a list of what is open, and Apple documents them poorly. Tried and refused: starting jobs through launchd, tmux, remote control of applications, signals.
+  The checks come from a reviewed commit; this stops mistakes and shortcuts, not a determined attacker.
+- A program on the staging MVS may give commands to its own Hercules (`DIAG8CMD ENABLE` in the TK5 configuration), and that Hercules is not confined. Not tried.
+- A check on MVS changes the data and load modules of that staging copy; two checks on one copy wait for each other.
+- `sandbox-exec` is marked deprecated by Apple. If it stops working, `qarun.py` refuses to run anything.
+- One unit test (of the evaluation tool) needs `ps` and is skipped inside the sandbox, with the reason.

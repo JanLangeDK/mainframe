@@ -25,7 +25,7 @@ def environment(name: str) -> dict[str, str]:
     home = ROOT / name
     return {"MF_HOME": str(home), "MF_LOCK_DIR": str(home / "locks"), "MF_TMUX_SESSION": f"mvs-{name}",
             "MF_BACKUPS": str(ROOT / "backups"),
-            "MF_RESULTS": str(config.REPO / "results" / f"staging-{name}"),
+            "MF_RESULTS": str(config.RESULTS / f"staging-{name}"),
             **{key: str(port + SHIFT[name]) for key, port in config.PORTS.items()}}
 
 

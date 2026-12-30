@@ -206,3 +206,6 @@
   - SYSCTL is a sequential file. KICKS reads it as a queue, once in a session; the record is then kept in temporary storage, one queue per user. Temporary
     storage outlives the session, so the file is always tried first and replaces the kept record. It cannot change meanwhile, because the session holds the file and every job that changes it needs it alone.
   - Reconciled, exceptions and statements are marks of the day in progress; BKCOMIT clears them. For a completed day the screen shows `-`, not NO: no day is completed without them.
+- **D-039 QA runs programs only on a snapshot, confined (plan 18).** The commit under review is cloned, one named check runs under the macOS sandbox with a single writable folder,
+  and the source is compared before and after. The runner refuses to start when the sandbox does not hold. No container or second user account: the tests need the local
+  staging MVS, and the sandbox gives the needed limits with nothing to install. What it does not cover is listed in the RUNBOOK.

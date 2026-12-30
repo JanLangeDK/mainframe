@@ -147,6 +147,7 @@ class Failures(TempDir):
 
 
 class Timeout(TempDir):
+    @unittest.skipIf(os.environ.get("MF_QA"), "needs ps, which is setuid: the QA sandbox refuses it")
     def test_every_descendant_ends(self):
         """The grandchild has its own session and keeps stdout open: killpg + communicate would hang on it."""
         child = "import os,time; os.setsid(); open('pid', 'w').write(str(os.getpid())); print('up', flush=True); time.sleep(60)"
