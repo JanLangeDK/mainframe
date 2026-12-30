@@ -214,3 +214,8 @@
 - The first archive needed two jobs in the right order. The reviewer found the moment between them; one job with a pause of 15 seconds, longer than the disk delay
   measured in plan 09, replaced both.
 - The crash test then failed because our own tool called a job OK that a crash had cut off. The rule "every step RC 0" is not enough; the job must also have ended.
+
+## 2026-12-30 Improvement plan 12: finding a customer
+- A search that hides customers must also hide them in its duration. The first version asked for the rights only when a customer fitted, so its time told a teller something.
+- The test for an incomplete customer copy passed its preparation and still tested nothing: an earlier step had repaired the copy. The reviewer saw that my first
+  correction would only have moved the fault. A preparation now stands directly before its check.

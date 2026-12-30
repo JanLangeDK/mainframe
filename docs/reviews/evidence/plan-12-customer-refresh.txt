@@ -1,0 +1,149 @@
+customer, refresh on staging copy a at 0e1edf8 (run as 1061367, same content)
+== refresh
+  PASS V00 OBEXTR
+  PASS V00 BKVAL
+  PASS V00 BKBKUP
+  PASS V00 BKPOST
+  PASS V00 BKINT
+  PASS V00 BKREC
+  PASS V00 BKEXC
+  PASS V00 BKCOMIT
+  PASS V00 day closed, OBDONE not started: old balance, in batch
+  PASS V01 OBDONE stops inside OBSTAT
+  PASS V01 inside OBSTAT: menu
+  PASS V01 inside OBSTAT: inquiry shows no balance
+  PASS V01 inside OBSTAT: no status of a request
+  PASS V01 inside OBSTAT: no new transfer
+  PASS V01 inside OBSTAT: no customer search
+  PASS V01 OBDONE stops between status and refresh
+  PASS V01 between status and refresh: menu
+  PASS V01 between status and refresh: inquiry shows no balance
+  PASS V01 between status and refresh: no status of a request
+  PASS V01 between status and refresh: no new transfer
+  PASS V01 between status and refresh: no customer search
+  PASS V01 between status and refresh: requests
+  PASS V01 OBDONE stops during the refresh
+  PASS V01 during the refresh: menu
+  PASS V01 during the refresh: inquiry shows no balance
+  PASS V01 during the refresh: no status of a request
+  PASS V01 during the refresh: no new transfer
+  PASS V01 during the refresh: no customer search
+  PASS V01 during the refresh: requests
+  PASS V01 OBDONE stops refresh incomplete but RC 0
+  PASS V01 refresh incomplete but RC 0: menu
+  PASS V01 refresh incomplete but RC 0: inquiry shows no balance
+  PASS V01 refresh incomplete but RC 0: no status of a request
+  PASS V01 refresh incomplete but RC 0: no new transfer
+  PASS V01 refresh incomplete but RC 0: no customer search
+  PASS V01 refresh incomplete but RC 0: requests
+  PASS V01 customer copy with one customer only
+  PASS V01 OBDONE stops customers incomplete but RC 0
+  PASS V01 customers incomplete but RC 0: menu
+  PASS V01 customers incomplete but RC 0: inquiry shows no balance
+  PASS V01 customers incomplete but RC 0: no status of a request
+  PASS V01 customers incomplete but RC 0: no new transfer
+  PASS V01 customers incomplete but RC 0: no customer search
+  PASS V01 customers incomplete but RC 0: requests
+  PASS V01 OBDONE stops before the view is opened
+  PASS V01 before the view is opened: menu
+  PASS V01 before the view is opened: inquiry shows no balance
+  PASS V01 before the view is opened: no status of a request
+  PASS V01 before the view is opened: no new transfer
+  PASS V01 before the view is opened: no customer search
+  PASS V01 before the view is opened: requests
+  PASS V02 OBEXTR for the next day refused
+  PASS V02 validation for the next day
+  PASS V02 BKBKUP for the next day refused
+  PASS V02 OBDONE again
+  PASS V02 OBDONE again: requests
+  PASS V02 OBDONE again: balances
+  PASS V02 OBDONE once more
+  PASS V02 OBDONE once more: requests
+  PASS V02 OBDONE once more: balances
+  PASS V01 OBDONE stops before the view is opened
+  PASS V01 a repeated OBDONE stops: menu
+  PASS V01 a repeated OBDONE stops: inquiry shows no balance
+  PASS V01 a repeated OBDONE stops: no status of a request
+  PASS V01 a repeated OBDONE stops: no new transfer
+  PASS V01 a repeated OBDONE stops: no customer search
+  PASS V02 OBDONE opens it again
+  PASS V03 HERC02: posted balance and day
+  PASS V03 HERC02: status
+  PASS V03 HERC01: posted balance and day
+  PASS V03 HERC01: status
+  PASS V03 next day completes
+  PASS V03 balances after the next day
+== customer
+  PASS C01 HERC02 searches ANNA 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches A 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches 00000002 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches CARA 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches 00000003 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNAX 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches EXAMPLE 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches 0000000 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC01 searches CARA 
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNA 2
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC01 searches CARA 1
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNA 3
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNA 0
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNA X
+  PASS C01 PF3 leads to the menu
+  PASS C01 HERC02 searches ANNA  2
+  PASS C01 PF3 leads to the menu
+  PASS C02 nothing typed
+  PASS C02 wrong key
+  PASS C02 small letters
+  PASS C03 a transfer as before
+  PASS C03 pending in the inquiry opened from the search
+  PASS C03 day completes
+  PASS C03 balances
+  PASS C04 1000 accounts loaded
+  HERC02 searches ANNA: 1.81 s
+  PASS C04 HERC02 searches ANNA
+  PASS C04 HERC02 searches ANNA: lines, nothing hidden shown, below 2.5 s
+  HERC02 searches 00000002: 1.87 s
+  PASS C04 HERC02 searches 00000002
+  PASS C04 HERC02 searches 00000002: lines, nothing hidden shown, below 2.5 s
+  HERC02 searches CARA: 1.78 s
+  PASS C04 HERC02 searches CARA
+  PASS C04 HERC02 searches CARA: lines, nothing hidden shown, below 2.5 s
+  HERC02 searches NOBODY: 1.77 s
+  PASS C04 HERC02 searches NOBODY
+  PASS C04 HERC02 searches NOBODY: lines, nothing hidden shown, below 2.5 s
+  HERC01 searches ANNA: 0.35 s
+  PASS C04 HERC01 searches ANNA
+  PASS C04 HERC01 searches ANNA: lines, nothing hidden shown, below 2.5 s
+  HERC01 searches CARA: 0.49 s
+  PASS C04 HERC01 searches CARA
+  PASS C04 HERC01 searches CARA: lines, nothing hidden shown, below 2.5 s
+  HERC01 searches 00000009: 0.48 s
+  PASS C04 HERC01 searches 00000009
+  PASS C04 HERC01 searches 00000009: lines, nothing hidden shown, below 2.5 s
+  PASS C04 the time tells a teller nothing about hidden customers [1.8102885419502854, 1.778298582881689, 1.7692121672444046]
+  PASS C04 the last line can be chosen
+  PASS C04 there is no line 11
+  PASS C04 1001 accounts loaded
+  HERC02 searches ANNA: 1.91 s
+  PASS C04 HERC02 searches ANNA
+  PASS C04 HERC02 searches ANNA: lines, nothing hidden shown, below 2.5 s
+  HERC01 searches NOBODY: 0.49 s
+  PASS C04 HERC01 searches NOBODY
+  PASS C04 HERC01 searches NOBODY: lines, nothing hidden shown, below 2.5 s
+  HERC01 searches ANNA: 0.37 s
+  PASS C04 HERC01 searches ANNA
+  PASS C04 HERC01 searches ANNA: lines, nothing hidden shown, below 2.5 s
+135/135 checks pass  evidence: results/staging-a/online/20261230-185431

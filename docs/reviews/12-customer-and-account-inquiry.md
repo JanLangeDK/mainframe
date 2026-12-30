@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-12-acceptance.md) |
 | Prerequisites | 11 |
 | Session budget target | 7–10k generated tokens, subject to actual available usage |
 | Review traceability | Review §14 Phase K; existing missing interactive customer functionality. |
@@ -21,8 +21,8 @@ Deliver a visible customer-centric navigation workflow on genuine 3270 screens.
 
 ## Plan-specific acceptance criteria
 
-- [ ] User can find a synthetic customer, view permitted accounts and enter account inquiry; invalid or unauthorized selection is safely rejected.
-- [ ] Account balance and transfer behavior remain unchanged; new maps and programs compile and actually execute on MVS.
+- [x] User can find a synthetic customer, view permitted accounts and enter account inquiry; invalid or unauthorized selection is safely rejected.
+- [x] Account balance and transfer behavior remain unchanged; new maps and programs compile and actually execute on MVS.
 
 ## Demonstration checkpoint
 
