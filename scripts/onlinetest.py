@@ -550,7 +550,7 @@ def access_scenario() -> None:
     case = json.loads((config.REPO / "tests" / "online" / "access.json").read_text())
     recorded = permitted_work(case)
     check("P05", "only the permitted requests exist", requests(), recorded)
-    supervised = [line for line in report("OBLIST").splitlines() if line.startswith("ON") and line.rstrip().endswith("HERC01")]
+    supervised = [line for line in report("OBLIST").splitlines() if line.startswith("ON") and line[118:126].strip() == "HERC01"]
     check("P05", "the list names the supervisor for the teller's request only", [line[:12] for line in supervised], list(recorded)[-1:])
     for wrong in case["wrong_lists"]:
         run = jobs.submit_and_wait(obank.job_jcl("OBACCES", {"ACCESS": "\n".join(wrong["cards"])}), 120)
