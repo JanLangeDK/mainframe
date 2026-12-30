@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-11-acceptance.md) |
 | Prerequisites | 10 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §7, QA M3. |
@@ -21,8 +21,8 @@ Remove unbounded full-file browsing from ordinary account inquiry before adding 
 
 ## Plan-specific acceptance criteria
 
-- [ ] Ordinary inquiry no longer scales with all retained requests, or has an explicitly tested hard bound and safe archive policy. At chosen demonstrated scale it stays comfortably below KICKS task limit.
-- [ ] Pending totals, authorization, duplicate prevention, archived lookup/recovery and restart behave correctly. Full demo still works.
+- [x] Ordinary inquiry no longer scales with all retained requests, or has an explicitly tested hard bound and safe archive policy. At chosen demonstrated scale it stays comfortably below KICKS task limit.
+- [x] Pending totals, authorization, duplicate prevention, archived lookup/recovery and restart behave correctly. Full demo still works.
 
 ## Demonstration checkpoint
 
