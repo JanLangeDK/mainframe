@@ -48,7 +48,7 @@ class ContractTest(unittest.TestCase):
                 if member != "new":
                     kind, name = member.split(".")
                     code = "".join(p.read_text() for p in SEMANTIC.glob("*.cs") if re.search(rf"class {kind}\b", p.read_text()))
-                    self.assertRegex(code, rf"static [^=;]*\b{name}\(", member)
+                    self.assertRegex(code, rf"public [^=;\n]*\b{name}\b", member)
 
     def test_every_case_belongs_to_a_capability(self):
         self.assertEqual({number for row in ROWS for number in row[6].split(", ")}, {name[:2] for name in CASES})
@@ -62,6 +62,13 @@ class CasesTest(unittest.TestCase):
         for name, step in self.steps():
             self.assertTrue(callable(getattr(kicksbank.KicksBank, step["do"], None)), f"{name}: {step['do']}")
             self.assertTrue(step["expect"], name)
+
+    def test_steps_and_outcomes_are_in_the_contract(self):
+        for name, step in self.steps():
+            wanted = step["expect"].get("any_of", [step["expect"]])
+            words = [step["do"], *(w["outcome"] for w in wanted if "outcome" in w), *(step[k] for k in ("stop", "interrupt") if k in step)]
+            for word in words:
+                self.assertTrue(word in CONTRACT or name.startswith("02"), f"{name}: {word}")
 
     def test_no_request_is_used_before_it_has_a_number(self):
         for name, case in CASES.items():

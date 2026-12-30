@@ -1,0 +1,23 @@
+{
+ "about": "Requests are posted in the order of their numbers, not of their recording; one fee a day; largest amount; five latest.",
+ "by_hand": [
+  "2001: 50.00 with limit 1000.00. X1 1000.00: -950.00, fee 25.00: -975.00. X2 1000.00: 25.00 is available, P03. X3 10.00: -985.00, no second fee that day (BR-P05).",
+  "X5 1.00, X6 2.00 and X7 3.00 in: -984.00, -982.00, -979.00. X4 50000.00 out of 1002: allowed as an amount (BR-V06), but only 25000.00 is there, P03.",
+  "Posted in order of recording instead, X2 would go through and X1 would be rejected."
+ ],
+ "steps": [
+  {"as": "teller", "do": "issue", "ref": "X1", "type": "withdrawal", "expect": {"outcome": "issued"}},
+  {"as": "teller", "do": "submit", "ref": "X2", "type": "withdrawal", "account": "0000002001", "amount": "1000.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "submit", "ref": "X3", "type": "withdrawal", "account": "0000002001", "amount": "10.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "submit", "ref": "X4", "type": "withdrawal", "account": "0000001002", "amount": "50000.00", "expect": {"outcome": "recorded", "status": "pending", "amount": "50000.00"}},
+  {"as": "teller", "do": "submit", "ref": "X5", "type": "deposit", "account": "0000002001", "amount": "1.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "submit", "ref": "X6", "type": "deposit", "account": "0000002001", "amount": "2.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "submit", "ref": "X7", "type": "deposit", "account": "0000002001", "amount": "3.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "finish", "ref": "X1", "type": "withdrawal", "account": "0000002001", "amount": "1000.00", "expect": {"outcome": "recorded", "status": "pending"}},
+  {"as": "teller", "do": "inquiry", "account": "0000002001", "expect": {"outcome": "shown", "balance": "50.00", "pending_out": ["2010.00", 3], "pending_in": ["6.00", 3], "latest": [["X2", "1000.00", "pending"], ["X3", "10.00", "pending"], ["X5", "1.00", "pending"], ["X6", "2.00", "pending"], ["X7", "3.00", "pending"]]}, "note": "the five highest numbers, lowest first"},
+  {"as": "operator", "do": "day", "date": "20261202", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1500.00", "0000001002": "25000.00", "0000002001": "-979.00", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "find", "ref": "X4", "expect": {"outcome": "found", "status": "rejected", "reason": "P03"}},
+  {"as": "teller", "do": "history", "account": "0000002001", "expect": {"outcome": "shown", "movements": [["20261202", "WDL", "X1", "-1000.00", "-950.00"], ["20261202", "FEE", "X1", "-25.00", "-975.00"], ["20261202", "WDL", "X2", "1000.00", "rejected P03"], ["20261202", "WDL", "X3", "-10.00", "-985.00"], ["20261202", "DEP", "X5", "1.00", "-984.00"], ["20261202", "DEP", "X6", "2.00", "-982.00"], ["20261202", "DEP", "X7", "3.00", "-979.00"]]}}
+ ]
+}

@@ -22,7 +22,7 @@ OUTCOMES = {"RECORDED. THE NEXT BATCH DAY POSTS IT.": "recorded", "ALREADY RECOR
 REFUSALS = {"NOT AFTER LAST COMPLETED DATE": "not_after_last_completed", "A MONTH END WOULD BE SKIPPED": "month_end_skipped", "A DAY IS IN PROGRESS": "day_in_progress",
             "RUN OBDONE FOR": "not_published", "NOT THE DAY IN PROGRESS": "not_the_day_in_progress"}
 STOPS = {"after_posting": ["OBEXTR", "BKVAL", "BKBKUP", "BKPOST"], "during_interest": ["OBEXTR", "BKVAL", "BKBKUP", "BKPOST"],
-         "before_publishing": ["OBEXTR", *o.chain.DAILY]}
+         "before_closing": ["OBEXTR", *o.chain.DAILY[:-1]], "before_publishing": ["OBEXTR", *o.chain.DAILY]}
 STAGES = {"BACKED UP, NOTHING POSTED YET": "opened", "POSTED, INTEREST NOT YET": "posted", "INTEREST STOPPED HALFWAY": "interest_stopped", "POSTED WITH INTEREST, NOT CLOSED YET": "ready_to_close"}
 
 
@@ -30,6 +30,11 @@ def money(text: str) -> str:
     """'1,500.00', '- 25.00', '75.00-' -> exact decimal text."""
     digits = re.sub(r"[ ,+-]", "", text)
     return str(Decimal(("-" if "-" in text else "") + digits))
+
+
+def money_field(screen: str, label: str) -> str | None:
+    value = field(screen, label)
+    return money(value) if value else None
 
 
 def outcome(screen: str) -> str:
@@ -78,8 +83,10 @@ class KicksBank:
         return self.sessions[who]
 
     def ref(self, number: str) -> str:
-        """The name that the case gave to this number; interest and fees keep none."""
-        return next((name for name, issued in self.refs.items() if issued == number.strip()), "")
+        """The name that the case gave to this number; '' where the list shows no number (interest)."""
+        if not number.startswith("ON"):
+            return ""
+        return next((name for name, issued in self.refs.items() if issued == number.strip()), "unknown number")
 
     @staticmethod
     def back(s, screen: str) -> str:
@@ -105,17 +112,17 @@ class KicksBank:
         lines = re.findall(r"^ *\d+ (\d{8}) (.+?) +(\d{10}) (\w+) +(\w+)", screen, re.M)
         one = re.search(r"CUSTOMER (\d{8})  (.+?)  +(\w+)", screen)
         return {"outcome": outcome(screen) or ("found" if lines else "?"), "customer": [one[1], one[2], one[3].lower()] if one else None,
+                "address": " ".join(screen.splitlines()[screen[:one.start()].count("\n") + 1].split()) if one else None,
                 "accounts": [[account, kind.lower(), status.lower()] for _, _, account, kind, status in lines]}
 
     def inquiry(self, s, account: str) -> dict:
         screen = self.back(s, self.choose(s, "1", account))
-        if outcome(screen):
-            return {"outcome": outcome(screen)}
         after = re.search(r"AFTER BUSINESS DAY (\d{8})", screen)
         listed = re.findall(r"^ *(ON\d{10}) +(\S+) +(\S+) +([\d,.]+) +(POSTED|REJECTED|IN BATCH|PENDING)", screen, re.M)
-        return {"outcome": "shown", "customer": field(screen, "CUSTOMER"), "type": field(screen, "TYPE").lower(), "status": field(screen, "STATUS").lower(),
-                "balance": money(field(screen, "POSTED BALANCE")), "limit": money(field(screen, "OVERDRAFT LIMIT")), "as_of": after[1] if after else None,
-                "pending_out": [money(field(screen, "PENDING OUT")), int(field(screen, "REQUESTS OUT"))], "pending_in": [money(field(screen, "PENDING IN")), int(field(screen, "REQUESTS IN"))],
+        count = lambda label: int(field(screen, label) or 0)
+        return {"outcome": outcome(screen) or "shown", "customer": field(screen, "CUSTOMER") or None, "type": field(screen, "TYPE").lower(), "status": field(screen, "STATUS").lower(),
+                "balance": money_field(screen, "POSTED BALANCE"), "limit": money_field(screen, "OVERDRAFT LIMIT"), "as_of": after[1] if after else None,
+                "pending_out": [money_field(screen, "PENDING OUT"), count("REQUESTS OUT")], "pending_in": [money_field(screen, "PENDING IN"), count("REQUESTS IN")],
                 "latest": [[self.ref(number), money(amount), status.lower().replace(" ", "_")] for number, _, _, amount, status in listed]}
 
     @staticmethod
@@ -123,21 +130,23 @@ class KicksBank:
         return (account, to, amount, text) if type == "transfer" else (account, amount, text)
 
     def result(self, screen: str) -> dict:
-        """The request as the result screen shows it."""
+        """The request as the result screen shows it; from another screen its message and any amount on it, so that nothing shown by mistake is hidden."""
         answer = {"outcome": outcome(screen)}
         if "REQUEST RESULT" not in screen:
-            return answer
+            shown = re.search(r"[\d,]+\.\d\d", screen)
+            return answer | {"amount": shown[0] if shown else None}
         by = re.search(r"BY (HERC\d\d)", screen)
         owner = re.search(r"BELONGS TO (HERC\d\d)", screen)
         name = {user: who for who, user in USERS.items()}
-        return answer | {"type": field(screen, "TYPE").lower(), "amount": money(field(screen, "AMOUNT")), "status": field(screen, "STATUS").split(":")[0].lower().replace(" ", "_"),
+        return answer | {"type": field(screen, "TYPE").lower(), "amount": money_field(screen, "AMOUNT"), "text": field(screen, "TEXT"), "status": field(screen, "STATUS").split(":")[0].lower().replace(" ", "_"),
                          "day": field(screen, "BATCH DAY") or None, "reason": field(screen, "REASON")[:3] or None,
                          "by": name[by[1]], "owner": name[(owner or by)[1]]}
 
     def issue(self, s, ref: str, type: str) -> dict:
-        self.refs[ref] = o.request_id(o.menu(s, OPTIONS[type]))
-        self.back(s, "")
-        return {"outcome": "issued"}
+        screen = o.menu(s, OPTIONS[type])
+        if not outcome(screen):
+            self.refs[ref] = o.request_id(screen)
+        return {"outcome": outcome(self.back(s, screen)) or "issued"}
 
     def submit(self, s, ref: str, type: str, interrupt: str = "", **request: str) -> dict:
         if interrupt:
@@ -145,14 +154,17 @@ class KicksBank:
             self.refs[ref] = o.abend_at(s, "-", status, self.form(type, **request), OPTIONS[type])
             self.back(s, "")
             return {"outcome": "no_answer"}
-        self.refs[ref] = o.request_id(o.menu(s, OPTIONS[type]))
+        screen = o.menu(s, OPTIONS[type])
+        if outcome(screen):
+            return self.result(self.back(s, screen))
+        self.refs[ref] = o.request_id(screen)
         return self.enter(s, self.form(type, **request), f"submit-{ref}")
 
     def finish(self, s, ref: str, type: str, **request: str) -> dict:
         """Submit under a number that exists already."""
         screen = o.menu(s, "3", self.refs[ref])
         if outcome(screen) != "not_recorded":
-            return {"outcome": outcome(self.back(s, screen))}
+            return self.result(self.back(s, screen))
         return self.enter(s, self.form(type, **request), f"finish-{ref}")
 
     def enter(self, s, form: tuple[str, ...], name: str) -> dict:
@@ -213,8 +225,8 @@ class KicksBank:
         rejected = re.match(r"REJECTED (\w{3})", line[26:46])
         return [line[:8], line[9:12], self.ref(line[13:25]), money(line[46:61]), f"rejected {rejected[1]}" if rejected else money(line[61:78])]
 
-    def history(self, s, account: str) -> dict:
-        screen, lines = self.pages(s, account, "H")
+    def history(self, s, account: str, day: str = "") -> dict:
+        screen, lines = self.pages(s, account, "H", day)
         return {"outcome": "shown", "count": len(lines), "movements": [self.movement(line) for line in lines]} if lines else {"outcome": outcome(screen)}
 
     def statement(self, s, account: str, month: str = "") -> dict:
@@ -239,7 +251,7 @@ class KicksBank:
             return {"outcome": outcome(screen)}
         rejected = [re.fullmatch(r"(\w\d\d) .{25}(.{12}) (\d{8}) (\w{3}) (\d{10}) (\d{11})", line) for line in lines]
         return {"outcome": "shown", "total": int(next(line for line in lines if line.startswith("TOTAL EXCEPTIONS")).split()[-1]),
-                "rejected": [[r[1], self.ref(r[2]), r[4], r[5], str(Decimal(r[6]) / 100)] for r in rejected if r]}
+                "rejected": [[r[1], self.ref(r[2]), r[4], r[5], f"{Decimal(r[6]) / 100:.2f}"] for r in rejected if r]}
 
     def reconciliation(self, s, day: str) -> dict:
         screen, lines = self.report(s, "R", day)
@@ -257,7 +269,8 @@ class KicksBank:
             return {"outcome": outcome(screen)}
         day = lambda label: field(screen, label).replace("NONE", "") or None
         return {"outcome": "shown", "last_completed": day("LAST COMPLETED DAY"), "shown_day": day("ONLINE SHOWS DAY"), "open": field(screen, "ONLINE VIEW") == "OPEN",
-                "in_progress": day("DAY IN PROGRESS"), "stage": STAGES.get(field(screen, "STAGE"))}
+                "in_progress": day("DAY IN PROGRESS"), "stage": STAGES.get(field(screen, "STAGE")),
+                **{key: {"-": None}.get(field(screen, label), field(screen, label) == "YES") for key, label in (("reconciled", "RECONCILED"), ("exceptions", "EXCEPTIONS REPORTED"), ("statements", "STATEMENTS MADE"))}}
 
     # --- the operator ---
 
@@ -282,8 +295,9 @@ class KicksBank:
 
     @staticmethod
     def broken(jcl: str, step: str) -> None:
-        """The job with a program that does not exist in the step: it ends there with S806."""
-        if jobs.run_and_report(jcl.replace(step, step.split("PGM=")[0] + "PGM=OBNOSUCH"), 300) != jobs.FAILED:
+        """The job with a program that does not exist in the step: it abends there, after the steps before it have worked."""
+        run = jobs.submit_and_wait(jcl.replace(step, step.split("PGM=")[0] + "PGM=OBNOSUCH"), 300)
+        if not run.result.abends:
             raise RuntimeError(f"{step} did not stop")
 
     def restart(self, date: str) -> dict:

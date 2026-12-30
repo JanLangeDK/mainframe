@@ -209,7 +209,8 @@
 - **D-039 QA runs programs only on a snapshot, confined (plan 18).** The commit under review is cloned, one named check runs under the macOS sandbox with a single writable folder,
   and the source is compared before and after. The runner refuses to start when the sandbox does not hold. No container or second user account: the tests need the local
   staging MVS, and the sandbox gives the needed limits with nothing to install. What it does not cover is listed in the RUNBOOK.
-- **D-040 The contract of the online bank is a set of played cases (plan 19).** `modernization/online/CONTRACT.md` lists 17 capabilities; ten cases in `tests/equivalence/v1` hold
+- **D-040 The contract of the online bank is a set of played cases (plan 19).** `modernization/online/CONTRACT.md` lists 17 capabilities; eleven cases in `tests/equivalence/v1` hold
   steps and expected answers in words, not screen texts. One runner plays them: today against KICKS through 3270 and the batch jobs, later against a new version through its adapter.
   - Expected answers come from the rules by hand. Playing them on MVS confirms the contract; it is not their source. One assumed peculiarity of MVS was wrong and was removed that way.
+  - The user approved plan 19 (contract and cases) on 2026-12-30; the application itself is not approved yet.
   - Only one difference is intended: a new version may show the old day until publishing is finished, where MVS closes the view. No new business rule was decided.

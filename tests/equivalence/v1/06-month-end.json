@@ -5,7 +5,8 @@
   "1002: day 1 25000.00 x 0.025 / 365 = 1.712329; day 2 26000.00 x 0.025 / 365 = 1.780822; sum 3.493151, posted 3.49. 26003.49.",
   "2001: 50.00 - 1050.00 - fee 25.00 = -1025.00; twice 1025.00 x 0.18 / 365 = 0.505479; sum 1.010958, posted 1.01. -1026.01.",
   "Discarded: 0.003151 + 0.000958 = 0.004109. Before 26475.00; credits 1000.00 + 3.49; debits 1.01; after 27477.48.",
-  "Third day: R3 5.00 into 1001: 1505.00."
+  "Third day: R3 5.00 into 1001: 1505.00.",
+  "Interest of January, 15 and 31: 1002 twice 26003.49 x 0.025 / 365 = 1.781061, sum 3.562122, posted 3.56: 26007.05. 2001 twice 1026.01 x 0.18 / 365 = 0.505978, sum 1.011956, posted 1.01: -1027.02."
  ],
  "steps": [
   {"as": "teller", "do": "submit", "ref": "R1", "type": "withdrawal", "account": "0000002001", "amount": "1050.00", "expect": {"outcome": "recorded", "status": "pending"}},
@@ -25,6 +26,13 @@
   {"as": "operator", "do": "day", "date": "20261231", "expect": {"outcome": "refused", "reason": "not_after_last_completed"}},
   {"as": "operator", "do": "day", "date": "20270115", "expect": {"outcome": "completed"}},
   {"as": "teller", "do": "find", "ref": "R3", "expect": {"outcome": "found", "status": "posted", "day": "20270115"}},
-  {"as": "operator", "do": "balances", "expect": {"0000001001": "1505.00", "0000001002": "26003.49", "0000002001": "-1026.01", "0000003001": "1000.00"}}
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1505.00", "0000001002": "26003.49", "0000002001": "-1026.01", "0000003001": "1000.00"}},
+  {"as": "operator", "do": "day", "date": "20270131", "stop": "before_closing", "expect": {"outcome": "stopped"}},
+  {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": "20270115", "in_progress": "20270131", "stage": "ready_to_close", "reconciled": true, "exceptions": true, "statements": true}},
+  {"as": "teller", "do": "statement", "account": "0000001002", "expect": {"outcome": "shown", "month": "202612"}, "note": "the statement of an unfinished day is not shown"},
+  {"as": "operator", "do": "restart", "date": "20270131", "expect": {"outcome": "completed"}},
+  {"as": "operator", "do": "balances", "expect": {"0000001001": "1505.00", "0000001002": "26007.05", "0000002001": "-1027.02", "0000003001": "1000.00"}},
+  {"as": "teller", "do": "statement", "account": "0000001002", "expect": {"outcome": "shown", "month": "202701", "opening": "26003.49", "movements": [["20270131", "INT", "", "3.56", "26007.05"]], "closing": "26007.05"}},
+  {"as": "teller", "do": "statement", "account": "0000001002", "month": "202612", "expect": {"outcome": "shown", "month": "202612", "opening": "25000.00", "closing": "26003.49"}}
  ]
 }

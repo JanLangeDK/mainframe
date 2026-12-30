@@ -8,6 +8,8 @@
   {"as": "supervisor", "do": "submit", "ref": "R2", "type": "withdrawal", "account": "0000002001", "amount": "9000.00", "expect": {"outcome": "recorded", "status": "pending"}},
   {"as": "operator", "do": "day", "date": "20261202", "stop": "before_publishing", "expect": {"outcome": "stopped"}},
   {"as": "teller", "do": "inquiry", "account": "0000001001", "expect": {"outcome": "shown", "balance": "1500.00", "as_of": null, "latest": [["R1", "10.00", "in_batch"]]}},
+  {"as": "teller", "do": "find", "ref": "R1", "expect": {"outcome": "found", "status": "in_batch"}},
+  {"as": "teller", "do": "history", "account": "0000001001", "expect": {"outcome": "none"}},
   {"as": "supervisor", "do": "status", "expect": {"outcome": "shown", "last_completed": "20261202", "shown_day": null, "open": true, "in_progress": null}},
   {"as": "operator", "do": "day", "date": "20261203", "expect": {"outcome": "refused", "reason": "not_published"}},
   {"as": "operator", "do": "publish", "date": "20261202", "stop": "halfway", "expect": {"outcome": "stopped"}},
