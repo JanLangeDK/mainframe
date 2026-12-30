@@ -75,9 +75,10 @@ def main() -> int:
     if not a.copies:
         ap.error("--copies needs at least one copy")
     for copy in a.copies:
-        if subprocess.run(staging(copy, ["status.py"]), capture_output=True).returncode:
-            print(f"copy {copy} is not healthy: uv run scripts/staging.py --name {copy} run status.py", file=sys.stderr)
-            return jobs.INFRA
+        for check in ("status.py", "inflight.py"):
+            if subprocess.run(staging(copy, [check]), capture_output=True).returncode:
+                print(f"copy {copy} is not ready: uv run scripts/staging.py --name {copy} run {check}", file=sys.stderr)
+                return jobs.INFRA
     mvs, local = ([args for args in suites if a.only in " ".join(args)] for suites in (MVS, LOCAL))
     if not mvs + local:
         ap.error(f"no suite contains {a.only!r}")

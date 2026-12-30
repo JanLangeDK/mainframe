@@ -4,7 +4,8 @@ Usage: uv run scripts/inflight.py                       show it and what MVS say
        uv run scripts/inflight.py resolve               finished: save its output as evidence, allow submissions again
                                                         (--confirm: also without its report, if that will never print)
        uv run scripts/inflight.py discard --confirm     it will never print (never read by JES2, or purged by the operator).
-                                                        Only after checking on the console that it is not in the system
+                                                        Only after checking on the console that it is not in the
+                                                        system and, if MVS was restarted since, that the data is unchanged
 Exit:  0 none, or resolved with RC <= 4 | 1, 2 resolved, but the job failed | 3 still unknown | 5 refused
 """
 import argparse
@@ -16,6 +17,9 @@ from mflib import inflight, jobs, lock, parse
 def show(record: dict, job) -> None:
     number = record["number"] or "unknown (not proof that MVS did not get it)"
     print(f"{record['job']}  JES2 job {number}  submitted {record['started']}  operation {record['id']}")
+    if inflight.restarted(record):
+        print("  MVS WAS RESTARTED SINCE: the job may have run to its end and its output is lost. Check the data it changes\n"
+              "  (dataset, control record, reports) before you discard this record or run the job again.")
     if job:
         print("  finished on MVS: uv run scripts/inflight.py resolve")
     else:
@@ -42,8 +46,8 @@ def discard(record: dict, job, confirm: bool) -> int:
     if job:
         print("refused: the job has finished; use resolve", file=sys.stderr)
         return jobs.USAGE
+    show(record, job)
     if not confirm:
-        show(record, job)
         print("refused: discard needs --confirm after checking that the job is not in the system", file=sys.stderr)
         return jobs.USAGE
     inflight.close(record, "DISCARDED")

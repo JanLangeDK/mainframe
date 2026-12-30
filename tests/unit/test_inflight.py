@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import inflight as cli  # noqa: E402
+import shutdown  # noqa: E402
 from mflib import config, inflight, jobs, reader, spool, terminal  # noqa: E402
 
 JCL = "//LABJOB  JOB (LAB),'X',CLASS=A,MSGCLASS=A\n//S1 EXEC PGM=IEFBR14\n"
@@ -110,6 +111,20 @@ class InFlight(unittest.TestCase):
         self.printer.write_text(OUTPUT)
         self.command("resolve")
         self.assertIsNone(inflight.load())
+
+    def test_restart_with_open_record(self):
+        """Output printed before an IPL is lost: say so, and do not shut down with an open record."""
+        with self.assertRaises(jobs.JobTimeout):
+            self.submit()
+        with mock.patch("sys.argv", ["shutdown.py", "--confirm"]), mock.patch.object(shutdown.console, "send") as send, \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(shutdown.main(), jobs.USAGE)
+        send.assert_not_called()
+        self.log.write_text(LOG.replace("094613", "101500"))
+        out = io.StringIO()
+        with mock.patch("sys.argv", ["inflight.py"]), contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(), jobs.TIMEOUT)
+        self.assertIn("MVS WAS RESTARTED SINCE", out.getvalue())
 
     def test_report_printed_later_is_not_lost(self):
         fixtures = Path(__file__).resolve().parents[1] / "fixtures"

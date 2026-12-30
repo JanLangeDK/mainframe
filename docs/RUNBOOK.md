@@ -42,6 +42,10 @@ included. Do not repeat the command. `uv run scripts/inflight.py` shows the job 
 - Queued or running: wait, then `resolve`. Nothing is cancelled or repeated automatically.
 - No JES2 number: that is not proof that MVS did not get it. Check `console.py '/$DN'` and `'/d a,l'`. Only when it is not in the system
   (never read, or purged by an approved operator command): `inflight.py discard --confirm`.
+- MVS restarted since: the printer files and the console log start again, so a job that had finished leaves no trace there. Never conclude
+  that it did not run. Check its data (SYSCTL and reports for a banking job) before `discard`. `shutdown.py` refuses while a record is open.
+- `resolve` reports RC 4 as OK. BKREST needs RC 0: with RC 4 run the restart again.
+- Not recorded: jobs sent with `tso.py run "SUBMIT ..."`, and scripts of commits before 7235d53. Do not use these for jobs that change data.
 Closed records: `results/inflight/`. Demonstration on a copy: submit `tests/recovery/append_slow.jcl --timeout 3`, try `append.jcl`, resolve,
 then `show.jcl` prints exactly one record.
 One s3270 action is given up after 60 s; the TSO session then stays on MVS: log on with `USERID RECONNECT` and log off.

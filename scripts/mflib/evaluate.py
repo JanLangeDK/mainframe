@@ -253,6 +253,8 @@ def run(task_id: str, variant_name: str, model: str, base: str = "HEAD", keep: b
               "harness_attempts": 1, "human_interventions": 0,
               "human_interventions_basis": "headless run: the agent has no input channel"}
     with lock.mainframe_lock(timeout=7200, path=config.EXPERIMENT_LOCK) if mvs else nullcontext():
+        if mvs:
+            jobs.refuse_if_unresolved(task_id)  # before any paid work
         run_dir.mkdir(parents=True)
         try:
             execute(task, folder, variant, model, base, tree, run_dir, env, record)

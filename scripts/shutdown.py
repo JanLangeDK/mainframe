@@ -10,7 +10,7 @@ import re
 import sys
 import time
 
-from mflib import console, jobs, lock
+from mflib import console, inflight, jobs, lock
 from status import hercules_pids
 
 USER_LINE = re.compile(r"^/?\s+([A-Z0-9#@$]{1,7})\s+\S*$")
@@ -29,6 +29,10 @@ def main() -> int:
     a = ap.parse_args()
     if not a.confirm:
         print("refused: shutdown is disruptive; re-run with --confirm after human approval", file=sys.stderr)
+        return jobs.USAGE
+    if record := inflight.load():
+        print(f"refused: the outcome of {record['job']} is not known, and its output is lost at the next start. "
+              "First: uv run scripts/inflight.py", file=sys.stderr)
         return jobs.USAGE
     pids = hercules_pids()
     if not pids:

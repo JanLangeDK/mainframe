@@ -73,7 +73,11 @@ def run_day(day: str, transactions: str, restart: bool = False, jcl=job_jcl) -> 
               "commit": git_head(), "jobs": []}
     code = jobs.OK
     for job in plan(day, restart):
-        run = jobs.submit_and_wait(jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
+        try:
+            run = jobs.submit_and_wait(jcl(job, {"DATE": day, "TRANSACTIONS": transactions}), 600)
+        except jobs.JobTimeout as e:
+            save(record | {"exit": jobs.TIMEOUT, "unknown": f"{job}: {e}"})
+            raise
         code = jobs.exit_code(run, MAX_RC.get(job, 4))
         print(jobs.describe(run))
         record["jobs"].append({"job": job, "number": run.job.number, "max_rc": run.result.max_rc,

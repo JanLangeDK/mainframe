@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mflib import config, console
+from mflib import config, console, inflight
 
 PORTS = {"TSO 3270": config.TSO_PORT, "ASCII reader": config.READER_PORT}
 LOOPBACK = ("127.0.0.1:", "[::1]:", "localhost:", "udp:127.0.0.1:", "udp:[::1]:")
@@ -111,6 +111,8 @@ def main() -> int:
         bad = [f"UNKNOWN, audit failed: {e}"]
     for name in bad:
         print(f"  EXPOSED: {name}")
+    if record := inflight.load():
+        print(f"JOB WITH UNKNOWN OUTCOME: {record['job']} ({record['started']}); submissions are refused: uv run scripts/inflight.py")
     responding = a.no_mvs or report_mvs()
     if bad:
         return 2

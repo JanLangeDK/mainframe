@@ -43,6 +43,11 @@ def ipl_mark() -> str:
     return spool.read_from(config.HARDCOPY, 0)[:300].decode("latin-1") if config.HARDCOPY.exists() else ""
 
 
+def restarted(record: dict) -> bool:
+    """MVS was started again after this submission, so output printed before that is gone."""
+    return record["ipl"] != ipl_mark()
+
+
 def close(record: dict, outcome: str) -> None:
     """Keep the record with its outcome as evidence and allow submissions again."""
     out = config.RESULTS / "inflight" / f"{record['started'].replace(':', '')}-{record['job']}-{record['id']}.json"
@@ -57,7 +62,7 @@ def clear() -> None:
 
 def reconcile(record: dict) -> spool.Job | None:
     """Look once at what MVS wrote since the submission. Returns the finished job, or None (its number is kept if found)."""
-    same_ipl = record["ipl"] == ipl_mark()
+    same_ipl = not restarted(record)
     offsets = record["offsets"] if same_ipl else dict.fromkeys(STREAMS, 0)
     name = record["job"]
     if record["number"] is None and (number := spool.find_number(name, offsets["hardcopy"])):

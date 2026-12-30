@@ -26,3 +26,6 @@ JOB LABSHOW (JES2 job 8052) -> OK  max RC=0
   step SHOW              IEBGENER  RC=0000
   evidence: results/staging-a/jobs/LABSHOW-JOB08052-20261230-113137.txt
 exit 0
+
+Report of LABSHOW (the whole dataset):
+ONE SYNTHETIC RECORD

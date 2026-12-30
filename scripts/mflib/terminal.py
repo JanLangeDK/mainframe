@@ -86,8 +86,7 @@ class S3270:
 
     def close(self) -> None:
         try:
-            self.do("Disconnect()")
-            self.do("Quit()")
+            self.do("Quit()")  # also closes the connection
         except (TerminalError, BrokenPipeError):
-            pass
+            self.proc.kill()
         self.proc.wait(timeout=10)
