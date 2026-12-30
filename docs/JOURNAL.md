@@ -190,3 +190,9 @@
 - A test that checks only "refused" can pass for the wrong reason. In the first run five refusals came from a day that was already open; the test now
   reads the message and the id.
 - QA found by reading that a blank card hid the cards after it. It now has its own test.
+
+## 2026-12-30 Improvement plan 08: status and balances belong together
+- Two steps published a day: first the results, then the balances. The control record of the requests now says whether both are finished.
+- The first run found an operating gap: after an abend VSAM refuses the file to the next reader (S03B) until it is verified. Job OBVERFY.
+- QA found by reading what no stop had shown: one condition in the JCL let the balances be refreshed although the results had been skipped.
+- Splitting the long test changed the order of two jobs and with it the meaning of a check. Noticed while reading, before the run.

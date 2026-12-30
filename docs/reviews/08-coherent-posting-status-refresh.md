@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-08-acceptance.md) |
 | Prerequisites | 07 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | F03, review §§6,8. |
@@ -21,8 +21,8 @@ Prevent the teller interface from presenting a posted request against stale acco
 
 ## Plan-specific acceptance criteria
 
-- [ ] No inconsistent view is represented as current after any injected refresh failure. Recovery runs without reposting completed transactions.
-- [ ] Normal teller workflow resumes on both users after refresh and shows current balances and correct status.
+- [x] No inconsistent view is represented as current after any injected refresh failure. Recovery runs without reposting completed transactions.
+- [x] Normal teller workflow resumes on both users after refresh and shows current balances and correct status.
 
 ## Demonstration checkpoint
 

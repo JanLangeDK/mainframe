@@ -1,0 +1,61 @@
+Plan 08, scenario refresh, staging copy, 2026-12-30, acceptance run 20261230-151536
+  PASS V00 OBEXTR
+  PASS V00 BKVAL
+  PASS V00 BKBKUP
+  PASS V00 BKPOST
+  PASS V00 BKINT
+  PASS V00 BKREC
+  PASS V00 BKEXC
+  PASS V00 BKCOMIT
+  PASS V00 day closed, OBDONE not started: old balance, in batch
+  PASS V01 OBDONE stops inside OBSTAT
+  PASS V01 inside OBSTAT: menu
+  PASS V01 inside OBSTAT: inquiry shows no balance
+  PASS V01 inside OBSTAT: no status of a request
+  PASS V01 inside OBSTAT: no new transfer
+  PASS V01 OBDONE stops between status and refresh
+  PASS V01 between status and refresh: menu
+  PASS V01 between status and refresh: inquiry shows no balance
+  PASS V01 between status and refresh: no status of a request
+  PASS V01 between status and refresh: no new transfer
+  PASS V01 between status and refresh: requests
+  PASS V01 OBDONE stops during the refresh
+  PASS V01 during the refresh: menu
+  PASS V01 during the refresh: inquiry shows no balance
+  PASS V01 during the refresh: no status of a request
+  PASS V01 during the refresh: no new transfer
+  PASS V01 during the refresh: requests
+  PASS V01 OBDONE stops refresh incomplete but RC 0
+  PASS V01 refresh incomplete but RC 0: menu
+  PASS V01 refresh incomplete but RC 0: inquiry shows no balance
+  PASS V01 refresh incomplete but RC 0: no status of a request
+  PASS V01 refresh incomplete but RC 0: no new transfer
+  PASS V01 refresh incomplete but RC 0: requests
+  PASS V01 OBDONE stops before the view is opened
+  PASS V01 before the view is opened: menu
+  PASS V01 before the view is opened: inquiry shows no balance
+  PASS V01 before the view is opened: no status of a request
+  PASS V01 before the view is opened: no new transfer
+  PASS V01 before the view is opened: requests
+  PASS V02 OBEXTR for the next day refused
+  PASS V02 validation for the next day
+  PASS V02 BKBKUP for the next day refused
+  PASS V02 OBDONE again
+  PASS V02 OBDONE again: requests
+  PASS V02 OBDONE again: balances
+  PASS V02 OBDONE once more
+  PASS V02 OBDONE once more: requests
+  PASS V02 OBDONE once more: balances
+  PASS V01 OBDONE stops before the view is opened
+  PASS V01 a repeated OBDONE stops: menu
+  PASS V01 a repeated OBDONE stops: inquiry shows no balance
+  PASS V01 a repeated OBDONE stops: no status of a request
+  PASS V01 a repeated OBDONE stops: no new transfer
+  PASS V02 OBDONE opens it again
+  PASS V03 HERC02: posted balance and day
+  PASS V03 HERC02: status
+  PASS V03 HERC01: posted balance and day
+  PASS V03 HERC01: status
+  PASS V03 next day completes
+  PASS V03 balances after the next day
+59/59 checks pass
