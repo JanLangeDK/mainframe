@@ -56,7 +56,7 @@ Outcomes are words (`recorded`, `account_not_found`), never message texts: a new
 | user | find | open a number | found, not_recorded, expired, never_issued, belongs_to_another_user |
 | both | same_number | teller and supervisor have the same unused number open, and both send. `together`: at the same moment, so the two answers come sorted | recorded, already_recorded, number_used_for_another_request |
 | both | together | both send their lists of requests at the same moment | counts |
-| user | history, statement | from the newest, or from the given `day` or `month`, back; `statement` answers the first one | shown, none, account_not_authorized, account_not_found |
+| user | history, statement | from the newest, or from the given `day` or `month`, back; `statement` answers the first one | shown, none (also for an account that does not exist, to a supervisor), account_not_authorized |
 | supervisor | exceptions, reconciliation, status | report of one day; state of the batch | shown, none; supervisor_only for a teller |
 | operator | day, restart | a whole business day with publishing; go on after a stop | completed, refused with a reason, stopped |
 | operator | publish, archive, access | publish the completed day; move old requests; replace the access list | completed, refused, stopped |
