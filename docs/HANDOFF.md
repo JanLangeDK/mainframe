@@ -5,7 +5,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 
 ## State
 - All phases A-I are done (PLAN.md). Improvement plans 01-08 are accepted, installed on the normal MVS and pushed; next: plan 09.
-- Last complete acceptance suite: 31/31 at 1c334fd (results/acceptance/20261230-151536): 23 MVS suites, six modern versions with 17/17 cases, 146 unit tests
+- Last complete acceptance suite: 31/31 at 1c334fd (results/acceptance/20261230-151536): 23 MVS suites, six modern versions with 17/17 cases, 143 unit tests
   and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The

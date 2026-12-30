@@ -20,15 +20,18 @@ MORE = "***"
 ISPF = "ISPF primary option menu"  # HERC02's logon proc ISPLOGON starts ISPF; X exits to READY
 
 
-def to_ready(t: S3270, timeout: float = 60) -> str:
-    """Press Enter through '***' prompts and exit ISPF until READY."""
+def to_ready(t: S3270, timeout: float = 60, ask_again: bool = False) -> str:
+    """Press Enter through '***' prompts and exit ISPF until READY. ask_again: one Enter when nothing known appears."""
     expected = ["READY", MORE, "IKJ56", "INVALID", ISPF]
     for _ in range(20):
         try:
-            hit, screen = t.wait_for(expected, timeout / 2)
+            hit, screen = t.wait_for(expected, timeout)
         except TerminalError:  # seen once: TSO was at READY, but the terminal never got that line; Enter makes TSO write it again
+            if not ask_again:
+                raise
+            print("note: no READY line after the logon, asking for it again", file=sys.stderr)
             t.type_enter()
-            hit, screen = t.wait_for(expected, timeout / 2)
+            hit, screen = t.wait_for(expected, timeout)
         if hit == "READY":
             return screen
         if hit == ISPF:
@@ -47,7 +50,7 @@ def logon(t: S3270, pw: str, user: str = USER) -> str:
     t.type_enter(user)
     t.wait_for(["PASSWORD"], 30)
     t.type_enter(pw)
-    return to_ready(t)
+    return to_ready(t, 30, ask_again=True)
 
 
 def logoff(t: S3270) -> None:

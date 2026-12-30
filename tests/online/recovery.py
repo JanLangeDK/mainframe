@@ -1,11 +1,12 @@
 """Recovery of the online pilot from serious failures (plan 09). Staging only; cancel and crash (TSO cancel, Hercules killed) only on copy c.
 
-Usage: uv run scripts/staging.py --name c run ../tests/online/recovery.py [cancel] [crash_online] [crash_confirmed] [crash_batch] [crash_done] [full] [control]
+Usage: uv run scripts/staging.py --name c run ../tests/online/recovery.py [cancel] [crash_online] [crash_confirmed] [crash_batch] [crash_done] [completed] [full] [control]
 cancel:       the operator cancels the TSO user just before and just after the WRITE of a transfer
 crash_online: Hercules is killed just after the WRITE, then MVS is started again
 crash_confirmed: Hercules is killed after the teller has seen RECORDED
 crash_batch:  Hercules is killed as soon as MVS has BKPOST, then the day is restarted as the RUNBOOK says
 crash_done:   Hercules is killed right after the last job of a day
+completed:    a completed day is examined as after a crash, then again with a lost master update (simulated)
 full:         PENDING has no room for another request (genuine: a small dataset, filled)
 control:      the control record of PENDING is missing (simulated damage)
 """
@@ -20,9 +21,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import bank
+import datasets
 import obank
 import onlinetest as t
-from mflib import config, console, inflight, jobs, lock
+from mflib import chain, config, console, inflight, jobs, lock
 from status import hercules_pids, working_directory
 
 A, B = t.A, t.B
@@ -197,6 +199,35 @@ def crash_done() -> None:
     day_posts("20261203", {number: t.row("A", A, B, "10.00", DAY)}, "1490.00")
 
 
+def completed() -> None:
+    """RUNBOOK step 4 for a completed day, without a crash; then with a master update that was lost (simulated)."""
+    with t.session() as s:
+        t.start(s)
+        number, _ = t.transfer(s, A, B, "10.00", "F9 COMPLETED DAY")
+    t.check("F09", "day complete", obank.day(DAY, False), jobs.OK)
+    t.check("F09", "restart refused", obank.day(DAY, True) == jobs.OK, False)
+    t.check("F09", "run again refused", obank.day(DAY, False) == jobs.OK, False)
+    check_job("F09", "it reconciles", obank.job_jcl("BKREC", {"DATE": DAY}), True)
+    history = jobs.submit_and_wait(datasets.show_jcl(f"{obank.PREFIX}HIST(0)"), 120)
+    t.check("F09", "HIST(0) is of that day", DAY in Path(chain.report_path(history)).read_text(), True)
+    t.check("F09", "OBDONE again ends with RC 0", jobs.run_and_report(obank.job_jcl("OBDONE", {"DATE": DAY}), 120, max_rc=0), jobs.OK)
+    t.check("F09", "posted once", (t.requests(), t.balances()),
+            ({number: t.row("A", A, B, "10.00", DAY)}, START | {A: "1490.00", B: "25010.00"}))
+    check_job("F09", f"master record of {A} set back to its backup (simulated damage)", LOST_UPDATE, True)
+    t.check("F09", "that update is gone", t.balances()[A], "1500.00")
+    check_job("F09", "BKREC finds it", obank.job_jcl("BKREC", {"DATE": DAY}), False)
+
+
+LOST_UPDATE = obank.card("LOSTUPD", "TEST DAMAGE") + f"""//BACK    EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//OLD      DD DSN={obank.PREFIX}ACCTBK(0),DISP=SHR
+//MASTER   DD DSN={obank.PREFIX}ACCTMAST,DISP=OLD
+//SYSIN    DD *
+  REPRO INFILE(OLD) OUTFILE(MASTER) REPLACE COUNT(1)
+/*
+"""
+
+
 def settle(record: dict) -> None:
     """RUNBOOK, job with unknown outcome after a restart: resolve if MVS ran it again and it finished, else discard."""
     for _ in range(12):
@@ -278,14 +309,14 @@ def control() -> None:
     day_posts("20261203", posted | {fresh: t.row("A", A, B, "10.00", "20261203")}, "1480.00")
 
 
-SCENARIOS = {"cancel": cancel, "crash_online": crash_online, "crash_confirmed": crash_confirmed, "crash_batch": crash_batch, "crash_done": crash_done, "full": full, "control": control}
+SCENARIOS = {"cancel": cancel, "crash_online": crash_online, "crash_confirmed": crash_confirmed, "crash_batch": crash_batch, "crash_done": crash_done, "completed": completed, "full": full, "control": control}
 
 
 def main() -> int:
     names = sys.argv[1:] or list(SCENARIOS)
-    allowed = [COPY_C] if set(names) - {"full", "control"} else [COPY_C.parent / n for n in "abc"]
+    allowed = [COPY_C] if set(names) - {"completed", "full", "control"} else [COPY_C.parent / n for n in "abc"]
     if config.MVS_HOME.resolve() not in [home.resolve() for home in allowed]:
-        print("refused: cancel and crash only on staging copy c, full and control only on a staging copy", file=sys.stderr)
+        print("refused: cancel and crash only on staging copy c, completed, full and control only on a staging copy", file=sys.stderr)
         return jobs.USAGE
     t.SCENARIOS = SCENARIOS
     return jobs.guarded(lambda: t.run_scenarios(names))

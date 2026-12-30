@@ -48,12 +48,16 @@ class LostReadyLineTest(unittest.TestCase):
 
     def test_enter_brings_the_line_back(self):
         t = self.Terminal(["CLST020 LIST data set not allocated", "READY"])
-        self.assertEqual(tso.to_ready(t), "READY")
+        self.assertEqual(tso.to_ready(t, ask_again=True), "READY")
         self.assertEqual(t.enters, 1)
+
+    def test_only_when_asked(self):
+        with self.assertRaises(TerminalError):
+            tso.to_ready(self.Terminal(["CLST020 LIST data set not allocated", "READY"]))
 
     def test_a_dead_session_is_still_an_error(self):
         with self.assertRaises(TerminalError):
-            tso.to_ready(self.Terminal(["nothing", "nothing"]))
+            tso.to_ready(self.Terminal(["nothing", "nothing"]), ask_again=True)
 
 
 if __name__ == "__main__":

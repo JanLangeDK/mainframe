@@ -61,10 +61,12 @@ business day. Day 20261203 changes nothing.
 - Crash after the write of 10.00: there or not, exactly one after option 3; 1001 1490.00, 1002 25010.00.
 - Crash after ten confirmed transfers of 1.00 to 10.00: all older than 15 s are there; lost ones are the latest without a gap; entered again,
   each amount exists once.
-- Crash while BKPOST runs with one transfer of 10.00: restart posts it once; 1001 1490.00, 1002 25010.00, also after the next day.
+- Crash as soon as MVS has BKPOST, with one transfer of 10.00: restart posts it once; 1001 1490.00, 1002 25010.00, also after the next day.
 - PENDING full (n requests of 1.00 from 1002 to 1001 fill it): 10.00 from 1001 is not recorded; after OBPENDX it is. All requests
   survive OBPENDX stopped while copying and before the rename. Day 20261202: 1001
   1500.00 + n - 10.00.
 - Control record removed: nothing shown or taken; after OBRECTL and OBDONE a second transfer of 10.00, equal to the
   first, gets number 2. Both posted on their days: 1001 1480.00.
 - Crash right after a completed day with 10.00: posted once, whatever was left of the day; 1001 1490.00, also after the next day.
+- Completed day with 10.00 examined as after a crash: refused as a restart and as a new day; BKREC RC 0, HIST(0) shows the day, OBDONE RC 0.
+  With the master record of 1001 set back to its backup (as if that update had been lost, 1500.00): BKREC RC 8.
