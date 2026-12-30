@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-09-acceptance.md) |
 | Prerequisites | 08 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | F03/F05, review §8. |
@@ -21,9 +21,9 @@ Close the remaining high-value online operational test gaps on a recoverable syn
 
 ## Plan-specific acceptance criteria
 
-- [ ] Every tested adverse event ends in normal recovery or explicit fail-closed state; restore normal demo before completion. No lost/duplicate request or unexplained balance discrepancy.
-- [ ] If an actual disruptive test is not approved, mark it unverified and do not claim the risk is closed. No advancement if a critical/high integrity risk remains.
-- [ ] Healthy post-recovery c3270 demo and independent QA.
+- [x] Every tested adverse event ends in normal recovery or explicit fail-closed state; restore normal demo before completion. No lost/duplicate request or unexplained balance discrepancy.
+- [x] If an actual disruptive test is not approved, mark it unverified and do not claim the risk is closed. No advancement if a critical/high integrity risk remains.
+- [x] Healthy post-recovery c3270 demo and independent QA.
 
 ## Demonstration checkpoint
 

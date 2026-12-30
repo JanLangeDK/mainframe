@@ -1,0 +1,217 @@
+Plan 09, recovery scenarios on staging copies, 2026-12-30
+
+### first version fd86596, copy c
+== cancel
+  PASS F01 the user is gone
+  PASS F02 files verified after the failure
+  PASS F01 cancelled before the write: no record
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F01 the user is gone
+  PASS F02 ON0000000002 is recorded in the end
+  PASS F02 files verified after the failure
+  PASS F01 cancelled after the write: one record each
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+== full
+  PASS F06 build the generator
+  PASS F06 VSAM refused the next record: no space
+  PASS F06 the teller is told it is not recorded
+  PASS F06 Enter again: the same answer
+  PASS F06 option 3 says the same
+  PASS F06 no request lost or added
+  PASS F06 enlarge the file
+  PASS F06 all requests still there
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+== control
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+  PASS F07 control record removed (simulated damage)
+  PASS F07 inquiry shows nothing
+  PASS F07 no balance shown
+  PASS F07 no transfer possible
+  PASS F07 status job does not report success
+  PASS F07 no day without the control record
+  PASS F07 new control record
+  PASS F07 a second one is refused
+  PASS F07 status job again
+  PASS F07 inquiry works again
+  PASS F07 a number in use is not overwritten
+  PASS F07 the next number is free
+  PASS F03 day 20261203 completes
+  PASS F03 day 20261203: each posted once
+  PASS F03 day 20261203: balances
+== crash_online
+  PASS F04 MVS starts again after the crash
+  PASS F02 files verified after the failure
+  PASS F04 at most the one record
+  after the crash the record was lost
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F04 exactly one record
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+== crash_batch
+  PASS F04 MVS starts again after the crash
+  PASS F05 the interrupted job stays recorded, nothing else is submitted
+  PASS F05 another submission is refused
+  no trace of BKPOST after the start: discarded
+  PASS F05 the day continues with --restart
+  PASS F05 posted once
+  PASS F05 balances
+  PASS F03 day 20261203 completes
+  PASS F03 day 20261203: each posted once
+  PASS F03 day 20261203: balances
+58/58 checks pass
+
+### 15533b5, copy c
+== full
+  PASS F06 build the generator
+  PASS F06 VSAM refused the next record: no space
+  PASS F06 the teller is told it is not recorded
+  PASS F06 Enter again: the same answer
+  PASS F06 option 3 says the same
+  PASS F06 no request lost or added
+  PASS F06 stopped while copying
+  PASS F06 PENDING was not touched
+  PASS F06 stopped between delete and rename
+  PASS F06 OBPENDX does not start without PENDING
+  PASS F06 OBPENDR gives the new file its name
+  PASS F06 all requests still there
+  PASS F06 OBPENDX again, larger
+  PASS F06 OBPENDR is refused while there is a PENDING
+  PASS F06 all requests still there after that
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+== control
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+  PASS F07 control record removed (simulated damage)
+  PASS F07 inquiry shows nothing
+  PASS F07 no balance shown
+  PASS F07 no transfer possible
+  PASS F07 status job does not report success
+  PASS F07 no day without the control record
+  PASS F07 new control record
+  PASS F07 a second one is refused
+  PASS F07 still closed: no balance before OBDONE
+  PASS F07 no day before OBDONE
+  PASS F07 status job again
+  PASS F07 inquiry works again
+  PASS F07 a new transfer that equals the old one gets a new number and is recorded
+  PASS F07 numbering goes on after the highest number
+  PASS F03 day 20261203 completes
+  PASS F03 day 20261203: each posted once
+  PASS F03 day 20261203: balances
+== crash_done
+  PASS F08 day complete before the crash
+  PASS F04 MVS starts again after the crash
+  PASS F02 files verified after the failure
+  the day was still in progress: restarted from its backup
+  PASS F08 posted once
+  PASS F08 balances
+  PASS F03 day 20261203 completes
+  PASS F03 day 20261203: each posted once
+  PASS F03 day 20261203: balances
+47/47 checks pass
+
+### QA round 2, copy c (one failed check: the test read the wrong output file, corrected)
+== completed
+  PASS F09 day complete
+  PASS F09 restart refused
+  PASS F09 run again refused
+  PASS F09 it reconciles
+  FAIL F09 HIST(0) is of that day
+  PASS F09 OBDONE again ends with RC 0
+  PASS F09 posted once
+  PASS F09 master record of 0000001001 set back to its backup (simulated damage)
+  PASS F09 that update is gone
+  PASS F09 BKREC finds it
+== crash_confirmed
+  PASS F05 ON0000000001 confirmed
+  PASS F05 ON0000000002 confirmed
+  PASS F05 ON0000000003 confirmed
+  PASS F05 ON0000000004 confirmed
+  PASS F05 ON0000000005 confirmed
+  PASS F05 ON0000000006 confirmed
+  PASS F05 ON0000000007 confirmed
+  PASS F05 ON0000000008 confirmed
+  PASS F05 ON0000000009 confirmed
+  PASS F05 ON0000000010 confirmed
+  PASS F04 MVS starts again after the crash
+  PASS F02 files verified after the failure
+  ON0000000001 confirmed 29.4 s before the crash: kept
+  ON0000000002 confirmed 26.4 s before the crash: kept
+  ON0000000003 confirmed 23.4 s before the crash: kept
+  ON0000000004 confirmed 20.4 s before the crash: kept
+  ON0000000005 confirmed 17.4 s before the crash: kept
+  ON0000000006 confirmed 14.3 s before the crash: kept
+  ON0000000007 confirmed 11.3 s before the crash: kept
+  ON0000000008 confirmed  8.3 s before the crash: kept
+  ON0000000009 confirmed  5.3 s before the crash: kept
+  ON0000000010 confirmed  2.3 s before the crash: kept
+  PASS F05 5 transfers older than 15 s are kept
+  PASS F05 no gap: only the latest are lost
+  PASS F05 every transfer once in the end
+== full
+  PASS F06 build the generator
+  PASS F06 VSAM refused the next record: no space
+  PASS F06 the teller is told it is not recorded
+  PASS F06 Enter again: the same answer
+  PASS F06 option 3 says the same
+  PASS F06 no request lost or added
+  PASS F06 stopped while copying
+  PASS F06 PENDING was not touched
+  PASS F06 stopped between delete and rename
+  PASS F06 OBPENDX does not start without PENDING
+  PASS F06 OBPENDR gives the new file its name
+  PASS F06 all requests still there
+  PASS F06 OBPENDX again, larger
+  PASS F06 OBPENDR is refused while there is a PENDING
+  PASS F06 all requests still there after that
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+43/44 checks pass
+
+### fceb2a5, copy b
+== completed
+  PASS F09 day complete
+  PASS F09 restart refused
+  PASS F09 run again refused
+  PASS F09 it reconciles
+  PASS F09 HIST(0) is of that day
+  PASS F09 OBDONE again ends with RC 0
+  PASS F09 posted once
+  PASS F09 master record of 0000001001 set back to its backup (simulated damage)
+  PASS F09 that update is gone
+  PASS F09 BKREC finds it
+== full
+  PASS F06 build the generator
+  PASS F06 VSAM refused the next record: no space
+  PASS F06 the teller is told it is not recorded
+  PASS F06 Enter again: the same answer
+  PASS F06 option 3 says the same
+  PASS F06 no request lost or added
+  PASS F06 stopped while copying
+  PASS F06 PENDING was not touched
+  PASS F06 stopped between delete and rename
+  PASS F06 OBPENDX does not start without PENDING
+  PASS F06 OBPENDR gives the new file its name
+  PASS F06 all requests still there
+  PASS F06 OBPENDX again, larger
+  PASS F06 OBPENDR is refused while there is a PENDING
+  PASS F06 all requests still there after that
+  PASS F02 ON0000000001 is recorded in the end
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+29/29 checks pass

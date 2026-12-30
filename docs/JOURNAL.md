@@ -196,3 +196,10 @@
 - The first run found an operating gap: after an abend VSAM refuses the file to the next reader (S03B) until it is verified. Job OBVERFY.
 - QA found by reading what no stop had shown: one condition in the JCL let the balances be refreshed although the results had been skipped.
 - Splitting the long test changed the order of two jobs and with it the meaning of a check. Noticed while reading, before the run.
+
+## 2026-12-30 Improvement plan 09: real crashes on a copy
+- The user approved cancelling a test user and force-stopping Hercules on staging copy c. Three systems beside it kept running.
+- A crash showed what no program can repair: MVS had confirmed a transfer that Hercules had not yet written to the Mac's disk. Measured limit: about 10 seconds.
+- The first repair jobs worked in every test and still failed QA: nobody had asked what happens when the repair itself stops halfway. Rule since then: build the
+  new file first, touch the old one last.
+- A lost line on a terminal looked like a failed banking test. Reconnecting to the stuck session showed READY; that settled it.
