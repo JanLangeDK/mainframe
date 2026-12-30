@@ -84,3 +84,10 @@
   Licence conditions: free use on the organization's secure computers, no warranty; object code is not modified;
   redistribution only free of charge and as the complete original package, so no KICKS file enters this repository.
   Scope, acceptance criteria and stop conditions: docs/online/POC.md. Adopting KICKS needs a new decision.
+- **D-023 KICKS adopted for the laboratory (user, 2026-12-30).** Basis: the pilot (docs/online/POC.md) and the independent
+  review (docs/reviews/). Not for real banking. Work follows docs/reviews/00-improvement-plan-index.md, plans 01-18 first; plan
+  19 and later need their own approval. Shutdown, backup, restore and push are approved in advance for this work; configuration changes of the
+  normal TK5, new licensed software and paid runs are not.
+- **D-024 Tests run on staging copies (2026-12-30).** Up to three restored backups run beside the normal MVS (scripts/staging.py).
+  Reasons: tests no longer reset the demonstration data, unaccepted programs never reach the normal system, suites run in
+  parallel. Cost: a program must be built on the copies and, after acceptance, on the normal MVS; copies age until they are recreated.

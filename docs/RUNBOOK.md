@@ -24,11 +24,23 @@ Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/
 Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
-Current backup: `tk5-20261229-172903.tar.gz` (293 MB, after the hardening, with the banking data, before KICKS). Checksum
-verified and its 92 files compared with the live installation: no difference. A restore of this archive was not rehearsed.
-To go back to the state before KICKS (approval): `shutdown.py --confirm`, `backup.py verify ARCHIVE`, `backup.py restore
-ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0, all listeners on loopback). Everything created on MVS after it is lost,
-including KICKS and the online pilot; reinstall with docs/online/INSTALL.md.
+Current backup: `tk5-20261230-103214.tar.gz` (300 MB; hardening, banking, KICKS and the online pilot). Checksum verified,
+restored and used (plan 01, docs/reviews/evidence/PLAN-01-acceptance.md). Older: `tk5-20261229-172903.tar.gz` (before KICKS).
+Go back to a backup: `shutdown.py --confirm`, `backup.py restore ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0). Work
+done on MVS after the backup is lost; the replaced files stay in `pre-restore-<ts>/`.
+New Mac or empty directory: `MF_HOME=DIR uv run scripts/backup.py restore ARCHIVE --confirm`, then `MF_HOME=DIR uv run
+scripts/ipl.py`. Needs only Hercules 4.9.1, tmux and s3270/c3270; TSO passwords are the ones in the backup.
+The hardening files are also in `config/tk5-hardening/` (copies; the active ones are in the installation).
+
+## Staging copies (tests)
+`uv run scripts/staging.py create ARCHIVE` restores a backup to `~/mainframe/staging/a` and adds 10000 to every port;
+`--name b` / `c` give two more (+11000, +12000). Each has its own disks, lock, tmux session (`mvs-a`) and evidence
+(`results/staging-a/`), so they run beside the normal MVS. Any script: `uv run scripts/staging.py [--name b] run ipl.py`,
+`... run obank.py reset`, `... run shutdown.py --confirm`. Terminal: `c3270 127.0.0.1:13270`. About 6% of one CPU core and 45 MB
+memory each when idle.
+Whole acceptance suite: `uv run scripts/acceptance.py` (needs the three copies running). The normal MVS gets no test job, so its data stays.
+After a program change, build it on the copies first, then on the normal MVS.
+
 **Do not restore the older `tk5-20261228-235816.tar.gz` and IPL without redoing the hardening.** It was taken before it: `local_conf/01` in it is the original and `tk5.parm`, `tk5_lab.cnf` are missing, so listeners open on all
 interfaces; TSO passwords go back to the public TK5 defaults; all HERC02.BANK datasets are lost. Before the IPL, copy
 `local_conf/{01,tk5.parm,tk5_lab.cnf}` and `local_scripts/SCR101A_lab` back from `pre-restore-<ts>/` or the current
