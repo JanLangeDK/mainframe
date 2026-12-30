@@ -4,6 +4,7 @@
     <RootNamespace>Bank.Web</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="style.css" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../App/App.csproj" />
   </ItemGroup>
 </Project>

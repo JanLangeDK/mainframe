@@ -63,7 +63,7 @@ public sealed class Player
     {
         var answer = await bank.NewRequest(user, Kind(type));
         if (answer.Data is { } r) numbers[name] = r.Number;
-        return Plain(answer.Outcome);
+        return Fill(answer.Outcome, ("number", answer.Data?.Number));
     }
 
     async Task<JsonObject> Submit(string user, JsonObject step)
@@ -74,7 +74,7 @@ public sealed class Player
         bool Recorded(State s) => s.Requests[numbers[name]].Status == RequestStatus.Pending;
         var store = new BreakableStore(file, interrupt == "before_recording" ? Recorded : null, interrupt == "after_recording" ? Recorded : null);
         try { return One(await new OnlineBank(store).Send(user, numbers[name], Form(step))); }
-        catch (PlannedStop) { return new() { ["outcome"] = "no_answer" }; }
+        catch (PlannedStop) { return new() { ["outcome"] = "no_answer", ["number"] = numbers[name] }; }
     }
 
     async Task<JsonObject> Finish(string user, JsonObject step)
@@ -91,7 +91,7 @@ public sealed class Player
         string[] outcomes = step["together"]?.GetValue<bool>() ?? false
             ? [.. (await Task.WhenAll(Task.Run(() => Send("teller", "first")), Task.Run(() => Send("supervisor", "second")))).Order(StringComparer.Ordinal)]
             : [await Send("teller", "first"), await Send("supervisor", "second")];
-        return new() { ["outcomes"] = Texts(outcomes) };
+        return new() { ["outcomes"] = Texts(outcomes), ["number"] = number };
     }
 
     async Task<JsonObject> Together(JsonObject step)
@@ -168,7 +168,7 @@ public sealed class Player
     string Name(string number) => number == "" ? "" : numbers.FirstOrDefault(p => p.Value == number, new("unknown number", "")).Key;
 
     JsonObject One(Answer<Request> a) => a.Data is not { } r ? Plain(a.Outcome) : Fill(a.Outcome,
-        ("type", Words.Of(r.Type)), ("amount", r.Status == RequestStatus.Unused ? null : Money(r.Amount)), ("text", r.Text), ("status", Words.Of(r.Status)),
+        ("number", r.Number), ("type", Words.Of(r.Type)), ("amount", r.Status == RequestStatus.Unused ? null : Money(r.Amount)), ("text", r.Text), ("status", Words.Of(r.Status)),
         ("account", r.Account), ("to", r.To), ("day", r.Day), ("reason", r.Reason), ("by", r.RecordedBy), ("owner", r.Owner));
 
     static JsonObject Search(Answer<SearchResult> a) => Fill(a.Outcome,

@@ -1,0 +1,34 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Account @Account</h1>
+    @if (Answer.Data is { } a)
+    {
+        <section class="figures">
+            <div class="card main"><h2>Posted balance</h2><p class="amount" data-f="balance">@Say.Money(a.Balance)</p><p>Business day: <span data-f="as-of">@Say.Day(a.AsOf)</span></p></div>
+            <div class="card"><h2>Waiting, going out</h2><p class="amount" data-f="pending-out">@Say.Money(a.Out.Amount)</p><p><span data-f="count-out">@a.Out.Count</span> not posted yet</p></div>
+            <div class="card"><h2>Waiting, coming in</h2><p class="amount" data-f="pending-in">@Say.Money(a.In.Amount)</p><p><span data-f="count-in">@a.In.Count</span> not posted yet</p></div>
+        </section>
+        <dl>
+            <dt>Customer</dt><dd><a href="/?q=@a.Customer" data-f="customer">@a.Customer</a></dd>
+            <dt>Type</dt><dd data-f="type">@a.Type</dd>
+            <dt>Status</dt><dd data-f="status">@a.Status</dd>
+            <dt>Overdraft limit</dt><dd data-f="limit">@Say.Money(a.Limit)</dd>
+        </dl>
+        <p><a class="button" href="/accounts/@Account/history">History</a></p>
+        <h2>Latest requests</h2>
+        <table>
+            <thead><tr><th>Number</th><th>Type</th><th class="number">Amount</th><th>Status</th></tr></thead>
+            <tbody data-f="latest">
+            @foreach (var r in a.Latest)
+            {
+                <tr><td><a href="/requests/@r.Number">@r.Number</a></td><td>@r.Type</td><td class="number">@Say.Money(r.Amount)</td><td><RequestState Status="r.Status" /></td></tr>
+            }
+            </tbody>
+        </table>
+        @if (a.Latest.Count == 0) { <p>None.</p> }
+    }
+    else { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public string Account { get; set; } = "";
+    [Parameter] public Answer<AccountView> Answer { get; set; } = null!;
+}

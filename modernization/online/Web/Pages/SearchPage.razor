@@ -1,0 +1,36 @@
+<main data-outcome="@(Answer is null ? "search" : Words.Of(Answer.Outcome))">
+    <h1>Customers</h1>
+    <form method="get" action="/" class="search">
+        <label for="q">Beginning of the name, or customer number</label>
+        <input id="q" name="q" value="@Text" maxlength="30" autofocus>
+        <button>Search</button>
+    </form>
+    @if (Answer?.Data is { } found)
+    {
+        @if (found.Customer is { } c)
+        {
+            <section class="card">
+                <h2 data-f="name">@c.Name</h2>
+                <dl>
+                    <dt>Customer</dt><dd data-f="customer">@c.Id</dd>
+                    <dt>Status</dt><dd data-f="customer-status">@c.Status</dd>
+                    <dt>Address</dt><dd data-f="address">@string.Join(" ", c.Address)</dd>
+                </dl>
+            </section>
+        }
+        <table>
+            <thead><tr><th>Account</th><th>Customer</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody data-f="accounts">
+            @foreach (var a in found.Accounts)
+            {
+                <tr><td><a href="/accounts/@a.Account">@a.Account</a></td><td>@a.Name</td><td>@a.Type</td><td>@a.Status</td></tr>
+            }
+            </tbody>
+        </table>
+    }
+    else if (Answer is not null) { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public Answer<SearchResult>? Answer { get; set; }
+}

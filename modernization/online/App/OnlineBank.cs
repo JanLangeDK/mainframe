@@ -46,6 +46,9 @@ public sealed partial class OnlineBank(IStateStore store)
         catch (JsonException) { return false; }
     }
 
+    /// <summary>The access list, for the choice at the start of the demonstration.</summary>
+    public Task<List<AccessEntry>> Users() => Read(s => s.Access);
+
     static Store Batch(State s) => new BatchStore(s, () => { });
 
     static Answer<T> Say<T>(Outcome outcome) where T : class => new(outcome);

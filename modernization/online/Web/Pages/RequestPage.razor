@@ -1,0 +1,26 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Request @Number</h1>
+    @if (Answer.Outcome != Outcome.Found) { <Refusal Outcome="Answer.Outcome" /> }
+    @if (Answer.Data is { } r)
+    {
+        <dl>
+            <dt>Status</dt><dd data-f="status" data-code="@Words.Of(r.Status)"><RequestState Status="r.Status" /></dd>
+            <dt>Type</dt><dd data-f="type">@r.Type</dd>
+            <dt>Asked for by</dt><dd data-f="owner">@r.Owner</dd>
+            @if (r.Status != RequestStatus.Unused)
+            {
+                <dt>Amount</dt><dd data-f="amount">@Say.Money(r.Amount)</dd>
+                <dt>Account</dt><dd><a href="/accounts/@r.Account">@r.Account</a></dd>
+                @if (r.To != "") { <dt>To account</dt><dd>@r.To</dd> }
+                <dt>Text</dt><dd data-f="text">@r.Text</dd>
+                <dt>Recorded by</dt><dd data-f="by">@r.RecordedBy</dd>
+            }
+            @if (r.Day is not null) { <dt>Business day</dt><dd data-f="day">@Say.Day(r.Day)</dd> }
+            @if (r.Reason is not null) { <dt>Reason</dt><dd data-f="reason" data-code="@r.Reason">@Say.Reason(r.Reason)</dd> }
+        </dl>
+    }
+</main>
+@code {
+    [Parameter] public string Number { get; set; } = "";
+    [Parameter] public Answer<Request> Answer { get; set; } = null!;
+}

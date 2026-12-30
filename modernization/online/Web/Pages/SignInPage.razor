@@ -1,0 +1,16 @@
+<main data-outcome="@(Unknown ? "unknown_user" : "sign_in")">
+    <h1>Who is working?</h1>
+    <p>This is a demonstration on one computer: you choose a user, there is no password.</p>
+    @if (Unknown) { <p class="refusal" role="alert">Choose one of the users below.</p> }
+    <form method="post" action="/sign-in" class="choices">
+        <AntiforgeryToken />
+        @foreach (var u in Users)
+        {
+            <button name="user" value="@u.User"><strong>@u.User</strong> <span>@(u.Supervisor ? "sees every account and the reports" : $"works with {u.Accounts.Count} accounts")</span></button>
+        }
+    </form>
+</main>
+@code {
+    [Parameter] public List<AccessEntry> Users { get; set; } = [];
+    [Parameter] public bool Unknown { get; set; }
+}

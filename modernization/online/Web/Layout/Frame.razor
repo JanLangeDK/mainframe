@@ -1,0 +1,29 @@
+@namespace Bank.Web.Layout
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Http
+@inherits Microsoft.AspNetCore.Components.LayoutComponentBase
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Bank</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+    <a class="brand" href="/">Lab Bank</a>
+    @if (User is not null)
+    {
+        <nav><a href="/">Customers</a> <a href="/requests">Requests</a></nav>
+        <form method="post" action="/sign-out"><AntiforgeryToken /><span class="user">@User</span> <button class="quiet">Sign out</button></form>
+    }
+</header>
+@Body
+<footer>Independent .NET version with synthetic data. Not connected to the mainframe.</footer>
+</body>
+</html>
+@code {
+    [CascadingParameter] HttpContext Context { get; set; } = null!;
+    string? User => Context.User.Identity?.Name;
+}
