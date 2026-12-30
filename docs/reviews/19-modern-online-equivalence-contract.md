@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-19-acceptance.md) |
 | Prerequisites | All mainframe Plans 01–18 individually accepted and demonstrable; explicit approval for Phase M |
 | Session budget target | 7–10k generated tokens, subject to actual available usage |
 | Review traceability | Review §§9,14 Phase M. |
@@ -21,8 +21,8 @@ Freeze the externally observable reference contract for the complete independent
 
 ## Plan-specific acceptance criteria
 
-- [ ] Every required accepted legacy capability maps to a .NET use case and versioned independently reviewed expected outcomes; fixtures are verified against actual KICKS behavior. No unapproved business semantics change or feature omission.
-- [ ] Existing mainframe demo and all six modern batch equivalents still pass; QA approves final reference baseline and the modernization readiness gate. No web application implementation in this plan.
+- [x] Every required accepted legacy capability maps to a .NET use case and versioned independently reviewed expected outcomes; fixtures are verified against actual KICKS behavior. No unapproved business semantics change or feature omission.
+- [x] Existing mainframe demo and all six modern batch equivalents still pass; QA approves final reference baseline and the modernization readiness gate. No web application implementation in this plan.
 
 ## Demonstration checkpoint
 

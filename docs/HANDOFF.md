@@ -4,10 +4,11 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-18 are accepted, installed on the normal MVS and pushed; next: plan 19 (.NET), only after the user's approval.
-- Last complete acceptance suite: 39 suites at 6b8d124 (results/acceptance/20261230-203609): 31 MVS suites, six modern versions
-  with 19/19 cases, 175 unit tests and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
-- Release manifest: docs/releases/2026-12-30.json; `uv run scripts/offline.py` checks it without MVS.
+- All phases A-I are done (PLAN.md). Improvement plans 01-19 are accepted and pushed; 01-18 are installed on the normal MVS, 19 changes nothing there. Next: plan 19A (first .NET code), only after the user's approval.
+- Last complete acceptance suite: 50 suites at 828d917 (results/acceptance/20261230-225216): 42 MVS suites (11 of them workflow cases of the online contract), six modern
+  with 19/19 cases, 189 unit tests and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
+- Release manifest: docs/releases/2026-12-30-plan-19.json (reference for the .NET version; the one before: 2026-12-30.json); `uv run scripts/offline.py` checks both without MVS.
+- Contract for the .NET version: modernization/online/CONTRACT.md, cases tests/equivalence/v1, runner scripts/equivalence.py (D-040).
 - Open for the user (D-032): transfers confirmed in the last 10 seconds before a crash can be lost; a shorter disk interval is a Hercules configuration change.
 - Open for the user (D-033): the roles keep users of the screens apart, but a TSO user can get around them; real protection is a RAKF configuration change.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
@@ -16,8 +17,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   `local_scripts/SCR101A_lab`. They are not in this repo, but they are in the backup below.
 - Backup to restore from: `~/mainframe/backups/tk5-20261230-103214.tar.gz` (cold, with KICKS and the pilot; restored, started and
   tested on 2026-12-30). Procedure: RUNBOOK, Backup. Older archives predate KICKS or the hardening.
-- Improvement plans (docs/reviews/, index 00): work in order, one plan at a time, evidence in docs/reviews/evidence/. Plan 19 needs
-  its own approval after 01-18.
+- Improvement plans (docs/reviews/, index 00): work in order, one plan at a time, evidence in docs/reviews/evidence/. Plan 19A and later need
+  their own approval.
 - Tests run on three staging copies (D-024): `scripts/staging.py`, `scripts/acceptance.py`. The normal MVS holds the demonstration data;
   reset and test commands refuse there without `--confirm`.
 

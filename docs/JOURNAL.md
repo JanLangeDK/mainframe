@@ -231,3 +231,9 @@
 - A list of forbidden commands was got around in three review rounds; `find` turned out to be another program than expected, with one more way to delete. Now only what
   is named is allowed.
 - A person has not yet done the demonstration by hand; the automation has.
+
+## 2026-12-30 Improvement plan 19: the contract for the .NET version
+- The cases say what a bank must answer, not what a screen shows, so the same cases can later test a program without screens. Playing them on MVS corrected the author once:
+  a peculiarity that I had read into the extract job does not exist, because the job checks the date first.
+- The reviewer calculated every amount again and found none wrong, but found a sentence in the contract that contradicted the cases, and seven kinds of wrong program that would
+  have passed all of them. Each now has a step. An expected answer that is right is not enough; the question is which wrong answer it would catch.

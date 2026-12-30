@@ -21,7 +21,7 @@ The logs are not published: `log_sha256` lets the owner show later that a log is
 
 ## Fields
 `format` 1; `name`; `created`; `commit` (tested source); `environment`; `scope`; `suites`: per suite `exit` (0 = pass), `where`, `jobs` ("name number verdict"), `log_sha256`;
-`fixtures`: checksum of every file under tests/golden, tests/banking, tests/online and tests/cases in that commit; `qa`: review file, its checksum, verdict;
+`fixtures`: checksum of every file under tests/golden, tests/banking, tests/online, tests/equivalence (since plan 19) and tests/cases in that commit; `qa`: review file, its checksum, verdict;
 `qa_runs`: reports of confined QA runs (scripts/qarun.py: commit, snapshot and runner checksums, verdict); `open_findings`.
 
 ## CI
