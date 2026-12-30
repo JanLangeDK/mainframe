@@ -1,0 +1,36 @@
+{
+ "about": "Plan 13: deposits and withdrawals (D-036). Written by hand from tests/banking/base, access.json and BR-V05, BR-V06, BR-P01 to BR-P03 and BR-P05 (2001: 50.00 - 1050.00 - fee 25.00). Option 5 is a deposit, 6 a withdrawal.",
+ "refused": [
+  {"user": "HERC02", "option": "5", "account": "123", "amount": "1.00", "message": "ACCOUNT: TYPE 10 DIGITS."},
+  {"user": "HERC02", "option": "5", "account": "0000001001", "amount": "0.00", "message": "AMOUNT MUST BE MORE THAN 0."},
+  {"user": "HERC02", "option": "6", "account": "0000001001", "amount": "50000.01", "message": "AMOUNT MAY BE AT MOST 50000.00."},
+  {"user": "HERC02", "option": "6", "account": "0000001001", "amount": "1,00", "message": "AMOUNT: TYPE IT LIKE 1250.00."},
+  {"user": "HERC02", "option": "5", "account": "0000003001", "amount": "1.00", "message": "YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT."},
+  {"user": "HERC02", "option": "6", "account": "0000003001", "amount": "1.00", "message": "YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT."},
+  {"user": "HERC01", "option": "5", "account": "0000003001", "amount": "1.00", "message": "ACCOUNT IS NOT ACTIVE."},
+  {"user": "HERC01", "option": "6", "account": "9999999999", "amount": "1.00", "message": "ACCOUNT NOT FOUND."}
+ ],
+ "requests": [
+  {"name": "deposit", "option": "5", "type": "DEP", "account": "0000001001", "amount": "100.00", "shows": ["DEPOSIT", "FROM ACCOUNT . . . CASH", "TO ACCOUNT . . . . 0000001001"], "result": "A"},
+  {"name": "withdrawal", "option": "6", "type": "WDL", "account": "0000001001", "amount": "25.00", "shows": ["WITHDRAWAL", "FROM ACCOUNT . . . 0000001001", "TO ACCOUNT . . . . CASH"], "result": "A"},
+  {"name": "above balance plus overdraft limit", "option": "6", "type": "WDL", "account": "0000002001", "amount": "1050.01", "shows": ["WITHDRAWAL"], "result": "R", "reason": "P03"}
+ ],
+ "pending_of_1001": ["POSTED BALANCE . . 1,500.00", "PENDING OUT. . . . 25.00", "PENDING IN . . . . 100.00"],
+ "interrupted": [
+  {"at": "ABOUT TO EXECUTE", "option": "6", "type": "WDL", "account": "0000001002", "amount": "10.00", "recorded": false},
+  {"at": "EXECUTION COMPLETE", "option": "5", "type": "DEP", "account": "0000001002", "amount": "5.00", "recorded": true}
+ ],
+ "supervisor": [
+  {"name": "all of balance and overdraft limit, on the teller's number", "option": "6", "type": "WDL", "account": "0000002001", "amount": "1050.00", "owner": "HERC02"},
+  {"name": "a deposit of his own", "option": "5", "type": "DEP", "account": "0000001002", "amount": "7.00", "owner": "HERC01"}
+ ],
+ "balances": {"0000001001": "1575.00", "0000001002": "25002.00", "0000002001": "-1025.00", "0000003001": "1000.00"},
+ "balances_after_old_transfer": {"0000001001": "1576.00", "0000001002": "25001.00", "0000002001": "-1025.00", "0000003001": "1000.00"},
+ "rules": [
+  "a request has one type from the moment its number is issued: XFR, DEP or WDL; there is no request without a type",
+  "a deposit adds to the account, a withdrawal takes from it; nothing changes before the batch day posts it",
+  "a teller deposits to and withdraws from assigned accounts only; a supervisor from and to every active account, also under a teller's number",
+  "funds, fees and rejection are decided by the batch rules only, as for transfers",
+  "asking again with the same number never records a second request"
+ ]
+}

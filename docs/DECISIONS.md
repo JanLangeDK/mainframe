@@ -181,3 +181,10 @@
   - Customers are read from a copy, CUSTONL, made by OBCUSIN and refreshed by OBDONE. Reading the master directly would let an open session block its restore
     (BKREST). No daily job changes customers. OBVIEW opens the day only when the copy equals the
     master; a customer removed from the master needs OBCUSIN before OBDONE.
+- **D-036 Deposits and withdrawals (plan 13).** Menu options 5 and 6 record a request with the type DEP or WDL, the types the batch has had from the start. One
+  request record for all types: PN-TYPE uses bytes that were free, and is set when the number is issued. Rules and cases: `tests/online/cash.json`.
+  - The batch posting, funds checks, fees and rejections are unchanged; only the extract, its check and the result job know the type.
+  - A teller deposits only to assigned accounts, although a transfer may go to any active one. This gives no right that D-033 did not give; widening it is a
+    decision for the owner.
+  - Requests recorded before are converted once (OBTYPE), so there is one format: the archive first, then PENDING, where OBEXTR refuses while one without a
+    type is left. An archive with old requests beside a PENDING without any is not detected; the RUNBOOK says how to look.

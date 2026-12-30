@@ -5,4 +5,6 @@
       *        A SHOW THE ACCOUNT IN CA-REQ-ID (OBCUS TO OBINQ)
            05  CA-REQ-ID               PIC X(12).
            05  CA-MSG                  PIC X(60).
-           05  FILLER                  PIC X(7).
+           05  CA-TYPE                 PIC X(3).
+      *        TYPE OF A NEW REQUEST, AS PN-TYPE (OBMENU TO OBXFR)
+           05  FILLER                  PIC X(4).

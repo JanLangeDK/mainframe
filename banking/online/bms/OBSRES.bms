@@ -17,9 +17,9 @@ OBMRES   DFHMDI SIZE=(24,80),                                          X
                ATTRB=(NORM,PROT),                                      X
                INITIAL='OBMRES'
          DFHMDF POS=(1,32),                                            X
-               LENGTH=15,                                              X
+               LENGTH=14,                                              X
                ATTRB=(BRT,PROT),                                       X
-               INITIAL='TRANSFER RESULT'
+               INITIAL='REQUEST RESULT'
 RHEAD    DFHMDF POS=(3,2),                                             X
                LENGTH=76,                                              X
                ATTRB=(BRT,PROT)
@@ -29,6 +29,13 @@ RHEAD    DFHMDF POS=(3,2),                                             X
                INITIAL='REQUEST ID . . . .'
 RREQ     DFHMDF POS=(5,22),                                            X
                LENGTH=12,                                              X
+               ATTRB=(BRT,PROT)
+         DFHMDF POS=(6,2),                                             X
+               LENGTH=18,                                              X
+               ATTRB=(NORM,PROT),                                      X
+               INITIAL='TYPE . . . . . . .'
+RTYPE    DFHMDF POS=(6,22),                                            X
+               LENGTH=10,                                              X
                ATTRB=(BRT,PROT)
          DFHMDF POS=(7,2),                                             X
                LENGTH=18,                                              X
@@ -90,8 +97,8 @@ RMSG     DFHMDF POS=(22,2),                                            X
                LENGTH=76,                                              X
                ATTRB=(BRT,PROT)
          DFHMDF POS=(24,2),                                            X
-               LENGTH=27,                                              X
+               LENGTH=26,                                              X
                ATTRB=(NORM,PROT),                                      X
-               INITIAL='PF2=NEW TRANSFER   PF3=MENU'
+               INITIAL='PF2=NEW REQUEST   PF3=MENU'
          DFHMSD TYPE=FINAL
          END

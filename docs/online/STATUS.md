@@ -12,6 +12,10 @@ roles and refusals: `tests/online/access.json` (D-033).
 | A | POSTED | posted on that business day; the balances shown include it | final |
 | R | REJECTED | not posted, with the rule that refused it | final |
 
+## Types of request (plan 13, D-036)
+XFR transfer, DEP deposit, WDL withdrawal, with the same life, owner rules and numbers. A deposit counts as pending in, a withdrawal as pending out. The type
+belongs to the number and never changes. Test data: `tests/online/cash.json`.
+
 ## How long a request is current, and what an inquiry reads (plan 11, D-034)
 Test data: `tests/online/archive.json`, used by `tests/online/volume.py`.
 - **Current:** every request with status P or E, and every A, R and unused number of the last completed business day. **May be archived:** A, R and unused

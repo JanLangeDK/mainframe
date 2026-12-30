@@ -126,7 +126,8 @@
        READ-PREJ.
            READ PREJ-IN INTO WORK-TRAN AT END MOVE 'Y' TO WS-EOF.
        HIST-ONE.
-           IF HI-TYPE = 'XFO' AND HI-DATE = WS-BUS-DATE
+           IF (HI-TYPE = 'XFO' OR HI-TYPE = 'DEP' OR HI-TYPE = 'WDL')
+               AND HI-DATE = WS-BUS-DATE
                MOVE HI-TRAN-ID TO WS-KEY
                MOVE 'A' TO WS-NEW-STATUS
                MOVE SPACES TO WS-NEW-REASON

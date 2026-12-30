@@ -219,7 +219,7 @@
            MOVE EIBUSRID TO WS-USER.
            IF AU-ROLE = 'S' OR PN-USER = WS-USER PERFORM ADD-LINE.
        ADD-TOTAL.
-           IF PN-ACCT = WS-ACCT
+           IF PN-ACCT = WS-ACCT AND PN-TYPE NOT = 'DEP'
                ADD PN-AMOUNT TO WS-OUT-TOTAL
                ADD 1 TO WS-OUT-COUNT
            ELSE
@@ -229,6 +229,10 @@
            MOVE PN-ID TO NL-ID.
            MOVE PN-ACCT TO NL-FROM.
            MOVE PN-TO-ACCT TO NL-TO.
+           IF PN-TYPE = 'WDL' MOVE 'CASH' TO NL-TO.
+           IF PN-TYPE = 'DEP'
+               MOVE 'CASH' TO NL-FROM
+               MOVE PN-ACCT TO NL-TO.
            MOVE PN-AMOUNT TO NL-AMOUNT.
            MOVE PN-REASON TO NL-REASON.
            IF PN-STATUS = 'A'

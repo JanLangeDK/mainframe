@@ -17,6 +17,8 @@
        01  PEND-REC COPY PENDREC.
        01  AUTH-COMM COPY AUTHCOM.
        01  WS-USER                     PIC X(8).
+       01  WS-TYPE                     PIC X(3).
+       01  WS-TITLE                    PIC X(18).
        01  WS-VIEW-DATE                PIC X(8).
        01  WS-ARCHIVED                 PIC X.
        01  WS-RESP                     PIC S9(4) COMP.
@@ -64,6 +66,7 @@
            05  WR-TEXT                 PIC X(46).
        COPY OBSXFR.
        COPY OBSRES.
+       COPY OBSCSH.
        COPY KIKAID.
        LINKAGE SECTION.
        01  KIKCOMMAREA                 PIC X(80).
@@ -75,6 +78,8 @@
            ELSE
                MOVE KIKCOMMAREA TO OB-COMM.
            MOVE CA-REQ-ID TO WS-REQ-ID.
+           MOVE CA-TYPE TO WS-TYPE.
+           IF WS-TYPE = SPACES MOVE 'XFR' TO WS-TYPE.
            MOVE SPACES TO WS-INPUT WS-MSG.
            MOVE EIBUSRID TO WS-USER.
            PERFORM CHECK-VIEW.
@@ -108,11 +113,12 @@
                PERFORM GO-MENU.
        RETURN-HERE.
            MOVE WS-REQ-ID TO CA-REQ-ID.
+           MOVE WS-TYPE TO CA-TYPE.
            EXEC KICKS RETURN TRANSID('OBXF')
                COMMAREA(OB-COMM) LENGTH(80)
            END-EXEC.
        GO-MENU.
-           MOVE SPACES TO CA-REQ-ID.
+           MOVE SPACES TO CA-REQ-ID CA-TYPE.
            MOVE 'N' TO CA-MODE.
            IF EIBCALEN = ZERO
                EXEC KICKS RETURN END-EXEC.
@@ -146,6 +152,7 @@
            MOVE SPACES TO PEND-REC.
            MOVE WS-REQ-ID TO PN-ID.
            MOVE 'I' TO PN-STATUS.
+           MOVE WS-TYPE TO PN-TYPE.
            MOVE WS-USER TO PN-USER.
            MOVE WS-VIEW-DATE TO PN-BUS-DATE.
            MOVE ZERO TO PN-AMOUNT PN-LAST-NO.
@@ -172,7 +179,7 @@
                PERFORM GO-MENU.
            IF AU-ANSWER NOT = 'Y' PERFORM NOT-AVAILABLE.
        NOT-AVAILABLE.
-           MOVE 'TRANSFERS ARE NOT AVAILABLE NOW. TRY AGAIN.'
+           MOVE 'REQUESTS ARE NOT AVAILABLE NOW. TRY AGAIN.'
                TO CA-MSG.
            PERFORM GO-MENU.
        FIND-REQUEST.
@@ -187,6 +194,11 @@
                MOVE 'THIS NUMBER WAS NEVER USED AND HAS EXPIRED.'
                    TO CA-MSG
                PERFORM GO-MENU.
+           IF PN-TYPE = SPACES
+               MOVE 'THIS REQUEST HAS NO TYPE. THE OPERATOR: OBTYPE.'
+                   TO CA-MSG
+               PERFORM GO-MENU.
+           MOVE PN-TYPE TO WS-TYPE.
            IF PN-STATUS = 'I'
                MOVE 'NOT RECORDED YET. YOU CAN SUBMIT IT NOW.'
                    TO WS-MSG
@@ -221,6 +233,20 @@
            ELSE
                PERFORM SEND-REQUEST.
        RECEIVE-REQUEST.
+           IF WS-TYPE = 'XFR'
+               PERFORM RECEIVE-TRANSFER
+           ELSE
+               PERFORM RECEIVE-CASH.
+           TRANSFORM WS-INPUT FROM LOW-VALUES TO SPACES.
+       RECEIVE-CASH.
+           MOVE LOW-VALUES TO OBMCSHI.
+           EXEC KICKS RECEIVE MAP('OBMCSH') MAPSET('OBSCSH')
+               INTO(OBMCSHI) NOHANDLE
+           END-EXEC.
+           MOVE CACCTI TO WS-FROM.
+           MOVE CAMTI TO WS-AMT.
+           MOVE CTEXTI TO WS-TEXT.
+       RECEIVE-TRANSFER.
            MOVE LOW-VALUES TO OBMXFRI.
            EXEC KICKS RECEIVE MAP('OBMXFR') MAPSET('OBSXFR')
                INTO(OBMXFRI) NOHANDLE
@@ -229,16 +255,22 @@
            MOVE XTOI TO WS-TO.
            MOVE XAMTI TO WS-AMT.
            MOVE XTEXTI TO WS-TEXT.
-           TRANSFORM WS-INPUT FROM LOW-VALUES TO SPACES.
        CHECK-INPUT.
            PERFORM PARSE-AMOUNT.
-           IF WS-FROM NOT NUMERIC
+           IF WS-TYPE NOT = 'XFR' AND WS-FROM NOT NUMERIC
+               MOVE 'ACCOUNT: TYPE 10 DIGITS.' TO WS-MSG
+           ELSE IF WS-TYPE NOT = 'XFR'
+               PERFORM CHECK-AMOUNT
+           ELSE IF WS-FROM NOT NUMERIC
                MOVE 'FROM ACCOUNT: TYPE 10 DIGITS.' TO WS-MSG
            ELSE IF WS-TO NOT NUMERIC
                MOVE 'TO ACCOUNT: TYPE 10 DIGITS.' TO WS-MSG
            ELSE IF WS-FROM = WS-TO
                MOVE 'FROM AND TO ACCOUNT MUST DIFFER.' TO WS-MSG
-           ELSE IF WS-STATE = 'X'
+           ELSE
+               PERFORM CHECK-AMOUNT.
+       CHECK-AMOUNT.
+           IF WS-STATE = 'X'
                MOVE 'AMOUNT: TYPE IT LIKE 1250.00.'
                    TO WS-MSG
            ELSE IF WS-WHOLE = ZERO
@@ -247,13 +279,16 @@
                MOVE 'AMOUNT MAY BE AT MOST 50000.00.' TO WS-MSG
            ELSE
                COMPUTE WS-AMOUNT = WS-WHOLE / 100
-               PERFORM CHECK-DEBIT.
-       CHECK-DEBIT.
+               PERFORM CHECK-RIGHTS.
+       CHECK-RIGHTS.
            MOVE SPACES TO AUTH-COMM.
            MOVE WS-FROM TO AU-ACCT.
            PERFORM ASK-ACCESS.
            IF AU-ANSWER = 'Y'
                PERFORM CHECK-ACCOUNTS
+           ELSE IF AU-ANSWER = 'N' AND WS-TYPE NOT = 'XFR'
+               MOVE 'YOU ARE NOT AUTHORIZED FOR THIS ACCOUNT.'
+                   TO WS-MSG
            ELSE IF AU-ANSWER = 'N'
                MOVE 'YOU ARE NOT AUTHORIZED FOR THE FROM ACCOUNT.'
                    TO WS-MSG
@@ -263,11 +298,16 @@
        CHECK-ACCOUNTS.
            MOVE WS-FROM TO WS-KEY.
            PERFORM READ-ACCOUNT.
-           IF WS-RESP = KIKRESP(NOTFND)
+           IF WS-TYPE NOT = 'XFR' AND WS-RESP = KIKRESP(NOTFND)
+               MOVE 'ACCOUNT NOT FOUND.' TO WS-MSG
+           ELSE IF WS-TYPE NOT = 'XFR' AND WS-RESP = KIKRESP(NORMAL)
+               AND AC-STATUS NOT = 'A'
+               MOVE 'ACCOUNT IS NOT ACTIVE.' TO WS-MSG
+           ELSE IF WS-RESP = KIKRESP(NOTFND)
                MOVE 'FROM ACCOUNT NOT FOUND.' TO WS-MSG
            ELSE IF WS-RESP = KIKRESP(NORMAL) AND AC-STATUS NOT = 'A'
                MOVE 'FROM ACCOUNT IS NOT ACTIVE.' TO WS-MSG.
-           IF WS-MSG = SPACES
+           IF WS-MSG = SPACES AND WS-TYPE = 'XFR'
                MOVE WS-TO TO WS-KEY
                PERFORM READ-ACCOUNT
                IF WS-RESP = KIKRESP(NOTFND)
@@ -349,13 +389,14 @@
                MOVE 'NOT RECORDED. PRESS ENTER AGAIN OR REPORT IT.'
                    TO WS-MSG
                PERFORM SEND-REQUEST
-           ELSE IF PN-ACCT = WS-FROM AND PN-TO-ACCT = WS-TO
+           ELSE IF PN-TYPE = WS-TYPE
+               AND PN-ACCT = WS-FROM AND PN-TO-ACCT = WS-TO
                AND PN-AMOUNT = WS-AMOUNT AND PN-TEXT = WS-TEXT
                MOVE 'ALREADY RECORDED BEFORE. NOT RECORDED AGAIN.'
                    TO WS-HEAD
                PERFORM SEND-RESULT
            ELSE
-               MOVE 'NOT RECORDED: THIS ID HOLDS ANOTHER TRANSFER:'
+               MOVE 'NOT RECORDED: THIS ID HOLDS ANOTHER REQUEST:'
                    TO WS-HEAD
                PERFORM SEND-RESULT.
       *    NUMBER AND OWNER STAY AS RESERVED.
@@ -377,6 +418,25 @@
            END-EXEC.
       *
        SEND-REQUEST.
+           IF WS-TYPE = 'XFR'
+               PERFORM SEND-TRANSFER
+           ELSE
+               PERFORM SEND-CASH.
+           MOVE 'D' TO CA-MODE.
+       SEND-CASH.
+           MOVE LOW-VALUES TO OBMCSHO.
+           MOVE 'DEPOSIT REQUEST' TO WS-TITLE.
+           IF WS-TYPE = 'WDL' MOVE 'WITHDRAWAL REQUEST' TO WS-TITLE.
+           MOVE WS-TITLE TO CTITLEO.
+           MOVE WS-REQ-ID TO CREQO.
+           IF WS-FROM NOT = SPACES MOVE WS-FROM TO CACCTO.
+           IF WS-AMT NOT = SPACES MOVE WS-AMT TO CAMTO.
+           IF WS-TEXT NOT = SPACES MOVE WS-TEXT TO CTEXTO.
+           MOVE WS-MSG TO CMSGO.
+           EXEC KICKS SEND MAP('OBMCSH') MAPSET('OBSCSH')
+               FROM(OBMCSHO) ERASE
+           END-EXEC.
+       SEND-TRANSFER.
            MOVE LOW-VALUES TO OBMXFRO.
            MOVE WS-REQ-ID TO XREQO.
            IF WS-FROM NOT = SPACES MOVE WS-FROM TO XFROMO.
@@ -387,7 +447,6 @@
            EXEC KICKS SEND MAP('OBMXFR') MAPSET('OBSXFR')
                FROM(OBMXFRO) ERASE
            END-EXEC.
-           MOVE 'D' TO CA-MODE.
        SHOW-RECORDED.
            PERFORM READ-REQUEST.
            IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
@@ -400,6 +459,14 @@
            MOVE PN-ID TO RREQO.
            MOVE PN-ACCT TO RFROMO.
            MOVE PN-TO-ACCT TO RTOO.
+           MOVE 'TRANSFER' TO RTYPEO.
+           IF PN-TYPE = 'WDL'
+               MOVE 'WITHDRAWAL' TO RTYPEO
+               MOVE 'CASH' TO RTOO.
+           IF PN-TYPE = 'DEP'
+               MOVE 'DEPOSIT' TO RTYPEO
+               MOVE 'CASH' TO RFROMO
+               MOVE PN-ACCT TO RTOO.
            MOVE PN-AMOUNT TO WS-MONEY.
            MOVE WS-MONEY TO RAMTO.
            MOVE PN-TEXT TO RTEXTO.

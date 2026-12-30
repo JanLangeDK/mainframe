@@ -309,8 +309,8 @@ def full() -> None:
     print(f"  {len(before)} requests fill it")
     with t.session() as s:
         t.start(s)
-        t.shows("F06", "no number is issued: a number needs a record", t.menu(s, "2"), "TRANSFERS ARE NOT AVAILABLE NOW")
-        t.shows("F06", "the same again", t.menu(s, "2"), "TRANSFERS ARE NOT AVAILABLE NOW")
+        t.shows("F06", "no number is issued: a number needs a record", t.menu(s, "2"), "REQUESTS ARE NOT AVAILABLE NOW")
+        t.shows("F06", "the same again", t.menu(s, "2"), "REQUESTS ARE NOT AVAILABLE NOW")
     t.check("F06", "no request lost or added", t.requests(), before)
     enlarge = obank.job_jcl("OBPENDX", {})
     check_job("F06", "stopped while copying", enlarge.replace("OUTDATASET(HERC02.OBANK.PENDNEW)", "OUTDATASET(HERC02.OBANK.NOSUCH)"), False)

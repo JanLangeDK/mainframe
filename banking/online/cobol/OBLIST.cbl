@@ -46,7 +46,9 @@
            05  LL-TEXT                 PIC X(24).
            05  FILLER                  PIC X VALUE SPACE.
            05  LL-SUPV                 PIC X(8).
-           05  FILLER                  PIC X(6) VALUE SPACES.
+           05  FILLER                  PIC X VALUE SPACE.
+           05  LL-TYPE                 PIC X(3).
+           05  FILLER                  PIC X(2) VALUE SPACES.
        01  CONTROL-LINE.
            05  FILLER                  PIC X(20)
                VALUE 'LAST NUMBER ISSUED: '.
@@ -89,5 +91,6 @@
            MOVE PN-SUB-TIME OF PEND-REC TO LL-SUB-TIME.
            MOVE PN-TEXT OF PEND-REC TO LL-TEXT.
            MOVE PN-SUPV OF PEND-REC TO LL-SUPV.
+           MOVE PN-TYPE OF PEND-REC TO LL-TYPE.
            IF LL-SUPV = '00000000' MOVE SPACES TO LL-SUPV.
            WRITE LIST-REC FROM LIST-LINE.

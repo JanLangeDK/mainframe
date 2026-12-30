@@ -88,8 +88,14 @@
            ELSE IF WS-OPT = '4'
                PERFORM GO-CUSTOMER
            ELSE IF WS-OPT = '2'
-               MOVE SPACES TO CA-REQ-ID
-               PERFORM GO-TRANSFER
+               MOVE 'XFR' TO CA-TYPE
+               PERFORM GO-NEW-REQUEST
+           ELSE IF WS-OPT = '5'
+               MOVE 'DEP' TO CA-TYPE
+               PERFORM GO-NEW-REQUEST
+           ELSE IF WS-OPT = '6'
+               MOVE 'WDL' TO CA-TYPE
+               PERFORM GO-NEW-REQUEST
            ELSE IF WS-OPT = '3' AND WS-REQ-ID NOT = SPACES
                MOVE WS-REQ-ID TO CA-REQ-ID
                PERFORM GO-TRANSFER
@@ -97,7 +103,7 @@
                MOVE 'OPTION 3 NEEDS A REQUEST ID.' TO CA-MSG
                PERFORM START-MENU
            ELSE
-               MOVE 'CHOOSE OPTION 1, 2, 3 OR 4.' TO CA-MSG
+               MOVE 'CHOOSE OPTION 1 TO 6.' TO CA-MSG
                PERFORM START-MENU.
        GO-INQUIRY.
            MOVE OB-COMM TO KIKCOMMAREA.
@@ -109,6 +115,9 @@
            EXEC KICKS XCTL PROGRAM('OBCUS')
                COMMAREA(KIKCOMMAREA) LENGTH(80)
            END-EXEC.
+       GO-NEW-REQUEST.
+           MOVE SPACES TO CA-REQ-ID.
+           PERFORM GO-TRANSFER.
        GO-TRANSFER.
            MOVE OB-COMM TO KIKCOMMAREA.
            EXEC KICKS XCTL PROGRAM('OBXFR')

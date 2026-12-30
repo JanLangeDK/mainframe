@@ -73,7 +73,7 @@ Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
 A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the number); nothing confirmed is lost.
 
 ## Online request file: full, or without control record
-- Menu option 2 answers `TRANSFERS ARE NOT AVAILABLE NOW` although inquiry works: PENDING is full. End all sessions, `obank.py run OBPENDX`, then the teller asks
+- Menu option 2 answers `REQUESTS ARE NOT AVAILABLE NOW` although inquiry works: PENDING is full. End all sessions, `obank.py run OBPENDX`, then the teller asks
   for a new number. Size: `--records "PRIMARY SECONDARY"`, default 4000 2000 (OBINIT makes 2000 1000; the second time give more).
   Failed: PENDING is unchanged, run it again. Does it not start because PENDING is not found, run `obank.py run OBPENDR`,
   then `run OBLIST`. The control record is the last one copied: if its line (LAST NUMBER ISSUED) is there, all requests are. If it is not, the
@@ -98,6 +98,11 @@ After a completed day, all sessions ended: `obank.py run OBARCH` (it pauses for 
 ## Customer copy (D-035)
 `obank.py run OBCUSIN` makes the copy that the customer search reads: once on an existing system before the new programs are used, and again after
 BKLOADM. OBDONE refreshes it after every business day.
+
+## Type of a request (D-036)
+`obank.py run OBTYPE` gives requests recorded before plan 13 the type transfer: once on an existing system, after the build and before the new programs are used. Both steps
+must end with RC 0; otherwise, or after a crash meanwhile, run it again: it changes only what has no type. Until then OBEXTR refuses with `REQUESTS WITHOUT A TYPE` and menu
+option 3 with `THIS REQUEST HAS NO TYPE`. If only the archive has such requests, OBEXTR cannot see it; `run OBARCL` shows a blank type then.
 
 ## Online access (D-033)
 `banking/online/access.txt`: user in columns 1-8, role in 10 (T teller, S supervisor), up to five accounts from column 12, one blank between them.

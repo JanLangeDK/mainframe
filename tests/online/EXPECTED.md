@@ -80,6 +80,15 @@ business day. Day 20261203 changes nothing.
   1002 25210.00. The next archive job moves the 30.00, the one after day 20261205 the other three: 60,008 in the archive, the 60.00 as posted.
 - Control record lost: the next number is 5000060001, after the highest archived one.
 
+## Deposits and withdrawals (plan 13, own data: tests/online/cash.json)
+- 1001 starts with 1500.00: deposit 100.00, withdrawal 25.00. Before the batch the balance is 1500.00, pending in 100.00, pending out 25.00; after day 20261202,
+  restarted after BKPOST, 1575.00.
+- 2001 has 50.00 and a limit of 1000.00: a withdrawal of 1050.01 is recorded, then rejected with P03 (one cent too much). Then the supervisor takes out
+  1050.00 under the teller's number: posted, because the fee of 25.00 is not part of the test for funds: 50 - 1050 - 25 = -1025.00. His own deposit of 7.00 to 1002.
+- 1002: a withdrawal of 10.00 broken before the write is not there and is finished under its number; a deposit of 5.00 broken after it is there. 25000 - 10 + 5 + 7 = 25002.00.
+- One transfer of 1.00 from 1002 to 1001 without a type: the extract refuses, two more in the archive. OBTYPE is stopped after the archive: the extract
+  still refuses. Repeated it changes 0 and 1, then 0 and 0; day 20261203: 1001 1576.00, 1002 25001.00.
+
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:
   1001 1470.00, 1002 25030.00.

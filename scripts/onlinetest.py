@@ -1,6 +1,6 @@
 """Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh] [access] [customer] [cash]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
@@ -8,6 +8,7 @@ extract:    an extract interrupted before and after it took the requests, and wh
 refresh:    OBDONE stopped at six places: the online view stays closed until it has finished (plan 08)
 access:     teller, supervisor and a user without rights (plan 10; needs HERC01)
 customer:   customer search and account selection, also with many accounts (plan 12; needs HERC01)
+cash:       deposits and withdrawals, and requests recorded before they had a type (plan 13; needs HERC01)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
 """
@@ -119,9 +120,9 @@ def debugger_off(s: online.Session) -> None:
     s.transaction("OBMN")
 
 
-def abend_at(s: online.Session, criterion: str, status: str, request: tuple[str, ...]) -> str:
-    """Submit a new transfer and abend its task before or after the WRITE; returns the request id."""
-    number = request_id(menu(s, "2"))
+def abend_at(s: online.Session, criterion: str, status: str, request: tuple[str, ...], option: str = "2") -> str:
+    """Submit a new request and abend its task before or after the WRITE; returns the request id."""
+    number = request_id(menu(s, option))
     s.key("PF(3)")
     hold_at(s, number, request, status)
     shows(criterion, f"task abended: {status}", s.key("PF(18)"),
@@ -748,6 +749,119 @@ def long_search(q: dict) -> float:
     return seconds
 
 
+def cash_scenario() -> None:
+    """Plan 13: tests/online/cash.json. The day is interrupted after posting and restarted; then a request of before plan 13 is converted."""
+    case = json.loads((config.REPO / "tests" / "online" / "cash.json").read_text())
+    for user in ("HERC02", "HERC01"):
+        with session(user=user) as s:
+            start(s)
+            for q in (q for q in case["refused"] if q["user"] == user):
+                menu(s, q["option"])
+                s.fill(q["account"], q["amount"])
+                shows("D01", f"{user} option {q['option']}: {q['message']}", s.key("Enter()"), q["message"])
+                s.key("PF(3)")
+    ids = cash_recorded(case)
+    everything = [*case["requests"], *case["interrupted"], *case["supervisor"]]
+    check("D02", "all are pending", requests(), {n: cash_row("P", q) for n, q in zip(ids, everything)})
+    check("D02", "each has its type", types(), dict(zip(ids, (q["type"] for q in everything))))
+    for job in ("OBEXTR", "BKVAL", "BKBKUP", "BKPOST"):
+        check("D03", f"{job} before the interruption", obank.run(job, "20261202"), jobs.OK)
+    check("D03", "restart completes", obank.day("20261202", True), jobs.OK)
+    finished = {n: cash_row(q.get("result", "A"), q, "20261202", *([q["reason"]] if "reason" in q else [])) for n, q in zip(ids, everything)}
+    check("D03", "each posted once or rejected", requests(), finished)
+    check("D03", "balances", balances(), case["balances"])
+    with session() as s:
+        start(s)
+        shows("D03", "new balance shown", inquiry(s, A), "POSTED BALANCE . . 1,575.00", "PENDING IN . . . . 0.00")
+        shows("D03", "the rejection is traceable", menu(s, "3", ids[2]), "WITHDRAWAL", "REJECTED", "NOT ENOUGH FUNDS")
+        s.snap("cash-rejected")
+    old_transfer(finished, case["balances_after_old_transfer"])
+
+
+def cash_row(status: str, q: dict, *rest: str) -> str:
+    return " ".join([status, q["account"], f"{Decimal(q['amount']):012.2f}", *rest])
+
+
+def types(job: str = "OBLIST") -> dict[str, str]:
+    return {line[:12]: line[127:130].strip() for line in report(job).splitlines() if line.startswith("ON") and line[13] != "I"}
+
+
+def cash_recorded(case: dict) -> list[str]:
+    """Record the requests of the case, ask again for each, and break two submissions; returns their numbers."""
+    ids = []
+    with session() as s:
+        start(s)
+        for q in case["requests"]:
+            number = request_id(menu(s, q["option"]))
+            s.fill(q["account"], q["amount"], "D " + q["type"])
+            shows("D02", q["name"], s.key("Enter()"), "RECORDED. THE NEXT", number, "PENDING", f"{Decimal(q['amount']):,.2f}", *q["shows"])
+            s.snap(f"cash-{q['type']}-{number}")
+            s.key("PF(3)")
+            shows("D02", f"{q['name']}: found again under its number", menu(s, "3", number), "THIS REQUEST IS RECORDED.", *q["shows"])
+            s.key("PF(3)")
+            ids.append(number)
+        shows("D02", "pending in and out", inquiry(s, A), *case["pending_of_1001"], "CASH")
+        for q in case["interrupted"]:
+            request = (q["account"], q["amount"], "D BROKEN")
+            number = abend_at(s, "D04", q["at"], request, q["option"])
+            screen = menu(s, "3", number)
+            shows("D04", f"after the abend at {q['at']}", screen, "THIS REQUEST IS RECORDED." if q["recorded"] else "NOT RECORDED YET.")
+            if not q["recorded"]:
+                s.fill(*request)
+                shows("D04", "finished under the same number", s.key("Enter()"), "RECORDED. THE NEXT", number, "WITHDRAWAL")
+            s.key("PF(3)")
+            ids.append(number)
+        return ids + supervisor_cash(s, *case["supervisor"])
+
+
+def supervisor_cash(teller: online.Session, shared: dict, own: dict) -> list[str]:
+    """The supervisor records under the teller's number, while the teller has the same form open; then a request of his own."""
+    form = (shared["account"], shared["amount"], "D SHARED")
+    number = request_id(menu(teller, shared["option"]))
+    with session(user="HERC01") as s:
+        start(s)
+        shows("D02", "supervisor opens the teller's number", menu(s, "3", number), "NOT RECORDED YET.", "WITHDRAWAL")
+        s.fill(*form)
+        shows("D02", shared["name"], s.key("Enter()"), "RECORDED. THE NEXT", number, "1,050.00")
+        s.key("PF(3)")
+        teller.fill(*form)
+        shows("D02", "the same request sent twice is recorded once", teller.key("Enter()"), "ALREADY RECORDED BEFORE. NOT RECORDED AGAIN.", number)
+        teller.key("PF(3)")
+        second = request_id(menu(s, own["option"]))
+        s.fill(own["account"], own["amount"], "D OWN")
+        shows("D02", own["name"], s.key("Enter()"), "RECORDED. THE NEXT", second, "DEPOSIT")
+    shows("D02", "a teller does not see the supervisor's request", menu(teller, "3", second), "BELONGS TO ANOTHER USER")
+    return [number, second]
+
+
+def old_transfer(finished: dict[str, str], after: dict[str, str]) -> None:
+    """A request without a type stops the extract; OBTYPE makes it a transfer, once."""
+    old = "ON5000000001"
+    jcl = (config.REPO / "tests/online/obvol.jcl").read_text().replace("{COUNT}A20261201", "0000001P        OLD")
+    source = (config.REPO / "tests/online/OBVOLG.cbl").read_text()
+    build = bank.build_jcl("OBVOLG", source, obank.copybooks(["PENDREC"]), obank.LOADLIB)
+    check("D05", "test program built", jobs.run_and_report(build, 300), jobs.OK)
+    check("D05", "a request of before plan 13", jobs.run_and_report(jcl, 300), jobs.OK)
+    archived = jcl.replace("0000001P        ", "0000002A20261101").replace("OBANK.PENDING", "OBANK.PENDARC")
+    check("D05", "two more in the archive", jobs.run_and_report(archived, 300), jobs.OK)
+    with session(user="HERC01") as s:
+        start(s)
+        shows("D05", "not shown as another type", menu(s, "3", old), "THIS REQUEST HAS NO TYPE")
+    refused("OBEXTR", "20261203", "OBEXTR REFUSED: REQUESTS WITHOUT A TYPE", jobs.RC_HIGH)
+    whole = obank.job_jcl("OBTYPE", {})
+    stopped = whole.replace("//CURRENT EXEC PGM=OBTYPE", "//CURRENT EXEC PGM=OBNOSUCH")
+    check("D05", "OBTYPE stopped after the archive", jobs.run_and_report(stopped, 300), jobs.FAILED)
+    refused("OBEXTR", "20261203", "OBEXTR REFUSED: REQUESTS WITHOUT A TYPE", jobs.RC_HIGH)
+    for what, changed in (("repeated", ["0000000", "0000001"]), ("again", ["0000000", "0000000"])):
+        run = jobs.submit_and_wait(whole, 300)
+        check("D05", f"OBTYPE {what}", (jobs.exit_code(run), re.findall(r"OBTYPE CHANGED (\d+)", run.output.read_text())), (jobs.OK, changed))
+    check("D05", "it is a transfer now", types().get(old), "XFR")
+    check("D05", "those in the archive too", types("OBARCL"), {old: "XFR", "ON5000000002": "XFR"})
+    check("D05", "day 20261203 completes", obank.day("20261203", False), jobs.OK)
+    check("D05", "posted, the others unchanged", requests(), finished | {old: row("A", B, A, "1.00", "20261203")})
+    check("D05", "balances", balances(), after)
+
+
 def run_batch_ignoring_errors(day: str) -> None:
     for job in ("BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
         obank.run(job, day)
@@ -826,7 +940,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
 
 
 SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
-             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario}
+             "refresh": refresh_scenario, "access": access_scenario, "customer": customer_scenario, "cash": cash_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:
