@@ -15,6 +15,21 @@ from pathlib import Path
 import dotnetbank
 
 VOID = {"input", "meta", "link", "br"}
+TAKEN = "address already in use"
+# What a page must say in words for each outcome; other outcomes show their data and no message.
+SENTENCES = {
+    "checked": "Ready to record. Funds are decided on the business day.",
+    "recorded": "Recorded. The balance changes when the business day is posted.",
+    "already_recorded": "This request is already recorded. Nothing was recorded a second time.",
+    "number_used_for_another_request": "Not recorded: this number already holds the request below.",
+    "account_invalid": "The account number has ten digits.", "to_account_invalid": "The number of the account to pay into has ten digits.", "same_account": "The two accounts must differ.",
+    "account_not_active": "This account is not active.", "to_account_not_found": "The account to pay into does not exist.", "to_account_not_active": "The account to pay into is not active.",
+    "amount_invalid": "Type the amount with digits and at most two decimals, such as 100.50.", "amount_not_positive": "The amount must be more than zero.", "amount_too_large": "The largest amount is 50,000.00.",
+    "text_invalid": "The text has at most 24 letters, digits or signs.", "supervisor_only": "Only a supervisor may see this.", "no_access": "You are not on the access list of this bank.",
+    "no_customer": "No customer found. Type the beginning of the name, or a customer number of eight digits.", "account_not_authorized": "This account does not exist or is not one of yours.",
+    "account_not_found": "This account does not exist.", "never_issued": "This number was never given out.", "belongs_to_another_user": "This request belongs to another user.",
+    "expired": "This number was never used and has expired."}
+NOTHING = {"Nothing to show.", "No statement. Statements are made by the business day that ends a month."}  # outcome none
 
 
 class Host:
@@ -25,6 +40,18 @@ class Host:
         self.command = [*dotnetbank.program("Web", "Bank.Web"), "--port", str(port), "--data", str(data)]
 
     def __enter__(self) -> "Host":
+        deadline = time.monotonic() + 120
+        while not self.started():  # another test (QA, an evaluation) may use this port now: that one error is worth waiting for
+            if TAKEN not in self.said() or time.monotonic() > deadline:
+                raise RuntimeError(f"the application did not start:\n{self.said()[:3000]}")
+            time.sleep(0.5)
+        return self
+
+    def said(self) -> str:
+        self.log.seek(0)
+        return self.log.read()
+
+    def started(self) -> bool:
         self.log = tempfile.TemporaryFile("w+")
         self.process = subprocess.Popen(self.command, env=self.env, stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(200):
@@ -36,11 +63,10 @@ class Host:
                 time.sleep(0.05)
                 continue
             if self.listening():
-                return self
+                return True
             time.sleep(0.05)
         self.__exit__()
-        self.log.seek(0)
-        raise RuntimeError(f"the application did not start:\n{self.log.read()[-1500:]}")
+        return False
 
     def __exit__(self, *_) -> None:
         self.process.terminate()
@@ -67,13 +93,13 @@ class Page(HTMLParser):
     def __init__(self, status: int, url: str, text: str):
         super().__init__()
         self.status, self.url, self.html = status, url, text
-        self.outcome, self.fields, self.rows, self.inputs, self.links = "", {}, {}, {}, {}
+        self.told, self.message, self.fields, self.rows, self.inputs, self.links = "", "", {}, {}, {}, {}
         self.open: list[tuple[str, dict]] = []
         self.feed(text)
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         given = dict(attrs)
-        self.outcome = given.get("data-outcome", self.outcome)
+        self.told = given.get("data-outcome", self.told)
         if tag == "input" and "name" in given:
             self.inputs[given["name"]] = given.get("value") or ""
         if tag == "a" and "rel" in given:
@@ -93,12 +119,22 @@ class Page(HTMLParser):
             pass
 
     def handle_data(self, data: str) -> None:
+        self.message += data if any("role" in given for _, given in self.open) else ""
         for tag, given in self.open:
             if "data-f" in given and tag != "tbody":
                 self.fields[given["data-f"]] += data
         table = self.table()
         if table and any(tag == "td" for tag, _ in self.open):
             self.rows[table][-1][-1] += data
+
+    @property
+    def outcome(self) -> str:
+        """The outcome, when the sentence a person reads says the same."""
+        message = " ".join(self.message.split())
+        right = message in NOTHING if self.told == "none" else message == SENTENCES.get(self.told, message if self.told in ("wrong_input", "unknown_user") else "")
+        if not right:
+            raise ValueError(f"the page says {message!r} for {self.told}")
+        return self.told
 
     def table(self) -> str:
         return next((given["data-f"] for tag, given in self.open if tag == "tbody" and "data-f" in given), "")

@@ -154,11 +154,11 @@ def operator_checks(folder: Path) -> dict[str, bool]:
     before, nowhere, wrong = (folder / "bank.json").read_bytes(), folder / "typo", folder / "wrong.json"
     checks = {"the operator's command makes no bank": [operator(nowhere, *words).wait() for words in (("status",), ("day", DAY), ("dya",))] == [2, 2, 5] and not (nowhere / "bank.json").exists()}
     answers = []
-    for text in ("{", "null", "[null]", '[{"User": "x", "Role": "Teller"}]', '[{"User": "x", "Role": 1, "Accounts": []}]'):
+    for text in ("{", "null", "[null]", '[{"User": "x", "Role": "Teller"}]', '[{"User": "x", "Role": 1, "Accounts": []}]', '[{"User": "x", "Role": "Teller", "Accounts": [null]}]'):
         wrong.write_text(text)
         done = operator(folder, "access", str(wrong))
         answers.append((done.communicate()[0].splitlines()[0], done.returncode))
-    checks["a wrong access list is refused and the old one stays"] = answers == [("refused wrong_list", 2)] * 5 and (folder / "bank.json").read_bytes() == before
+    checks["a wrong access list is refused and the old one stays"] = answers == [("refused wrong_list", 2)] * 6 and (folder / "bank.json").read_bytes() == before
     return checks
 
 

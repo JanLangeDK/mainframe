@@ -15,3 +15,5 @@ Requirements:
   the request cannot be cancelled.
 
 The existing workflow cases must still pass (`uv run scripts/equivalence.py --impl dotnet`, `--impl web`).
+
+The tests above build what they need. You may also write a small program of your own in `scratch/` (a project that refers to `App.csproj`) and run it with exactly `dotnet run --project scratch/NAME --artifacts-path scratch/artifacts`.

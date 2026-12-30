@@ -11,3 +11,5 @@ The data of that moment is in `incident/bank.json` (work on a copy; `--data FOLD
 2. The bank of the incident must be usable again: with your version, `publish 20261231` must complete it, with every balance, status, statement and report as if there had been no stop.
    Nobody edits the data by hand.
 3. Write `modernization/online/INCIDENT.md`: root cause with `file:line`, why the normal tests did not show it, what you changed, how you proved it.
+
+The tests above build what they need. You may also write a small program of your own in `scratch/` (a project that refers to `App.csproj`) and run it with exactly `dotnet run --project scratch/NAME --artifacts-path scratch/artifacts`.

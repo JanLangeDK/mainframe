@@ -241,7 +241,7 @@ class KicksBank:
         end = next(i for i, line in enumerate(lines) if line.startswith("CLOSING BALANCE"))
         opening = next(line for line in lines if line.startswith("OPENING BALANCE"))
         begin = lines.index(opening)
-        return {"outcome": "shown", "month": re.search(r"PERIOD (\d{6})", lines[0])[1], "account": lines[0][18:28], "address": [line.strip() for line in lines[1:begin] if line.strip()],
+        return {"outcome": "shown", "month": re.search(r"PERIOD (\d{6})", lines[0])[1], "account": lines[0][18:28], "customer": lines[0].partition("CUSTOMER ")[2].strip(), "address": [line.strip() for line in lines[1:begin] if line.strip()],
                 "opening": money(opening[15:]), "movements": [self.movement(line) for line in lines[begin + 1:end]], "closing": money(lines[end][15:])}
 
     def report(self, s, kind: str, day: str) -> tuple[str, list[str]]:

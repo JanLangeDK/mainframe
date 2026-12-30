@@ -18,7 +18,7 @@ def day(text: str | None) -> str | None:
     return None if text in (None, "none yet") else text.replace("-", "")
 
 
-# The words a person reads on the pages and what they mean in the cases; nothing hidden in the page is used.
+# The words a person reads on the pages and what they mean in the cases (outcomes: webclient.SENTENCES).
 MOVEMENTS = {"Deposit": "DEP", "Withdrawal": "WDL", "Transfer out": "XFO", "Transfer in": "XFI", "Transfer": "XFR", "Overdraft fee": "FEE", "Interest": "INT", "Overdraft interest": "ODI"}
 STAGES = {"Opened, nothing posted": "opened", "Posting not finished": "posting_stopped", "Posted, interest to come": "posted", "Interest not finished": "interest_stopped",
           "Interest done, checks and closing to come": "ready_to_close", "Going back to the start of the day": "restore_stopped"}
@@ -187,7 +187,7 @@ class WebBank(dotnetbank.DotnetBank):
     def statement(self, browser, account: str, month: str = "") -> dict:
         page = browser.get(f"/accounts/{account}/statement", **({"month": f"{month[:4]}-{month[4:]}"} if month else {}))
         rows = page.table_rows("movements")
-        return {"outcome": page.outcome, "month": day(page.field("month")), "account": page.field("account"), "address": [row[0] for row in page.table_rows("address")] or None,
+        return {"outcome": page.outcome, "month": day(page.field("month")), "account": page.field("account"), "customer": page.field("customer"), "address": [row[0] for row in page.table_rows("address")] or None,
                 "opening": money(page.field("opening")), "movements": [self.movement(row) for row in rows] if page.field("opening") else None, "closing": money(page.field("closing"))}
 
     def exceptions(self, browser, day: str) -> dict:
