@@ -45,6 +45,11 @@ class GoldenTest(unittest.TestCase):
         manifest = json.loads((self.captured() / "manifest.json").read_text())
         self.assertEqual(manifest["jobs"][-1]["abends"], ["POST:SD37"])
 
+    def test_refused_job_without_report_is_recorded(self):
+        self.result["reports"].append({"job": "BKPOST", "number": 14, "max_rc": 16, "abends": [], "report": None})
+        manifest = json.loads((self.captured() / "manifest.json").read_text())
+        self.assertEqual((manifest["jobs"][-1]["max_rc"], manifest["jobs"][-1]["file"]), (16, None))
+
     def test_accept_needs_review_naming_case_and_digest(self):
         manifest = self.captured() / "manifest.json"
         with self.assertRaises(golden.Refused):

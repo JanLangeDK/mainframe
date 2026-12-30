@@ -107,6 +107,9 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
   (JES2 job numbers, RCs, report paths). A completed date is refused by BKVAL (RC 16, reason in its report).
 - SYSCTL records the last completed date and the day in progress (set by BKBKUP, cleared by BKCOMIT).
   The guards refuse unsafe actions with RC 16 and say why (BKVAL report, or BKCTL lines in the job output).
+- SYSCTL also holds the stage of the day (BR-O05): OPENED (BKBKUP or a finished BKREST) -> POSTING -> POSTED (BKPOST) -> INTEREST ->
+  INTDONE (BKINT); RESTORE while BKREST runs. BKPOST needs OPENED and BKINT needs POSTED; otherwise the CHECK step ends RC 16 with
+  `OUT OF ORDER OR ALREADY RUN` and nothing has been changed. Never work around it: the only way on is `day YYYYMMDD --restart`.
 - Failure in BKVAL (before BKBKUP): fix the input, rerun `bank.py day YYYYMMDD`.
 - Failure in or after BKBKUP's backup (abend, RC 8 from BKREC or BKSTM, BKCOMIT abend): find the cause first,
   then `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).

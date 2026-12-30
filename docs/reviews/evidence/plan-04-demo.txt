@@ -1,0 +1,87 @@
+Plan 04 demonstration, staging copy a, 2026-12-30: transfer 100.00, BKPOST once, repeated twice
+JOB BKRESET (JES2 job 8426) -> OK  max RC=0
+  step SCRATCH           IEFBR14   RC=0000
+  step UNCAT             IDCAMS    RC=0000
+  step MODELS            IEFBR14   RC=0000
+JOB BKINIT (JES2 job 8427) -> OK  max RC=0
+  step GDG               IDCAMS    RC=0000
+  step MODELS            IEFBR14   RC=0000
+  step SYSCTL            IEBGENER  RC=0000
+  step DAY0              IEBGENER  RC=0000
+  step VALID             IEBGENER  RC=0000
+  step VALREJ            IEBGENER  RC=0000
+  step VALCTL            IEBGENER  RC=0000
+JOB BKLOADM (JES2 job 8428) -> OK  max RC=0
+  step SRTACC            SORT      RC=0000
+  step SRTCUS            SORT      RC=0000
+  step LOAD              BKLOAD    RC=0000
+  step DEFINE            IDCAMS    RC=0000
+  step DUMP              BKDUMP    RC=0000
+JOB OBINIT (JES2 job 8429) -> OK  max RC=0
+  step SEED              OBSEED    RC=0000
+  step DEFINE            IDCAMS    RC=0000
+  step TRANIN            IEBGENER  RC=0000
+--- OBEXTR 20261202, expected exit 0
+JOB OBEXTR (JES2 job 8430) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step VERIFY            IDCAMS    RC=0000
+  step CLRCTL            IEBGENER  RC=0000
+  step CLRVAL            IEBGENER  RC=0000
+  step EXTRACT           OBEXTR    RC=0000
+--- BKVAL 20261202, expected exit 0
+JOB BKVAL (JES2 job 8431) -> OK  max RC=0
+  step INITW2            IEBGENER  RC=0000
+  step INITW4            IEBGENER  RC=0000
+  step SEQ               BKVSEQ    RC=0000
+  step SORTID            SORT      RC=0000
+  step DUP               BKVDUP    RC=0000
+  step SORTSEQ           SORT      RC=0000
+  step VAL               BKVAL     RC=0000
+--- BKBKUP 20261202, expected exit 0
+JOB BKBKUP (JES2 job 8432) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step DAYCHECK          OBDAYCK   RC=0000
+  step BACKUP            IDCAMS    RC=0000
+  step OPEN              BKCTL     RC=0000
+--- BKPOST 20261202, expected exit 0
+JOB BKPOST (JES2 job 8433) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step POST              BKPOST    RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKPOST 20261202, expected exit 2
+JOB BKPOST (JES2 job 8434) -> NOT OK  max RC=16
+  step CHECK             BKCTL     RC=0016
+  NOT EXECUTED: CLEAN
+  NOT EXECUTED: POST
+  NOT EXECUTED: DONE
+--- BKINT 20261202, expected exit 0
+JOB BKINT (JES2 job 8435) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step INT               BKINT     RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKREC 20261202, expected exit 0
+JOB BKREC (JES2 job 8436) -> OK  max RC=0
+  step REC               BKREC     RC=0000
+--- BKEXC 20261202, expected exit 0
+JOB BKEXC (JES2 job 8437) -> OK  max RC=0
+  step INITW             IEBGENER  RC=0000
+  step SORT              SORT      RC=0000
+  step EXC               BKEXC     RC=0000
+--- BKCOMIT 20261202, expected exit 0
+JOB BKCOMIT (JES2 job 8438) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step COMMIT            BKCOMIT   RC=0000
+--- OBDONE 20261202, expected exit 0
+JOB OBDONE (JES2 job 8439) -> OK  max RC=0
+  step VERIFY            IDCAMS    RC=0000
+  step STAT              OBSTAT    RC=0000
+  step REFRESH           IDCAMS    RC=0000
+--- BKPOST 20261202, expected exit 2
+JOB BKPOST (JES2 job 8440) -> NOT OK  max RC=16
+  step CHECK             BKCTL     RC=0016
+  NOT EXECUTED: CLEAN
+  NOT EXECUTED: POST
+  NOT EXECUTED: DONE
+PASS 24 screens /private/tmp/claude-501/s/834351471151/scratchpad/p03/results/staging-a/smoke/plan04-20261230-115714.txt

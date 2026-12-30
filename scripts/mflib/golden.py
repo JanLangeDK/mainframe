@@ -15,6 +15,7 @@ from . import config
 GOLDEN = config.REPO / "tests" / "golden"
 CANDIDATES = config.RESULTS / "golden-candidates"
 NO_REPORT = {"BKBKUP", "BKREST", "BKCOMIT"}  # jobs that print no report by design; their RC is the result
+REFUSED_RC = 16  # a guard refused the job before its report step (BR-O05)
 FIELDS = ("max_rc", "abends")  # compared for every job
 
 
@@ -36,7 +37,7 @@ def file_name(index: int, job: str) -> str:
 
 def capture(result: dict, source: str, out: Path = CANDIDATES) -> Path:
     """Write one verified case's jobs (order, highest RC) and reports as a candidate set; returns its directory.
-    Jobs that print no report by design (BKBKUP, BKREST, BKCOMIT) are recorded with file None."""
+    Jobs that print no report by design (BKBKUP, BKREST, BKCOMIT) or were refused by a guard are recorded with file None."""
     if not result.get("ok"):
         raise Refused(f"{result['case']}: run not verified")
     if result["commit"].endswith("-dirty"):
@@ -55,7 +56,7 @@ def capture_job(target: Path, index: int, r: dict) -> dict:
     """Manifest entry for one job; its normalised report (if any) is written into target."""
     entry = {"job": r["job"], "number": r["number"], "max_rc": r["max_rc"], "abends": r["abends"],
              "file": None, "sha256": None}
-    if not r["report"] and r["job"] not in NO_REPORT and not r["abends"]:
+    if not r["report"] and r["job"] not in NO_REPORT and not r["abends"] and r["max_rc"] != REFUSED_RC:
         raise Refused(f"job {index} {r['job']} produced no report")
     if r["report"]:
         entry["file"] = file_name(index, r["job"])

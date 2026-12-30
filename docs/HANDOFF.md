@@ -56,8 +56,6 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   including one failed pilot. Results and limits: evaluation/RESULTS.md. More runs need a new decision.
 
 ## Needs a human
-- Core batch: BKPOST run twice by hand should post transfers twice and reconciliation would pass (QA R3-2, by reading). A
-  fix changes accepted programs and golden masters: plan 04.
 - D-009: HTTPD abends S0C1 and FTPD ends at each IPL (no listener, harmless). Clean fix needs a STARTSTD edit.
 - SYS1.DUMP datasets are full (IEA994E); clearing them needs an operator command.
 
