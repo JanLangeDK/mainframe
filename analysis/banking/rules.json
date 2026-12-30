@@ -2817,7 +2817,7 @@
   {
    "program": "BKCTL",
    "source": "banking/cobol/BKCTL.cbl:3",
-   "text": "OPERATIONS GUARD (BR-O02..O06). CONTROL CARD: FUNCTION",
+   "text": "OPERATIONS GUARD (BR-O02..O07). CONTROL CARD: FUNCTION",
    "tag": "comment",
    "requirements": [
     "BR-O02"
