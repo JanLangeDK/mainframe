@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Bank.Web</AssemblyName>
+    <RootNamespace>Bank.Web</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../App/App.csproj" />
+  </ItemGroup>
+</Project>

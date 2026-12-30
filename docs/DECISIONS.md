@@ -214,3 +214,8 @@
   - Expected answers come from the rules by hand. Playing them on MVS confirms the contract; it is not their source. One assumed peculiarity of MVS was wrong and was removed that way.
   - The user approved plan 19 (contract and cases) on 2026-12-30; the application itself is not approved yet.
   - Only one difference is intended: a new version may show the old day until publishing is finished, where MVS closes the view. No new business rule was decided.
+- **D-041 The .NET online bank is one application on top of the batch library (plan 19A).** `modernization/online`: use cases (`App`), web program (`Web`) and a test program (`Driver`);
+  the rules stay in `modernization/banking/csharp/semantic`, which became usable as a library without changing its command line.
+  - Data is one JSON document, replaced as a whole under a lock. Publishing a day is therefore one step, the only intended difference from MVS (contract). A database would be a new dependency for data of this size.
+  - Server-rendered pages without a page framework or packages; the web program listens on the loopback addresses only, and settings from the environment cannot change that.
+  - Users are `teller` and `supervisor`; operator commands have no user. The user approved all remaining plans, including the local browser pages, on 2026-12-31.

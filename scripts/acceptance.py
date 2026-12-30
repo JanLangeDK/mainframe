@@ -27,7 +27,8 @@ SLOW = ["guards", "main", "failures", "volume", "interest"]  # started first, so
 MVS = sorted([*ONLINE, *WORKFLOW, *BANK, ["regress.py", "payroll"]], key=lambda m: SLOW.index(m[1]) if m[1] in SLOW else len(SLOW))
 MODERN = json.loads((config.REPO / "modernization/banking/implementations.json").read_text())
 LOCAL = [["-m", "unittest", "discover", "-s", "tests/unit"], [str(HERE / "analyse.py"), "--check"],
-         *([str(HERE / "banktest.py"), "--impl", name] for name in MODERN)]
+         *([str(HERE / "banktest.py"), "--impl", name] for name in MODERN),
+         [str(HERE / "equivalence.py"), "--impl", "dotnet"], [str(HERE / "webtest.py")]]
 
 
 class AcceptanceRun:

@@ -1,0 +1,4 @@
+[
+  { "User": "supervisor", "Role": "Supervisor", "Accounts": [] },
+  { "User": "teller", "Role": "Teller", "Accounts": ["0000001001", "0000001002", "0000002001"] }
+]

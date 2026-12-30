@@ -210,6 +210,10 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
 - Tests: `uv run scripts/banktest.py [case]` (about 10 minutes for all cases).
 
+## .NET online bank (no MVS, D-041)
+Start, stop, data and parts: [modernization/online/README.md](../modernization/online/README.md). It does not need MVS and cannot reach it. Tests: `uv run scripts/equivalence.py --impl dotnet`,
+`uv run scripts/webtest.py`. If port 5080 is taken, use `--port`. If it does not start because the data is damaged, move the data folder away; it is never repaired or replaced by itself.
+
 ## Golden masters (Phase D, D-018)
 1. Commit the code, then run `uv run scripts/banktest.py` (must pass; the run records the commit, no `-dirty`).
 2. `uv run scripts/golden.py capture results/banktest/RUN.json [CASE ...]` writes candidates to

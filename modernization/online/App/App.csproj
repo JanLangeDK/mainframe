@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Bank.Online</AssemblyName>
+    <RootNamespace>Bank.Online</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../banking/csharp/semantic/Bank.csproj" />
+    <Content Include="../../../tests/banking/base/*.txt;../seed/access.json" LinkBase="seed" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

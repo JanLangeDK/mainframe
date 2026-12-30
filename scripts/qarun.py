@@ -3,12 +3,14 @@
 Usage: uv run scripts/qarun.py COMMIT CHECK [NAME] [--copy a|b|c]
 CHECK: offline              scripts/offline.py
        modern NAME          the banking cases on one modern version (modernization/banking/implementations.json)
+       dotnet [CASE]        the workflow cases on the .NET online bank (scripts/equivalence.py --impl dotnet)
+       web [PART]           the .NET online bank as a running web application (scripts/webtest.py)
        online SCENARIO      3270 scenario on a staging copy of MVS
        workflow CASE        workflow case of the online contract (scripts/equivalence.py), on a staging copy
        bank CASE            banking case on a staging copy of MVS
        regress SUITE        compile and run regression on a staging copy of MVS
 Output: results/qa/<commit>-<time>/ with source/ (the snapshot), output/ (all evidence) and report.json. The macOS sandbox refuses every other write,
-and every connection except to the ports of the chosen staging copy. If it cannot be used, nothing runs. Limits: docs/RUNBOOK.md, "Independent QA".
+and every connection except to the ports of the chosen staging copy (web: except to the port of the application it starts). If it cannot be used, nothing runs. Limits: docs/RUNBOOK.md, "Independent QA".
 Exit: 0 passed and the source is unchanged | 2 failed, or the source changed (INVALID) | 5 refused
 """
 import argparse
@@ -23,6 +25,7 @@ import time
 from pathlib import Path
 
 import staging
+import webtest
 from mflib import config, jobs
 
 SANDBOX = "/usr/bin/sandbox-exec"
@@ -31,8 +34,9 @@ SERVICES = "".join(f'(global-name "com.apple.{n}")' for n in (  # Keychain, user
     "SecurityServer", "securityd.xpc", "system.opendirectoryd.libinfo", "system.opendirectoryd.membership", "system.logger", "system.notification_center"))
 OTHER_PROGRAMS = f"(deny job-creation)(deny signal)(allow signal (target same-sandbox))(deny lsopen)(deny appleevent-send)(deny mach-lookup)(allow mach-lookup {SERVICES})"
 RUNNER = ("qarun.py", "staging.py", "mflib/config.py")  # these decide what a check may reach
-OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"]}
-BUILT = [f"modernization/banking/{d}" for d in ("csharp/semantic/bin", "csharp/semantic/obj", "java/semantic/out", "rust/semantic/target")]  # compiler output, no source
+OFFLINE = {"offline": ["offline.py"], "modern": ["banktest.py", "--impl"], "dotnet": ["equivalence.py", "--impl", "dotnet"], "web": ["webtest.py"]}
+NAME_IS_OPTIONAL = {"dotnet", "web"}
+BUILT = [f"modernization/{d}" for d in ("banking/csharp/semantic/bin", "banking/csharp/semantic/obj", "banking/java/semantic/out", "banking/rust/semantic/target", "online/artifacts")]  # compiler output, no source
 ON_MVS = {"online": ["onlinetest.py"], "workflow": ["equivalence.py"], "bank": ["banktest.py"], "regress": ["regress.py"]}
 
 
@@ -59,15 +63,17 @@ def fingerprint(folder: Path, *skip: str) -> str:
     return total.hexdigest()
 
 
-def profile(writable: list[Path], ports: list[int]) -> str:
+def profile(writable: list[Path], ports: list[int], own_port: int = 0) -> str:
     """Sandbox rules. Only what is named is open: forbidding single ports after "all of localhost" proved unreliable (some runs let them through)."""
     folders = " ".join(f'(subpath "{p.resolve()}")' for p in writable)
     reachable = "".join(f'(allow network-outbound (remote ip "localhost:{port}"))' for port in ports)
+    if own_port:
+        reachable += "".join(f'(allow network-{what} (local ip "localhost:{own_port}"))' for what in ("bind", "inbound")) + f'(allow network-outbound (remote ip "localhost:{own_port}"))'
     return f'(version 1)(allow default)(deny file-write*)(allow file-write* {folders} {DEVICES})(deny network*){reachable}{OTHER_PROGRAMS}'
 
 
-def confined(command: list[str], source: Path, output: Path, log: Path, copy: str = "") -> int:
-    """Runs `command`; with a staging copy it may also use that copy's lock files and ports."""
+def confined(command: list[str], source: Path, output: Path, log: Path, copy: str = "", own_port: int = 0) -> int:
+    """Runs `command`; with a staging copy it may also use that copy's lock files and ports, with `own_port` start a server there."""
     locks = [staging.ROOT / copy / "locks"] if copy else []
     ports = [port + staging.SHIFT[copy] for port in config.PORTS.values()] if copy else []
     (output / "tmp").mkdir(parents=True, exist_ok=True)
@@ -77,7 +83,7 @@ def confined(command: list[str], source: Path, output: Path, log: Path, copy: st
                         "UV_CACHE_DIR": str(tmp / "uv"), "UV_PROJECT_ENVIRONMENT": str(tmp / "venv"), "CARGO_HOME": str(tmp / "cargo"),
                         "DOTNET_CLI_HOME": str(tmp), "NUGET_PACKAGES": str(tmp / "nuget"), "MSBUILDDISABLENODEREUSE": "1"}
     with open(log, "w") as out:
-        return subprocess.run([SANDBOX, "-p", profile([output, *locks, *(source / d for d in BUILT)], ports), *command], cwd=source, env=env, stdout=out, stderr=subprocess.STDOUT).returncode
+        return subprocess.run([SANDBOX, "-p", profile([output, *locks, *(source / d for d in BUILT)], ports, own_port), *command], cwd=source, env=env, stdout=out, stderr=subprocess.STDOUT).returncode
 
 
 def sandbox_works(folder: Path) -> bool:
@@ -107,7 +113,7 @@ def run(commit: str, check: str, name: str, copy: str) -> int:
         print(f"refused: the sandbox does not confine this process; see {folder}/probe*.log", file=sys.stderr)
         return jobs.USAGE
     before, source_sha256 = fingerprint(source), fingerprint(source, ".git")  # the second is the same for every run of this commit
-    code = confined(command(check, name, copy, source), source, output, output / "check.log", "" if check in OFFLINE else copy)
+    code = confined(command(check, name, copy, source), source, output, output / "check.log", "" if check in OFFLINE else copy, webtest.PORT if check == "web" else 0)
     unchanged = fingerprint(source) == before
     verdict = "INVALID: THE SOURCE CHANGED" if not unchanged else "PASS" if code == 0 else "FAIL"
     runner = b"".join((Path(__file__).parent / name).read_bytes() for name in RUNNER)
@@ -126,8 +132,8 @@ def main() -> int:
     ap.add_argument("name", nargs="?", default="")
     ap.add_argument("--copy", default="a", choices=list(staging.SHIFT))
     a = ap.parse_args()
-    if not re.fullmatch(r"[\w-]*", a.name) or (a.check == "offline") == bool(a.name):
-        ap.error("NAME: one word, needed by every check except offline")
+    if not re.fullmatch(r"[\w-]*", a.name) or (a.check not in NAME_IS_OPTIONAL and (a.check == "offline") == bool(a.name)):
+        ap.error("NAME: one word, needed by every check except offline, dotnet and web")
     return run(a.commit, a.check, a.name, a.copy)
 
 

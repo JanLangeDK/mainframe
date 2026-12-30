@@ -1,7 +1,7 @@
 # Contract of the independent online bank (v1)
 
 What a new version of the online bank must do to count as equal to the one on MVS. It describes behaviour, not screens and not technology. Written in plan 19
-(approved by the user on 2026-12-30: contract and test cases only); building anything needs a separate approval (plan 19A and later).
+(approved by the user on 2026-12-30: contract and test cases only); the .NET version was approved on 2026-12-31 (plan 19A and later): [README.md](README.md).
 
 **Baseline:** commit `6b8d124`, release manifest [2026-12-30.json](../../docs/releases/2026-12-30.json) (checksums of the fixtures, suites and reviews of plans 01–18).
 **Rules:** `BR-…` in [REQUIREMENTS.md](../../docs/banking/REQUIREMENTS.md), `D-…` in [DECISIONS.md](../../docs/DECISIONS.md), status and freshness in

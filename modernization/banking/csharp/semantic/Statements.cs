@@ -3,6 +3,10 @@ using static Bank.Report;
 
 namespace Bank;
 
+/// <summary>One account in one month; the balance of every movement is the running balance of the statement.</summary>
+public sealed record AccountStatement(string Month, string Account, string Customer, string Name, string[] Address, decimal Opening,
+    List<Entry> Movements, decimal Closing);
+
 public static class Statements
 {
     const string Balance = "-Z,ZZZ,ZZZ,ZZ9.99";
@@ -15,22 +19,32 @@ public static class Statements
             .ThenBy(e => e.Seq).ThenBy(e => e.Leg, Text.Collation)
             .ToLookup(e => e.Account);
 
-    static decimal Statement(Account a, Customer? customer, IEnumerable<Entry> entries, List<string> lines)
+    static AccountStatement Statement(Account a, Customer? customer, IEnumerable<Entry> entries, string month)
     {
         var c = customer ?? new Customer { Id = a.Customer, Name = "*** CUSTOMER NOT FOUND" };
         decimal running = a.StatementOpening;
-        lines.Add(Line("STATEMENT ACCOUNT ", a.No, " CUSTOMER ", a.Customer));
-        lines.AddRange(c.Address.Prepend(c.Name).Select(x => Line("    ", Text.Pad(x, 30))));
-        lines.Add(Line(Text.Pad("OPENING BALANCE", 74), Edit(running, Balance)));
-        foreach (var e in entries)
-        {
-            running += e.Amount;
-            lines.Add(Line(e.Date, " ", e.Seq.ToString("D6"), " ", e.Type, " ", Text.Pad(e.TranId, 12), " ",
-                Text.Pad(e.Narrative, 24), " ", Edit(e.Amount, "-ZZZ,ZZZ,ZZ9.99"), " ", Edit(running, Balance)));
-        }
-        lines.Add(Line(Text.Pad("CLOSING BALANCE", 74), Edit(running, Balance)));
-        return running;
+        var movements = entries.Select(e => e with { Balance = running += e.Amount }).ToList();
+        return new(month, a.No, a.Customer, c.Name, c.Address, a.StatementOpening, movements, running);
     }
+
+    /// <summary>BR-S01: the statements of a month, for accounts with movements or a balance. Reads only.</summary>
+    public static List<AccountStatement> Build(Store s, string month)
+    {
+        var customers = s.Customers();
+        var history = MonthHistory(s, month);
+        return s.Accounts().Values.Where(a => history[a.No].Any() || a.Balance != 0)
+            .Select(a => Statement(a, customers.GetValueOrDefault(a.Customer), history[a.No], month)).ToList();
+    }
+
+    static IEnumerable<string> StatementLines(AccountStatement s) =>
+    [
+        Line("STATEMENT ACCOUNT ", s.Account, " CUSTOMER ", s.Customer),
+        .. s.Address.Prepend(s.Name).Select(x => Line("    ", Text.Pad(x, 30))),
+        Line(Text.Pad("OPENING BALANCE", 74), Edit(s.Opening, Balance)),
+        .. s.Movements.Select(e => Line(e.Date, " ", e.Seq.ToString("D6"), " ", e.Type, " ", Text.Pad(e.TranId, 12), " ",
+            Text.Pad(e.Narrative, 24), " ", Edit(e.Amount, "-ZZZ,ZZZ,ZZ9.99"), " ", Edit(e.Balance, Balance))),
+        Line(Text.Pad("CLOSING BALANCE", 74), Edit(s.Closing, Balance)),
+    ];
 
     public static Result Run(JobArgs j)
     {
@@ -39,28 +53,24 @@ public static class Statements
         j.Store.Write("sysctl", ctl with { Statements = "S" });
         string month = j.Date[..6];
         var accounts = j.Store.Accounts();
-        var customers = j.Store.Customers();
-        var history = MonthHistory(j.Store, month);
+        var statements = Build(j.Store, month);
         var res = new Result();
         res.Lines.Add(Line("BKSTM STATEMENTS  PERIOD ", month));
-        int count = 0;
         bool ok = true;
-        foreach (var a in accounts.Values)
+        foreach (var s in statements)
         {
-            var entries = history[a.No];
-            if (!entries.Any() && a.Balance == 0) continue;
-            count++;
-            decimal closing = Statement(a, customers.GetValueOrDefault(a.Customer), entries, res.Lines);
-            if (closing != a.Balance)
+            var a = accounts[s.Account];
+            res.Lines.AddRange(StatementLines(s));
+            if (s.Closing != a.Balance)
             {
                 ok = false;
                 res.Lines.Add(Line("*** BR-S02 CLOSING BALANCE DIFFERS FROM MASTER  ", Edit(a.Balance, Balance)));
             }
             res.Lines.Add("");
-            a.StatementOpening = closing;
+            a.StatementOpening = s.Closing;
         }
         j.Store.SaveAccounts(accounts);
-        res.Lines.AddRange([Counted("STATEMENTS", count), Line(Text.Pad("BR-S02 CLOSING = MASTER", 30), ok ? "PASS" : "FAIL")]);
+        res.Lines.AddRange([Counted("STATEMENTS", statements.Count), Line(Text.Pad("BR-S02 CLOSING = MASTER", 30), ok ? "PASS" : "FAIL")]);
         if (ok) j.Store.Write("sysctl", ctl with { Statements = "Y" });
         else
         {

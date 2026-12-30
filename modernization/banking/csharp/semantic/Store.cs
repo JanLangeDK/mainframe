@@ -1,24 +1,25 @@
 // Persistent data: one JSON file per dataset in the data directory; generation groups as lists, oldest first.
+// Read, Write and Delete are the only access to storage: the online bank (modernization/online) keeps the datasets elsewhere.
 using System.Text.Json;
 
 namespace Bank;
 
-public sealed class Store(string root)
+public class Store(string root)
 {
     public static readonly Dictionary<string, int> Limits = new() { ["hist"] = 40, ["acctbk"] = 5, ["custbk"] = 5 };
 
     string PathOf(string name) => Path.Combine(root, name + ".json");
 
-    public T Read<T>(string name, T fallback) =>
+    public virtual T Read<T>(string name, T fallback) =>
         File.Exists(PathOf(name)) ? JsonSerializer.Deserialize<T>(File.ReadAllText(PathOf(name)))! : fallback;
 
-    public void Write<T>(string name, T value)
+    public virtual void Write<T>(string name, T value)
     {
         Directory.CreateDirectory(root);
         File.WriteAllText(PathOf(name), JsonSerializer.Serialize(value));
     }
 
-    public void Delete(params string[] names)
+    public virtual void Delete(params string[] names)
     {
         foreach (var n in names) File.Delete(PathOf(n));
     }

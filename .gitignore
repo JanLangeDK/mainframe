@@ -3,6 +3,8 @@ results/*
 !results/README.md
 # python
 .venv/
+# .NET compiler output
+modernization/online/artifacts/
 __pycache__/
 *.pyc
 # never commit mainframe images, credentials or local settings

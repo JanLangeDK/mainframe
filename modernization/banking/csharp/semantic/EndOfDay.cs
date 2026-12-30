@@ -3,6 +3,15 @@ using static Bank.Report;
 
 namespace Bank;
 
+public sealed record Verdict(string Label, bool Ok);
+
+/// <summary>The figures of BKREC: BR-R01 to BR-R04, and in Details whether every account and transaction agrees (BR-R05, BR-R06).</summary>
+public sealed record Reconciliation(string Date, decimal Before, decimal Credits, decimal Debits, decimal After, List<Verdict> Checks,
+    decimal Discarded, bool Details)
+{
+    public bool Passed => Details && Checks.All(c => c.Ok);
+}
+
 public static class EndOfDay
 {
     sealed record Flow(int Count, decimal Credits, decimal Debits)
@@ -19,7 +28,6 @@ public static class EndOfDay
 
     public static Result Reconcile(JobArgs j)
     {
-        var s = j.Store;
         var res = new Result();
         Jobs.RecordCheck(j, res, "RECON", c => c with { Reconciled = "" });
         if (res.Rc != 0)
@@ -27,6 +35,25 @@ public static class EndOfDay
             res.NotExecuted.AddRange(["EXPECT", "EMPTY", "EMPTY2", "SORTEXP", "SORTHIS", "DETAIL", "REC", "DONE"]);
             return res;
         }
+        var (r, found) = Totals(j);
+        res.Lines.AddRange([Line("BKREC RECONCILE   BUSINESS DATE ", Text.Pad(j.Date, 8)), Money("BALANCES BEFORE", r.Before),
+            Money("CREDITS", r.Credits), Money("DEBITS", r.Debits), Money("BALANCES AFTER", r.After)]);
+        res.Lines.AddRange(r.Checks.Select(c => Check(c.Label, c.Ok)));
+        res.Lines.Add(Sub("BR-R04 DISCARDED", r.Discarded));
+        res.Lines.AddRange(FindingLines(found));
+        if (r.Passed) Jobs.RecordCheck(j, res, "RECONOK", c => c with { Reconciled = "Y" });
+        else
+        {
+            res.Rc = 8;
+            res.NotExecuted.Add("DONE");
+        }
+        return res;
+    }
+
+    /// <summary>The reconciliation of the day in the work datasets. Reads only.</summary>
+    public static (Reconciliation Figures, Findings Found) Totals(JobArgs j)
+    {
+        var s = j.Store;
         var backup = s.Generations<Account>("acctbk")[^1];
         var masters = s.Accounts();
         decimal before = backup.Sum(a => a.Balance), after = masters.Values.Sum(a => a.Balance);
@@ -36,27 +63,16 @@ public static class EndOfDay
         var val = s.Control("valctl") ?? Control.Empty;
         var post = s.Control("postctl") ?? Control.Empty;
         var intr = s.Control("intctl") ?? Control.Empty;
-        (string Label, bool Ok)[] checks =
+        List<Verdict> checks =
         [
-            ("BR-R01 BALANCES", after == before + hp.Credits + hi.Credits - hp.Debits - hi.Debits),
-            ("BR-R02 RECORD COUNTS",
+            new("BR-R01 BALANCES", after == before + hp.Credits + hi.Credits - hp.Debits - hi.Debits),
+            new("BR-R02 RECORD COUNTS",
                 val.Counts[0] == val.Counts[1] + val.Counts[2] && val.Counts[1] == post.Counts[0] + post.Counts[1]),
-            ("BR-R03 CONTROL TOTALS",
+            new("BR-R03 CONTROL TOTALS",
                 new[] { val, post, intr }.All(c => c.Date == j.Date) && hp.Matches(post) && hi.Matches(intr)),
         ];
-        res.Lines.AddRange([Line("BKREC RECONCILE   BUSINESS DATE ", Text.Pad(j.Date, 8)), Money("BALANCES BEFORE", before),
-            Money("CREDITS", hp.Credits + hi.Credits), Money("DEBITS", hp.Debits + hi.Debits), Money("BALANCES AFTER", after)]);
-        res.Lines.AddRange(checks.Select(c => Check(c.Label, c.Ok)));
-        res.Lines.Add(Sub("BR-R04 DISCARDED", intr.Remainder));
         var found = Detail.Check(j, backup, masters, hist);
-        res.Lines.AddRange(FindingLines(found));
-        if (checks.All(c => c.Ok) && found.Clean) Jobs.RecordCheck(j, res, "RECONOK", c => c with { Reconciled = "Y" });
-        else
-        {
-            res.Rc = 8;
-            res.NotExecuted.Add("DONE");
-        }
-        return res;
+        return (new(j.Date, before, hp.Credits + hi.Credits, hp.Debits + hi.Debits, after, checks, intr.Remainder, found.Clean), found);
     }
 
     /// <summary>BR-R05 and BR-R06, printed only when they fail: number of errors and the first one.</summary>
@@ -74,10 +90,13 @@ public static class EndOfDay
         return lines;
     }
 
+    /// <summary>BR-E01: the rejects of the day, by reason and transaction id.</summary>
+    public static List<Transaction> Rejects(Store s) => s.Transactions("valrej").Concat(s.Transactions("postrej"))
+        .OrderBy(t => t.Reason, Text.Collation).ThenBy(t => t.Id, Text.Collation).ThenBy(t => t.Seq).ToList();
+
     public static Result Exceptions(JobArgs j)
     {
-        var rejects = j.Store.Transactions("valrej").Concat(j.Store.Transactions("postrej"))
-            .OrderBy(t => t.Reason, Text.Collation).ThenBy(t => t.Id, Text.Collation).ThenBy(t => t.Seq).ToList();
+        var rejects = Rejects(j.Store);
         var res = new Result();
         res.Lines.Add(Line("BKEXC EXCEPTIONS  BUSINESS DATE ", Text.Pad(j.Date, 8)));
         foreach (var group in rejects.GroupBy(t => t.Reason))
