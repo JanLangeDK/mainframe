@@ -5,7 +5,7 @@ except the expected golden difference of `post_once` (results/acceptance/2026123
 
 | Finding | State |
 |---|---|
-| F1 high: a skipped month end makes the next month end impossible to close (by reading) | business rule: waits for the user's decision |
+| F1 high: a skipped month end makes the next month end impossible to close (by reading) | fixed: the user decided that a month end cannot be skipped (BR-O07, D-027); tested in month_end |
 | F2 medium: masters loaded again after a passed BKREC could be closed | fixed: BKLOADM clears the mark; tested in commit_gate |
 | F3 medium: system failure between SYSCTL and the catalog entry can lose the history | repair in RUNBOOK; "NOT CATLGD" is now a job failure in parse.py |
 | F4 medium: python-direct treated VALIDATE as an update | fixed |

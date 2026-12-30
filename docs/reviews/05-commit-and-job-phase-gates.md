@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-05-acceptance.md) |
 | Prerequisites | 04 |
 | Session budget target | 10–14k generated tokens, subject to actual available usage |
 | Review traceability | F02, related handoff findings. |
@@ -21,9 +21,9 @@ Enforce required processing phases and successful reconciliation on MVS rather t
 
 ## Plan-specific acceptance criteria
 
-- [ ] Direct commit without successful required phases, wrong date, failed reconciliation, stale controls and repeated commit are refused without closing the day or duplicating history.
-- [ ] Valid month end and ordinary day complete; interrupted commit is recoverable or fails closed with a tested operator procedure.
-- [ ] Normal posting and restart demonstration, legacy/modern regression results, and date-specific history are correct.
+- [x] Direct commit without successful required phases, wrong date, failed reconciliation, stale controls and repeated commit are refused without closing the day or duplicating history.
+- [x] Valid month end and ordinary day complete; interrupted commit is recoverable or fails closed with a tested operator procedure.
+- [x] Normal posting and restart demonstration, legacy/modern regression results, and date-specific history are correct.
 
 ## Demonstration checkpoint
 

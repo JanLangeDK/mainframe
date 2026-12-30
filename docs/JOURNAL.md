@@ -173,3 +173,9 @@
 - Posting twice by hand was possible; only the balance check of BKREC could show it afterwards. The stage of the day is now in SYSCTL and checked before anything is deleted.
 - The approved golden masters contained the double posting as "expected failure". Six were replaced after the user's approval and a new review.
 - A golden master cannot show why a job was refused (the reason is on SYSOUT). post_once shows that nothing changed.
+
+## 2026-12-30 Improvement plan 05: a day is closed only when it is complete
+- BKCOMIT trusted the order of the scheduler. It now reads marks that the jobs themselves record after they passed.
+- The demonstration, not the test suite, found that a validation for an extract opened the online day: BKCTL treated VALIDATE as an update.
+- QA read further than the tests: after a skipped month end the next one could never be closed. The user chose to forbid skipping (BR-O07).
+- Lesson: a changed comment is a changed analysis. Run analyse.py --check before committing, not only in the suite.
