@@ -54,7 +54,8 @@ One s3270 action is given up after 60 s; the TSO session then stays on MVS: log 
 Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
 1. Start MVS: `ipl.py`. Nobody logs on to the banking application yet.
 2. `inflight.py` shows the job that was running. JES2 may still have it and run it again: `console.py '/$DN'` and `'/d a,l'`. If it is there,
-   wait until it has ended, then `inflight.py resolve`. If it is not there after a minute: `discard --confirm`; step 4 repairs its data.
+   wait until it has ended, then `inflight.py resolve`. `NOT OK` with `CUT OFF` means the crash stopped it halfway: its data is as unfinished as
+   that of a job without output. If it is not there after a minute: `discard --confirm`; step 4 repairs its data.
 3. `obank.py run OBVERFY`, then `obank.py run OBLIST`: which requests exist, and which day the online view shows.
    PENDING not found: the crash hit OBPENDX or OBARCH; run `obank.py run OBPENDR` first (below).
    PENDARC not found: the crash hit OBARCX; `run OBARCR` first.

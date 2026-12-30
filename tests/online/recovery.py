@@ -217,14 +217,17 @@ def crash_archive() -> None:
     t.check("F10", "second day complete", obank.day("20261203", False), jobs.OK)
     time.sleep(HARDENED)  # the days themselves are safe; only the archive job is at risk
 
-    job = threading.Thread(target=archive_until_the_crash)
+    outcome: list[int] = []
+    job = threading.Thread(target=archive_until_the_crash, args=(outcome,))
     job.start()
     while not (inflight.load() or {}).get("number"):
         time.sleep(0.05)
     time.sleep(6)  # the files are written in about 1 s, the pause lasts 15 s
     crash()
-    settle(inflight.load())
     job.join(60)
+    if record := inflight.load():  # JES2 did not print the job
+        settle(record)
+    t.check("F10", "the job that was cut off is not reported as successful", outcome in ([], [jobs.FAILED]), True)
     in_one_of_the_files("during the pause", old, recent)
 
     t.check("F10", "archive job", obank.run("OBARCH"), jobs.OK)
@@ -238,9 +241,9 @@ def crash_archive() -> None:
     t.check("F10", "balances", t.balances(), START | {A: "1470.00", B: "25030.00"})
 
 
-def archive_until_the_crash() -> None:
+def archive_until_the_crash(outcome: list[int]) -> None:
     try:
-        obank.run("OBARCH")
+        outcome.append(obank.run("OBARCH"))
     except jobs.JobTimeout as e:
         print(f"  the host command gave up: {e}")
 

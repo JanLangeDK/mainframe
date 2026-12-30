@@ -162,6 +162,7 @@ def describe(run: Run) -> str:
     lines = [f"JOB {run.job.name} (JES2 job {run.job.number}) -> {'OK' if r.ok() else 'NOT OK'}  max RC={r.max_rc}"]
     lines += [f"  step {s.step:<8} {s.proc or '':<8} {s.program:<9} "
               f"{'ABEND ' + s.abend if s.abend else f'RC={s.rc:04d}'}" for s in r.steps]
+    lines += ["  CUT OFF: MVS stopped while the job ran; steps not listed here did not run"] if r.cut_off else []
     lines += [f"  NOT EXECUTED: {s}" for s in r.not_executed]
     lines += [f"  JCL ERROR: {e}" for e in r.jcl_errors]
     lines += [f"  RUNTIME: {e}" for e in r.runtime_errors]
@@ -172,7 +173,7 @@ def describe(run: Run) -> str:
 
 def exit_code(run: Run, max_rc: int = 4) -> int:
     r = run.result
-    if r.abends or r.jcl_errors or r.not_executed or r.runtime_errors or not r.steps:
+    if not r.completed() or r.not_executed or r.runtime_errors:
         return FAILED
     return OK if (r.max_rc or 0) <= max_rc else RC_HIGH
 

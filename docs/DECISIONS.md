@@ -170,4 +170,4 @@
     assembler program, because COBOL-68 cannot wait). After a power failure of the Mac more than 10 seconds can be missing; the pause does not cover that.
   - An unused number expires when it is archived. A recorded number can be asked for for ever and can never be recorded a second time.
   - Limits: PENDARC only grows (made for 20,000 requests, extended by VSAM while there is room, then OBARCX makes a larger one). Its size does not slow the
-    screens, but the archive job reads all of it. The screens list current requests only: an archived one needs its number.
+    screens, but OBARCX copies all of it. The screens list current requests only: an archived one needs its number.

@@ -12,6 +12,7 @@ NOT_RUN = re.compile(r"^IEF272I \S+ (?P<step>.+?) - STEP WAS NOT EXECUTED", re.M
 JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEF722I\s.*|IEF174I\s.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
 IKF = re.compile(r"^\s*(?P<card>\d+)?\s+(?P<id>IKF\d{4}I)-(?P<sev>[WCEDU])\s+(?P<msg>.*?)\s*$", re.M)
 RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?|\S+ +NOT CATLGD +\d.*?)\s*$", re.M)
+ENDED = re.compile(r"\$HASP395 \S+\s+ENDED")
 SEVERITY = {"W": 4, "C": 8, "E": 12, "D": 16, "U": 16}
 
 
@@ -31,6 +32,7 @@ class Result:
     jcl_errors: list[str] = field(default_factory=list)
     diagnostics: list[dict] = field(default_factory=list)
     runtime_errors: list[str] = field(default_factory=list)
+    ended: bool = False  # JES2 wrote its end message
 
     @property
     def max_rc(self) -> int | None:
@@ -41,15 +43,20 @@ class Result:
     def abends(self) -> list[str]:
         return [f"{s.step}{'.' + s.proc if s.proc else ''}:{s.abend}" for s in self.steps if s.abend]
 
+    @property
+    def cut_off(self) -> bool:
+        """MVS stopped (a crash) while the job ran: JES2 prints what there was, and the steps that are missing never ran."""
+        return bool(self.steps) and not self.ended
+
     def ok(self, max_rc: int = 4) -> bool:
         return (
-            bool(self.steps) and not self.abends and not self.jcl_errors and not self.not_executed
+            self.completed() and not self.not_executed
             and not self.runtime_errors and (self.max_rc or 0) <= max_rc
         )
 
     def completed(self) -> bool:
-        """Steps ran with no abend and no JCL error (output datasets such as a report may exist)."""
-        return bool(self.steps) and not self.abends and not self.jcl_errors
+        """The job ended, its steps ran with no abend and no JCL error (output datasets such as a report may exist)."""
+        return bool(self.steps) and self.ended and not self.abends and not self.jcl_errors
 
     def report_due(self) -> bool:
         """Every step ran, so the report exists. With a skipped step (a guard refused the job) there may be none."""
@@ -64,7 +71,7 @@ class Result:
 
 
 def parse(text: str) -> Result:
-    r = Result()
+    r = Result(ended=bool(ENDED.search(text)))
     for m in STEP.finditer(text):
         rc = int(m["rc"]) if m["rc"] else None
         r.steps.append(Step(m["step"], m["proc"], m["pgm"], rc, m["abend"]))

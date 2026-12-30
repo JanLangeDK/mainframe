@@ -4,6 +4,7 @@ Usage: uv run scripts/staging.py --name b run ../tests/online/volume.py
 Measures the account inquiry with 3,000 to 60,000 finished requests, then archives them, interrupted at every step.
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -61,6 +62,12 @@ def archive_job(what: str, jcl: str, succeeds: bool) -> str:
     return run.output.read_text()
 
 
+def pause(output: str) -> int:
+    """Seconds between the ends of steps COPY and WAIT, from the job log."""
+    copied, waited = (time.strptime(re.search(rf"^ ?([\d.]+) JOB .* {step} .*RC=", output, re.M)[1], "%H.%M.%S") for step in ("COPY", "WAIT"))
+    return int(time.mktime(waited) - time.mktime(copied)) % 86400
+
+
 def records(job: str) -> dict[str, tuple[str, str]]:
     """Request id -> status and business day, of every record in PENDING (OBLIST) or the archive (OBARCL), unused numbers too."""
     lines = [line for line in t.report(job).splitlines() if line.startswith("ON")]
@@ -93,7 +100,8 @@ def archive_interrupted(last_day: str, late: str) -> None:
     archive_job("stopped between delete and rename", whole.replace("ALTER HERC02.OBANK.PENDNEW", "ALTER HERC02.OBANK.NOSUCH"), False)
     archive_job("OBPENDR gives the new file its name", obank.job_jcl("OBPENDR", {}), True)
     t.check("H02", "what must stay is in PENDING, the rest in the archive", (records("OBLIST"), records("OBARCL") == old), (current, True))
-    archive_job("the archive job again: nothing left to do", whole, True)
+    output = archive_job("the archive job again: nothing left to do", whole, True)
+    t.check("H02", "it paused before the old file was deleted", pause(output) >= 14, True)  # clock times without fractions
     t.check("H02", "nothing has changed", (records("OBLIST"), records("OBARCL") == old), (current, True))
     archive_job("a second archive file is refused", obank.job_jcl("OBARCIN", {}), False)
 

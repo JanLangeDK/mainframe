@@ -77,6 +77,12 @@ class JobCard(unittest.TestCase):
         with self.assertRaises(ValueError):
             jobs.jobname("//PAYROLL JOB (LAB),'X',MSGCLASS=X\n//S DD MSGCLASS=A")
 
+    def test_job_cut_off_by_a_crash_is_not_ok(self):
+        r = parse.parse((FIX / "cut_off_by_crash.txt").read_text())  # OBARCH job 1468: Hercules killed during step WAIT
+        self.assertEqual([(s.step, s.rc) for s in r.steps], [("VERIFY", 0), ("SPLIT", 0), ("ARCHIVE", 0), ("COPY", 0)])
+        self.assertEqual((r.cut_off, r.ok(), r.completed(), r.report_due()), (True, False, False, False))
+        self.assertFalse(parse.parse(job("iebgener_ok.txt", "DISC02").text).cut_off)
+
     def test_blank_padded_hour_after_midnight(self):
         r = parse.parse(job("midnight_hour.txt", "LABCLSX").text)
         self.assertEqual([(s.step, s.program, s.rc) for s in r.steps], [("P", "IEBGENER", 0)])
