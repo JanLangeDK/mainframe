@@ -11,7 +11,8 @@ ARTIFACTS = ONLINE / "artifacts"  # apart from the batch version's own compiler 
 
 
 def build() -> None:
-    done = subprocess.run(["dotnet", "build", str(ONLINE / "Online.slnx"), "-c", "Release", "--artifacts-path", str(ARTIFACTS), "-v", "q", "--nologo"],
+    """One process (-m:1): several would talk over sockets, which the confined QA run forbids."""
+    done = subprocess.run(["dotnet", "build", str(ONLINE / "Online.slnx"), "-c", "Release", "--artifacts-path", str(ARTIFACTS), "-m:1", "-v", "q", "--nologo"],
                           capture_output=True, text=True)
     if done.returncode:
         raise RuntimeError(f"the .NET bank does not compile:\n{done.stdout}{done.stderr}")
