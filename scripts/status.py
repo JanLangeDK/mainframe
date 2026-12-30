@@ -4,6 +4,7 @@ Usage: uv run scripts/status.py [--no-mvs]
 Exit:  0 healthy | 1 Hercules up but MVS/console not responding | 2 listener on a non-loopback address | 4 Hercules down
 """
 import argparse
+import re
 import socket
 import subprocess
 import sys
@@ -15,7 +16,9 @@ LOOPBACK = ("127.0.0.1:", "[::1]:", "localhost:", "udp:127.0.0.1:", "udp:[::1]:"
 
 
 def hercules_pids() -> list[int]:
-    out = subprocess.run(["pgrep", "-f", f"^{config.HERCULES_BIN} .*tk5.cnf"], capture_output=True, text=True)
+    """Hercules of this installation: ipl.py names its log file on the command line (a staging copy has another one)."""
+    pattern = f"^{config.HERCULES_BIN} .*tk5.cnf -o {re.escape(str(config.HERCULES_LOG))}$"
+    out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
     return [int(p) for p in out.stdout.split()]
 
 

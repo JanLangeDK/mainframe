@@ -23,7 +23,7 @@ def launch_command() -> str:
     return (f"cd {home} && export PATH=/opt/homebrew/bin:$PATH && unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH"
             " && { [ -f local_conf/tk5.parm ] && . local_conf/tk5.parm; true; }"
             " && { [ -f log/hercules.log ] && mv log/hercules.log log/hercules.prev.log; true; }"
-            f" && export HERCULES_RC=scripts/ipl.rc && exec {config.HERCULES_BIN} -f conf/tk5.cnf -o log/hercules.log")
+            f" && export HERCULES_RC=scripts/ipl.rc && exec {config.HERCULES_BIN} -f conf/tk5.cnf -o {shlex.quote(str(config.HERCULES_LOG))}")
 
 
 def main() -> int:

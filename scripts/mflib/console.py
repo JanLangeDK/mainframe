@@ -17,7 +17,7 @@ class ConsoleUnavailable(OSError):
 
 
 def available() -> bool:
-    r = subprocess.run([config.TMUX, "has-session", "-t", config.TMUX_SESSION], capture_output=True)
+    r = subprocess.run([config.TMUX, "has-session", "-t", f"={config.TMUX_SESSION}"], capture_output=True)
     return r.returncode == 0
 
 
@@ -25,8 +25,8 @@ def send(cmd: str) -> None:
     """Type a Hercules command (prefix '/' for MVS) into the panel and press Enter."""
     if not available():
         raise ConsoleUnavailable(f"tmux session '{config.TMUX_SESSION}' not found (start MVS with scripts/ipl.py)")
-    subprocess.run([config.TMUX, "send-keys", "-t", config.TMUX_SESSION, "-l", cmd], check=True)
-    subprocess.run([config.TMUX, "send-keys", "-t", config.TMUX_SESSION, "Enter"], check=True)
+    subprocess.run([config.TMUX, "send-keys", "-t", f"={config.TMUX_SESSION}:", "-l", cmd], check=True)
+    subprocess.run([config.TMUX, "send-keys", "-t", f"={config.TMUX_SESSION}:", "Enter"], check=True)
 
 
 def log_size() -> int:

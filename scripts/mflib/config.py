@@ -15,9 +15,9 @@ HARDCOPY = MVS_HOME / "log/hardcopy.log"  # MVS hardcopy console log
 HERCULES_BIN = "/opt/homebrew/bin/hercules"
 HERCULES_LOG = MVS_HOME / "log/hercules.log"  # written via -o by ipl.py
 TMUX = "/opt/homebrew/bin/tmux"
-TMUX_SESSION = "mvs"
+TMUX_SESSION = os.environ.get("MF_TMUX_SESSION", "mvs")
 
-RESULTS = REPO / "results"
+RESULTS = Path(os.environ.get("MF_RESULTS", REPO / "results"))
 JOBS_DIR = RESULTS / "jobs"
 # Locks are shared by every checkout (git worktrees of experiments included), so they live outside the repo.
 LOCK_DIR = Path(os.environ.get("MF_LOCK_DIR", Path.home() / "mainframe" / ".locks"))
