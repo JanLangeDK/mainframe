@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-15-acceptance.md) |
 | Prerequisites | 14 |
 | Session budget target | 7–11k generated tokens, subject to actual available usage |
 | Review traceability | Review §14 Phase K. |
@@ -21,8 +21,8 @@ Make end-of-day progress and reconciliation visible to a demonstrator without by
 
 ## Plan-specific acceptance criteria
 
-- [ ] 3270 status and reconciliation display matches authoritative batch evidence; unauthorized actions fail closed.
-- [ ] Demo can complete a business day without manual JCL editing, and no operator path bypasses 04–08 safeguards.
+- [x] 3270 status and reconciliation display matches authoritative batch evidence; unauthorized actions fail closed.
+- [x] Demo can complete a business day without manual JCL editing, and no operator path bypasses 04–08 safeguards.
 
 ## Demonstration checkpoint
 

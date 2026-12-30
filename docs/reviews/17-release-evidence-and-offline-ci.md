@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | L |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-17-acceptance.md) |
 | Prerequisites | 16 (evidence convention begins in 01) |
 | Session budget target | 6–9k generated tokens, subject to actual available usage |
 | Review traceability | Review §§8,13. |
@@ -21,8 +21,8 @@ Make the laboratory independently reviewable from GitHub without requiring acces
 
 ## Plan-specific acceptance criteria
 
-- [ ] A reviewer can identify the exact tested source and verify sanitized artifact checksums; fixtures detect a corrupted golden file and secret patterns.
-- [ ] Offline checks run cleanly either in authorized CI or the documented local runner; live demonstration remains available and evidence identifies the actual run scope.
+- [x] A reviewer can identify the exact tested source and verify sanitized artifact checksums; fixtures detect a corrupted golden file and secret patterns.
+- [x] Offline checks run cleanly either in authorized CI or the documented local runner; live demonstration remains available and evidence identifies the actual run scope.
 
 ## Demonstration checkpoint
 

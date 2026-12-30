@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | K |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-14-acceptance.md) |
 | Prerequisites | 13 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §14 Phase K. |
@@ -21,8 +21,8 @@ Provide meaningful read-only banking reports in the 3270 application.
 
 ## Plan-specific acceptance criteria
 
-- [ ] A teller can view posted and rejected transactions and the available statement for an authorized account, with results matching actual batch output.
-- [ ] No direct financial changes arise from report viewing; bounded inquiry and all existing menu/actions still operate.
+- [x] A teller can view posted and rejected transactions and the available statement for an authorized account, with results matching actual batch output.
+- [x] No direct financial changes arise from report viewing; bounded inquiry and all existing menu/actions still operate.
 
 ## Demonstration checkpoint
 

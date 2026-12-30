@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | L |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-18-acceptance.md) |
 | Prerequisites | 17 |
 | Session budget target | 7–10k generated tokens, subject to actual available usage |
 | Review traceability | Review §11; QA regex-filter limitation. |
@@ -21,8 +21,8 @@ Improve governance without pretending a command allowlist is an OS sandbox.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Legitimate QA works on a clean source snapshot and its evidence is separate. Source mutation attempts are refused or detected and invalidate acceptance; synthetic live checks do not alter the accepted deployment.
-- [ ] No unsupported claim of complete sandbox isolation; direct 3270 demo and existing suite still pass.
+- [x] Legitimate QA works on a clean source snapshot and its evidence is separate. Source mutation attempts are refused or detected and invalidate acceptance; synthetic live checks do not alter the accepted deployment.
+- [x] No unsupported claim of complete sandbox isolation; direct 3270 demo and existing suite still pass.
 
 ## Demonstration checkpoint
 

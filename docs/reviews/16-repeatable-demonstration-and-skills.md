@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | L |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-16-acceptance.md) |
 | Prerequisites | 15 |
 | Session budget target | 6–9k generated tokens, subject to actual available usage |
 | Review traceability | Review §§11,14 Phase L. |
@@ -21,8 +21,8 @@ Deliver a polished, reproducible demonstration without adding new application ar
 
 ## Plan-specific acceptance criteria
 
-- [ ] A human can complete the demo without editing COBOL or JCL; two controlled runs yield the same independently expected outcomes.
-- [ ] Every skill resolves to tested commands, reports actual evidence and respects confirmation requirements; no credential disclosure or accidental data reset.
+- [x] A human can complete the demo without editing COBOL or JCL; two controlled runs yield the same independently expected outcomes.
+- [x] Every skill resolves to tested commands, reports actual evidence and respects confirmation requirements; no credential disclosure or accidental data reset.
 
 ## Demonstration checkpoint
 

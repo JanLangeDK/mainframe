@@ -224,3 +224,10 @@
 - The batch already knew deposits and withdrawals, so the online part only had to record them. The work was in the old records: a request without a type must not be
   guessed. The extract refuses it, and one job gives it the only type it can have.
 - The reviewer asked what happens when that job stops halfway. It changes only what has no type, so it can always be repeated; now a test proves it.
+
+## 2026-12-30 Improvement plans 14-18: history, status, demonstration, evidence, confined QA
+- The screens show what the batch printed, so the tests compare line by line with the print. The first version compared a few lines; the reviewer asked for all of them.
+- A test of an incomplete file needs its fault made directly before the check. The mistake of plan 12 came back in a merge and was caught by the test itself.
+- A list of forbidden commands was got around in three review rounds; `find` turned out to be another program than expected, with one more way to delete. Now only what
+  is named is allowed.
+- A person has not yet done the demonstration by hand; the automation has.
