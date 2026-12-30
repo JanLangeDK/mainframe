@@ -1,0 +1,29 @@
+{
+ "about": "Plan 11: how many requests an inquiry may read, and which requests stay current (D-034). Written by hand from docs/online/STATUS.md.",
+ "inquiry_reads_at_most": 20000,
+ "inquiry_above_that": "no totals and no list of requests, never partial ones; the balance with its business day",
+ "retention": [
+  {"status": "P", "business_day": "none", "stays": true},
+  {"status": "E", "business_day": "any", "stays": true},
+  {"status": "A", "business_day": "last completed", "stays": true},
+  {"status": "R", "business_day": "last completed", "stays": true},
+  {"status": "I", "business_day": "last completed", "stays": true},
+  {"status": "A", "business_day": "earlier", "stays": false},
+  {"status": "R", "business_day": "earlier", "stays": false},
+  {"status": "I", "business_day": "earlier", "stays": false}
+ ],
+ "business_day_of_a_number": "the day of the balances shown when the number was issued; none before the first day, which counts as earlier",
+ "archived_request_by_number": [
+  {"status": "A", "asked_by": "owner", "shows": ["THIS REQUEST IS RECORDED.", "POSTED: BALANCES INCLUDE IT"]},
+  {"status": "R", "asked_by": "owner", "shows": ["THIS REQUEST IS RECORDED.", "REJECTED: NOT POSTED"]},
+  {"status": "A", "asked_by": "supervisor", "shows": ["THIS REQUEST IS RECORDED.", "POSTED: BALANCES INCLUDE IT"]},
+  {"status": "A", "asked_by": "another teller", "shows": ["BELONGS TO ANOTHER USER"]},
+  {"status": "I", "asked_by": "owner", "shows": ["NEVER USED AND HAS EXPIRED"]}
+ ],
+ "rules": [
+  "a request leaves the current file only after it is safely stored in the archive; stopped anywhere, it is in at least one of them",
+  "a number that was copied to the archive as unused, but is used before the archiving ends, stays current and is archived later with its result",
+  "an archived number can never be used again, and new numbers go on after the highest number of both files",
+  "no archiving while a business day is in progress or its results are not published"
+ ]
+}

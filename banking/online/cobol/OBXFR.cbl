@@ -17,6 +17,8 @@
        01  PEND-REC COPY PENDREC.
        01  AUTH-COMM COPY AUTHCOM.
        01  WS-USER                     PIC X(8).
+       01  WS-VIEW-DATE                PIC X(8).
+       01  WS-ARCHIVED                 PIC X.
        01  WS-RESP                     PIC S9(4) COMP.
        01  WS-CTL-KEY                  PIC X(12) VALUE '000000000000'.
        01  WS-KEY                      PIC X(10).
@@ -98,6 +100,7 @@
                RIDFLD(WS-CTL-KEY) RESP(WS-RESP)
            END-EXEC.
            IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
+           MOVE PN-BUS-DATE TO WS-VIEW-DATE.
            IF PN-REASON = 'UPD'
                MOVE
                  'CLOSED: BALANCES ARE BEING UPDATED. ASK THE OPERATOR.'
@@ -144,6 +147,7 @@
            MOVE WS-REQ-ID TO PN-ID.
            MOVE 'I' TO PN-STATUS.
            MOVE WS-USER TO PN-USER.
+           MOVE WS-VIEW-DATE TO PN-BUS-DATE.
            MOVE ZERO TO PN-AMOUNT PN-LAST-NO.
            EXEC KICKS WRITE DATASET('PENDING') FROM(PEND-REC)
                RIDFLD(WS-REQ-ID) RESP(WS-RESP)
@@ -179,6 +183,10 @@
                PERFORM GO-MENU.
            IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
            PERFORM CHECK-OWNER.
+           IF PN-STATUS = 'I' AND WS-ARCHIVED = 'Y'
+               MOVE 'THIS NUMBER WAS NEVER USED AND HAS EXPIRED.'
+                   TO CA-MSG
+               PERFORM GO-MENU.
            IF PN-STATUS = 'I'
                MOVE 'NOT RECORDED YET. YOU CAN SUBMIT IT NOW.'
                    TO WS-MSG
@@ -186,14 +194,23 @@
            ELSE
                MOVE 'THIS REQUEST IS RECORDED.' TO WS-HEAD
                PERFORM SEND-RESULT.
+       READ-ARCHIVE.
+           EXEC KICKS READ DATASET('PENDARC') INTO(PEND-REC)
+               RIDFLD(WS-REQ-ID) RESP(WS-RESP)
+           END-EXEC.
        CHECK-ID.
            IF WS-REQ-PREFIX NOT = 'ON' OR WS-REQ-NO NOT NUMERIC
                MOVE 'THIS REQUEST ID WAS NEVER ISSUED.' TO CA-MSG
                PERFORM GO-MENU.
+      *    FINISHED REQUESTS OF EARLIER DAYS: SEE THE ARCHIVE (OBARCH).
        READ-REQUEST.
            EXEC KICKS READ DATASET('PENDING') INTO(PEND-REC)
                RIDFLD(WS-REQ-ID) RESP(WS-RESP)
            END-EXEC.
+           MOVE 'N' TO WS-ARCHIVED.
+           IF WS-RESP = KIKRESP(NOTFND)
+               MOVE 'Y' TO WS-ARCHIVED
+               PERFORM READ-ARCHIVE.
       *
       *    SUBMIT: VALIDATE, THEN ONE REWRITE OF THE RESERVED RECORD.
        SUBMIT-REQUEST.
@@ -344,6 +361,7 @@
       *    NUMBER AND OWNER STAY AS RESERVED.
        BUILD-RECORD.
            MOVE 'P' TO PN-STATUS.
+           MOVE SPACES TO PN-BUS-DATE.
            MOVE WS-FROM TO PN-ACCT.
            MOVE WS-TO TO PN-TO-ACCT.
            MOVE WS-AMOUNT TO PN-AMOUNT.

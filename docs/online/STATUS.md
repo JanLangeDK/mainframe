@@ -6,11 +6,23 @@ roles and refusals: `tests/online/access.json` (D-033).
 ## Life of a request
 | Status | Shown as | Meaning | Next |
 |---|---|---|---|
-| I | NOT RECORDED YET | only a number was issued; it belongs to one user (plan 10); the batch ignores it | P, or stays |
+| I | NOT RECORDED YET | only a number was issued; it belongs to one user (plan 10); the batch ignores it | P, or expires when it is archived |
 | P | PENDING | recorded, no balance changed | E |
 | E | IN BATCH | taken into a business day, result not published | E (taken again), A, R, or P if the completed day shows no result |
 | A | POSTED | posted on that business day; the balances shown include it | final |
 | R | REJECTED | not posted, with the rule that refused it | final |
+
+## How long a request is current, and what an inquiry reads (plan 11, D-034)
+Test data: `tests/online/archive.json`, used by `tests/online/volume.py`.
+- **Current:** every request with status P or E, and every A, R and unused number of the last completed business day. **May be archived:** A, R and unused
+  numbers of earlier days. An unused number carries the day of the balances shown when it was issued.
+- **By number:** a request is found for ever, current or archived, with the same owner rules. An archived unused number has expired and cannot be used.
+- **By account:** the inquiry covers current requests only. It reads at most 20,000 records. Above that: the balance with its day, no totals and no list.
+- A request is always in at least one of the two places. Here this holds for a failed step and for a crash of Hercules, not for a power failure of the Mac (D-032).
+  A modern version must guarantee it without exception. Totals never depend on the move, because only P and E count.
+- **Business rules to keep:** what is current, search by number for ever, expiry of unused numbers, no partial totals.
+  **Limits of this platform, not to copy:** the read limit, the separate file, no archiving while the application is in use. A database with an index on
+  account and status needs none of them.
 
 ## State of the view
 | State | When | A teller sees |

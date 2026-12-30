@@ -159,3 +159,15 @@
   - Limit: this keeps users of the screens apart. It is no protection against a TSO user who wants to get around it: the datasets belong to HERC02 and can
     be read and changed at READY, the access list is allocated by the user's own session, and the KICKS debugger (KEDF) shows records. Real protection
     needs RAKF rules for the datasets, a user who only gets the application, and a start table without KEDF: a security configuration change, not made.
+- **D-034 Finished requests move to an archive; the inquiry has a hard limit (plan 11).** The inquiry reads the whole request file, so its time grew
+  with every request ever made. OBARCH moves requests posted or rejected before the last completed day, and numbers issued before it but never
+  used, from PENDING to PENDARC. The inquiry reads PENDING only; menu option 3 looks in PENDING, then in PENDARC, with the same owner rules.
+  - No index: a second record per transfer would have to be kept in step with the first one through every failure. A request stays one record.
+  - The inquiry reads at most 20,000 records (the control record is one of them). Above that it shows the balance with its day, but no totals and no
+    list, never partial ones. The remedy is the archive job.
+  - The archive job writes the archive and a new PENDING, then waits 15 seconds, then gives the new file the name. A crash can undo about the last 10 seconds
+    (D-032): without the pause it could take the new files and still keep the deletion of the old one. OBPENDX and OBARCX pause in the same way (OBWAIT, a small
+    assembler program, because COBOL-68 cannot wait). After a power failure of the Mac more than 10 seconds can be missing; the pause does not cover that.
+  - An unused number expires when it is archived. A recorded number can be asked for for ever and can never be recorded a second time.
+  - Limits: PENDARC only grows (made for 20,000 requests, extended by VSAM while there is room, then OBARCX makes a larger one). Its size does not slow the
+    screens, but the archive job reads all of it. The screens list current requests only: an archived one needs its number.

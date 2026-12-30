@@ -67,13 +67,11 @@ docs/qa/online-pilot-review.md.
 - Online use and batch exclude each other. A forgotten session holds the batch up. If `obank.py` stops after 600 s the
   job is still queued and runs later: end the session, wait for the job, only then continue.
 - Balances shown are those of the last completed batch day; funds are checked when posting.
-- The inquiry reads every request ever made: 0.2 s for 3,000, 0.8 s for 12,000, 1.8 s for 30,000 (measured by hand with
-  tests/online/OBVOLG.cbl, times not saved). KICKS stops a task after 5 s, by extrapolation at about
-  80,000 requests. Needs an archive or an index before real volumes.
+- The inquiry reads every request in PENDING, at most 20,000 records, then it refuses to show totals. Measured on a staging copy beside two busy ones
+  (plan 11): 0.6 s with 3,000, 1.1 s with 12,000, 2.2 s with 30,000 (with a higher limit), 0.3 s after OBARCH has moved 60,000 to the archive. KICKS stops a task after 5 s.
 - Use `obank.py day` and `day --restart`, never single batch jobs. BKPOST does not check that its day was opened or already
   posted (as in the core batch): run twice by hand it should post every transfer twice, and reconciliation would pass,
   because it compares only the total of all balances and a transfer does not change the total (QA R3-2, by reading).
-- No authorisation: any TSO user who can start the application can request a transfer from any account. User and terminal
-  are recorded.
+- Authorisation since plan 10 (D-033); it keeps users of the screens apart, it does not stop a TSO user who wants to get around it.
 - KICKS is a one-person product from 2014 without warranty or known updates.
 

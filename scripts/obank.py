@@ -7,7 +7,7 @@ Usage: uv run scripts/obank.py setup                  allocate HERC02.OBANK.LOAD
        uv run scripts/obank.py day YYYYMMDD [--restart]  OBEXTR, the unchanged daily batch chain, OBDONE
                                                       (--restart: after a failure in or after BKBKUP)
        uv run scripts/obank.py run JOB [--date D] [--records "P S"]  one job (OBDONE, OBLIST, BKDUMP, ...;
-                                                      records: size for OBPENDX, primary and secondary)
+                                                      records: size for OBPENDX and OBARCX, primary and secondary)
 The batch programs are the existing ones (HERC02.BANK.LOADLIB, read only); their JCL is pointed at HERC02.OBANK.*.
 Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usage)
 """
@@ -27,12 +27,13 @@ LOADLIB, CLIST = PREFIX + "LOADLIB", PREFIX + "CLIST"
 KIK, KIKSYS = f"{kicks.HLQ}.KICKS.V1R5M0", f"{kicks.HLQ}.KICKSSYS.V1R5M0"
 PROCLIB = f"{KIKSYS}.PROCLIB"
 BASE = config.REPO / "tests" / "banking" / "base"
-BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS"]
+BATCH = ["OBSEED", "OBEXTR", "OBSTAT", "OBLIST", "OBDAYCK", "OBVIEW", "OBRECT", "OBACCS", "OBARCH"]
+ASM = ["OBWAIT"]
 MAPS = ["OBSMENU", "OBSINQ", "OBSXFR", "OBSRES"]
 PROGRAMS = ["OBMENU", "OBINQ", "OBXFR", "OBAUTH"]
 TRANSACTIONS = {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR"}
-RECORDS = "4000 2000"  # OBPENDX: twice the size OBINIT gives PENDING
-FILES = ["ACCTONL", "PENDING", "ACCESS"]
+RECORDS = {"OBARCX": "60000 30000"}  # others "4000 2000", twice the size OBINIT gives PENDING
+FILES = ["ACCTONL", "PENDING", "ACCESS", "PENDARC"]
 ACCESS = ONLINE / "access.txt"  # who may do what, loaded by OBACCES
 INSTREAM_TRANIN = "//TRANIN   DD DATA,DLM=@@\n@@\n"
 
@@ -84,6 +85,17 @@ def program_jcl(name: str) -> str:
             "//LKED.SYSIN " + instream(f" INCLUDE SKIKLOAD(KIKCOBGL)\n ENTRY {name}\n NAME {name}(R)"))
 
 
+def asm_jcl(name: str) -> str:
+    source = (ONLINE / "asm" / f"{name}.asm").read_text()
+    return (card(name, "OBANK ASM") + "//ASM     EXEC PGM=IFOX00,PARM='OBJECT,NODECK'\n//SYSPRINT DD SYSOUT=*\n"
+            "//SYSLIB   DD DSN=SYS1.MACLIB,DISP=SHR\n" +
+            "".join(f"//SYSUT{i}   DD UNIT=SYSDA,SPACE=(TRK,(20,10))\n" for i in (1, 2, 3)) +
+            "//SYSGO    DD DSN=&&OBJ,DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(5,5)),\n//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)\n"
+            "//SYSIN    " + instream(source) +
+            "//LKED    EXEC PGM=IEWL,COND=(0,NE)\n//SYSPRINT DD SYSOUT=*\n//SYSUT1   DD UNIT=SYSDA,SPACE=(TRK,(10,5))\n"
+            f"//SYSLMOD  DD DSN={LOADLIB}({name}),DISP=SHR\n//SYSLIN   DD DSN=&&OBJ,DISP=(OLD,DELETE)\n")
+
+
 def table_jcl(kind: str, changes: list[str]) -> str:
     """The shipped sample table job with `changes`, stored as suffix OB (the shipped tables stay unchanged)."""
     return kicks.shipped_jcl(f"{KIKSYS}.INSTLIB(KIK{kind}1$)", f"KIK{kind}OB", [
@@ -113,6 +125,8 @@ def decks(target: str) -> list[str]:
     if target in BATCH:
         source = (ONLINE / "cobol" / f"{target}.cbl").read_text()
         return [bank.build_jcl(target, source, copybooks(cobol.copy_members(source)), LOADLIB)]
+    if target in ASM:
+        return [asm_jcl(target)]
     if target in MAPS:
         return [map_jcl(target)]
     if target in PROGRAMS:
@@ -127,7 +141,7 @@ def decks(target: str) -> list[str]:
 
 
 def build(names: list[str]) -> int:
-    for name in names or [*BATCH, "COPYBOOKS", *MAPS, *PROGRAMS, "TABLES", "CLIST"]:
+    for name in names or [*BATCH, *ASM, "COPYBOOKS", *MAPS, *PROGRAMS, "TABLES", "CLIST"]:
         for jcl in decks(name.upper()):
             code = jobs.run_and_report(jcl, 300)
             if code:
@@ -155,7 +169,7 @@ def job_jcl(job: str, values: dict[str, str]) -> str:
     path = ONLINE / "jcl" / f"{job}.jcl"
     if path.exists():
         text = path.read_text()
-        for name, default in (("DATE", ""), ("RECORDS", RECORDS), ("ACCESS", ACCESS.read_text().rstrip("\n"))):
+        for name, default in (("DATE", ""), ("RECORDS", RECORDS.get(job, "4000 2000")), ("ACCESS", ACCESS.read_text().rstrip("\n"))):
             text = text.replace(f"{{{name}}}", values.get(name, default))
         return text
     text = chain.job_jcl(job, {"TRANSACTIONS": ""} | values)
@@ -173,11 +187,11 @@ def reset(accounts: Path, confirm: bool = False) -> int:
     code = bank.reset(PREFIX, (LOADLIB, CLIST), confirm)
     masters = {"ACCOUNTS": accounts.read_text().rstrip("\n"),
                "CUSTOMERS": (BASE / "customers.txt").read_text().rstrip("\n")}
-    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBACCES")
+    return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT") or run("OBARCIN") or run("OBACCES")
 
 
 def run_command(job: str, date: str, records: str, confirm: bool) -> int:
-    jcl = job_jcl(job, {"DATE": date, "RECORDS": records})
+    jcl = job_jcl(job, {"DATE": date} | ({"RECORDS": records} if records else {}))
     return jobs.run_and_report(jcl, 600) if bank.may_run(jcl, PREFIX, confirm) else jobs.USAGE
 
 
@@ -203,7 +217,7 @@ def main() -> int:
     ap.add_argument("names", nargs="*")
     ap.add_argument("--accounts", type=Path, default=BASE / "accounts.txt")
     ap.add_argument("--date", default="")
-    ap.add_argument("--records", default=RECORDS)
+    ap.add_argument("--records", default="")
     ap.add_argument("--restart", action="store_true")
     ap.add_argument("--confirm", action="store_true")
     a = ap.parse_args()

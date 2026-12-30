@@ -56,7 +56,8 @@ Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
 2. `inflight.py` shows the job that was running. JES2 may still have it and run it again: `console.py '/$DN'` and `'/d a,l'`. If it is there,
    wait until it has ended, then `inflight.py resolve`. If it is not there after a minute: `discard --confirm`; step 4 repairs its data.
 3. `obank.py run OBVERFY`, then `obank.py run OBLIST`: which requests exist, and which day the online view shows.
-   PENDING not found: the crash hit OBPENDX; run `obank.py run OBPENDR` first (below).
+   PENDING not found: the crash hit OBPENDX or OBARCH; run `obank.py run OBPENDR` first (below).
+   PENDARC not found: the crash hit OBARCX; `run OBARCR` first.
 4. A batch day was running or had just ended: `obank.py day DATE --restart` (or `bank.py`); it starts again from the backup of the day.
    Refused: run `obank.py day DATE`. If the day had not been opened, it runs now. Refused with `NOT AFTER LAST COMPLETED DATE`: it was completed.
    Then check it: `obank.py run BKREC --date DATE` compares backup, history and masters.
@@ -66,7 +67,8 @@ Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
 5. **Requests of the last minute may be missing although the teller saw RECORDED** (Hercules writes to disk every 10 seconds;
    after a power failure of the Mac it can be more). Before anyone enters
    a new transfer, each teller compares the numbers written down with the list of step 3. Status `I` means that only the number is there: the
-   transfer was lost, finish it with menu option 3. A number that is not there at all was lost too: enter that transfer as a new one. Do not wait with this: a lost number is given out again.
+   transfer was lost, finish it with menu option 3. A number that is not in the list may be in the
+   archive: ask for it with menu option 3. Only if that says `NEVER ISSUED` was it lost: enter that transfer as a new one. Do not wait with this: a lost number is given out again.
 A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the number); nothing confirmed is lost.
 
 ## Online request file: full, or without control record
@@ -79,6 +81,18 @@ A user cancelled by the operator: only steps 3 and 5 (menu option 3 with the num
 - `NO CONTROL RECORD`, or everything is `NOT AVAILABLE NOW`: first `obank.py run OBLIST`: are the requests there? If there are none, stop and find out why (OBRECTL refuses). Then `obank.py run OBRECTL` and
   `run OBDONE --date` for the last completed day (OBRECTL prints it); the online view opens after that. During a day finish the day first
   (`day DATE --restart`; its OBDONE fails), then these two. A number that was issued but not used before the loss can be given out again.
+
+## Online request archive (D-034)
+After a completed day, all sessions ended: `obank.py run OBARCH` (it pauses for 15 seconds before the last step). Do it regularly, and when the inquiry says
+`TOO MANY REQUESTS, NO TOTALS`. **After a crash not before step 5 above is finished**: it would let numbers expire that a teller still has to finish.
+- RC 16: a day is in progress, or OBDONE or the control record is missing (the job output says which); nothing was changed.
+- Failed: run it again. It does not start because PENDING is not found: `run OBPENDR` first, then check as after OBPENDX (is the control record in OBLIST?).
+- Step ARCHIVE fails each time: the archive is full. `run OBARCX` makes a larger one (`--records`, default 60000 30000); if that then does not start because
+  PENDARC is not found: `run OBARCR`. Then `run OBARCL`: its last line must be LAST NUMBER ISSUED, or the copy is damaged (only after a crash): restore the last
+  cold backup (approval). DEFINE fails each time: TSO001 has no room for the old and the new archive together.
+- `run OBARCL` lists the archive. PENDING gets its default size again (4000 2000).
+- An existing system gets the empty archive once with `run OBARCIN`, before the new programs are used. Never run OBINIT alone on a system with an archive:
+  numbers would start at 1 again. `reset` is safe.
 
 ## Online access (D-033)
 `banking/online/access.txt`: user in columns 1-8, role in 10 (T teller, S supervisor), up to five accounts from column 12, one blank between them.

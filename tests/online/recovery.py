@@ -1,11 +1,12 @@
 """Recovery of the online pilot from serious failures (plan 09). Staging only; cancel and crash (TSO cancel, Hercules killed) only on copy c.
 
-Usage: uv run scripts/staging.py --name c run ../tests/online/recovery.py [cancel] [crash_online] [crash_confirmed] [crash_batch] [crash_done] [completed] [full] [control]
+Usage: uv run scripts/staging.py --name c run ../tests/online/recovery.py [cancel] [crash_online] [crash_confirmed] [crash_batch] [crash_done] [crash_archive] [completed] [full] [control]
 cancel:       the operator cancels the TSO user just before and just after the WRITE of a transfer
 crash_online: Hercules is killed just after the WRITE, then MVS is started again
 crash_confirmed: Hercules is killed after the teller has seen RECORDED
 crash_batch:  Hercules is killed as soon as MVS has BKPOST, then the day is restarted as the RUNBOOK says
 crash_done:   Hercules is killed right after the last job of a day
+crash_archive: Hercules is killed during the pause of the archive job and right after its end
 completed:    a completed day is examined as after a crash, then again with a lost master update (simulated)
 full:         PENDING has no room for another request (genuine: a small dataset, filled)
 control:      the control record of PENDING is missing (simulated damage)
@@ -204,6 +205,57 @@ def crash_done() -> None:
     day_posts("20261203", {number: t.row("A", A, B, "10.00", DAY)}, "1490.00")
 
 
+def crash_archive() -> None:
+    """Hercules is killed during the pause of the archive job, then right after its end: no request is ever in neither file."""
+    with t.session() as s:
+        t.start(s)
+        old, _ = t.transfer(s, A, B, "10.00", "F10 OLD")
+    t.check("F10", "first day complete", obank.day(DAY, False), jobs.OK)
+    with t.session() as s:
+        t.start(s)
+        recent, _ = t.transfer(s, A, B, "20.00", "F10 RECENT")
+    t.check("F10", "second day complete", obank.day("20261203", False), jobs.OK)
+    time.sleep(HARDENED)  # the days themselves are safe; only the archive job is at risk
+
+    job = threading.Thread(target=archive_until_the_crash)
+    job.start()
+    while not (inflight.load() or {}).get("number"):
+        time.sleep(0.05)
+    time.sleep(6)  # the files are written in about 1 s, the pause lasts 15 s
+    crash()
+    settle(inflight.load())
+    job.join(60)
+    in_one_of_the_files("during the pause", old, recent)
+
+    t.check("F10", "archive job", obank.run("OBARCH"), jobs.OK)
+    crash()
+    in_one_of_the_files("right after the job", old, recent)
+    t.check("F10", "archive job again", obank.run("OBARCH"), jobs.OK)
+    t.check("F10", "each in its place in the end", (set(t.requests()), set(t.request_lines("OBARCL"))), ({recent}, {old}))
+    with t.session() as s:
+        t.start(s)
+        t.shows("F10", "the old one is found by number", t.menu(s, "3", old), "THIS REQUEST IS RECORDED.", "10.00")
+    t.check("F10", "balances", t.balances(), START | {A: "1470.00", B: "25030.00"})
+
+
+def archive_until_the_crash() -> None:
+    try:
+        obank.run("OBARCH")
+    except jobs.JobTimeout as e:
+        print(f"  the host command gave up: {e}")
+
+
+def in_one_of_the_files(when: str, old: str, recent: str) -> None:
+    """RUNBOOK step 3: OBVERFY, or OBPENDR first if PENDING is not there."""
+    if obank.run("OBVERFY") != jobs.OK:
+        t.check("F10", "PENDING was left without its name: OBPENDR", obank.run("OBPENDR"), jobs.OK)
+        verify()
+    current, archived = t.requests(), t.request_lines("OBARCL")
+    print(f"  crash {when}: {sorted(current)} current, {sorted(archived)} archived")
+    t.check("F10", f"{when}: no request is missing", set(current) | set(archived), {old, recent})
+    t.check("F10", f"{when}: the last day is current", recent in current, True)
+
+
 def completed() -> None:
     """RUNBOOK step 4 for a completed day, without a crash; then with a master update that was lost (simulated)."""
     with t.session() as s:
@@ -314,7 +366,7 @@ def control() -> None:
     day_posts("20261203", posted | {fresh: t.row("A", A, B, "10.00", "20261203")}, "1480.00")
 
 
-SCENARIOS = {"cancel": cancel, "crash_online": crash_online, "crash_confirmed": crash_confirmed, "crash_batch": crash_batch, "crash_done": crash_done, "completed": completed, "full": full, "control": control}
+SCENARIOS = {"cancel": cancel, "crash_online": crash_online, "crash_confirmed": crash_confirmed, "crash_batch": crash_batch, "crash_done": crash_done, "crash_archive": crash_archive, "completed": completed, "full": full, "control": control}
 
 
 def main() -> int:

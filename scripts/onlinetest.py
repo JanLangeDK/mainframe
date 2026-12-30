@@ -141,7 +141,12 @@ def report(job: str) -> str:
 
 def requests() -> dict[str, str]:
     """Request id -> 'status from to amount [business date] [reason]' for every recorded request (I: only a number was issued)."""
-    lines = [line for line in report("OBLIST").splitlines() if line.startswith("ON") and line[13] != "I"]
+    return request_lines("OBLIST")
+
+
+def request_lines(job: str) -> dict[str, str]:
+    """The recorded requests that OBLIST (PENDING) or OBARCL (the archive) lists."""
+    lines = [line for line in report(job).splitlines() if line.startswith("ON") and line[13] != "I"]
     return {line[:12]: " ".join(line[13:63].split()) for line in lines}
 
 

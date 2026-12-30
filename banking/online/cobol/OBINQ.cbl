@@ -21,6 +21,15 @@
                VALUE 'BALANCES AFTER BUSINESS DAY '.
            05  WA-DATE                 PIC X(8).
        01  WS-EOF                      PIC X.
+      *    MORE THAN THIS: NO TOTALS, THE OPERATOR MUST RUN OBARCH.
+       01  WS-MAX-READS                PIC S9(8) COMP VALUE +20000.
+       01  WS-READS                    PIC S9(8) COMP.
+       01  WS-TOO-MANY.
+           05  FILLER                  PIC X(47)
+               VALUE 'TOO MANY REQUESTS, NO TOTALS. ASK THE OPERATOR.'.
+           05  FILLER                  PIC X(15)
+               VALUE ' BALANCE AFTER '.
+           05  WT-DATE                 PIC X(8).
        01  WS-OUT-TOTAL                PIC S9(11)V99 COMP-3.
        01  WS-IN-TOTAL                 PIC S9(11)V99 COMP-3.
        01  WS-OUT-COUNT                PIC S9(5) COMP-3.
@@ -153,7 +162,7 @@
       * ANY OTHER ERROR: SHOW NO TOTALS, NEVER PARTIAL ONES.
        SHOW-PENDING.
            MOVE ZERO TO WS-OUT-TOTAL WS-IN-TOTAL WS-OUT-COUNT
-               WS-IN-COUNT.
+               WS-IN-COUNT WS-READS.
            MOVE SPACES TO WS-LINES.
            MOVE 'N' TO WS-EOF.
            MOVE 'ON0000000000' TO WS-KEY.
@@ -167,10 +176,17 @@
            ELSE IF WS-RESP NOT = KIKRESP(ENDFILE)
                MOVE 'X' TO WS-EOF.
            IF WS-EOF = 'X'
+               MOVE SPACES TO BALO
                MOVE 'PENDING REQUESTS NOT AVAILABLE NOW. TRY AGAIN.'
                    TO IMSGO
+           ELSE IF WS-EOF = 'B'
+               PERFORM SHOW-NO-TOTALS
            ELSE
                PERFORM SHOW-TOTALS.
+       SHOW-NO-TOTALS.
+           MOVE WS-VIEW-DATE TO WT-DATE.
+           IF WS-VIEW-DATE = SPACES MOVE 'NO DAY' TO WT-DATE.
+           MOVE WS-TOO-MANY TO IMSGO.
        READ-NEXT.
            EXEC KICKS READNEXT DATASET('PENDING') INTO(PEND-REC)
                RIDFLD(WS-KEY) RESP(WS-RESP)
@@ -178,7 +194,10 @@
            IF WS-RESP = KIKRESP(ENDFILE)
                MOVE 'Y' TO WS-EOF
            ELSE IF WS-RESP NOT = KIKRESP(NORMAL)
-               MOVE 'X' TO WS-EOF.
+               MOVE 'X' TO WS-EOF
+           ELSE
+               ADD 1 TO WS-READS
+               IF WS-READS > WS-MAX-READS MOVE 'B' TO WS-EOF.
        COUNT-REQUEST.
            IF PN-ACCT = WS-ACCT OR PN-TO-ACCT = WS-ACCT
                PERFORM ADD-OWN-LINE

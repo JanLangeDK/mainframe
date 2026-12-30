@@ -1,7 +1,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OBVOLG.
       * TEST ONLY: MANY PENDING REQUESTS (IDS FROM ON5000000001) TO
-      * MEASURE THE ACCOUNT INQUIRY. COUNT: FIRST 7 DIGITS OF PARMIN.
+      * MEASURE THE ACCOUNT INQUIRY. PARMIN: 1-7 COUNT,
+      * 8 STATUS (BLANK: P), 9-16 BUSINESS DATE.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -13,7 +14,9 @@
            RECORD CONTAINS 80 CHARACTERS.
        01  PARM-CARD.
            05  PC-COUNT                PIC 9(7).
-           05  FILLER                  PIC X(73).
+           05  PC-STATUS               PIC X.
+           05  PC-BUS-DATE             PIC X(8).
+           05  FILLER                  PIC X(64).
        FD  REC-OUT  LABEL RECORDS ARE STANDARD
            BLOCK CONTAINS 10 RECORDS
            RECORD CONTAINS 120 CHARACTERS.
@@ -21,6 +24,8 @@
        WORKING-STORAGE SECTION.
        01  PEND-REC COPY PENDREC.
        01  WS-COUNT                    PIC 9(7).
+       01  WS-STATUS                   PIC X.
+       01  WS-BUS-DATE                 PIC X(8).
        01  WS-I                        PIC 9(7) VALUE ZERO.
        01  WS-ID.
            05  FILLER                  PIC X(5) VALUE 'ON500'.
@@ -30,6 +35,9 @@
            OPEN INPUT PARM-IN OUTPUT REC-OUT.
            READ PARM-IN AT END MOVE ZERO TO PC-COUNT.
            MOVE PC-COUNT TO WS-COUNT.
+           MOVE PC-STATUS TO WS-STATUS.
+           MOVE PC-BUS-DATE TO WS-BUS-DATE.
+           IF WS-STATUS = SPACE MOVE 'P' TO WS-STATUS.
            PERFORM WRITE-ONE UNTIL WS-I NOT < WS-COUNT.
            CLOSE PARM-IN REC-OUT.
            STOP RUN.
@@ -38,7 +46,8 @@
            MOVE WS-I TO WS-ID-NO.
            MOVE SPACES TO PEND-REC.
            MOVE WS-ID TO PN-ID.
-           MOVE 'P' TO PN-STATUS.
+           MOVE WS-STATUS TO PN-STATUS.
+           MOVE WS-BUS-DATE TO PN-BUS-DATE.
            MOVE '0000001002' TO PN-ACCT.
            MOVE '0000001001' TO PN-TO-ACCT.
            MOVE 1.00 TO PN-AMOUNT.

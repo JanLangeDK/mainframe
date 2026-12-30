@@ -62,6 +62,17 @@ business day. Day 20261203 changes nothing.
 - P05: a user who is not in the list gets no data, by menu or by typing the transaction. Day 20261202: 1001 1500 - 10 + 20 - 30 = 1480.00,
   1002 25020.00.
 
+## Many requests and the archive (plan 11, own data, staging only: tests/online/volume.py, D-034)
+- Day 20261202: 10.00 (teller) and 20.00 (supervisor) from 1001 to 1002 posted, 9000.00 from 2001 (balance 50.00) rejected, two numbers not used. Then
+  3,000, 12,000 and 19,900 finished requests of 20261201: totals are shown. 30,000 and 60,000: no totals, no list. Each inquiry below 2.5 s.
+- Day 20261203 posts 30.00. The archive job is refused while the day is in progress and before OBDONE. Then 40.00 is recorded and one number issued.
+- Stopped before the archive is written, before the new PENDING is complete and during the pause: PENDING is unchanged. Then one of the two old numbers, already
+  copied to the archive as unused, is used for 60.00.
+- What stays (tests/online/archive.json): the 30.00, the 40.00, the 60.00 and the fresh number. The other 60,004 leave.
+- The fresh number is used for 50.00. With three requests IN BATCH the archive job leaves them. Day 20261204: 1001 1500 - 10 - 20 - 30 - 40 - 50 - 60 = 1290.00,
+  1002 25210.00. The next archive job moves the 30.00, the one after day 20261205 the other three: 60,008 in the archive, the 60.00 as posted.
+- Control record lost: the next number is 5000060001, after the highest archived one.
+
 ## Serious failures (plan 09, own data each, staging only: tests/online/recovery.py)
 - Cancel: 10.00 (cancelled just before the write: not there, finished with option 3) and 20.00 (just after it: there). Day 20261202 posts both:
   1001 1470.00, 1002 25030.00.
@@ -76,5 +87,7 @@ business day. Day 20261203 changes nothing.
 - Control record removed: nothing shown or taken; after OBRECTL and OBDONE a second transfer of 10.00, equal to the
   first, gets number 2. Both posted on their days: 1001 1480.00.
 - Crash right after a completed day with 10.00: posted once, whatever was left of the day; 1001 1490.00, also after the next day.
+- Crash during the pause of the archive job and right after its end, with 10.00 of the day before and 20.00 of the last day: both are always in PENDING or in the archive; in
+  the end the 10.00 is archived only, the 20.00 current. 1001 1470.00, 1002 25030.00.
 - Completed day with 10.00 examined as after a crash: refused as a restart and as a new day; BKREC RC 0, HIST(0) shows the day, OBDONE RC 0.
   With the master record of 1001 set back to its backup (as if that update had been lost, 1500.00): BKREC RC 8.
