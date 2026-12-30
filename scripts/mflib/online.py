@@ -1,4 +1,5 @@
 """Drive a KICKS session through s3270: TSO logon, KICKS start and stop, transactions, map fields, screen evidence."""
+import itertools
 import time
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from . import config, credentials
 from .terminal import S3270, TerminalError
 
 SETTLE = 0.3
+NUMBERS = itertools.count(1)  # of the saved screens, shared by all sessions of a run
 
 
 class Session:
@@ -14,7 +16,7 @@ class Session:
     A dropped line leaves the TSO session waiting on MVS: `Session(reconnect=True)` continues it on its last screen."""
 
     def __init__(self, user: str = "HERC02", evidence: Path | None = None, reconnect: bool = False):
-        self.user, self.evidence, self.count, self.reconnect = user, evidence, 0, reconnect
+        self.user, self.evidence, self.reconnect = user, evidence, reconnect
         self.t = S3270()
 
     def __enter__(self):
@@ -82,9 +84,8 @@ class Session:
         """Save the current screen as evidence and return it."""
         screen = self.screen()
         if self.evidence:
-            self.count += 1
             self.evidence.mkdir(parents=True, exist_ok=True)
-            (self.evidence / f"{self.count:02}-{self.user}-{name}.txt").write_text(screen + "\n")
+            (self.evidence / f"{next(NUMBERS):03}-{self.user}-{name}.txt").write_text(screen + "\n")
         return screen
 
     def ready_command(self, command: str) -> str:

@@ -13,6 +13,11 @@
        01  WS-RESP                     PIC S9(4) COMP.
        01  WS-ACCT                     PIC X(10).
        01  WS-KEY                      PIC X(12).
+       01  WS-VIEW-DATE                PIC X(8).
+       01  WS-AS-OF.
+           05  FILLER                  PIC X(28)
+               VALUE 'BALANCES AFTER BUSINESS DAY '.
+           05  WA-DATE                 PIC X(8).
        01  WS-EOF                      PIC X.
        01  WS-OUT-TOTAL                PIC S9(11)V99 COMP-3.
        01  WS-IN-TOTAL                 PIC S9(11)V99 COMP-3.
@@ -80,6 +85,22 @@
            MOVE WS-ACCT TO ACCTO.
            IF WS-ACCT NOT NUMERIC
                MOVE 'TYPE A 10 DIGIT ACCOUNT NUMBER.' TO IMSGO
+           ELSE
+               PERFORM CHECK-VIEW.
+      *    NO DATA WHILE OBDONE HAS NOT FINISHED (PENDREC, STATUS C).
+       CHECK-VIEW.
+           MOVE ZEROS TO WS-KEY.
+           EXEC KICKS READ DATASET('PENDING') INTO(PEND-REC)
+               RIDFLD(WS-KEY) RESP(WS-RESP)
+           END-EXEC.
+           MOVE PN-BUS-DATE TO WS-VIEW-DATE.
+           IF WS-RESP NOT = KIKRESP(NORMAL)
+               MOVE 'PENDING REQUESTS NOT AVAILABLE NOW. TRY AGAIN.'
+                   TO IMSGO
+           ELSE IF PN-REASON = 'UPD'
+               MOVE
+                 'CLOSED: BALANCES ARE BEING UPDATED. ASK THE OPERATOR.'
+                   TO IMSGO
            ELSE
                PERFORM READ-ACCOUNT.
        READ-ACCOUNT.
@@ -188,3 +209,7 @@
            MOVE WS-LINE (3) TO LINE3O.
            MOVE WS-LINE (4) TO LINE4O.
            MOVE WS-LINE (5) TO LINE5O.
+           MOVE WS-VIEW-DATE TO WA-DATE.
+           MOVE WS-AS-OF TO IMSGO.
+           IF WS-VIEW-DATE = SPACES
+               MOVE 'BALANCES AS LOADED, NO BUSINESS DAY YET' TO IMSGO.

@@ -17,7 +17,7 @@ User, terminal and submission time stay in the request only.
 
 ## Rules
 1. Requests with status P or E are taken, in order of PN-ID, and get status E and the business date. A and R are never taken.
-2. No extract while a day is in progress, for a completed day, or while an earlier completed day still waits for its results.
+2. No extract while a day is in progress, for a completed day, or while an earlier completed day still waits for its results or balances.
 3. A day opens only if its validated input (accepted and rejected together, in input order) is exactly the cards of its E requests.
 4. An interrupted extract is repeated as a whole. It takes the same requests under the same ids.
 

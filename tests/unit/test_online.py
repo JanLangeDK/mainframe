@@ -41,6 +41,13 @@ class PilotJobsTest(unittest.TestCase):
         for dd in ("//PENDING ", "//VALCTL ", "//VALID ", "//VALREJ "):
             self.assertIn(dd, text[check:backup])
 
+    def test_view_is_opened_only_after_every_step_of_the_refresh(self):
+        text = obank.job_jcl("OBDONE", {"DATE": "20261202"})
+        view = text[text.index("PGM=OBVIEW"):]
+        self.assertIn("COND=((0,NE,VERIFY),(4,LT,STAT),(4,LT,REFRESH))", view)
+        for dd in ("//SYSCTL ", "//ACCTMAST ", "//ACCTONL ", "//PENDING "):
+            self.assertIn(dd, view)
+
     def test_only_real_dates_are_accepted(self):
         for date, valid in (("20261202", True), ("20261399", False), ("2026123", False), ("20260229", False)):
             self.assertEqual(obank.valid_date(date), valid, date)

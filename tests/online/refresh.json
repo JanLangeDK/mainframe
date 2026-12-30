@@ -1,0 +1,77 @@
+{
+ "about": "Plan 08: a completed day whose results and balances are published in steps, stopped at each step. While publishing is not finished, no balance, status or new transfer is available. Rules: docs/online/STATUS.md. Written by hand from D-031.",
+ "business_date": "20261202",
+ "requests": [
+  {
+   "id": 1,
+   "from": "0000001001",
+   "to": "0000001002",
+   "amount": "10.00",
+   "text": "V1 POSTED"
+  },
+  {
+   "id": 2,
+   "from": "0000002001",
+   "to": "0000001002",
+   "amount": "9000.00",
+   "text": "V2 REJECTED"
+  }
+ ],
+ "before_publishing": {
+  "view": "open",
+  "balance_of_1001": "1,500.00",
+  "status": "IN BATCH"
+ },
+ "stops": [
+  {
+   "point": "inside OBSTAT",
+   "step": "STAT",
+   "ends": "S001",
+   "view": "closed"
+  },
+  {
+   "point": "between status and refresh",
+   "step": "REFRESH",
+   "ends": "S806",
+   "view": "closed"
+  },
+  {
+   "point": "during the refresh",
+   "step": "REFRESH",
+   "ends": 12,
+   "view": "closed"
+  },
+  {
+   "point": "refresh incomplete but RC 0",
+   "step": "VIEW",
+   "ends": 16,
+   "view": "closed"
+  },
+  {
+   "point": "before the view is opened",
+   "step": "VIEW",
+   "ends": "S806",
+   "view": "closed"
+  }
+ ],
+ "after_publishing": {
+  "view": "open",
+  "requests": [
+   {
+    "id": 1,
+    "status": "A"
+   },
+   {
+    "id": 2,
+    "status": "R",
+    "reason": "P03"
+   }
+  ],
+  "balances": {
+   "0000001001": "1490.00",
+   "0000001002": "25010.00",
+   "0000002001": "50.00",
+   "0000003001": "1000.00"
+  }
+ }
+}

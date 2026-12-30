@@ -39,5 +39,6 @@ Use the next date for each batch day (20261203, ...).
 | `INPUT AND EXTRACT DIFFER` in the same message | The extract was interrupted. Nothing is lost: run the same `day` again; it takes the same requests once more. If OBEXTR itself abends again with `D37`, TRANIN is full (80 tracks, some thousands of requests): it must be allocated larger first; the requests stay safe meanwhile |
 | Batch does not go on | Somebody still has KICKS open: end it with F3 on the menu |
 | `obank.py day` failed | Find the cause. Failed before the day was opened (OBEXTR, BKVAL, or BKBKUP refused): run the same `day` again. Failed later: `day DATE --restart` |
-| Failed only in OBDONE | `uv run scripts/obank.py run OBDONE --date DATE` (can always be repeated) |
+| Failed only in OBDONE, or the screens say `CLOSED: BALANCES ARE BEING UPDATED` | `uv run scripts/obank.py run OBDONE --date DATE` (can always be repeated, posts nothing). DATE is the last completed day: `run OBLIST` shows it with the state of the view, and a refusal names it. Until it has finished, no balance, status or new transfer is available, because results and balances may not belong together |
+| `IEC161I 056-084`, or `run OBLIST` abends S03B | A job or session ended without closing the files. `uv run scripts/obank.py run OBVERFY` changes no record; then repeat |
 | `Transaction Abend Code ...` | Press Clear, type `OBMN`, Enter; check the request id with option 3 |

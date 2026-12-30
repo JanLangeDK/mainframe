@@ -49,7 +49,11 @@
            05  FILLER                  PIC X(20)
                VALUE 'LAST NUMBER ISSUED: '.
            05  CL-LAST-NO              PIC 9(10).
-           05  FILLER                  PIC X(102) VALUE SPACES.
+           05  FILLER                  PIC X(17)
+               VALUE '  ONLINE VIEW OF '.
+           05  CL-BUS-DATE             PIC X(8).
+           05  CL-VIEW                 PIC X(9).
+           05  FILLER                  PIC X(68) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-LOGIC.
            OPEN INPUT PEND-F OUTPUT LIST-OUT.
@@ -59,11 +63,16 @@
            STOP RUN.
        LIST-ONE.
            IF PN-STATUS OF PEND-REC = 'C'
-               MOVE PN-LAST-NO OF PEND-REC TO CL-LAST-NO
-               WRITE LIST-REC FROM CONTROL-LINE
+               PERFORM LIST-CONTROL
            ELSE
                PERFORM LIST-TRANSFER.
            READ PEND-F INTO PEND-REC AT END MOVE 'Y' TO WS-EOF.
+       LIST-CONTROL.
+           MOVE PN-LAST-NO OF PEND-REC TO CL-LAST-NO.
+           MOVE PN-BUS-DATE OF PEND-REC TO CL-BUS-DATE.
+           MOVE ': OPEN' TO CL-VIEW.
+           IF PN-REASON OF PEND-REC = 'UPD' MOVE ': CLOSED' TO CL-VIEW.
+           WRITE LIST-REC FROM CONTROL-LINE.
        LIST-TRANSFER.
            MOVE PN-ID OF PEND-REC TO LL-ID.
            MOVE PN-STATUS OF PEND-REC TO LL-STATUS.

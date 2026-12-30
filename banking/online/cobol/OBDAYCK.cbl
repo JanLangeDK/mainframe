@@ -86,6 +86,11 @@
                MOVE 16 TO RETURN-CODE
            ELSE IF PN-STATUS OF PEND-REC = 'E'
                PERFORM COMPARE-CARD.
+           IF PN-STATUS OF PEND-REC = 'C'
+               AND PN-REASON OF PEND-REC = 'UPD'
+               DISPLAY 'OBDAYCK REFUSED: RUN OBDONE FOR '
+                   PN-BUS-DATE OF PEND-REC ' FIRST'
+               MOVE 16 TO RETURN-CODE.
            PERFORM READ-NEXT.
        COMPARE-CARD.
       *    THE CARD AS OBEXTR WRITES IT.

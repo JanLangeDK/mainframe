@@ -46,3 +46,11 @@ of space for its output, which here is a scratch dataset (both E; TRANIN stays e
 card missing, first missing, a card of an older extract, a card twice, another amount, a blank card before another one. Each passes BKVAL (a reject is no failure) and BKBKUP is refused,
 naming the first id that differs.
 The extract is repeated; the day posts each once: 1001 1500.00 - 30.00 = 1470.00, 1002 25030.00. Day 20261203 posts nothing more.
+
+## Interrupted refresh (own data, plan 08)
+10.00 from 1001 to 1002 (posted) and 9000.00 from 2001 to 1002 (rejected P03: 2001 has 50.00), day 20261202. After BKCOMIT and before OBDONE the old
+view is still consistent: 1001 1500.00, request in batch. OBDONE is then stopped at five places: inside OBSTAT after the posted request (its
+second input has the wrong record length), before the refresh, during it (one account copied), with an incomplete refresh that ends RC 0, and
+before the view is opened. Each time menu, inquiry and transfer say CLOSED and show no amount and no status, and no extract for the next day is
+possible. OBDONE is repeated twice: 1001 1490.00, 1002 25010.00, 2001 50.00, 3001 1000.00 (total 27550.00), both users see them with the
+business day. Day 20261203 changes nothing.

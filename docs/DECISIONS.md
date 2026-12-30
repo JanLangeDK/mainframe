@@ -122,3 +122,12 @@
   Rejected: a batch number or total in a control record (one more thing that can be stale; the comparison needs no new data).
   Life of a request: P (recorded) -> E with the business date (taken; may be repeated or moved to another date until BKBKUP) -> A or R (result
   from history or rejects of that date). OBSTAT gives a request back to P only if its closed day shows no result.
+- **D-031 The online view is closed while results and balances are updated (2026-12-30, plan 08).** OBDONE records results (OBSTAT) and copies the
+  balances (REPRO) in two steps. A failure between them showed a request as POSTED, "balances include it", next to the old balance. The control
+  record of PENDING now holds the state of the view: OBSTAT marks it UPD with the date before its first change; OBVIEW, the last step, clears the
+  mark only if the copy equals the master record by record. While it is marked, menu, inquiry and transfer show only that the bank is closed, and
+  no next day is extracted or opened. The inquiry names the business day of its balances. Repair is always the same: run OBDONE again; it posts
+  nothing. Before OBDONE has started, the old balances and `IN BATCH` are shown: old, but consistent. Rejected: a separate control file (a second
+  file for each transaction to open, and one more thing to restore); swapping two copies of the balances (dataset renames under KICKS).
+  Exception: accounts that exist online but not in the master (only after loading other start data) need OBINIT, not OBDONE.
+  Contract for later versions: docs/online/STATUS.md.

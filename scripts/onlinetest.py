@@ -1,10 +1,11 @@
-"""Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03), through real 3270 sessions.
+"""Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03, plan 08 V00-V03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract] [refresh]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
 extract:    an extract interrupted before and after it took the requests, and what it can leave behind (plan 07)
+refresh:    OBDONE stopped at five places: the online view stays closed until it has finished (plan 08)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
 """
@@ -451,6 +452,95 @@ def extract_scenario() -> None:
     check("E03", "balances after the next day", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
 
 
+def stopped_at(stop: dict, jcl: str) -> None:
+    """OBDONE ends in the intended step with the intended abend or return code."""
+    last = jobs.submit_and_wait(jcl, 120).result.steps[-1]
+    check("V01", f"OBDONE stops {stop['point']}", (last.step, last.abend or last.rc), (stop["step"], stop["ends"]))
+
+
+def view_closed(what: str, account: str, number: str) -> None:
+    """Menu, inquiry and request screen say why nothing is shown; no balance and no status appear."""
+    closed = "CLOSED: BALANCES ARE BEING UPDATED"
+    with session() as s:
+        shows("V01", f"{what}: menu", start(s), closed)
+        screen = inquiry(s, account)
+        check("V01", f"{what}: inquiry shows no balance", (closed in screen, bool(re.search(r"\d\.\d\d", screen))), (True, False))
+        screen = menu(s, "3", number)
+        check("V01", f"{what}: no status of a request", (closed in screen, "POSTED" in screen), (True, False))
+        shows("V01", f"{what}: no new transfer", menu(s, "2"), closed)
+        s.key("PF(3)")
+
+
+def refresh_scenario() -> None:
+    """Plan 08: OBDONE stops at five places; the view stays closed until a repeated OBDONE has finished."""
+    day = "20261202"
+    final = {A: 1490.0, B: 25010.0, C: 50.0, FROZEN: 1000.0}
+    good, bad = completed_day(day)
+    posted = {good: row("A", A, B, "10.00", day), bad: row("R", C, B, "9000.00", day, "P03")}
+    stops = broken_refreshes(day)
+    for i, (stop, jcl) in enumerate(stops):
+        stopped_at(stop, jcl)
+        view_closed(stop["point"], A, good)
+        if i:  # the abend inside OBSTAT leaves PENDING open: the next OBDONE must cope with that by itself
+            check("V01", f"{stop['point']}: requests", requests(), posted)
+    next_day_refused(day, "20261203")
+    for what in ("OBDONE again", "OBDONE once more"):
+        check("V02", what, obank.run("OBDONE", day), jobs.OK)
+        check("V02", f"{what}: requests", requests(), posted)
+        check("V02", f"{what}: balances", balances(), final)
+    stopped_at(*stops[-1])
+    view_closed("a repeated OBDONE stops", A, good)
+    check("V02", "OBDONE opens it again", obank.run("OBDONE", day), jobs.OK)
+    for user in ("HERC02", "HERC01"):
+        with session(user=user) as s:
+            start(s)
+            shows("V03", f"{user}: posted balance and day", inquiry(s, A), "1,490.00", "POSTED", f"AFTER BUSINESS DAY {day}")
+            shows("V03", f"{user}: status", menu(s, "3", bad), "REJECTED", "NOT ENOUGH FUNDS")
+            s.key("PF(3)")
+    check("V03", "next day completes", obank.day("20261203", False), jobs.OK)
+    check("V03", "balances after the next day", balances(), final)
+
+
+def completed_day(day: str) -> tuple[str, str]:
+    """One transfer that is posted and one that is rejected; the day is completed, OBDONE has not started."""
+    with session() as s:
+        start(s)
+        good, _ = transfer(s, A, B, "10.00", "V1 POSTED")
+        s.key("PF(3)")
+        bad, _ = transfer(s, C, B, "9000.00", "V2 REJECTED")
+    for job in ("OBEXTR", "BKVAL", "BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
+        check("V00", job, obank.run(job, day), jobs.OK)
+    with session() as s:
+        start(s)
+        shows("V00", "day closed, OBDONE not started: old balance, in batch", inquiry(s, A), "1,500.00", "IN BATCH")
+    return good, bad
+
+
+def broken_refreshes(day: str) -> list[tuple[dict, str]]:
+    """Every stop of tests/online/refresh.json with an OBDONE that ends there."""
+    done = obank.job_jcl("OBDONE", {"DATE": day})
+    copy = "REPRO INFILE(ACCTMAST) OUTFILE(ACCTONL) REPLACE"
+    changes = {"inside OBSTAT": (f"{obank.PREFIX}WORK.VALREJ", f"{obank.PREFIX}TRANIN"),
+               "between status and refresh": ("//REFRESH EXEC PGM=IDCAMS", "//REFRESH EXEC PGM=OBNOSUCH"),
+               "during the refresh": (copy, f"{copy} COUNT(1)\n  REPRO INFILE(NOSUCH) OUTFILE(ACCTONL)"),
+               "refresh incomplete but RC 0": (copy, f"{copy} COUNT(1)"),
+               "before the view is opened": ("PGM=OBVIEW", "PGM=OBNOSUCH")}
+    stops = json.loads((config.REPO / "tests" / "online" / "refresh.json").read_text())["stops"]
+    return [(stop, done.replace(*changes[stop["point"]])) for stop in stops]
+
+
+def next_day_refused(day: str, following: str) -> None:
+    """While the view of `day` is closed, the following day is neither extracted nor opened."""
+    refused("OBEXTR", following, f"OBEXTR REFUSED: RUN OBDONE FOR {day}", jobs.RC_HIGH)
+    check("V02", "validation for the next day", obank.run("BKVAL", following), jobs.OK)
+    refused("BKBKUP", following, f"OBDAYCK REFUSED: RUN OBDONE FOR {day}", jobs.FAILED)
+
+
+def refused(job: str, date: str, message: str, code: int) -> None:
+    run = jobs.submit_and_wait(obank.job_jcl(job, {"DATE": date}), 120)
+    check("V02", f"{job} for the next day refused", (jobs.exit_code(run), message in run.output.read_text()), (code, True))
+
+
 def run_batch_ignoring_errors(day: str) -> None:
     for job in ("BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
         obank.run(job, day)
@@ -528,7 +618,8 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
             release(first)
 
 
-SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario}
+SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario,
+             "refresh": refresh_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

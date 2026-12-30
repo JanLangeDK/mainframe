@@ -68,6 +68,7 @@
                MOVE KIKCOMMAREA TO OB-COMM.
            MOVE CA-REQ-ID TO WS-REQ-ID.
            MOVE SPACES TO WS-INPUT WS-MSG.
+           PERFORM CHECK-VIEW.
            IF CA-MODE = 'N'
                PERFORM START-REQUEST
            ELSE IF EIBAID = KIKPF3
@@ -83,6 +84,17 @@
                MOVE 'USE ENTER OR PF3.' TO WS-MSG
                PERFORM SEND-REQUEST.
            PERFORM RETURN-HERE.
+      *    NO DATA WHILE OBDONE HAS NOT FINISHED (PENDREC, STATUS C).
+       CHECK-VIEW.
+           EXEC KICKS READ DATASET('PENDING') INTO(PEND-REC)
+               RIDFLD(WS-CTL-KEY) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP NOT = KIKRESP(NORMAL) PERFORM NOT-AVAILABLE.
+           IF PN-REASON = 'UPD'
+               MOVE
+                 'CLOSED: BALANCES ARE BEING UPDATED. ASK THE OPERATOR.'
+                   TO CA-MSG
+               PERFORM GO-MENU.
        RETURN-HERE.
            MOVE WS-REQ-ID TO CA-REQ-ID.
            EXEC KICKS RETURN TRANSID('OBXF')

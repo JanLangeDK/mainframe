@@ -9,6 +9,9 @@
        01  OB-COMM COPY OBCOMM.
        01  WS-OPT                      PIC X.
        01  WS-REQ-ID                   PIC X(12).
+       01  PEND-REC COPY PENDREC.
+       01  WS-RESP                     PIC S9(4) COMP.
+       01  WS-KEY                      PIC X(12).
        COPY OBSMENU.
        COPY KIKAID.
        LINKAGE SECTION.
@@ -33,6 +36,7 @@
                COMMAREA(OB-COMM) LENGTH(80)
            END-EXEC.
        START-MENU.
+           IF CA-MSG = SPACES PERFORM CHECK-VIEW.
            MOVE LOW-VALUES TO OBMMENUO.
            MOVE CA-MSG TO MMSGO.
            EXEC KICKS SEND MAP('OBMMENU') MAPSET('OBSMENU')
@@ -40,6 +44,16 @@
            END-EXEC.
            MOVE SPACES TO CA-MSG CA-REQ-ID.
            MOVE 'D' TO CA-MODE.
+      *    NO DATA WHILE OBDONE HAS NOT FINISHED (PENDREC, STATUS C).
+       CHECK-VIEW.
+           MOVE ZEROS TO WS-KEY.
+           EXEC KICKS READ DATASET('PENDING') INTO(PEND-REC)
+               RIDFLD(WS-KEY) RESP(WS-RESP)
+           END-EXEC.
+           IF WS-RESP = KIKRESP(NORMAL) AND PN-REASON = 'UPD'
+               MOVE
+                 'CLOSED: BALANCES ARE BEING UPDATED. ASK THE OPERATOR.'
+                   TO CA-MSG.
        READ-CHOICE.
            MOVE LOW-VALUES TO OBMMENUI.
            EXEC KICKS RECEIVE MAP('OBMMENU') MAPSET('OBSMENU')
