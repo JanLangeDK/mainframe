@@ -1,0 +1,155 @@
+Plan 06 demonstration, staging copy a, 2026-12-30: a transfer of 100.00 posted as 200.00 is found, then corrected
+JOB BKRESET (JES2 job 9791) -> OK  max RC=0
+  step SCRATCH           IEFBR14   RC=0000
+  step UNCAT             IDCAMS    RC=0000
+  step MODELS            IEFBR14   RC=0000
+JOB BKINIT (JES2 job 9792) -> OK  max RC=0
+  step GDG               IDCAMS    RC=0000
+  step MODELS            IEFBR14   RC=0000
+  step SYSCTL            IEBGENER  RC=0000
+  step DAY0              IEBGENER  RC=0000
+  step VALID             IEBGENER  RC=0000
+  step VALREJ            IEBGENER  RC=0000
+  step VALCTL            IEBGENER  RC=0000
+JOB BKLOADM (JES2 job 9793) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step SRTACC            SORT      RC=0000
+  step SRTCUS            SORT      RC=0000
+  step LOAD              BKLOAD    RC=0000
+  step DEFINE            IDCAMS    RC=0000
+  step DUMP              BKDUMP    RC=0000
+JOB OBINIT (JES2 job 9794) -> OK  max RC=0
+  step SEED              OBSEED    RC=0000
+  step DEFINE            IDCAMS    RC=0000
+  step TRANIN            IEBGENER  RC=0000
+--- OBEXTR 20261202, expected exit 0
+JOB OBEXTR (JES2 job 9795) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step VERIFY            IDCAMS    RC=0000
+  step CLRCTL            IEBGENER  RC=0000
+  step CLRVAL            IEBGENER  RC=0000
+  step EXTRACT           OBEXTR    RC=0000
+--- BKVAL 20261202, expected exit 0
+JOB BKVAL (JES2 job 9796) -> OK  max RC=0
+  step INITW2            IEBGENER  RC=0000
+  step INITW4            IEBGENER  RC=0000
+  step SEQ               BKVSEQ    RC=0000
+  step SORTID            SORT      RC=0000
+  step DUP               BKVDUP    RC=0000
+  step SORTSEQ           SORT      RC=0000
+  step VAL               BKVAL     RC=0000
+--- BKBKUP 20261202, expected exit 0
+JOB BKBKUP (JES2 job 9797) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step DAYCHECK          OBDAYCK   RC=0000
+  step BACKUP            IDCAMS    RC=0000
+  step OPEN              BKCTL     RC=0000
+--- BKFIXV: the transfer is posted as 200.00
+JOB BKFIXV (JES2 job 9799) -> OK  max RC=0
+  step FIX               IEBGENER  RC=0000
+--- BKPOST 20261202, expected exit 0
+JOB BKPOST (JES2 job 9800) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step POST              BKPOST    RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKINT 20261202, expected exit 0
+JOB BKINT (JES2 job 9801) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step INT               BKINT     RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKFIXV: what the customer asked for: 100.00
+JOB BKFIXV (JES2 job 9802) -> OK  max RC=0
+  step FIX               IEBGENER  RC=0000
+--- BKREC 20261202, expected exit 2
+JOB BKREC (JES2 job 9803) -> NOT OK  max RC=8
+  step CHECK             BKCTL     RC=0000
+  step EXPECT            BKREXP    RC=0000
+  step EMPTY             IEBGENER  RC=0000
+  step EMPTY2            IEBGENER  RC=0000
+  step SORTEXP           SORT      RC=0000
+  step SORTHIS           SORT      RC=0000
+  step DETAIL            BKRACC    RC=0000
+  step REC               BKREC     RC=0008
+  NOT EXECUTED: DONE
+    | BKREC RECONCILE   BUSINESS DATE 20261202
+    | BALANCES BEFORE                 27,550.00
+    | CREDITS                            200.00
+    | DEBITS                             200.00
+    | BALANCES AFTER                  27,550.00
+    | BR-R01 BALANCES               PASS
+    | BR-R02 RECORD COUNTS          PASS
+    | BR-R03 CONTROL TOTALS         PASS
+    | BR-R04 DISCARDED             0.000000
+    | BR-R05 ACCOUNTS               FAIL
+    |   ACCOUNTS IN ERROR                2
+    |   FIRST: ACCOUNT 0000001001
+    |   EXPECTED BALANCE               1,400.00
+    |   BALANCE FOUND                  1,300.00
+    | BR-R06 TRANSACTIONS           FAIL
+    |   MOVEMENTS IN ERROR               2
+    |   FIRST: DIFFERS  ACCOUNT 0000001001 SEQ 000001 ID ON0000000001
+--- BKEXC 20261202, expected exit 0
+JOB BKEXC (JES2 job 9804) -> OK  max RC=0
+  step INITW             IEBGENER  RC=0000
+  step SORT              SORT      RC=0000
+  step EXC               BKEXC     RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKCOMIT 20261202, expected exit 2
+JOB BKCOMIT (JES2 job 9805) -> NOT OK  max RC=16
+  step CHECK             BKCTL     RC=0016
+  NOT EXECUTED: COMMIT
+--- BKREST 20261202, expected exit 0
+JOB BKREST (JES2 job 9806) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step RESTORE           IDCAMS    RC=0000
+  step REOPEN            BKCTL     RC=0000
+--- BKPOST 20261202, expected exit 0
+JOB BKPOST (JES2 job 9807) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step POST              BKPOST    RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKINT 20261202, expected exit 0
+JOB BKINT (JES2 job 9808) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step CLEAN             IEFBR14   RC=0000
+  step INT               BKINT     RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKREC 20261202, expected exit 0
+JOB BKREC (JES2 job 9809) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step EXPECT            BKREXP    RC=0000
+  step EMPTY             IEBGENER  RC=0000
+  step EMPTY2            IEBGENER  RC=0000
+  step SORTEXP           SORT      RC=0000
+  step SORTHIS           SORT      RC=0000
+  step DETAIL            BKRACC    RC=0000
+  step REC               BKREC     RC=0000
+  step DONE              BKCTL     RC=0000
+    | BKREC RECONCILE   BUSINESS DATE 20261202
+    | BALANCES BEFORE                 27,550.00
+    | CREDITS                            100.00
+    | DEBITS                             100.00
+    | BALANCES AFTER                  27,550.00
+    | BR-R01 BALANCES               PASS
+    | BR-R02 RECORD COUNTS          PASS
+    | BR-R03 CONTROL TOTALS         PASS
+    | BR-R04 DISCARDED             0.000000
+--- BKEXC 20261202, expected exit 0
+JOB BKEXC (JES2 job 9810) -> OK  max RC=0
+  step INITW             IEBGENER  RC=0000
+  step SORT              SORT      RC=0000
+  step EXC               BKEXC     RC=0000
+  step DONE              BKCTL     RC=0000
+--- BKCOMIT 20261202, expected exit 0
+JOB BKCOMIT (JES2 job 9811) -> OK  max RC=0
+  step CHECK             BKCTL     RC=0000
+  step COMMIT            BKCOMIT   RC=0000
+--- OBDONE 20261202, expected exit 0
+JOB OBDONE (JES2 job 9812) -> OK  max RC=0
+  step VERIFY            IDCAMS    RC=0000
+  step STAT              OBSTAT    RC=0000
+  step REFRESH           IDCAMS    RC=0000
+PASS 24 screens /private/tmp/claude-501/s/834351471151/scratchpad/p06/results/staging-a/smoke/plan06-20261230-142137.txt
