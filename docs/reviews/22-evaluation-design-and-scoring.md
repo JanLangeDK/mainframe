@@ -4,7 +4,7 @@
 |---|---|
 | Phase | N |
 | Status | Proposed — not started |
-| Prerequisites | 18; may follow 21 for online tasks; explicit approval for any paid runs |
+| Prerequisites | 21B; complete .NET app and all mainframe improvements accepted; explicit approval for any paid runs |
 | Session budget target | 6–10k generated tokens, subject to actual available usage |
 | Review traceability | Review §12, Phase N. |
 
@@ -22,7 +22,7 @@ Make the next evaluation round discriminate on correctness and engineering quali
 ## Plan-specific acceptance criteria
 
 - [ ] Negative control fails and oracle passes; rubric and variant definitions are versioned, reproducible and ready for approved trials.
-- [ ] Skill usage is measured, not inferred; mainframe demo remains unaffected.
+- [ ] Skill usage is measured, not inferred; both the mainframe and independent .NET demos remain unaffected.
 
 ## Demonstration checkpoint
 

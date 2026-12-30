@@ -4,25 +4,25 @@
 |---|---|
 | Phase | M |
 | Status | Proposed — not started |
-| Prerequisites | 19; explicit approval for local browser interface |
+| Prerequisites | 19A; explicit approval for local browser interface |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §9, recommended C# browser comparison; no new infrastructure. |
 
 ## Objective
 
-Deliver a small read-only side-by-side comparison using the existing .NET toolchain and local files.
+Deliver the first usable banking browser workflow in the independent ASP.NET Core/.NET application, on the accepted foundation from 19A.
 
 ## Bounded implementation scope
 
-1. Use the existing C# semantic implementation and a minimal local, loopback-only browser interface if approved. Reuse current .NET tooling; no external database, cloud, Docker, microservices or new framework dependency without approval.
-2. Implement only customer/account inquiry and read-only posted/pending/history views against separate synthetic data and workflow fixtures; do not connect modern components directly to live MVS DASD or bypass the legacy security model.
+1. Build on the accepted .NET host and shared application/domain services from 19A. Use the approved ASP.NET Core rendering approach and a visually distinct, loopback-only modern browser UI. Preserve the existing C# CLI and no external database, cloud, Docker, microservices or new framework dependency without approval.
+2. Implement local login/role enforcement, customer search/detail and account selection/inquiry, including posted and pending values and basic bounded read-only history. Enforce authorization in application use cases, not UI labels. Use separate synthetic data and workflow fixtures; no mainframe communication or direct live DASD access. Full reports/history and mutations are subsequent plans.
 3. Use a visually distinct modern interface, exact arithmetic and authorization consistent with the accepted contract. Make it clear that this is a separate modern equivalent, not a 3270 replica.
 4. Compare output to KICKS inquiry fixtures and preserve all six existing batch implementations.
 
 ## Plan-specific acceptance criteria
 
 - [ ] Same approved inquiry inputs yield equivalent observable results on the tested workflows; unauthorized access is refused.
-- [ ] Both mainframe and modern read-only application can be started and demonstrated locally. No new infrastructure or external hosting.
+- [ ] Both mainframe and modern read-only application can be started and demonstrated locally; modern inquiry works even without a mainframe connection. No new infrastructure or external hosting.
 
 ## Demonstration checkpoint
 

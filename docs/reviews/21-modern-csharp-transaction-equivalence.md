@@ -10,18 +10,18 @@
 
 ## Objective
 
-Complete the recommended side-by-side modern workflow, reusing existing C# business logic and the golden contract.
+Build the core financial transaction workflow of the independent .NET banking application, reusing existing C# business rules and the frozen equivalence contract. Full reporting and final acceptance follow in 21A and 21B.
 
 ## Bounded implementation scope
 
-1. Add synthetic deposit/withdrawal/transfer request capture and status to the local C# comparison, with equivalent idempotency, authorization, exact arithmetic and pending/posted distinction. Use existing file-backed persistence and approved batch processing; specify any intentional atomicity differences.
+1. Add browser-based synthetic deposit/withdrawal/transfer request capture, confirmation, lookup/retry and status using shared C# application/domain services. Enforce idempotency, authorization, exact decimal arithmetic and pending/posted distinction on the server. Use independent file-backed persistence and existing approved C# batch logic; specify any intentional atomicity differences. No calls to MVS.
 2. Run isolated modern and KICKS workflows against the same approved fixtures, not a shared live dataset. Compare rejection reasons, request identity mapping, final balances, history and reconciliation; test restart/ambiguous retry where contract requires.
 3. Provide a bounded modern day-processing action and reconciliation view that does not alter the MVS instance; document architectural differences and limits.
 4. Add deterministic end-to-end equivalence tests and presenter instructions. No broader language/UI conversions or infrastructure.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Accepted demo workflow succeeds in both implementations with matching independently expected financial outcomes; negative, duplicate and restart cases meet the documented contract.
+- [ ] Accepted core financial workflows succeed in both implementations with matching independently expected outcomes; negative, duplicate and restart cases meet the documented contract. Reports/operations completeness is not claimed before 21A/21B.
 - [ ] Mainframe and C# launch independently and are demonstrable; all existing batch regression contracts remain intact.
 
 ## Demonstration checkpoint

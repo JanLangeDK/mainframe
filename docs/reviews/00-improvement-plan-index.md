@@ -3,13 +3,13 @@
 **Created:** 2026-12-30  
 **Repository:** JanLangeDK/mainframe  
 **Baseline review:** [2026-12-30 independent architecture and implementation review](2026-12-30-independent-architecture-review.md) (reviewed commit b8331037bf8f4e10473ee2a1bc016be8ea0d1359).  
-**Plan status:** Proposed backlog, not implementation approval. All 23 plans are initially not started.
+**Plan status:** Proposed backlog, not implementation approval. The original numbered backlog is extended with 19A, 21A and 21B. All 26 work packages are proposed; check the current handoff for actual implementation status.
 
 ## Purpose
 
 Deliver the review's recommendations in small, independently accepted, demonstrable slices. Each numbered plan is intended to be achievable in one bounded Claude Code working session/day, subject to the actual allowance remaining. After every accepted plan, the native MVS/KICKS banking system must work and be demonstrable on the Mac; the last accepted baseline remains available if a plan fails.
 
-The scope is limited to the independent review's recommended phases J–N. No Kubernetes, cloud hosting, Docker, microservices, new external databases, new languages, additional transaction monitors, new agent framework, or other speculative infrastructure. Do not reopen CICS/INTERCOMM feasibility. Existing customer/account creation after initial load was identified as missing but not proposed in the reviewed Phase K roadmap; it is not added here. The approved future C# comparison is local only, after the banking demo is accepted, and is not required for Phase J–L completion.
+The scope is limited to the independent review's recommended phases J–N. No Kubernetes, cloud hosting, Docker, microservices, new external databases, new languages, additional transaction monitors, new agent framework, or other speculative infrastructure. Do not reopen CICS/INTERCOMM feasibility. Existing customer/account creation after initial load was identified as missing but not proposed in the reviewed Phase K roadmap; it is not added here. The explicit end goal is a complete, independently runnable .NET version of the accepted banking application, with a modern browser interface and the same externally observable business behavior as the improved MVS/KICKS reference. Plans 01–18 must all be accepted before starting Plan 19 or any new .NET online application development. Maintaining the six existing batch implementations and their shared tests during legacy improvements is required compatibility work, not permission to start the modern online application. Phase M is local only and approval-gated; the mainframe remains runnable throughout.
 
 ## Execution order and budget
 
@@ -34,9 +34,12 @@ The scope is limited to the independent review's recommended phases J–N. No Ku
 | [17](17-release-evidence-and-offline-ci.md) | L | Sanitized release evidence and offline CI | 16 (evidence convention begins in 01) | 6–9k |
 | [18](18-independent-qa-isolation.md) | L | Independent QA isolation and narrow verification runner | 17 | 7–10k |
 | [19](19-modern-online-equivalence-contract.md) | M | Online modernization equivalence contract | 18; explicit approval to begin full-stack modernization | 7–10k |
-| [20](20-modern-csharp-online-inquiry.md) | M | Modern C# banking inquiry comparison | 19; explicit approval for local browser interface | 8–12k |
+| [19A](19A-dotnet-application-foundation.md) | M | .NET banking application foundation | 19 | 8–12k |
+| [20](20-modern-csharp-online-inquiry.md) | M | Modern C# banking inquiry comparison | 19A; explicit approval for local browser interface | 8–12k |
 | [21](21-modern-csharp-transaction-equivalence.md) | M | Modern C# transaction workflow comparison | 20 | 10–14k |
-| [22](22-evaluation-design-and-scoring.md) | N | Stronger AI evaluation tasks and quality scoring | 18; may follow 21 for online tasks; explicit approval for any paid runs | 6–10k |
+| [21A](21A-dotnet-reports-and-operations.md) | M | .NET history, statements, reports and operations | 21 | 8–12k |
+| [21B](21B-dotnet-full-application-acceptance.md) | M | Complete .NET banking application acceptance | 21A | 7–10k |
+| [22](22-evaluation-design-and-scoring.md) | N | Stronger AI evaluation tasks and quality scoring | 21B; explicit approval for any paid runs | 6–10k |
 | [23](23-bounded-ai-comparison-trials.md) | N | Bounded comparative AI trials | 22; explicit per-batch model spend and MVS test authorization | 5–8k planning/analysis + separately approved capped experiment runs |
 
 \* **Planning estimates, not guaranteed quotas.** The current Claude subscription, remaining daily usage, model, input context, caching and QA overhead are unknown. Estimates refer to combined generated assistant/agent tokens for the planned session including QA, not total input/output or billed tokens. One day/session per plan is the target, not a calendar deadline. A deterministic test run may take minutes without consuming agent tokens while waiting. The paid experiments in 23 have separate model usage/spend, approved one small batch at a time; they are not included in the planning/analysis estimate. Use the actual allowance visible to the operator; never invent metrics. If remaining usage will not support the whole plan, subdivide it into even smaller separately accepted vertical slices *before* implementing. Reserve at least 30% of remaining capacity for tests, rollback, QA and handoff, and stop early if the reserve is threatened. Never defer tests to force a daily completion.
@@ -46,10 +49,54 @@ The scope is limited to the independent review's recommended phases J–N. No Ku
 - **Phase J — Integrity, recovery and operational safety** (01, 02, 03, 04, 05, 06, 07, 08, 09).
 - **Phase K — Interactive banking expansion** (10, 11, 12, 13, 14, 15).
 - **Phase L — Demonstration and independent verification** (16, 17, 18).
-- **Phase M — Online modernization comparison — later, approval-gated** (19, 20, 21).
+- **Phase M — Complete .NET banking application — after all mainframe improvements, approval-gated** (19, 19A, 20, 21, 21A, 21B).
 - **Phase N — AI engineering evaluation — later, approval-gated** (22, 23).
 
-Start with **01**, not the whole backlog in one prompt. Complete and accept each predecessor before proceeding. The order is deliberately conservative; the operator may approve a revised order only if dependencies and the working demonstration are preserved.
+Start with **01**, not the whole backlog in one prompt. Complete and accept each predecessor before proceeding. The order is deliberately conservative; the operator may approve a revised order only if dependencies and the working demonstration are preserved. In particular, the gate after 18 is mandatory before 19/19A or any new .NET online application work.
+
+## Strategic end goal: complete .NET banking application
+
+The legacy application is the reference implementation, not a disposable prototype. The modern version will be a native local **C# / .NET 10 banking application using ASP.NET Core** (proposed architecture; verify the installed SDK and approve any added dependency). Use a simple modular monolith: browser UI → application use cases → reusable domain/business rules → file-backed persistence and existing approved batch services/report generation. Keep the current C# semantic CLI and contract working. Extract reusable code as needed rather than copying business rules into web handlers. Local file persistence is the initial design; any database, external hosting, microservice or production deployment is outside this roadmap and would require a separate decision.
+
+The complete modern application shall support the final accepted legacy functions: synthetic user/role access, customer search/detail, account selection and inquiry, posted and pending balances, deposits, withdrawals, transfers, request retry/lookup, rejection outcomes, history, available statements and exceptions, authorized day processing/status, interest and fees through batch logic, reconciliation, recovery, persistence and a repeatable demonstration. Scope follows the accepted legacy baseline: features not delivered on the mainframe (such as post-load customer/account creation if still absent) are not silently invented in the modern app. A visually distinct web UI is appropriate; matching business behavior, not a screen-for-screen visual clone, is the goal. The app must run independently on the Mac and use independent synthetic data; do not make a browser wrapper around s3270 or permit the modern application to access live DASD. Compare both systems using the same semantic inputs and independently reviewed expected outcomes, never shared writable files.
+
+**Hard gate:** all legacy Plans 01–18 must be implemented, accepted and demonstrable, with the final source/deployment versions and test results recorded, before new .NET application implementation starts. Plan 19 freezes its external workflow contract against that baseline. Plan 19A starts the app foundation, then 20, 21, 21A and 21B build and verify it in working increments. Do not start Phase N until 21B is accepted; no evaluation experiments are a substitute for application engineering.
+
+### Mandatory .NET-readiness gate for every plan 01–18
+
+This is an acceptance requirement, not an instruction to develop the web app early. In each plan's handoff or acceptance record, record:
+
+- Which business rules, stable use cases, data meanings, observable statuses, error/rejection codes, financial rounding, security/role decisions, restart/idempotency guarantees or report outputs changed (or explicitly state no change).
+- Updated source references, requirements, copybook/data contracts, and independently calculated expected outcomes for any changed behavior. Preserve exact decimal, date, encoding/collation, signed numeric and record-format semantics at the external boundary. Separate legacy implementation details from business semantics.
+- Synthetic inputs and machine-readable, sanitized test fixtures or exportable reports necessary to replay the same use case in .NET. A screenshot alone is insufficient. Use semantic identifiers or documented mappings where generated IDs differ; freeze expected results in the legacy reference, not the future .NET code.
+- Whether the existing C# semantic CLI and all other registered batch equivalents remain compatible with the approved batch contract. If a batch contract changes, adapt/verify affected equivalents in the same accepted slice; do not accumulate unaddressed compatibility debt. Preserve the previously accepted baseline/goldens and independently approve new versions.
+- Document intentional differences (e.g. stronger atomic persistence in the modern implementation versus interrupted MVS updates), and never translate an identified integrity defect as a required feature. Verify equivalent safe final results and externally visible outcomes rather than copying unsafe internal mechanisms.
+- Evidence identity: source/deployment commit, test run and QA verdict, reproducible demonstration instructions. QA records pass, not applicable or a specific blocker for this readiness gate.
+
+### Mainframe plan outputs needed for the eventual .NET application
+
+| Plan | Deliverable to carry forward into modernization |
+|---|---|
+| 01 | Reproducible, restorable legacy reference baseline and demo fixtures |
+| 02 | Explicit safe reset, environment status and secret-safe operating contract |
+| 03 | Mutating operation identity and uncertain-outcome/retry semantics |
+| 04 | Posting state machine, exact-once observable behavior and restart tests |
+| 05 | Business-day lifecycle, authorized phase sequencing, refusal/commit criteria |
+| 06 | Per-account and per-transaction reconciliation rules and independent negative fixtures |
+| 07 | Extraction mapping, pending/extracted lifecycle, partial-failure recovery expectations |
+| 08 | Posted/rejected lifecycle and freshness/coherence guarantees for online views |
+| 09 | Recovery/failure test scenarios and clear limitations |
+| 10 | Role/permission matrix and request ownership/recovery rules |
+| 11 | Bounded query/paging contract, request-retention and freshness policy |
+| 12 | Customer/account inquiry fields, validation errors and stable use cases |
+| 13 | Deposit, withdrawal and transfer capture/validation/posting fixtures |
+| 14 | History, statement and exception report content/filters/status contract |
+| 15 | Operations, business-day status and reconciliation workflow |
+| 16 | Shared human-readable end-to-end presenter scenario and expected outcomes |
+| 17 | Versioned sanitized evidence manifests and reproducible fixture integrity |
+| 18 | Independent QA snapshot, verification runner and accepted final baseline |
+
+The final target is not modernization in isolation; a presenter can perform the same accepted banking scenario against both products on the Mac and verify matching financial results and business outcomes.
 
 ## Working method for each plan
 
@@ -90,6 +137,7 @@ Use a concise record (e.g. `docs/reviews/evidence/PLAN-XX-acceptance.md` or exis
 - QA verdict, findings and resolutions. Critical/high integrity findings block acceptance.
 - Exact manual demonstration command/menu steps and expected outcomes; confirm actual c3270 smoke test and normal ready state.
 - Backup/migration/rollback status and any remaining risks.
+- .NET-readiness gate outcome and the contract/fixture/evidence changes or explicitly no change.
 - Next recommended plan (not automatic approval).
 
 ## Prompt to execute one plan in Claude Code

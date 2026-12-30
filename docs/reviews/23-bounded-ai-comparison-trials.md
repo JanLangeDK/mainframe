@@ -22,7 +22,7 @@ Run a small controlled batch of trials and produce an evidence-based comparison 
 ## Plan-specific acceptance criteria
 
 - [ ] Approved trial batch completes or is explicitly inconclusive, with clean teardown and evidence; no unapproved spend or leaked data.
-- [ ] Existing source/load modules and demo restored and verified, QA confirms valid evidence and no regression. Each trial batch independently leaves the system demonstrable.
+- [ ] Existing source/load modules and both independently runnable demonstrations restored and verified, QA confirms valid evidence and no regression. Each trial batch independently leaves both systems demonstrable.
 
 ## Demonstration checkpoint
 
