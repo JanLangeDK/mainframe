@@ -18,6 +18,27 @@ def day(text: str | None) -> str | None:
     return None if text in (None, "none yet") else text.replace("-", "")
 
 
+# The words a person reads on the pages and what they mean in the cases; nothing hidden in the page is used.
+MOVEMENTS = {"Deposit": "DEP", "Withdrawal": "WDL", "Transfer out": "XFO", "Transfer in": "XFI", "Transfer": "XFR", "Overdraft fee": "FEE", "Interest": "INT", "Overdraft interest": "ODI"}
+STAGES = {"Opened, nothing posted": "opened", "Posting not finished": "posting_stopped", "Posted, interest to come": "posted", "Interest not finished": "interest_stopped",
+          "Interest done, checks and closing to come": "ready_to_close", "Going back to the start of the day": "restore_stopped"}
+REASONS = {"P01": "account not found", "P02": "account not active", "P03": "insufficient funds"}
+
+
+def reason(text: str | None) -> str | None:
+    """'P03 insufficient funds' as P03; a code with the words of another one is an error."""
+    if text is None:
+        return None
+    code, words = text.split(" ", 1)
+    if code in REASONS and REASONS[code] != words:
+        raise ValueError(f"wrong words for a reason: {text}")
+    return code
+
+
+def state(text: str | None) -> str | None:
+    return text and text.lower().replace(" ", "_")
+
+
 class WebBank(dotnetbank.DotnetBank):
     host = None
 
@@ -69,14 +90,14 @@ class WebBank(dotnetbank.DotnetBank):
         page = browser.get("/", q=text)
         one = [page.field(f) for f in ("customer", "name", "customer-status")]
         return {"outcome": page.outcome, "customer": one if one[0] else None, "address": page.field("address"),
-                "accounts": [[row[i]["text"] for i in (0, 2, 3)] for row in page.table_rows("accounts")]}
+                "accounts": [[row[i] for i in (0, 2, 3)] for row in page.table_rows("accounts")]}
 
     def inquiry(self, browser, account: str) -> dict:
         page = browser.get(f"/accounts/{account}")
         waiting = lambda side: [money(page.field(f"pending-{side}")), int(page.field(f"count-{side}") or 0)]
         return {"outcome": page.outcome, "customer": page.field("customer"), "type": page.field("type"), "status": page.field("status"), "balance": money(page.field("balance")),
-                "limit": money(page.field("limit")), "as_of": day(page.field("as-of")), "pending_out": waiting("out"), "pending_in": waiting("in"),
-                "latest": [[self.name(number["text"]), money(amount["text"]), status["text"].lower().replace(" ", "_")] for number, _, amount, status in page.table_rows("latest")]}
+                "limit": money(page.field("limit")), "last_active": day(page.field("last-active")), "as_of": day(page.field("as-of")), "pending_out": waiting("out"), "pending_in": waiting("in"),
+                "latest": [[self.name(number), money(amount), state(status)] for number, _, amount, status in page.table_rows("latest")]}
 
     def find(self, browser, ref: str) -> dict:
         return self.request(self.opened(browser, ref))
@@ -138,7 +159,7 @@ class WebBank(dotnetbank.DotnetBank):
 
     def reconciliation(self, browser, day: str) -> dict:
         page = browser.get("/reports/reconciliation", day=self.dashed(day))
-        checks = [row[1]["text"] for row in page.table_rows("checks")]
+        checks = [row[1] for row in page.table_rows("checks")]
         return {"outcome": page.outcome, **{f: money(page.field(f)) for f in ("before", "credits", "debits", "after", "discarded")},
                 "checks": checks[:3] or None, "details": checks[3:] == ["PASS"]}
 
@@ -148,15 +169,15 @@ class WebBank(dotnetbank.DotnetBank):
 
     def request(self, page) -> dict:
         return {"outcome": page.outcome, "type": (page.field("type") or "").lower() or None, "amount": money(page.field("amount")), "text": page.field("text"), "account": page.field("account"), "to": page.field("to") or ("" if page.field("account") else None),
-                "status": page.codes.get("status"), "day": day(page.field("day")), "reason": page.codes.get("reason"), "by": page.field("by"), "owner": page.field("owner")}
+                "status": state(page.field("status")), "day": day(page.field("day")), "reason": reason(page.field("reason")), "by": page.field("by"), "owner": page.field("owner")}
 
     def history(self, browser, account: str, day: str = "") -> dict:
         page = browser.get(f"/accounts/{account}/history", **({"from": self.dashed(day)} if day else {}))
         rows = self.all_rows(browser, page, "movements")
-        return {"outcome": page.outcome, "movements": [self.movement(row) for row in rows] if rows else None, "texts": [row[3]["text"] for row in rows]}
+        return {"outcome": page.outcome, "movements": [self.movement(row) for row in rows] if rows else None, "texts": [row[3] for row in rows]}
 
     @staticmethod
-    def all_rows(browser, page, table: str) -> list[list[dict]]:
+    def all_rows(browser, page, table: str) -> list[list[str]]:
         rows = page.table_rows(table)
         while "next" in page.links:
             page = browser.get(page.links["next"])
@@ -166,23 +187,24 @@ class WebBank(dotnetbank.DotnetBank):
     def statement(self, browser, account: str, month: str = "") -> dict:
         page = browser.get(f"/accounts/{account}/statement", **({"month": f"{month[:4]}-{month[4:]}"} if month else {}))
         rows = page.table_rows("movements")
-        return {"outcome": page.outcome, "month": day(page.field("month")), "account": page.field("account"), "address": [row[0]["text"] for row in page.table_rows("address")] or None,
+        return {"outcome": page.outcome, "month": day(page.field("month")), "account": page.field("account"), "address": [row[0] for row in page.table_rows("address")] or None,
                 "opening": money(page.field("opening")), "movements": [self.movement(row) for row in rows] if page.field("opening") else None, "closing": money(page.field("closing"))}
 
     def exceptions(self, browser, day: str) -> dict:
         page = browser.get("/reports/exceptions", day=self.dashed(day))
         rows = self.all_rows(browser, page, "rejected")
         total = page.field("total")
-        return {"outcome": page.outcome, "total": total and int(total), "rejected": [[reason["code"], self.name(number["text"]), kind["code"], account["text"], money(amount["text"])]
-                                                                                    for reason, number, kind, account, amount in rows] if total else None}
+        return {"outcome": page.outcome, "total": total and int(total), "rejected": [[reason(why), self.name(number), MOVEMENTS[kind], account, money(amount)]
+                                                                                    for why, number, kind, account, amount in rows] if total else None}
 
     def status(self, browser) -> dict:
         page = browser.get("/reports")
         mark = lambda name: {"yes": True, "no": False}.get(page.field(name))
         started = page.field("in-progress")
         return {"outcome": page.outcome, "last_completed": day(page.field("last-completed")), "shown_day": day(page.field("shown-day")), "open": page.outcome == "shown",
-                "in_progress": None if started == "none" else day(started), "stage": page.codes.get("stage"), **{name: mark(name) for name in ("reconciled", "exceptions", "statements")}}
+                "in_progress": None if started == "none" else day(started), "stage": STAGES[page.field("stage")] if page.field("stage") else None, **{name: mark(name) for name in ("reconciled", "exceptions", "statements")}}
 
-    def movement(self, row: list[dict]) -> list[str]:
+    def movement(self, row: list[str]) -> list[str]:
         date, kind, number, _, amount, balance = row
-        return [day(date["text"]), kind["code"], self.name(number["text"]), money(amount["text"]), f"rejected {balance['reason']}" if balance["reason"] else money(balance["text"])]
+        why = balance.removeprefix("Rejected: ")
+        return [day(date), MOVEMENTS[kind], self.name(number), money(amount), f"rejected {reason(why)}" if why != balance else money(balance)]

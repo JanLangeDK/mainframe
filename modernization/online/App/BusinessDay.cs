@@ -96,10 +96,10 @@ public sealed partial class OnlineBank
     });
 
     /// <summary>Replaces the access list; a wrong list is refused and the old one stays.</summary>
-    public Task<Answer<DayNote>> SetAccess(List<AccessEntry> list) => Change((s, keep) =>
+    public Task<Answer<DayNote>> SetAccess(List<AccessEntry>? list) => Change((s, keep) =>
     {
-        bool wrong = list.Any(e => e.User == "" || !Enum.IsDefined(e.Role) || e.Accounts.Exists(a => !AccountNumber().IsMatch(a))) || list.DistinctBy(e => e.User).Count() != list.Count;
-        if (wrong) return Refused("wrong_list");
+        bool wrong = list is null || list.Any(e => e is null || e.User == "" || !Enum.IsDefined(e.Role) || e.Accounts.Exists(a => !AccountNumber().IsMatch(a))) || list.DistinctBy(e => e.User).Count() != list.Count;
+        if (wrong || list is null) return Refused("wrong_list");
         s.Access = list;
         keep();
         return new Answer<DayNote>(Outcome.Completed);

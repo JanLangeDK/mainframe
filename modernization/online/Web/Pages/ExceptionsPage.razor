@@ -9,7 +9,7 @@
             <tbody data-f="rejected">
             @foreach (var r in Paging.Of(all, Page))
             {
-                <tr><td data-code="@r.Reason">@Say.Reason(r.Reason)</td><td><a href="/requests/@r.Number">@r.Number</a></td><td data-code="@r.Type">@Say.Movement(r.Type)</td><td>@r.Account</td><td class="number">@Say.Money(r.Amount)</td></tr>
+                <tr><td>@Say.Reason(r.Reason)</td><td><a href="/requests/@r.Number">@r.Number</a></td><td>@Say.Movement(r.Type)</td><td>@r.Account</td><td class="number">@Say.Money(r.Amount)</td></tr>
             }
             </tbody>
         </table>

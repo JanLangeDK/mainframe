@@ -33,7 +33,7 @@ To begin again, stop the program and move that folder away. Backup: copy `bank.j
 - A business day runs the jobs of the batch in their order. Each stage is kept as it is reached, so a stopped day is restarted by the same rules as on MVS.
 - A business day cannot be started from a page. That would be a new right (contract, "Operator"); the page shows how far the day is.
 - A request is entered in three steps: get a number, check, confirm. Every step names the number, so a lost answer, a reload or a double click records nothing twice.
-- No packages: ASP.NET Core is part of .NET. Endpoints are Minimal API; pages are Razor components rendered on the server, without any script.
+- No packages: ASP.NET Core is part of .NET, and a clean checkout builds without the internet (`webtest.py host` checks that nothing else was taken). Endpoints are Minimal API; pages are Razor components rendered on the server, without any script.
 - You choose a user and there is no password (D-042). The cookie holds only the name; every page asks the use case, and the use case asks for the rights again.
 
 ## Tests

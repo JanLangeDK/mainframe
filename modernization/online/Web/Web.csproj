@@ -2,6 +2,8 @@
   <PropertyGroup>
     <AssemblyName>Bank.Web</AssemblyName>
     <RootNamespace>Bank.Web</RootNamespace>
+    <!-- The pages use no script of the framework; without this line the SDK takes it as a package from the internet. -->
+    <RequiresAspNetWebAssets>false</RequiresAspNetWebAssets>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="style.css" CopyToOutputDirectory="PreserveNewest" />

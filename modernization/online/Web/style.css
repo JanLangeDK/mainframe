@@ -33,3 +33,4 @@ button.quiet { background: none; color: var(--accent); padding: 4px 8px; }
 .search { margin-bottom: 24px; } .pages { margin: 16px 0; } .pages [aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; } .pages span { color: var(--soft); margin-right: 16px; }
 .choices { display: grid; gap: 12px; max-width: 420px; }
 .choices button { text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 14px 18px; font-weight: 400; } .choices span { display: block; color: var(--soft); }
+.kept { white-space: pre-wrap; }

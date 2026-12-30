@@ -8,7 +8,7 @@ This page is also a test: `uv run scripts/webtest.py demo`.
 dotnet build modernization/online/Online.slnx -c Release --artifacts-path modernization/online/artifacts
 D=$(mktemp -d)                                     # fresh data; your normal data is not touched
 dotnet modernization/online/artifacts/bin/Web/release/Bank.Web.dll --data $D &
-open http://localhost:5080
+sleep 3; open http://localhost:5080
 ```
 
 ## The walkthrough

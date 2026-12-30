@@ -10,7 +10,7 @@
         @if (s.InProgress is not null)
         {
             <dl>
-                <dt>Stage</dt><dd data-f="stage" data-code="@s.Stage">@Say.Stage(s.Stage)</dd>
+                <dt>Stage</dt><dd data-f="stage">@Say.Stage(s.Stage)</dd>
                 <dt>Reconciled</dt><dd data-f="reconciled">@YesNo(s.Reconciled)</dd>
                 <dt>Exceptions listed</dt><dd data-f="exceptions">@YesNo(s.Exceptions)</dd>
                 <dt>Statements made</dt><dd data-f="statements">@YesNo(s.Statements)</dd>

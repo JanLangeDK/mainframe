@@ -124,7 +124,7 @@ class KicksBank:
         listed = re.findall(r"^ *(ON\d{10}) +(\S+) +(\S+) +([\d,.]+) +(POSTED|REJECTED|IN BATCH|PENDING)", screen, re.M)
         count = lambda label: int(field(screen, label) or 0)
         return {"outcome": outcome(screen) or "shown", "customer": field(screen, "CUSTOMER") or None, "type": field(screen, "TYPE").lower(), "status": field(screen, "STATUS").lower(),
-                "balance": money_field(screen, "POSTED BALANCE"), "limit": money_field(screen, "OVERDRAFT LIMIT"), "as_of": after[1] if after else None,
+                "balance": money_field(screen, "POSTED BALANCE"), "limit": money_field(screen, "OVERDRAFT LIMIT"), "last_active": field(screen, "LAST ACTIVE") or None, "as_of": after[1] if after else None,
                 "pending_out": [money_field(screen, "PENDING OUT"), count("REQUESTS OUT")], "pending_in": [money_field(screen, "PENDING IN"), count("REQUESTS IN")],
                 "latest": [[self.ref(number), money(amount), status.lower().replace(" ", "_")] for number, _, _, amount, status in listed]}
 

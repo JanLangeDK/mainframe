@@ -6,7 +6,10 @@ namespace Bank.Online;
 
 public static class Words
 {
-    public static readonly JsonSerializerOptions Json = new() { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }, PropertyNameCaseInsensitive = true };
+    public static readonly JsonSerializerOptions Json = new() { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false) }, PropertyNameCaseInsensitive = true };
+
+    /// <summary>For files written by people: a missing or empty value is an error.</summary>
+    public static readonly JsonSerializerOptions Strict = new(Json) { RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true };
 
     public static string Of(Enum value) => JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString());
 

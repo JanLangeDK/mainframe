@@ -24,6 +24,7 @@ public static class RequestPages
 
     public static async Task<Results<RedirectHttpResult, RazorComponentResult>> New(OnlineBank bank, ClaimsPrincipal user, [FromForm] RequestType type)
     {
+        if (!Enum.IsDefined(type)) return Typed.Wrong();
         var answer = await bank.NewRequest(user.UserName(), type);
         return answer.Data is { } r ? ToRequest(r.Number) : new RazorComponentResult<RequestsPage>(new { Refused = answer.Outcome });
     }

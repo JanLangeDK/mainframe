@@ -57,7 +57,8 @@ public static class SignIn
         return TypedResults.Redirect("/");
     }
 
-    public static async Task<RedirectHttpResult> Leave(HttpContext context)
+    /// <summary>The form is asked for only because that checks where it comes from.</summary>
+    public static async Task<RedirectHttpResult> Leave(HttpContext context, IFormCollection _)
     {
         await context.SignOutAsync();
         return TypedResults.Redirect("/sign-in");

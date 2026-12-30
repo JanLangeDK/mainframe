@@ -28,7 +28,7 @@ public sealed partial class OnlineBank(IStateStore store)
     {
         using var held = await store.Lock();
         if (await store.Load() is not null) return;
-        var state = new State { Format = State.CurrentFormat, Access = await ReadAccess(Path.Combine(seed, "access.json")) };
+        var state = new State { Format = State.CurrentFormat, Access = (await ReadAccess(Path.Combine(seed, "access.json")))! };
         var batch = new BatchStore(state, () => { });
         async Task<List<string>> Cards(string name) => [.. await File.ReadAllLinesAsync(Path.Combine(seed, name + ".txt"))];
         var cards = new Dictionary<string, List<string>> { ["ACCOUNTS"] = await Cards("accounts"), ["CUSTOMERS"] = await Cards("customers") };
@@ -39,8 +39,12 @@ public sealed partial class OnlineBank(IStateStore store)
         await store.Save(state);
     }
 
-    public static async Task<List<AccessEntry>> ReadAccess(string file) =>
-        JsonSerializer.Deserialize<List<AccessEntry>>(await File.ReadAllBytesAsync(file), Words.Json)!;
+    /// <summary>The list in a file, or null when the file holds none; SetAccess refuses that.</summary>
+    public static async Task<List<AccessEntry>?> ReadAccess(string file)
+    {
+        try { return JsonSerializer.Deserialize<List<AccessEntry>>(await File.ReadAllBytesAsync(file), Words.Strict); }
+        catch (JsonException) { return null; }
+    }
 
     /// <summary>The document is there and can be read.</summary>
     public async Task<bool> Ready()

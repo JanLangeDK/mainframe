@@ -4,9 +4,9 @@
     @foreach (var m in Lines)
     {
         <tr class="@(m.Reason is null ? null : "rejected")">
-            <td>@Say.Day(m.Date)</td><td data-code="@m.Type">@Say.Movement(m.Type)</td>
-            <td>@if (m.Number != "") { <a href="/requests/@m.Number">@m.Number</a> }</td><td>@m.Text</td><td class="number">@Say.Money(m.Amount)</td>
-            <td class="number" data-reason="@m.Reason">@(m.Balance is { } balance ? Say.Money(balance) : $"Rejected: {Say.Reason(m.Reason!)}")</td>
+            <td>@Say.Day(m.Date)</td><td>@Say.Movement(m.Type)</td>
+            <td>@if (m.Number != "") { <a href="/requests/@m.Number">@m.Number</a> }</td><td class="kept">@m.Text</td><td class="number">@Say.Money(m.Amount)</td>
+            <td class="number">@(m.Balance is { } balance ? Say.Money(balance) : $"Rejected: {Say.Reason(m.Reason!)}")</td>
         </tr>
     }
     </tbody>

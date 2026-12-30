@@ -114,7 +114,7 @@ public sealed class Player
 
     async Task<List<AccessEntry>> List(string name)
     {
-        var usual = await OnlineBank.ReadAccess(Path.Combine(seed, "access.json"));
+        var usual = (await OnlineBank.ReadAccess(Path.Combine(seed, "access.json")))!;
         return name == "usual" ? usual : usual.FindAll(e => e.Supervisor);
     }
 

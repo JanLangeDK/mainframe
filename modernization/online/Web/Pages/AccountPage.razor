@@ -11,6 +11,7 @@
             <dt>Customer</dt><dd><a href="/?q=@a.Customer" data-f="customer">@a.Customer</a></dd>
             <dt>Type</dt><dd data-f="type">@a.Type</dd>
             <dt>Status</dt><dd data-f="status">@a.Status</dd>
+            <dt>Last active</dt><dd data-f="last-active">@Say.Day(a.LastActive)</dd>
             <dt>Overdraft limit</dt><dd data-f="limit">@Say.Money(a.Limit)</dd>
         </dl>
         <p class="buttons"><a class="button" href="/accounts/@Account/history">History</a> <a class="button" href="/accounts/@Account/statement">Statement</a></p>

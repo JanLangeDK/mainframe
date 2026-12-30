@@ -52,7 +52,7 @@ public sealed partial class OnlineBank
         return rights.Supervisor ? new(Outcome.Shown, ProgressOf(s)) : Say<BatchStatus>(Outcome.SupervisorOnly);
     });
 
-    /// <summary>The same for the operator, who is no user, and to choose the day a report page begins with.</summary>
+    /// <summary>The same for the operator, who is no user.</summary>
     public Task<BatchStatus> Progress() => Read(ProgressOf);
 
     static BatchStatus ProgressOf(State s)

@@ -4,13 +4,13 @@
     else if (Answer.Outcome is not (Outcome.Found or Outcome.NotRecorded)) { <Refusal Outcome="Answer.Outcome" /> }
     @if (Answer.Outcome == Outcome.Checked)
     {
-        <RequestFacts Request="Answer.Data!" />
+        <RequestFacts Request="Answer.Data! with { Status = RequestStatus.Unused }" />
         <form method="post" action="/requests/@Number" class="buttons"><DraftFields Draft="Typed!" Hidden="true" /><button>Confirm</button></form>
         <p><a href="/requests/@Number">Change</a></p>
     }
     else if (Unused)
     {
-        <p>Nothing is recorded yet. The number stays yours: after a lost answer, open it again to see whether the request was recorded.</p>
+        <p>Nothing is recorded yet. After a lost answer, open this number again to see whether the request was recorded.</p>
         <form method="post" action="/requests/@Number/check"><DraftFields Draft="@(Typed ?? new("", ""))" Transfer="Answer.Data!.Type == RequestType.Transfer" /><button>Check</button></form>
     }
     else if (Answer.Data is { } r) { <RequestFacts Request="r" /> }

@@ -32,9 +32,12 @@ class Host:
                 break
             try:
                 self.get("/health")
-                return self
             except ConnectionRefusedError:
                 time.sleep(0.05)
+                continue
+            if self.listening():
+                return self
+            time.sleep(0.05)
         self.__exit__()
         self.log.seek(0)
         raise RuntimeError(f"the application did not start:\n{self.log.read()[-1500:]}")
@@ -49,6 +52,9 @@ class Host:
         answer = connection.getresponse()
         return answer.status, answer.read().decode()
 
+    def listening(self) -> bool:
+        return f"127.0.0.1:{self.port}" in self.sockets()
+
     def sockets(self) -> set[str]:
         """Every address the process has open."""
         listed = subprocess.run(["lsof", "-nP", "-a", "-p", str(self.process.pid), "-i", "-Fn"], capture_output=True, text=True).stdout
@@ -61,7 +67,7 @@ class Page(HTMLParser):
     def __init__(self, status: int, url: str, text: str):
         super().__init__()
         self.status, self.url, self.html = status, url, text
-        self.outcome, self.fields, self.codes, self.rows, self.inputs, self.links = "", {}, {}, {}, {}, {}
+        self.outcome, self.fields, self.rows, self.inputs, self.links = "", {}, {}, {}, {}
         self.open: list[tuple[str, dict]] = []
         self.feed(text)
 
@@ -74,12 +80,11 @@ class Page(HTMLParser):
             self.links[given["rel"]] = given["href"]
         if "data-f" in given:
             self.rows.setdefault(given["data-f"], []) if tag == "tbody" else self.fields.setdefault(given["data-f"], "")
-            self.codes[given["data-f"]] = given.get("data-code")
         table = self.table()
         if table and tag == "tr":
             self.rows[table].append([])
         if table and tag == "td":
-            self.rows[table][-1].append({"text": "", "code": given.get("data-code"), "reason": given.get("data-reason")})
+            self.rows[table][-1].append("")
         if tag not in VOID:
             self.open.append((tag, given))
 
@@ -93,7 +98,7 @@ class Page(HTMLParser):
                 self.fields[given["data-f"]] += data
         table = self.table()
         if table and any(tag == "td" for tag, _ in self.open):
-            self.rows[table][-1][-1]["text"] += data
+            self.rows[table][-1][-1] += data
 
     def table(self) -> str:
         return next((given["data-f"] for tag, given in self.open if tag == "tbody" and "data-f" in given), "")
@@ -101,8 +106,8 @@ class Page(HTMLParser):
     def field(self, name: str) -> str | None:
         return " ".join(self.fields[name].split()) if name in self.fields else None
 
-    def table_rows(self, name: str) -> list[list[dict]]:
-        return [[cell | {"text": " ".join(cell["text"].split())} for cell in row] for row in self.rows.get(name, [])]
+    def table_rows(self, name: str) -> list[list[str]]:
+        return [[" ".join(cell.split()) for cell in row] for row in self.rows.get(name, [])]
 
 
 class Browser:

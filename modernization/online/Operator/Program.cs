@@ -19,7 +19,6 @@ if (words.IndexOf("--data") is var at and >= 0 && at + 1 < words.Count)
     words.RemoveRange(at, 2);
 }
 var bank = new OnlineBank(new StateFile(folder));
-await bank.Create(OnlineBank.Seed);
 Func<Task<Answer<DayNote>>>? command = words switch
 {
     ["day", var date] => () => bank.RunBusinessDay(date),
@@ -31,6 +30,7 @@ Func<Task<Answer<DayNote>>>? command = words switch
     _ => null,
 };
 if (command is null) { Console.Error.WriteLine(Usage); return 5; }
+if (!await bank.Ready()) { Console.Error.WriteLine($"no bank that can be read in {folder}; the web program makes one when it starts"); return 2; }
 var answer = await command();
 if (answer.Outcome != Outcome.Shown) Console.WriteLine($"{Words.Of(answer.Outcome)} {answer.Data?.Text}".TrimEnd());
 var now = await bank.Progress();

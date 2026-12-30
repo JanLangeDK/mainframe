@@ -2,19 +2,19 @@
     <h1>History of <a href="/accounts/@Account">@Account</a></h1>
     <form method="get" class="search">
         <label for="from">From this day back</label>
-        <input id="from" name="from" type="date" value="@From?.ToString("yyyy-MM-dd")">
+        <input id="from" name="from" type="date" value="@From">
         <button>Show</button>
     </form>
     @if (Answer.Data is { } all)
     {
         <Movements Lines="Paging.Of(all, Page)" />
-        <PageLinks Page="Page" Lines="all.Count" Link="@($"/accounts/{Account}/history" + (From is { } day ? $"?from={day:yyyy-MM-dd}" : ""))" />
+        <PageLinks Page="Page" Lines="all.Count" Link="@($"/accounts/{Account}/history" + (From != "" ? $"?from={From}" : ""))" />
     }
     else { <Refusal Outcome="Answer.Outcome" /> }
 </main>
 @code {
     [Parameter] public string Account { get; set; } = "";
-    [Parameter] public DateOnly? From { get; set; }
+    [Parameter] public string From { get; set; } = "";
     [Parameter] public int Page { get; set; }
     [Parameter] public Answer<List<Movement>> Answer { get; set; } = null!;
 }
