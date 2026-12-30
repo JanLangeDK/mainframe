@@ -1,0 +1,37 @@
+BKSTM STATEMENTS  PERIOD 202701
+STATEMENT ACCOUNT 0000001001 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                    1,500.00
+20270131 000001 DEP S00000000001 DEPOSIT                           100.00          1,600.00
+CLOSING BALANCE                                                                    1,600.00
+
+STATEMENT ACCOUNT 0000001002 CUSTOMER 00000001
+    ANNA EXAMPLE
+    12 TEST STREET
+    00100 SAMPLETOWN
+
+OPENING BALANCE                                                                   25,000.00
+20270131 999999 INT INTEREST     CREDIT INTEREST                     1.71         25,001.71
+CLOSING BALANCE                                                                   25,001.71
+
+STATEMENT ACCOUNT 0000002001 CUSTOMER 00000002
+    BEN SYNTHETIC
+    01 DEMO ROAD
+
+
+OPENING BALANCE                                                                       50.00
+CLOSING BALANCE                                                                       50.00
+
+STATEMENT ACCOUNT 0000003001 CUSTOMER 00000003
+    CARA FICTIONAL
+    07 MOCK LANE
+
+
+OPENING BALANCE                                                                    1,000.00
+CLOSING BALANCE                                                                    1,000.00
+
+STATEMENTS                  4
+BR-S02 CLOSING = MASTER       PASS

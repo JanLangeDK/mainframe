@@ -1,0 +1,7 @@
+BKPOST POSTING    BUSINESS DATE 20261231
+POSTED                      0
+REJECTED                    0
+HISTORY RECORDS             0
+OVERDRAFT FEES              0
+CREDITS                              0.00
+DEBITS                               0.00
