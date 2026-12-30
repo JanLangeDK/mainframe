@@ -4,8 +4,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-06 are accepted, installed on the normal MVS and pushed; next: plan 07.
-- Last complete acceptance suite: 29/29 at 69cf37b (results/acceptance/20261230-142639): 21 MVS suites, six modern versions with 17/17 cases, 143 unit tests
+- All phases A-I are done (PLAN.md). Improvement plans 01-07 are accepted, installed on the normal MVS and pushed; next: plan 08.
+- Last complete acceptance suite: 30/30 at c56a025 (results/acceptance/20261230-144249, before the rebase onto main): 22 MVS suites, six modern versions with 17/17 cases, 143 unit tests
   and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The

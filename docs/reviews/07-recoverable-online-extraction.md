@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | J |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-30: [evidence](evidence/PLAN-07-acceptance.md) |
 | Prerequisites | 06 |
 | Session budget target | 8–11k generated tokens, subject to actual available usage |
 | Review traceability | F03, review §5/§8. |
@@ -21,8 +21,8 @@ Guarantee a safe recoverable boundary when requests are extracted into batch inp
 
 ## Plan-specific acceptance criteria
 
-- [ ] All captured requests remain traceable; re-extraction of the same accepted input produces the required set exactly once, with no omission or duplicate posting.
-- [ ] Existing KICKS concurrency, debugger failure and batch restart tests remain successful; no unapproved dataset changes.
+- [x] All captured requests remain traceable; re-extraction of the same accepted input produces the required set exactly once, with no omission or duplicate posting.
+- [x] Existing KICKS concurrency, debugger failure and batch restart tests remain successful; no unapproved dataset changes.
 
 ## Demonstration checkpoint
 

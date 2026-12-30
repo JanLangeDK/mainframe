@@ -184,3 +184,9 @@
 - BKREC compared totals only, so two errors that cancel each other passed. Two new programs derive the expected movements and follow every account.
 - Normal posting cannot produce most wrong states. A direct test feeds them to the two programs (14 branches), because QA pointed at code no test reached.
 - The day count of a case matters: a restart was impossible on a day whose validation had counted two (BR-R02). The hand-made expectation was wrong, not the program.
+
+## 2026-12-30 Improvement plan 07: a day opens only with exactly its extract
+- The old program was tested first: the day opened without its two requests. That is the proof the change was needed.
+- A test that checks only "refused" can pass for the wrong reason. In the first run five refusals came from a day that was already open; the test now
+  reads the message and the id.
+- QA found by reading that a blank card hid the cards after it. It now has its own test.
