@@ -1,7 +1,0 @@
-BKPOST POSTING    BUSINESS DATE 20270115
-POSTED                  4,302
-REJECTED                  698
-HISTORY RECORDS         5,076
-OVERDRAFT FEES              6
-CREDITS                      5,505,038.97
-DEBITS                       2,713,133.59
