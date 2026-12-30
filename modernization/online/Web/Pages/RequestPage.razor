@@ -1,26 +1,23 @@
 <main data-outcome="@Words.Of(Answer.Outcome)">
-    <h1>Request @Number</h1>
-    @if (Answer.Outcome != Outcome.Found) { <Refusal Outcome="Answer.Outcome" /> }
-    @if (Answer.Data is { } r)
+    <h1>@(Unused ? $"New {Words.Of(Answer.Data!.Type)}" : "Request") <span data-f="number">@Number</span></h1>
+    @if (Say.Good(Answer.Outcome) is { } good) { <p class="good" role="status">@good</p> }
+    else if (Answer.Outcome is not (Outcome.Found or Outcome.NotRecorded)) { <Refusal Outcome="Answer.Outcome" /> }
+    @if (Answer.Outcome == Outcome.Checked)
     {
-        <dl>
-            <dt>Status</dt><dd data-f="status" data-code="@Words.Of(r.Status)"><RequestState Status="r.Status" /></dd>
-            <dt>Type</dt><dd data-f="type">@r.Type</dd>
-            <dt>Asked for by</dt><dd data-f="owner">@r.Owner</dd>
-            @if (r.Status != RequestStatus.Unused)
-            {
-                <dt>Amount</dt><dd data-f="amount">@Say.Money(r.Amount)</dd>
-                <dt>Account</dt><dd data-f="account"><a href="/accounts/@r.Account">@r.Account</a></dd>
-                @if (r.To != "") { <dt>To account</dt><dd data-f="to">@r.To</dd> }
-                <dt>Text</dt><dd data-f="text">@r.Text</dd>
-                <dt>Recorded by</dt><dd data-f="by">@r.RecordedBy</dd>
-            }
-            @if (r.Day is not null) { <dt>Business day</dt><dd data-f="day">@Say.Day(r.Day)</dd> }
-            @if (r.Reason is not null) { <dt>Reason</dt><dd data-f="reason" data-code="@r.Reason">@Say.Reason(r.Reason)</dd> }
-        </dl>
+        <RequestFacts Request="Answer.Data!" />
+        <form method="post" action="/requests/@Number" class="buttons"><DraftFields Draft="Typed!" Hidden="true" /><button>Confirm</button></form>
+        <p><a href="/requests/@Number">Change</a></p>
     }
+    else if (Unused)
+    {
+        <p>Nothing is recorded yet. The number stays yours: after a lost answer, open it again to see whether the request was recorded.</p>
+        <form method="post" action="/requests/@Number/check"><DraftFields Draft="@(Typed ?? new("", ""))" Transfer="Answer.Data!.Type == RequestType.Transfer" /><button>Check</button></form>
+    }
+    else if (Answer.Data is { } r) { <RequestFacts Request="r" /> }
 </main>
 @code {
     [Parameter] public string Number { get; set; } = "";
     [Parameter] public Answer<Request> Answer { get; set; } = null!;
+    [Parameter] public Draft? Typed { get; set; }
+    bool Unused => Answer.Data?.Status == RequestStatus.Unused;
 }

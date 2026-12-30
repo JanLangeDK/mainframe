@@ -21,7 +21,8 @@ class BoundariesTest(unittest.TestCase):
         self.assertEqual(references(SEMANTIC / "Bank.csproj"), [])
         self.assertEqual(references(ONLINE / "App/App.csproj"), ["Bank"])
         self.assertEqual(references(ONLINE / "Web/Web.csproj"), ["App"])
-        self.assertEqual(references(ONLINE / "Driver/Driver.csproj"), ["App"])
+        for program in ("Driver", "Operator"):
+            self.assertEqual(references(ONLINE / f"{program}/{program}.csproj"), ["App"])
 
     def test_no_packages(self):
         for project in [SEMANTIC / "Bank.csproj", *ONLINE.glob("*/*.csproj")]:
@@ -33,11 +34,11 @@ class BoundariesTest(unittest.TestCase):
             self.assertIn('Sdk="Microsoft.NET.Sdk"', next(folder.glob("*.csproj")).read_text())
 
     def test_no_connection_to_the_mainframe(self):
-        for folder in (SEMANTIC, ONLINE / "App", ONLINE / "Web"):
+        for folder in (SEMANTIC, ONLINE / "App", ONLINE / "Web", ONLINE / "Operator"):
             self.assertNotRegex(code(folder), r"System\.Net|Socket|HttpClient|Process\.|3270|3505|HERC0|tk5")
 
     def test_test_stops_exist_only_in_the_test_program(self):
-        for folder in (SEMANTIC, ONLINE / "App", ONLINE / "Web"):
+        for folder in (SEMANTIC, ONLINE / "App", ONLINE / "Web", ONLINE / "Operator"):
             self.assertNotRegex(code(folder), r"PlannedStop|BreakableStore")
 
     def test_only_one_place_calculates(self):

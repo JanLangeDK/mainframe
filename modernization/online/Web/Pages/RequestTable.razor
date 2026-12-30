@@ -1,0 +1,12 @@
+<table>
+    <thead><tr><th>Number</th><th>Type</th><th>Account</th><th class="number">Amount</th><th>Status</th></tr></thead>
+    <tbody data-f="requests">
+    @foreach (var r in Lines)
+    {
+        <tr><td><a href="/requests/@r.Number">@r.Number</a></td><td>@r.Type</td><td>@r.Account</td><td class="number">@Say.Money(r.Amount)</td><td><RequestState Status="r.Status" /></td></tr>
+    }
+    </tbody>
+</table>
+@code {
+    [Parameter] public IEnumerable<Request> Lines { get; set; } = [];
+}

@@ -5,6 +5,9 @@ namespace Bank.Online;
 
 public sealed class StateFile(string folder) : IStateStore
 {
+    /// <summary>Where the web program and the operator look when nothing else is said.</summary>
+    public static readonly string UsualFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mainframe-lab-bank");
+
     static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
     string Document => Path.Combine(folder, "bank.json");

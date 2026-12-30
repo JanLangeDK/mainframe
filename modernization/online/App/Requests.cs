@@ -19,6 +19,11 @@ public sealed partial class OnlineBank
         return new(Outcome.Issued, request);
     });
 
+    /// <summary>Current requests the user may see, newest first.</summary>
+    public Task<Answer<List<Request>>> ListRequests(string user, RequestStatus? status = null) => Read(s => s.Rights(user) is { } rights
+        ? new(Outcome.Shown, [.. s.Requests.Values.Reverse().Where(r => r.Current && rights.MaySee(r) && (status is null || r.Status == status))])
+        : Say<List<Request>>(Outcome.NoAccess));
+
     public Task<Answer<Request>> FindRequest(string user, string number) => Read(s => Open(s, user, number));
 
     static Answer<Request> Open(State s, string user, string number)
@@ -30,27 +35,33 @@ public sealed partial class OnlineBank
         return r.Archived ? Say<Request>(Outcome.Expired) : new(Outcome.NotRecorded, r);
     }
 
+    /// <summary>What SubmitRequest would answer now; an acceptable request comes back as it would be recorded. Records nothing.</summary>
+    public Task<Answer<Request>> CheckRequest(string user, string number, Draft draft) => Read(s => Judge(s, user, number, draft));
+
     /// <summary>Records the request under its number; sent again it is recognised, whatever happened to the first answer.</summary>
-    public Task<Answer<Request>> Send(string user, string number, Draft draft) => Change((s, keep) =>
+    public Task<Answer<Request>> SubmitRequest(string user, string number, Draft draft) => Change((s, keep) =>
+    {
+        var judged = Judge(s, user, number, draft);
+        if (judged.Outcome != Outcome.Checked) return judged;
+        var recorded = judged.Data! with { RecordedBy = user, RecordedAt = DateTimeOffset.Now };
+        s.Requests[number] = recorded;
+        keep();
+        return new(Outcome.Recorded, recorded);
+    });
+
+    static Answer<Request> Judge(State s, string user, string number, Draft draft)
     {
         var open = Open(s, user, number);
         if (open.Data is not { } held) return open;
         draft = new(draft.Account.Trim(), draft.Amount.Trim(), held.Type == RequestType.Transfer ? draft.To.Trim() : "", draft.Text.Trim());
-        if (Refuse(s, s.Rights(user)!, held.Type, draft, out var amount) is { } refusal) return Say<Request>(refusal);
+        if (Refuse(s, s.Rights(user)!, held.Type, draft, out var amount) is { } refusal) return new(refusal, held.Status == RequestStatus.Unused ? held : null);
         if (held.Status != RequestStatus.Unused)
         {
             bool same = (held.Account, held.To, held.Amount, held.Text) == (draft.Account, draft.To, amount, draft.Text);
             return new(same ? Outcome.AlreadyRecorded : Outcome.NumberUsedForAnotherRequest, held);
         }
-        var recorded = held with
-        {
-            Status = RequestStatus.Pending, Account = draft.Account, To = draft.To, Amount = amount, Text = draft.Text,
-            RecordedBy = user, RecordedAt = DateTimeOffset.Now,
-        };
-        s.Requests[number] = recorded;
-        keep();
-        return new(Outcome.Recorded, recorded);
-    });
+        return new(Outcome.Checked, held with { Status = RequestStatus.Pending, Account = draft.Account, To = draft.To, Amount = amount, Text = draft.Text });
+    }
 
     /// <summary>The first check that fails; funds are decided by the batch, not here.</summary>
     static Outcome? Refuse(State s, AccessEntry rights, RequestType type, Draft d, out decimal amount)

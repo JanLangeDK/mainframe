@@ -1,0 +1,15 @@
+<dl>
+    <dt>Status</dt><dd data-f="status" data-code="@Words.Of(Request.Status)"><RequestState Status="Request.Status" /></dd>
+    <dt>Type</dt><dd data-f="type">@Request.Type</dd>
+    <dt>Amount</dt><dd data-f="amount">@Say.Money(Request.Amount)</dd>
+    <dt>@(Request.Type == RequestType.Transfer ? "From account" : "Account")</dt><dd data-f="account"><a href="/accounts/@Request.Account">@Request.Account</a></dd>
+    @if (Request.To != "") { <dt>To account</dt><dd data-f="to">@Request.To</dd> }
+    <dt>Text</dt><dd data-f="text">@Request.Text</dd>
+    <dt>Asked for by</dt><dd data-f="owner">@Request.Owner</dd>
+    @if (Request.RecordedAt is { } at) { <dt>Recorded by</dt><dd><span data-f="by">@Request.RecordedBy</span>, @at.ToString("yyyy-MM-dd HH:mm:ss")</dd> }
+    @if (Request.Day is not null) { <dt>Business day</dt><dd data-f="day">@Say.Day(Request.Day)</dd> }
+    @if (Request.Reason is not null) { <dt>Reason</dt><dd data-f="reason" data-code="@Request.Reason">@Say.Reason(Request.Reason)</dd> }
+</dl>
+@code {
+    [Parameter] public Request Request { get; set; } = null!;
+}

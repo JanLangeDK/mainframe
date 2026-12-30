@@ -1,0 +1,9 @@
+<form method="get" action="@Action" class="search">
+    <label for="day">Business day</label>
+    <input id="day" name="day" type="date" value="@(Day.Length == 8 ? Say.Day(Day) : null)">
+    <button>Show</button>
+</form>
+@code {
+    [Parameter] public string Action { get; set; } = "";
+    [Parameter] public string Day { get; set; } = "";
+}

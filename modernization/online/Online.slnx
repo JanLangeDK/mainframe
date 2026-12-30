@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="App/App.csproj" />
   <Project Path="Driver/Driver.csproj" />
+  <Project Path="Operator/Operator.csproj" />
   <Project Path="Web/Web.csproj" />
 </Solution>

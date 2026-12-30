@@ -15,15 +15,15 @@ public static class Hosting
         builder.WebHost.ConfigureKestrel(kestrel =>
         {
             kestrel.Configure();    // forgets addresses from the settings
+            kestrel.Limits.MaxRequestBodySize = 64 * 1024;    // forms only
             kestrel.ListenLocalhost(port);
         });
         builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1;[::1]";
-        string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mainframe-lab-bank");
-        builder.Services.AddSingleton<IStateStore>(new StateFile(options.GetValue("data", home)!));
+        builder.Services.AddSingleton<IStateStore>(new StateFile(options.GetValue("data", StateFile.UsualFolder)!));
         builder.Services.AddSingleton<OnlineBank>();
     }
 
     /// <summary>First start: the start data beside the program. Later starts find their data.</summary>
     public static Task CreateBank(this WebApplication app) =>
-        app.Services.GetRequiredService<OnlineBank>().Create(Path.Combine(AppContext.BaseDirectory, "seed"));
+        app.Services.GetRequiredService<OnlineBank>().Create(OnlineBank.Seed);
 }

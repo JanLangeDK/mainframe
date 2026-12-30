@@ -1,0 +1,29 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Reconciliation</h1>
+    <DayChoice Action="/reports/reconciliation" Day="@Day" />
+    @if (Answer.Data is { } r)
+    {
+        <p>Business day <span data-f="day">@Say.Day(r.Date)</span></p>
+        <table>
+            <tbody>
+                <tr><td>Balances before</td><td class="number" data-f="before">@Say.Money(r.Before)</td></tr>
+                <tr><td>Credits</td><td class="number" data-f="credits">@Say.Money(r.Credits)</td></tr>
+                <tr><td>Debits</td><td class="number" data-f="debits">@Say.Money(r.Debits)</td></tr>
+                <tr><td>Balances after</td><td class="number" data-f="after">@Say.Money(r.After)</td></tr>
+                <tr><td>Interest below one cent, not posted</td><td class="number" data-f="discarded">@r.Discarded.ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture)</td></tr>
+            </tbody>
+        </table>
+        <h2>Checks</h2>
+        <table>
+            <tbody data-f="checks">
+            @foreach (var check in r.Checks) { <CheckRow Label="@check.Label" Ok="check.Ok" /> }
+            <CheckRow Label="BR-R05, BR-R06 EVERY ACCOUNT AND TRANSACTION" Ok="r.Details" />
+            </tbody>
+        </table>
+    }
+    else { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public string Day { get; set; } = "";
+    [Parameter] public Answer<Reconciliation> Answer { get; set; } = null!;
+}

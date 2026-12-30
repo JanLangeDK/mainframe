@@ -1,0 +1,29 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Business days</h1>
+    @if (Answer.Data is { } s)
+    {
+        <section class="figures">
+            <div class="card"><h2>Last completed</h2><p class="amount" data-f="last-completed">@Say.Day(s.LastCompleted)</p></div>
+            <div class="card"><h2>Shown on the pages</h2><p class="amount" data-f="shown-day">@Say.Day(s.ShownDay)</p></div>
+            <div class="card"><h2>In progress</h2><p class="amount" data-f="in-progress">@(s.InProgress is null ? "none" : Say.Day(s.InProgress))</p></div>
+        </section>
+        @if (s.InProgress is not null)
+        {
+            <dl>
+                <dt>Stage</dt><dd data-f="stage" data-code="@s.Stage">@Say.Stage(s.Stage)</dd>
+                <dt>Reconciled</dt><dd data-f="reconciled">@YesNo(s.Reconciled)</dd>
+                <dt>Exceptions listed</dt><dd data-f="exceptions">@YesNo(s.Exceptions)</dd>
+                <dt>Statements made</dt><dd data-f="statements">@YesNo(s.Statements)</dd>
+            </dl>
+            <p>Until the day is complete, every page shows the day before. If it has stopped, the operator restarts it.</p>
+        }
+        else if (s.LastCompleted != s.ShownDay) { <p>The last day is complete and not shown yet. The operator publishes it.</p> }
+        <p>A business day is started by the operator with a command on this computer, not here.</p>
+        <p class="buttons"><a class="button" href="/reports/exceptions">Rejected requests</a> <a class="button" href="/reports/reconciliation">Reconciliation</a></p>
+    }
+    else { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public Answer<BatchStatus> Answer { get; set; } = null!;
+    static string YesNo(bool? mark) => mark == true ? "yes" : "no";
+}

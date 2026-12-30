@@ -1,0 +1,20 @@
+<AntiforgeryToken />
+@if (Hidden)
+{
+    <input type="hidden" name="Account" value="@Draft.Account">
+    <input type="hidden" name="To" value="@Draft.To">
+    <input type="hidden" name="Amount" value="@Draft.Amount">
+    <input type="hidden" name="Text" value="@Draft.Text">
+}
+else
+{
+    <p><label for="account">@(Transfer ? "From account" : "Account")</label><input id="account" name="Account" value="@Draft.Account" maxlength="10" inputmode="numeric" autofocus></p>
+    @if (Transfer) { <p><label for="to">To account</label><input id="to" name="To" value="@Draft.To" maxlength="10" inputmode="numeric"></p> }
+    <p><label for="amount">Amount, such as 100.50</label><input id="amount" name="Amount" value="@Draft.Amount" maxlength="14" inputmode="decimal"></p>
+    <p><label for="text">Text</label><input id="text" name="Text" value="@Draft.Text" maxlength="@OnlineBank.MaxText"></p>
+}
+@code {
+    [Parameter] public Draft Draft { get; set; } = null!;
+    [Parameter] public bool Hidden { get; set; }
+    [Parameter] public bool Transfer { get; set; }
+}

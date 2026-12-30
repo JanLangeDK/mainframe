@@ -15,7 +15,7 @@
     <a class="brand" href="/">Lab Bank</a>
     @if (User is not null)
     {
-        <nav><a href="/">Customers</a> <a href="/requests">Requests</a></nav>
+        <nav><a href="/">Customers</a> <a href="/requests">Requests</a> <a href="/reports">Business days</a></nav>
         <form method="post" action="/sign-out"><AntiforgeryToken /><span class="user">@User</span> <button class="quiet">Sign out</button></form>
     }
 </header>

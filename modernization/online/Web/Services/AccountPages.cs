@@ -15,10 +15,10 @@ public static class AccountPages
         new RazorComponentResult<AccountPage>(new { Account = account, Answer = await bank.ShowAccount(user.UserName(), account) });
 
     /// <summary>from: a day, 2026-01-31; the history from that day back.</summary>
-    public static async Task<Results<RazorComponentResult, BadRequest<string>>> History(OnlineBank bank, ClaimsPrincipal user, string account, DateOnly? from, int page = 1)
-    {
-        if (page < 1) return TypedResults.BadRequest("page: 1 or more");
-        var answer = await bank.ShowHistory(user.UserName(), account, from?.ToString("yyyyMMdd") ?? "");
-        return new RazorComponentResult<HistoryPage>(new { Account = account, From = from, Page = page, Answer = answer });
-    }
+    public static async Task<RazorComponentResult> History(OnlineBank bank, ClaimsPrincipal user, string account, DateOnly? from, int page = 1) =>
+        new RazorComponentResult<HistoryPage>(new { Account = account, From = from, Page = page, Answer = await bank.ShowHistory(user.UserName(), account, from?.ToString("yyyyMMdd") ?? "") });
+
+    /// <summary>month: 2026-12, or nothing for the newest.</summary>
+    public static async Task<RazorComponentResult> Statement(OnlineBank bank, ClaimsPrincipal user, string account, string? month) =>
+        new RazorComponentResult<StatementPage>(new { Account = account, Month = month ?? "", Answer = await bank.ShowStatement(user.UserName(), account, month?.Replace("-", "") ?? "") });
 }

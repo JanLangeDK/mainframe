@@ -7,21 +7,14 @@
     </form>
     @if (Answer.Data is { } all)
     {
-        <Movements Lines="all.Skip((Page - 1) * Size).Take(Size)" />
-        <nav class="pages">
-            @if (Page > 1) { <a href="@Link(Page - 1)">Newer</a> }
-            <span>Page @Page of @Pages(all.Count)</span>
-            @if (Page < Pages(all.Count)) { <a rel="next" href="@Link(Page + 1)">Older</a> }
-        </nav>
+        <Movements Lines="Paging.Of(all, Page)" />
+        <PageLinks Page="Page" Lines="all.Count" Link="@($"/accounts/{Account}/history" + (From is { } day ? $"?from={day:yyyy-MM-dd}" : ""))" />
     }
     else { <Refusal Outcome="Answer.Outcome" /> }
 </main>
 @code {
-    const int Size = 20;
     [Parameter] public string Account { get; set; } = "";
     [Parameter] public DateOnly? From { get; set; }
     [Parameter] public int Page { get; set; }
     [Parameter] public Answer<List<Movement>> Answer { get; set; } = null!;
-    static int Pages(int lines) => (lines + Size - 1) / Size;
-    string Link(int page) => $"/accounts/{Account}/history?page={page}" + (From is { } day ? $"&from={day:yyyy-MM-dd}" : "");
 }

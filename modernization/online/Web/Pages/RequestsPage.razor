@@ -1,0 +1,31 @@
+<main data-outcome="@(Refused is { } no ? Words.Of(no) : "search")">
+    <h1>Requests</h1>
+    @if (Refused is { } outcome) { <Refusal Outcome="outcome" /> }
+    <h2>New request</h2>
+    <form method="post" action="/requests" class="buttons">
+        <AntiforgeryToken />
+        @foreach (var type in Enum.GetValues<RequestType>()) { <button name="type" value="@type">@type</button> }
+    </form>
+    <h2>Open a request</h2>
+    <form method="get" action="/requests" class="search">
+        <label for="number">Number</label>
+        <input id="number" name="number" placeholder="ON0000000001" maxlength="12">
+        <button>Open</button>
+    </form>
+    @if (Requests is { } all)
+    {
+        <h2>Current requests, newest first</h2>
+        <nav class="pages">
+            <a href="/requests" aria-current="@(Status is null ? "page" : null)">All</a>
+            @foreach (var s in Enum.GetValues<RequestStatus>().Where(s => s != RequestStatus.Unused)) { <a href="/requests?status=@s" aria-current="@(s == Status ? "page" : null)">@Say.Status(s)</a> }
+        </nav>
+        <RequestTable Lines="Paging.Of(all, Page)" />
+        <PageLinks Page="Page" Lines="all.Count" Link="@("/requests" + (Status is { } only ? $"?status={only}" : ""))" />
+    }
+</main>
+@code {
+    [Parameter] public Outcome? Refused { get; set; }
+    [Parameter] public RequestStatus? Status { get; set; }
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public List<Request>? Requests { get; set; }
+}

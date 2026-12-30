@@ -49,10 +49,13 @@ public sealed partial class OnlineBank
     public Task<Answer<BatchStatus>> ShowBatchStatus(string user) => Read(s =>
     {
         if (s.Rights(user) is not { } rights) return Say<BatchStatus>(Outcome.NoAccess);
-        return rights.Supervisor ? new(Outcome.Shown, Progress(s)) : Say<BatchStatus>(Outcome.SupervisorOnly);
+        return rights.Supervisor ? new(Outcome.Shown, ProgressOf(s)) : Say<BatchStatus>(Outcome.SupervisorOnly);
     });
 
-    static BatchStatus Progress(State s)
+    /// <summary>The same for the operator, who is no user, and to choose the day a report page begins with.</summary>
+    public Task<BatchStatus> Progress() => Read(ProgressOf);
+
+    static BatchStatus ProgressOf(State s)
     {
         var ctl = Batch(s).SysCtl();
         bool? Mark(string mark) => ctl.Open == "" ? null : mark == "Y";

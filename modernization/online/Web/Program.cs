@@ -18,8 +18,16 @@ app.MapPost("/sign-out", (Delegate)SignIn.Leave);
 
 app.MapGet("/", AccountPages.Search);
 app.MapGet("/accounts/{account}", AccountPages.Show);
-app.MapGet("/accounts/{account}/history", AccountPages.History).AllowCookieRedirect();    // its typed error makes it look like an API, which would answer 401
-app.MapGet("/requests", RequestPages.Find);
+app.MapGet("/accounts/{account}/history", AccountPages.History);
+app.MapGet("/accounts/{account}/statement", AccountPages.Statement);
+app.MapGet("/requests", RequestPages.List);
+app.MapPost("/requests", RequestPages.New);
 app.MapGet("/requests/{number}", RequestPages.Show);
+app.MapPost("/requests/{number}/check", RequestPages.Check);
+app.MapPost("/requests/{number}", RequestPages.Send);
+
+app.MapGet("/reports", ReportPages.Status);
+app.MapGet("/reports/exceptions", ReportPages.Exceptions);
+app.MapGet("/reports/reconciliation", ReportPages.Reconciliation);
 
 await app.RunAsync();

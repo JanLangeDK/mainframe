@@ -213,6 +213,7 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
 ## .NET online bank (no MVS, D-041)
 Start, stop, data and parts: [modernization/online/README.md](../modernization/online/README.md). It does not need MVS and cannot reach it. Tests: `uv run scripts/equivalence.py --impl dotnet`,
 `uv run scripts/webtest.py`. If port 5080 is taken, use `--port`. If it does not start because the data is damaged, move the data folder away; it is never repaired or replaced by itself.
+A business day that stopped: `Bank.Operator status` names the day in progress, then `restart` with that day. Nothing in progress but the day is completed and not shown: `publish`.
 
 ## Golden masters (Phase D, D-018)
 1. Commit the code, then run `uv run scripts/banktest.py` (must pass; the run records the commit, no `-dirty`).

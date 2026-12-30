@@ -1,0 +1,12 @@
+<nav class="pages">
+    @if (Here > 1) { <a href="@($"{Link}{Sign}page={Here - 1}")">Previous</a> }
+    <span>Page @Here of @Paging.Count(Lines)</span>
+    @if (Here < Paging.Count(Lines)) { <a rel="next" href="@($"{Link}{Sign}page={Here + 1}")">Next</a> }
+</nav>
+@code {
+    [Parameter] public int Page { get; set; }
+    [Parameter] public int Lines { get; set; }
+    [Parameter] public string Link { get; set; } = "";
+    int Here => Paging.Nearest(Page, Lines);
+    char Sign => Link.Contains('?') ? '&' : '?';
+}

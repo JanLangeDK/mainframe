@@ -35,4 +35,6 @@ The table at the end of [DEMO.md](DEMO.md) has every message. The three that mat
   - after it, up to BKCOMIT: `uv run scripts/obank.py day 20261231 --restart`. Worth showing: nothing is posted twice.
   - only OBDONE: `uv run scripts/obank.py run OBDONE --date 20261231`.
 
+The same demonstration on the .NET version, with the same figures: [modernization/online/DEMO.md](../../modernization/online/DEMO.md).
+
 Not in the demonstration because it does not exist: opening accounts or customers online, and starting the batch from the screen (D-038).

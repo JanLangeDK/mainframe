@@ -4,7 +4,7 @@ namespace Bank.Online;
 /// <summary>The answers of the contract; written in snake_case where they leave the program.</summary>
 public enum Outcome
 {
-    Found, NoCustomer, Shown, None, Issued, Recorded, AlreadyRecorded, NumberUsedForAnotherRequest, NotRecorded, Expired, NeverIssued,
+    Found, NoCustomer, Shown, None, Issued, Checked, Recorded, AlreadyRecorded, NumberUsedForAnotherRequest, NotRecorded, Expired, NeverIssued,
     BelongsToAnotherUser, NoAccess, SupervisorOnly, AccountNotAuthorized, AccountInvalid, AccountNotFound, AccountNotActive,
     ToAccountInvalid, ToAccountNotFound, ToAccountNotActive, SameAccount, AmountInvalid, AmountNotPositive, AmountTooLarge, TextInvalid,
     Completed, Refused, Stopped,

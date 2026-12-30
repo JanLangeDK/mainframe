@@ -1,0 +1,24 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Rejected requests of a day</h1>
+    <DayChoice Action="/reports/exceptions" Day="@Day" />
+    @if (Answer.Data is { } all)
+    {
+        <p>Business day @Say.Day(Day): <span data-f="total">@all.Count</span> rejected</p>
+        <table>
+            <thead><tr><th>Reason</th><th>Request</th><th>Type</th><th>Account</th><th class="number">Amount</th></tr></thead>
+            <tbody data-f="rejected">
+            @foreach (var r in Paging.Of(all, Page))
+            {
+                <tr><td data-code="@r.Reason">@Say.Reason(r.Reason)</td><td><a href="/requests/@r.Number">@r.Number</a></td><td data-code="@r.Type">@Say.Movement(r.Type)</td><td>@r.Account</td><td class="number">@Say.Money(r.Amount)</td></tr>
+            }
+            </tbody>
+        </table>
+        <PageLinks Page="Page" Lines="all.Count" Link="@($"/reports/exceptions?day={Say.Day(Day)}")" />
+    }
+    else { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public string Day { get; set; } = "";
+    [Parameter] public int Page { get; set; }
+    [Parameter] public Answer<List<Rejected>> Answer { get; set; } = null!;
+}

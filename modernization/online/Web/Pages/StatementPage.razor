@@ -1,0 +1,26 @@
+<main data-outcome="@Words.Of(Answer.Outcome)">
+    <h1>Statement of <a href="/accounts/@Account">@Account</a></h1>
+    <form method="get" class="search">
+        <label for="month">Newest statement up to this month</label>
+        <input id="month" name="month" type="month" value="@Month" placeholder="2026-12">
+        <button>Show</button>
+    </form>
+    @if (Answer.Data is { } s)
+    {
+        <section class="card">
+            <h2>Month <span data-f="month">@(s.Month[..4])-@(s.Month[4..])</span></h2>
+            <p>Account <span data-f="account">@s.Account</span>, customer <span data-f="customer">@s.Customer</span></p>
+            <table><tbody data-f="address">@foreach (var line in s.Address.Prepend(s.Name)) { <tr><td>@line</td></tr> }</tbody></table>
+        </section>
+        <dl><dt>Opening balance</dt><dd data-f="opening">@Say.Money(s.Opening)</dd></dl>
+        <Movements Lines="s.Movements" />
+        <dl><dt>Closing balance</dt><dd data-f="closing">@Say.Money(s.Closing)</dd></dl>
+    }
+    else if (Answer.Outcome == Outcome.None) { <p class="refusal" role="alert">No statement. Statements are made by the business day that ends a month.</p> }
+    else { <Refusal Outcome="Answer.Outcome" /> }
+</main>
+@code {
+    [Parameter] public string Account { get; set; } = "";
+    [Parameter] public string Month { get; set; } = "";
+    [Parameter] public Answer<StatementView> Answer { get; set; } = null!;
+}

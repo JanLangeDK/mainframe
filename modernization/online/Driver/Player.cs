@@ -73,7 +73,7 @@ public sealed class Player
         if (Word(issued, "outcome") != "issued") return issued;
         bool Recorded(State s) => s.Requests[numbers[name]].Status == RequestStatus.Pending;
         var store = new BreakableStore(file, interrupt == "before_recording" ? Recorded : null, interrupt == "after_recording" ? Recorded : null);
-        try { return One(await new OnlineBank(store).Send(user, numbers[name], Form(step))); }
+        try { return One(await new OnlineBank(store).SubmitRequest(user, numbers[name], Form(step))); }
         catch (PlannedStop) { return new() { ["outcome"] = "no_answer", ["number"] = numbers[name] }; }
     }
 
@@ -81,13 +81,13 @@ public sealed class Player
     {
         string number = numbers[Word(step, "ref")];
         var open = await bank.FindRequest(user, number);
-        return One(open.Outcome == Outcome.NotRecorded ? await bank.Send(user, number, Form(step)) : open);
+        return One(open.Outcome == Outcome.NotRecorded ? await bank.SubmitRequest(user, number, Form(step)) : open);
     }
 
     async Task<JsonObject> SameNumber(JsonObject step)
     {
         string number = numbers[Word(step, "ref")] = await Issued("teller", Word(step, "type"));
-        async Task<string> Send(string user, string which) => Words.Of((await bank.Send(user, number, Form(step[which]!.AsObject()))).Outcome);
+        async Task<string> Send(string user, string which) => Words.Of((await bank.SubmitRequest(user, number, Form(step[which]!.AsObject()))).Outcome);
         string[] outcomes = step["together"]?.GetValue<bool>() ?? false
             ? [.. (await Task.WhenAll(Task.Run(() => Send("teller", "first")), Task.Run(() => Send("supervisor", "second")))).Order(StringComparer.Ordinal)]
             : [await Send("teller", "first"), await Send("supervisor", "second")];
@@ -102,7 +102,7 @@ public sealed class Player
             foreach (var draft in step[key]!.AsArray())
             {
                 string number = await Issued(user, Word(step, "type"));
-                sent.Add((number, (await bank.Send(user, number, Form(draft!.AsObject()))).Outcome));
+                sent.Add((number, (await bank.SubmitRequest(user, number, Form(draft!.AsObject()))).Outcome));
             }
             return sent;
         }

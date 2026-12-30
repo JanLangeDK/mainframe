@@ -20,6 +20,9 @@ public sealed partial class OnlineBank(IStateStore store)
         return answer;
     }
 
+    /// <summary>The start data beside every program that uses this library.</summary>
+    public static readonly string Seed = Path.Combine(AppContext.BaseDirectory, "seed");
+
     /// <summary>Start data from the load cards of the batch and the access list; existing data is never touched.</summary>
     public async Task Create(string seed)
     {
