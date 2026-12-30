@@ -96,7 +96,7 @@ Logon flow (verified): connect → Hercules logo, keyboard locked → `Clear` �
 
 ## Online banking pilot (KICKS, HERC02.OBANK.*)
 Operate it: docs/online/DEMO.md (with recovery table). Install: docs/online/INSTALL.md. `uv run scripts/obank.py reset --confirm`,
-`day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [guards] [concurrent]`. It never touches
+`day YYYYMMDD [--restart]`, `run OBLIST`; tests: `uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract]`. It never touches
 HERC02.BANK.* except to read the programs in its LOADLIB.
 
 ## Banking batch (HERC02.BANK.*)

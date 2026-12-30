@@ -1,0 +1,34 @@
+Plan 07, before the change: the same scenario with the old OBDAYCK (copy c, 2026-12-30). The day opens without its requests.
+  PASS E01 extract stops before it changes anything (JCL error)
+  PASS E01 both still pending
+  PASS E01 extract abends after both were taken (no space)
+  PASS E01 both taken, no output
+  PASS E03 balances unchanged by the interruption
+  PASS E02 no output: BKVAL
+  FAIL E02 no output: BKBKUP refused
+  PASS E02 simulated extract output of 1 cards
+  FAIL E02 second request missing: BKVAL
+  PASS E02 second request missing: BKBKUP refused
+  PASS E02 simulated extract output of 1 cards
+  FAIL E02 first request missing: BKVAL
+  PASS E02 first request missing: BKBKUP refused
+  PASS E02 simulated extract output of 3 cards
+  FAIL E02 a card of an older extract left: BKVAL
+  PASS E02 a card of an older extract left: BKBKUP refused
+  PASS E02 simulated extract output of 3 cards
+  FAIL E02 a card twice: BKVAL
+  PASS E02 a card twice: BKBKUP refused
+  PASS E02 simulated extract output of 2 cards
+  FAIL E02 other amount: BKVAL
+  PASS E02 other amount: BKBKUP refused
+  FAIL E01 extract again
+  PASS E01 the same two requests, once
+  FAIL E03 BKVAL after the repeated extract
+  FAIL E03 BKBKUP after the repeated extract
+  PASS E03 extract refused once the day is open
+  PASS E03 day completes
+  FAIL E03 each has its result
+  FAIL E03 each posted once
+  PASS E03 next day posts nothing again
+  PASS E03 balances after the next day
+21/32 checks pass

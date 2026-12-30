@@ -1,9 +1,10 @@
-"""Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14), through real 3270 sessions.
+"""Acceptance tests of the online banking pilot on KICKS (docs/online/POC.md A01-A14, plan 07 E01-E03), through real 3270 sessions.
 
-Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent]     (default: all; resets the HERC02.OBANK.* test data)
+Usage: uv run scripts/onlinetest.py [main] [guards] [concurrent] [extract]     (default: all; resets the HERC02.OBANK.* test data)
 main:       one user: navigation, inquiry, transfers, abends, dropped line, logoff, batch lock, posting, restart
 guards:     invalid amounts, wrong dates and jobs run at the wrong moment (QA findings C1, H1, H2)
 concurrent: two users at the same time (needs HERC01 in the Keychain as well, see scripts/tso.py)
+extract:    an extract interrupted before and after it took the requests, and what it can leave behind (plan 07)
 Abends are forced with the KICKS debugger (KEDF, PF18), so the programs contain no test code. Expected results:
 tests/online/EXPECTED.md. Evidence (screens, results.json): results/online/<time>/. Exit 0 all pass, 2 any failure.
 """
@@ -399,6 +400,58 @@ def extract_and_batch_differ() -> None:
     check("A14", "posted once", balances(), {A: 1250.0, B: 25250.0, C: 50.0, FROZEN: 1000.0})
 
 
+def tran_in(*cards: str) -> None:
+    """Replace the extract's output: simulates what an interrupted extract can leave behind."""
+    jcl = (config.REPO / "tests" / "online" / "obtranin.jcl").read_text().replace("{CARDS}", "\n".join(cards))
+    check("E02", f"simulated extract output of {len(cards)} cards", jobs.exit_code(jobs.submit_and_wait(jcl, 120)), jobs.OK)
+
+
+def refused_to_open(what: str, day: str) -> None:
+    """The input passes validation, but the day cannot be opened."""
+    check("E02", f"{what}: BKVAL", obank.run("BKVAL", day), jobs.OK)
+    check("E02", f"{what}: BKBKUP refused", obank.run("BKBKUP", day), jobs.FAILED)
+
+
+def extract_scenario() -> None:
+    """Plan 07: an interrupted extract neither loses nor repeats a request, and its input cannot open a day."""
+    day, taken = "20261202", {}
+    with session() as s:
+        start(s)
+        first, _ = transfer(s, A, B, "10.00", "E1 INTERRUPTED")
+        s.key("PF(3)")
+        second, _ = transfer(s, A, B, "20.00", "E2 INTERRUPTED")
+    pending = {first: row("P", A, B, "10.00"), second: row("P", A, B, "20.00")}
+    taken = {first: row("E", A, B, "10.00", day), second: row("E", A, B, "20.00", day)}
+    extract = obank.job_jcl("OBEXTR", {"DATE": day})
+    output = f"//TRANOUT  DD DSN={obank.PREFIX}TRANIN,DISP=OLD"
+    missing = extract.replace(output, output.replace("TRANIN", "NOSUCH"))
+    check("E01", "extract stops before it changes anything (JCL error)", jobs.run_and_report(missing, 120), jobs.FAILED)
+    check("E01", "both still pending", requests(), pending)
+    no_space = extract.replace(output, "//TRANOUT  DD DSN=&&LOST,UNIT=SYSDA,SPACE=(TRK,0),\n"
+                                       "//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)")
+    check("E01", "extract abends after both were taken (no space)", jobs.run_and_report(no_space, 120), jobs.FAILED)
+    check("E01", "both taken, no output", requests(), taken)
+    check("E03", "balances unchanged by the interruption", balances(), {A: 1500.0, B: 25000.0, C: 50.0, FROZEN: 1000.0})
+    cards = [f"{number}{day}XFR{A}{B}{cents:011d}ON{text}" for number, cents, text in
+             ((first, 1000, "E1 INTERRUPTED"), (second, 2000, "E2 INTERRUPTED"))]
+    refused_to_open("no output", day)
+    for what, left in (("second request missing", cards[:1]), ("first request missing", cards[1:]),
+                       ("a card of an older extract left", [*cards, cards[0].replace(first, "ON9999999999").replace(day, "20261201")]),
+                       ("a card twice", [*cards, cards[1]]), ("other amount", [cards[0], cards[1].replace("2000ON", "3000ON")])):
+        tran_in(*left)
+        refused_to_open(what, day)
+    check("E01", "extract again", obank.run("OBEXTR", day), jobs.OK)
+    check("E01", "the same two requests, once", requests(), taken)
+    for job in ("BKVAL", "BKBKUP"):
+        check("E03", f"{job} after the repeated extract", obank.run(job, day), jobs.OK)
+    check("E03", "extract refused once the day is open", obank.run("OBEXTR", day), jobs.FAILED)
+    check("E03", "day completes", obank.day(day, True), jobs.OK)
+    check("E03", "each has its result", requests(), {k: v.replace("E", "A", 1) for k, v in taken.items()})
+    check("E03", "each posted once", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+    check("E03", "next day posts nothing again", obank.day("20261203", False), jobs.OK)
+    check("E03", "balances after the next day", balances(), {A: 1470.0, B: 25030.0, C: 50.0, FROZEN: 1000.0})
+
+
 def run_batch_ignoring_errors(day: str) -> None:
     for job in ("BKBKUP", "BKPOST", "BKINT", "BKREC", "BKEXC", "BKCOMIT"):
         obank.run(job, day)
@@ -476,7 +529,7 @@ def same_id_held_before_write(first: online.Session, second: online.Session) -> 
             release(first)
 
 
-SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario}
+SCENARIOS = {"main": main_scenario, "guards": guards_scenario, "concurrent": concurrent_scenario, "extract": extract_scenario}
 
 
 def run_scenarios(names: list[str], confirm: bool = False) -> int:

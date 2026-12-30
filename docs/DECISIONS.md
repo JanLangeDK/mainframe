@@ -115,3 +115,10 @@
   error inside them is not found here but by the hand-derived tests; validation itself and
   P01/P02 rejects of transfers are not checked again, and changes of other master fields (status, limit, rates, customer) or of history texts
   are not noticed. Funds and status are tested a second time in BKRACC, on purpose not with BKPRULE (QA M1).
+- **D-030 A day is opened only with exactly its extract (2026-12-30, plan 07).** OBEXTR marks a request as taken and writes its card; the two
+  cannot be one atomic step. An abend could leave requests taken without a card, or old cards behind; the day then ran without them and OBSTAT
+  gave them back a day late. OBDAYCK now compares every request taken by the day with the validated input (VALID and VALREJ together), one to one
+  and in order, before BKBKUP opens the day. Repair is always the same: run OBEXTR and BKVAL again; a taken request is taken again under its own id.
+  Rejected: a batch number or total in a control record (one more thing that can be stale; the comparison needs no new data).
+  Life of a request: P (recorded) -> E with the business date (taken; may be repeated or moved to another date until BKBKUP) -> A or R (result
+  from history or rejects of that date). OBSTAT gives a request back to P only if its closed day shows no result.
