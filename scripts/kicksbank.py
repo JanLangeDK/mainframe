@@ -33,8 +33,9 @@ def money(text: str) -> str:
 
 
 def money_field(screen: str, label: str) -> str | None:
+    """The amount behind a label; None when it is blank and the next caption follows."""
     value = field(screen, label)
-    return money(value) if value else None
+    return money(value) if re.fullmatch(r"[\d,]+\.\d\d-?", value) else None
 
 
 def outcome(screen: str) -> str:

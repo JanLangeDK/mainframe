@@ -99,6 +99,10 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(kicksbank.field("  POSTED BALANCE . .           1,025.00-  AFTER THE DAY", "POSTED BALANCE"), "1,025.00-")
         self.assertEqual([kicksbank.field(screen, label) for label in ("STATUS", "BATCH DAY", "POSTED BALANCE")], ["ACTIVE", "", "1,490.00"])
 
+    def test_a_blank_amount_is_none_and_not_the_next_caption(self):
+        self.assertIsNone(kicksbank.money_field("  POSTED BALANCE . .                      AFTER THE BUSINESS DAY", "POSTED BALANCE"))
+        self.assertEqual(kicksbank.money_field("  POSTED BALANCE . .           1,025.00-  AFTER THE BUSINESS DAY", "POSTED BALANCE"), "-1025.00")
+
     def test_the_longer_message_wins(self):
         self.assertEqual(kicksbank.outcome("TO ACCOUNT NOT FOUND."), "to_account_not_found")
         self.assertEqual(kicksbank.outcome("FROM ACCOUNT NOT FOUND."), "account_not_found")
