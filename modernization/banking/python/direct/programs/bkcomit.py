@@ -9,8 +9,8 @@ def main(io) -> int:
     for rec in io.input("WORKHIST"):
         io.write("HIST", rec)
         copied += 1
+    io.display(f"BKCOMIT {date} HISTORY RECORDS {copied:07d}")
     sc = records.new("SYSCTL")
     sc["SC-LAST-DATE"] = date
     io.write("SYSCTL", sc.bytes())
-    io.display(f"BKCOMIT {date} COMMITTED, HISTORY RECORDS {copied:07d}")
     return 0

@@ -7,7 +7,7 @@ from ..domain import collation, policies
 from ..domain.model import Controls, Movement
 from ..domain.money import ZERO
 from ..reporting.report import Report, pad
-from .common import Job, Outcome
+from .common import Job, Outcome, record_check
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,11 @@ NO_CONTROLS = Controls("", "", [0, 0, 0, 0], [ZERO, ZERO])
 
 
 def reconcile(job: Job) -> Outcome:
-    s, date = job.store, job.date
+    s, date, out = job.store, job.date, Outcome()
+    record_check(job, out, "RECON", reconciled="")
+    if out.rc:
+        out.skipped = ["REC", "DONE"]
+        return out
     backup_accounts, _ = s.newest_backup()
     before = sum((a.balance for a in backup_accounts), ZERO)
     after = sum((a.balance for a in s.accounts().values()), ZERO)
@@ -45,13 +49,17 @@ def reconcile(job: Job) -> Outcome:
         "BR-R03 CONTROL TOTALS": val.date == post.date == intr.date == date
         and posting.matches(post) and interest.matches(intr),
     }
-    rep = Report().line("BKREC RECONCILE   BUSINESS DATE ", pad(date, 8))
+    rep = out.report.line("BKREC RECONCILE   BUSINESS DATE ", pad(date, 8))
     rep.amount("BALANCES BEFORE", before).amount("CREDITS", posting.credits + interest.credits)
     rep.amount("DEBITS", posting.debits + interest.debits).amount("BALANCES AFTER", after)
     for label, ok in checks.items():
         rep.check(label, ok)
     rep.remainder("BR-R04 DISCARDED", intr.remainder)
-    return Outcome(rc=0 if all(checks.values()) else 8, report=rep)
+    if all(checks.values()):
+        record_check(job, out, "RECONOK", reconciled="Y")
+    else:
+        out.rc, out.skipped = 8, ["DONE"]
+    return out
 
 
 def exceptions(job: Job) -> Outcome:
@@ -64,4 +72,6 @@ def exceptions(job: Job) -> Outcome:
         for r in group:
             rep.line(reason, " ", text, " ", f"{r.seq:06d}", " ", r.card)
         rep.count(f"TOTAL {reason} {text}", len(group), width=35)
-    return Outcome(report=rep.count("TOTAL EXCEPTIONS", len(rejects), width=35))
+    out = Outcome(report=rep.count("TOTAL EXCEPTIONS", len(rejects), width=35))
+    record_check(job, out, "EXCEPTOK", exceptions="Y")
+    return out

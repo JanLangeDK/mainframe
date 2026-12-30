@@ -115,7 +115,11 @@ class Control:
 
 @dataclass
 class SysCtl:
-    """Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05)."""
+    """Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05)
+    and the marks of its checks (BR-O06)."""
     last: str = ""
     open: str = ""
     stage: str = ""
+    reconciled: str = ""  # Y: BKREC passed
+    statements: str = ""  # S: BKSTM started, Y: passed
+    exceptions: str = ""  # Y: BKEXC printed

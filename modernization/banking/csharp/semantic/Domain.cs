@@ -85,5 +85,11 @@ public sealed record Control(string Job, string Date, int[] Counts, decimal[] Am
     public static readonly Control Empty = new("", "", [0, 0, 0, 0], [0m, 0m]);
 }
 
-/// <summary>Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05).</summary>
-public sealed record SysCtl(string Last = "", string Open = "", string Stage = "");
+/// <summary>Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05) and
+/// the marks of its checks (BR-O06): Reconciled Y, Statements S (started) or Y (passed), Exceptions Y.</summary>
+public sealed record SysCtl(string Last = "", string Open = "", string Stage = "", string Reconciled = "",
+    string Statements = "", string Exceptions = "")
+{
+    /// <summary>The day in progress at a new stage; its checks are forgotten.</summary>
+    public SysCtl At(string stage) => new(Last, Open, stage);
+}

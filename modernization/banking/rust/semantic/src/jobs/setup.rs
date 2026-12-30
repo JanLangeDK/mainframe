@@ -1,5 +1,5 @@
 //! BKINIT (empty datasets) and BKLOADM (masters from load cards).
-use super::{Args, Outcome, listings};
+use super::{Args, Outcome, listings, record_check};
 use crate::domain::{Account, Customer, Entry, SysCtl, Transaction};
 use crate::money::{Money, Rate};
 use crate::store::{Key, Masters};
@@ -86,6 +86,12 @@ fn load_customers(mut cards: Vec<String>, errors: &mut Vec<String>) -> Masters<C
 }
 
 pub fn load_masters(a: &Args) -> Outcome {
+    let mut out = Outcome::default();
+    record_check(a, &mut out, "RELOAD", |c| c.reconciled.clear()); // new masters were never reconciled
+    if out.rc != 0 {
+        out.not_executed = ["SRTACC", "SRTCUS", "LOAD", "DEFINE", "DUMP"].map(String::from).to_vec();
+        return out;
+    }
     let mut errors = vec![];
     let accounts = load_accounts(a.cards("ACCOUNTS"), &mut errors);
     let customers = load_customers(a.cards("CUSTOMERS"), &mut errors);

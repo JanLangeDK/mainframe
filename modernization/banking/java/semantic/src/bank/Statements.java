@@ -8,6 +8,7 @@ import static bank.Report.line;
 import bank.Domain.Account;
 import bank.Domain.Customer;
 import bank.Domain.Entry;
+import bank.Domain.SysCtl;
 import bank.Jobs.Args;
 import bank.Jobs.Result;
 import java.math.BigDecimal;
@@ -51,8 +52,12 @@ final class Statements {
     }
 
     static Result run(Args a) {
-        String month = a.date().substring(0, 6);
         Store s = a.store();
+        SysCtl ctl = s.sysctl();
+        Result refused = Jobs.refusal(a, "STATEMNT", ctl, "INITW", "SORT", "STM", "DONE");
+        if (refused != null) return refused;
+        s.saveSysctl(ctl.withStatements("S"));
+        String month = a.date().substring(0, 6);
         TreeMap<String, Account> accounts = s.accounts();
         TreeMap<String, Customer> customers = s.customers();
         Map<String, List<Entry>> history = monthHistory(s, month);
@@ -75,7 +80,12 @@ final class Statements {
         s.saveAccounts(accounts);
         res.lines.add(counted("STATEMENTS", count));
         res.lines.add(check("BR-S02 CLOSING = MASTER", ok));
-        res.rc = ok ? 0 : 8;
+        if (ok) {
+            s.saveSysctl(ctl.withStatements("Y"));
+        } else {
+            res.rc = 8;
+            res.notExecuted.add("DONE");
+        }
         return res;
     }
 }

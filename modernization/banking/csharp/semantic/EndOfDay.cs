@@ -20,6 +20,13 @@ public static class EndOfDay
     public static Result Reconcile(JobArgs j)
     {
         var s = j.Store;
+        var res = new Result();
+        Jobs.RecordCheck(j, res, "RECON", c => c with { Reconciled = "" });
+        if (res.Rc != 0)
+        {
+            res.NotExecuted.AddRange(["REC", "DONE"]);
+            return res;
+        }
         decimal before = s.Generations<Account>("acctbk")[^1].Sum(a => a.Balance);
         decimal after = s.Accounts().Values.Sum(a => a.Balance);
         var hist = s.Entries("hist");
@@ -36,11 +43,16 @@ public static class EndOfDay
             ("BR-R03 CONTROL TOTALS",
                 new[] { val, post, intr }.All(c => c.Date == j.Date) && hp.Matches(post) && hi.Matches(intr)),
         ];
-        var res = new Result { Rc = checks.All(c => c.Ok) ? 0 : 8 };
         res.Lines.AddRange([Line("BKREC RECONCILE   BUSINESS DATE ", Text.Pad(j.Date, 8)), Money("BALANCES BEFORE", before),
             Money("CREDITS", hp.Credits + hi.Credits), Money("DEBITS", hp.Debits + hi.Debits), Money("BALANCES AFTER", after)]);
         res.Lines.AddRange(checks.Select(c => Line(Text.Pad(c.Label, 30), c.Ok ? "PASS" : "FAIL")));
         res.Lines.Add(Sub("BR-R04 DISCARDED", intr.Remainder));
+        if (checks.All(c => c.Ok)) Jobs.RecordCheck(j, res, "RECONOK", c => c with { Reconciled = "Y" });
+        else
+        {
+            res.Rc = 8;
+            res.NotExecuted.Add("DONE");
+        }
         return res;
     }
 
@@ -57,6 +69,7 @@ public static class EndOfDay
             res.Lines.Add(Line("TOTAL ", group.Key, " ", text, Edit(group.Count(), Count)));
         }
         res.Lines.Add(Line(Text.Pad("TOTAL EXCEPTIONS", 35), Edit(rejects.Count, Count)));
+        Jobs.RecordCheck(j, res, "EXCEPTOK", c => c with { Exceptions = "Y" });
         return res;
     }
 }

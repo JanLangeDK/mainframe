@@ -97,3 +97,14 @@
   one atomic update; that is why "started" is written first and only a restore leads back. Serialisation: every such job holds SYSCTL
   DISP=OLD to its end. Rejected: an idempotency mark in each account record (larger change, does not protect history), trust in the operator.
   Consequence: BKPOST needs a BKBKUP first, also in tests.
+- **D-026 A day is closed only when it is complete (2026-12-30, plan 05).** BKCOMIT trusted the scheduler: run by hand it closed half-posted days.
+  Three one-byte marks in free bytes of SYSCTL (BR-O06) record what passed; BKCTL steps in BKREC, BKSTM and BKEXC write them. The date of
+  the validation is checked against its control record before the backup. SYSCTL is now rewritten in place (OPEN I-O, REWRITE), so an abend can no
+  longer leave it empty; BKCOMIT changes it as its last action. Reports stay free to run at any time because they are also used to
+  investigate. Consequence: a failed BKREC or BKSTM job now also skips its recording step (scripts: exit 2 instead of 1).
+- **D-027 A month end cannot be skipped (user, 2026-12-30, plan 05).** Statements cover one month; after a skipped month end the opening balances
+  no longer fit and, with BR-O06, the next month end could never be closed (QA F1). Rule BR-O07 in BKORULE. Rejected: statements over
+  several months (new report rule), manual repair of opening balances.
+- **D-028 Golden masters in plans 05-18 (user, 2026-12-30).** An accepted golden master may be removed and replaced without asking again when a
+  documented requirement change causes the difference, an independent QA review accepts the new one, and the plan's acceptance record
+  lists it. In all other cases RUNBOOK applies unchanged.

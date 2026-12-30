@@ -53,6 +53,11 @@ class Parse(unittest.TestCase):
         self.assertEqual(r.runtime_errors, ["IKF999I UNSUCCESSFUL OPEN FOR SYSOUT"])
         self.assertFalse(r.ok())
 
+    def test_new_dataset_that_was_not_catalogued_is_an_error(self):
+        r = parse.parse("IEF287I   HERC02.BANK.HIST.G0002V00                    NOT CATLGD  2\n")
+        self.assertEqual(len(r.runtime_errors), 1)
+        self.assertEqual(parse.parse("IEF285I   HERC02.BANK.HIST.G0002V00   CATALOGED\n").runtime_errors, [])
+
     def test_abend(self):
         r = parse.parse(job("abend_s0c7.txt", "DISC06").text)
         self.assertEqual(r.abends, ["STEP1.GO:S0C7"])

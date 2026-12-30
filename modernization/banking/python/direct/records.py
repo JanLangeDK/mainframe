@@ -98,7 +98,8 @@ HISTREC = {"HI-DATE": X(0, 8), "HI-ACCT": X(8, 10), "HI-SEQ": N(18, 6), "HI-TYPE
 CTLREC = {"CT-JOB": X(0, 8), "CT-DATE": X(8, 8), "CT-COUNT-1": N(16, 7), "CT-COUNT-2": N(23, 7),
           "CT-COUNT-3": N(30, 7), "CT-COUNT-4": N(37, 7), "CT-AMOUNT-1": P(44, 15, 2), "CT-AMOUNT-2": P(52, 15, 2),
           "CT-REMAINDER": P(60, 13, 6)}
-SYSCTL = {"SC-LAST-DATE": X(0, 8), "SC-OPEN-DATE": X(8, 8), "SC-STAGE": X(16, 8)}
+SYSCTL = {"SC-LAST-DATE": X(0, 8), "SC-OPEN-DATE": X(8, 8), "SC-STAGE": X(16, 8), "SC-RECON": X(24, 1),
+          "SC-STMT": X(25, 1), "SC-EXCEPT": X(26, 1)}
 TRANREC = {"TR-ID": X(0, 12), "TR-DATE": X(12, 8), "TR-TYPE": X(20, 3), "TR-ACCT": X(23, 10),
            "TR-TO-ACCT": X(33, 10), "TR-AMOUNT-X": X(43, 11), "TR-AMOUNT": N(43, 11, 2), "TR-CHANNEL": X(54, 2),
            "TR-TEXT": X(56, 24)}

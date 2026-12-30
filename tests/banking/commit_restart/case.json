@@ -1,0 +1,16 @@
+{"about": "Interrupted close (BR-O06): BKCOMIT abends while it copies 5,076 history records. The half-written generation is deleted, the day stays open, and rerunning BKCOMIT closes it once.",
+ "masters": "../volume",
+ "steps": [
+  {"job": "BKVAL", "date": "20270115", "files": {"TRANSACTIONS": "../volume/transactions.txt"}},
+  {"job": "BKBKUP", "date": "20270115"},
+  {"job": "BKPOST", "date": "20270115"},
+  {"job": "BKINT", "date": "20270115"},
+  {"job": "BKREC", "date": "20270115", "expect": "../volume/expected_bkrec.txt"},
+  {"job": "BKEXC", "date": "20270115"},
+  {"job": "BKCOMIT", "date": "20270115", "set": {"COMTSPC": "(TRK,(1,0))"}, "exit": 2, "about": "history generation runs out of space"},
+  {"job": "BKVAL", "date": "20270116", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "about": "the day is still open: no new day"},
+  {"job": "BKCOMIT", "date": "20270115", "about": "simply rerun"},
+  {"job": "BKCOMIT", "date": "20270115", "exit": 2, "about": "closed already"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "about": "5,076 records, the number BKPOST reports"},
+  {"job": "BKDUMP", "expect": "../volume/expected_dump.txt"}
+ ]}

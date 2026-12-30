@@ -11,7 +11,7 @@ STEP = re.compile(
 NOT_RUN = re.compile(r"^IEF272I \S+ (?P<step>.+?) - STEP WAS NOT EXECUTED", re.M)
 JCL_ERROR = re.compile(r"^(?:.*\s)?(IEF\d{3}I\s.*JCL ERROR.*|IEF722I\s.*|IEF174I\s.*|IEFC\d{3}I\s.*|.*\bJOB NOT RUN - JCL ERROR.*)$", re.M)
 IKF = re.compile(r"^\s*(?P<card>\d+)?\s+(?P<id>IKF\d{4}I)-(?P<sev>[WCEDU])\s+(?P<msg>.*?)\s*$", re.M)
-RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?)\s*$", re.M)
+RUNTIME_ERR = re.compile(r"^(?:.*[\s+])?(IKF9\d\dI .*?|\S+ +NOT CATLGD +\d.*?)\s*$", re.M)
 SEVERITY = {"W": 4, "C": 8, "E": 12, "D": 16, "U": 16}
 
 

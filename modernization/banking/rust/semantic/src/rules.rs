@@ -45,21 +45,49 @@ pub fn business_date(date: &str) -> (bool, bool) {
     (day <= last, day == last)
 }
 
-/// BR-O02/O03/O05 guards: empty when allowed, else the reason.
+pub const NO_SYSCTL: &str = "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+
+/// BR-O06: interest done, reconciled, exceptions printed and, at month end, statements passed.
+fn day_complete(date: &str, ctl: &SysCtl) -> bool {
+    ctl.stage == "INTDONE"
+        && ctl.reconciled == "Y"
+        && ctl.exceptions == "Y"
+        && (!business_date(date).1 || ctl.statements == "Y")
+}
+
+/// BR-O07: month YYYYMM of the next day: that of the last completed date or, after its end, the next one.
+fn month_due(last: &str) -> String {
+    let (year, month): (u32, u32) = (last[..4].parse().unwrap(), last[4..6].parse().unwrap());
+    match (business_date(last).1, month) {
+        (true, 12) => format!("{:04}01", year + 1),
+        (true, _) => format!("{year:04}{:02}", month + 1),
+        _ => format!("{year:04}{month:02}"),
+    }
+}
+
+/// BR-O02..O07 guards: empty when allowed, else the reason.
 pub fn operations_refusal(function: &str, date: &str, ctl: &SysCtl) -> &'static str {
     if ctl.last.trim().is_empty() {
-        return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+        return NO_SYSCTL;
     }
     match function {
-        "VALIDATE" | "OPEN" if !ctl.open.trim().is_empty() => "A DAY IS IN PROGRESS: RESTART OR COMMIT IT",
-        "VALIDATE" | "OPEN" if collate(date, &ctl.last) != Ordering::Greater => "NOT AFTER LAST COMPLETED DATE",
-        "VALIDATE" | "OPEN" => "",
-        "RESTART" | "COMMIT" if ctl.open == date => "",
-        "RESTART" | "COMMIT" => "DATE IS NOT THE DAY IN PROGRESS",
-        "POST" | "INTEREST" if ctl.open != date => "DATE IS NOT THE DAY IN PROGRESS",
+        "VALIDATE" | "BACKUP" if !ctl.open.trim().is_empty() => "A DAY IS IN PROGRESS: RESTART OR COMMIT IT",
+        "VALIDATE" | "BACKUP" if collate(date, &ctl.last) != Ordering::Greater => "NOT AFTER LAST COMPLETED DATE",
+        "VALIDATE" | "BACKUP" if ctl.last != "00000000" && !date.starts_with(&month_due(&ctl.last)) => {
+            "A MONTH END WOULD BE SKIPPED: SEE BR-O07"
+        }
+        "VALIDATE" | "BACKUP" | "RELOAD" => "",
+        _ if ctl.open.trim().is_empty() || ctl.open != date => "DATE IS NOT THE DAY IN PROGRESS",
+        "RESTART" => "",
         "POST" if ctl.stage == "OPENED" => "",
         "INTEREST" if ctl.stage == "POSTED" => "",
         "POST" | "INTEREST" => "OUT OF ORDER OR ALREADY RUN: SEE BR-O05",
+        "COMMIT" if day_complete(date, ctl) => "",
+        "COMMIT" => "DAY IS NOT COMPLETE: SEE BR-O06",
+        "STATEMNT" if business_date(date).1 && ctl.stage == "INTDONE" && ctl.statements.trim().is_empty() => "",
+        "STATEMNT" => "NOT MONTH END, EARLY OR ALREADY RUN: BR-O06",
+        "RECON" | "RECONOK" | "EXCEPTOK" if ctl.stage == "INTDONE" => "",
+        "RECON" | "RECONOK" | "EXCEPTOK" => "INTEREST NOT DONE",
         _ => "UNKNOWN FUNCTION",
     }
 }

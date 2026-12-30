@@ -8,12 +8,12 @@ inventory: analysis/banking/). Every implementation here runs the same jobs thro
 
 | Name | Language | Strategy | Source | Status |
 |---|---|---|---|---|
-| python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 13/13 cases, golden match |
-| python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 13/13 cases, golden match |
-| python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 13/13 cases, golden match |
-| csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 13/13 cases, golden match |
-| java-semantic | Java (OpenJDK 27, `BigDecimal`) | semantic | java/semantic | 13/13 cases, golden match |
-| rust-semantic | Rust (stdlib, `i128` micro-units) | semantic | rust/semantic | 13/13 cases, golden match |
+| python-semantic | Python 3 (stdlib, `decimal`) | semantic | python/semantic | 16/16 cases, golden match |
+| python-direct | Python 3 (stdlib, `decimal`) | direct translation | python/direct | 16/16 cases, golden match |
+| python-architectural | Python 3 (stdlib, `decimal`) | architectural | python/architectural | 16/16 cases, golden match |
+| csharp-semantic | C# (.NET 10, `decimal`) | semantic | csharp/semantic | 16/16 cases, golden match |
+| java-semantic | Java (OpenJDK 27, `BigDecimal`) | semantic | java/semantic | 16/16 cases, golden match |
+| rust-semantic | Rust (stdlib, `i128` micro-units) | semantic | rust/semantic | 16/16 cases, golden match |
 
 ## Strategies (decision D-019)
 - **Direct translation** keeps the legacy structure: one module per COBOL program and JCL step, the same record
@@ -47,7 +47,7 @@ These legacy behaviours are visible in the golden masters and easy to "fix" by a
 ## Architectural implementation (python/architectural)
 Layers: `domain` (entities with behaviour, ordered policy tables, business calendar, money/rounding),
 `application` (one use case per legacy job, grouped by business process), `infrastructure` (JSON datastore with a
-unit of work: a job's changes are committed together when it ends, discarded when it abends; the stage of the day is committed before the work), `reporting`
+unit of work: a job's changes are committed together when it ends, discarded when it abends; the stage and the marks of the day (BR-O06) are committed on their own), `reporting`
 (a general COBOL PICTURE formatter with MOVE truncation semantics, report builder), `cli` (the contract adapter).
 Job steps, temporary datasets and the JCL COND logic do not exist here; only their observable effect does.
 
@@ -67,7 +67,7 @@ cost of the work itself. They are not a measure of MVS speed (the payroll COBOL 
 - **Field overflow:** COBOL drops high-order digits when storing into a too-small field. The direct translation does
   the same for record fields (records.py) but widens working variables; the semantic and architectural versions keep
   exact values and only drop digits in edited report fields. Balances beyond the S9(11)V99 fields would differ.
-- **Error paths outside the 13 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
+- **Error paths outside the 16 cases:** a missing backup generation, missing BKHLIST selector or malformed HISTSPC
   is a JCL error on MVS but an exception (non-contract exit) in the modern versions.
 - **Abend state:** see above; masters partly updated (MVS, direct), unchanged (semantic), whole job discarded
   (architectural). All restart to the uninterrupted results (BR-O04), which volume_restart checks.

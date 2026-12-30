@@ -63,10 +63,28 @@ public final class Domain {
                 BigDecimal.ZERO);
     }
 
-    /** Operations state: last completed business date and the day in progress (blank: none). */
-    public record SysCtl(String last, String open, String stage) {
+    /** Operations state: last completed business date and the day in progress (blank: none) with its stage (BR-O05) and the
+     * marks of its checks (BR-O06): reconciled Y, statements S (started) or Y (passed), exceptions Y. */
+    public record SysCtl(String last, String open, String stage, String reconciled, String statements, String exceptions) {
+        SysCtl(String last, String open, String stage) {
+            this(last, open, stage, "", "", "");
+        }
+
+        /** The day in progress at a new stage; its checks are forgotten. */
         SysCtl at(String newStage) {
             return new SysCtl(last, open, newStage);
+        }
+
+        SysCtl withReconciled(String mark) {
+            return new SysCtl(last, open, stage, mark, statements, exceptions);
+        }
+
+        SysCtl withStatements(String mark) {
+            return new SysCtl(last, open, stage, reconciled, mark, exceptions);
+        }
+
+        SysCtl withExceptions(String mark) {
+            return new SysCtl(last, open, stage, reconciled, statements, mark);
         }
     }
 }

@@ -3,8 +3,8 @@ from decimal import Decimal
 
 from ..domain import collation
 from ..domain.model import Account, Customer, DayState
-from ..domain.policies import digits
-from .common import Job, Outcome
+from ..domain.policies import NO_DAY_COMPLETED, digits
+from .common import Job, Outcome, record_check
 from .listings import dump
 
 
@@ -13,7 +13,7 @@ def initialise(job: Job) -> Outcome:
     for group in ("history", "account-backups", "customer-backups"):
         s.create_group(group)
     s.add_generation("history", [])          # day 0
-    s.save_day_state(DayState(last_completed="00000000"))
+    s.save_day_state(DayState(last_completed=NO_DAY_COMPLETED))
     s.save_requests("valid", [])
     s.save_requests("rejected", [])
     s.delete_controls("BKVAL")
@@ -65,6 +65,11 @@ class Loader:
 
 
 def load_masters(job: Job) -> Outcome:
+    out = Outcome()
+    record_check(job, out, "RELOAD", reconciled="")     # new masters were never reconciled
+    if out.rc:
+        out.skipped = ["SRTACC", "SRTCUS", "LOAD", "DEFINE", "DUMP"]
+        return out
     loader = Loader()
     accounts = loader.accounts(job.files.get("ACCOUNTS", []))
     customers = loader.customers(job.files.get("CUSTOMERS", []))

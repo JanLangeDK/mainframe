@@ -1,6 +1,6 @@
 //! Month end: BKSTM account statements (BR-S01) with the closing balance check (BR-S02).
-use super::{Args, Outcome};
-use crate::domain::{Account, Customer, Entry};
+use super::{Args, Outcome, refusal};
+use crate::domain::{Account, Customer, Entry, SysCtl};
 use crate::money::Money;
 use crate::report::{check, counted, edit, line};
 use crate::store::{Key, Masters};
@@ -46,6 +46,12 @@ fn statement(a: &Account, customer: Option<&Customer>, entries: &[Entry], lines:
 }
 
 pub fn run(a: &Args) -> Outcome {
+    let mut ctl: SysCtl = a.store.first("sysctl");
+    if let Some(r) = refusal(a, "STATEMNT", &ctl, &["INITW", "SORT", "STM", "DONE"]) {
+        return r;
+    }
+    ctl.statements = "S".into();
+    a.store.write("sysctl", &[ctl.clone()]);
     let month = &a.date[..6];
     let mut accounts: Masters<Account> = a.store.accounts();
     let customers = a.store.customers();
@@ -69,5 +75,10 @@ pub fn run(a: &Args) -> Outcome {
     a.store.save_accounts(&accounts);
     lines.push(counted("STATEMENTS", count));
     lines.push(check("BR-S02 CLOSING = MASTER", ok));
-    Outcome { rc: if ok { 0 } else { 8 }, lines, ..Default::default() }
+    if !ok {
+        return Outcome { rc: 8, lines, not_executed: vec!["DONE".into()], ..Default::default() };
+    }
+    ctl.statements = "Y".into();
+    a.store.write("sysctl", &[ctl]);
+    Outcome { lines, ..Default::default() }
 }

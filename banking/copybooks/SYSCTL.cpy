@@ -10,4 +10,10 @@
       *        HOW FAR THAT DAY IS (BR-O05): OPENED, POSTING, POSTED,
       *        INTEREST, INTDONE; RESTORE WHILE BKREST RESTORES. AN
       *        -ING STAGE LEFT BEHIND = MASTERS UNKNOWN: BKREST ONLY.
-           05  FILLER                  PIC X(56).
+           05  SC-RECON                PIC X.
+      *        Y = BKREC PASSED FOR THE BALANCES AS THEY ARE (BR-O06)
+           05  SC-STMT                 PIC X.
+      *        S = BKSTM STARTED, Y = STATEMENTS PASSED (MONTH END)
+           05  SC-EXCEPT               PIC X.
+      *        Y = EXCEPTION REPORT PRINTED
+           05  FILLER                  PIC X(53).

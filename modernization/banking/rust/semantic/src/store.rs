@@ -147,10 +147,18 @@ impl Record for Control {
 
 impl Record for SysCtl {
     fn fields(&self) -> Vec<String> {
-        vec![self.last.clone(), self.open.clone(), self.stage.clone()]
+        [&self.last, &self.open, &self.stage, &self.reconciled, &self.statements, &self.exceptions].map(String::clone).to_vec()
     }
     fn parse(f: &[&str]) -> Self {
-        SysCtl { last: f[0].into(), open: f[1].into(), stage: f.get(2).copied().unwrap_or_default().into() }
+        let optional = |i: usize| f.get(i).copied().unwrap_or_default().to_string(); // blank in older control records
+        SysCtl {
+            last: f[0].into(),
+            open: f[1].into(),
+            stage: optional(2),
+            reconciled: optional(3),
+            statements: optional(4),
+            exceptions: optional(5),
+        }
     }
 }
 

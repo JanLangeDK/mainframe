@@ -1,6 +1,6 @@
 """The batch jobs: same inputs, datasets, reports and return codes as the legacy JCL jobs (CONTRACT.md)."""
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
@@ -10,7 +10,7 @@ import rules
 from domain import Account, Control, Customer, Entry, SysCtl, Transaction, card, ebcdic, numeric
 from store import Store
 
-RECORDS_PER_TRACK = 190  # WORK.HIST space emulation (CONTRACT.md)
+RECORDS_PER_TRACK = 190  # history space emulation (CONTRACT.md)
 
 
 class Abend(Exception):
@@ -36,8 +36,21 @@ def refused(function: str, date: str, ctl: SysCtl, reason: str, skipped: list[st
 
 
 def record_stage(store: Store, ctl: SysCtl, stage: str) -> None:
-    ctl.stage = stage
-    store.write("sysctl", ctl)
+    """A new stage forgets the checks of the day (BR-O06)."""
+    store.write("sysctl", SysCtl(ctl.last, ctl.open, stage))
+
+
+def record_check(store: Store, res: Result, function: str, date: str, **mark: str) -> None:
+    """Record a report's mark (BR-O06); outside the day in progress after interest it is only logged."""
+    ctl = store.sysctl()
+    reason = rules.operations_refusal(function, date, ctl)
+    if reason == rules.NO_SYSCTL:
+        res.rc = 16
+        res.log += refused(function, date, ctl, reason, []).log
+    elif reason:
+        res.log.append(f"BKCTL {function} {date} NOT RECORDED: {reason}")
+    else:
+        store.write("sysctl", replace(ctl, **mark))
 
 
 # ---------- setup ----------
@@ -83,6 +96,10 @@ def load_customers(lines: list[str], res: Result) -> dict[str, Customer]:
 
 def bkloadm(store: Store, date: str, sets: dict, files: dict) -> Result:
     res, accounts, prev = Result(), {}, ""
+    record_check(store, res, "RELOAD", date, reconciled="")  # new masters were never reconciled
+    if res.rc:
+        res.not_executed = ["SRTACC", "SRTCUS", "LOAD", "DEFINE", "DUMP"]
+        return res
     for c in sorted(cards(files.get("ACCOUNTS")), key=lambda x: ebcdic(x[0:10])):
         a = load_account(c)
         if prev and ebcdic(c[0:10]) <= ebcdic(prev):
@@ -133,10 +150,12 @@ def bkval(store: Store, date: str, sets: dict, files: dict) -> Result:
 
 
 def bkbkup(store: Store, date: str, sets: dict, files: dict) -> Result:
-    ctl = store.sysctl()
-    reason = rules.operations_refusal("VALIDATE", date, ctl)
+    ctl, validation = store.sysctl(), store.control("valctl")
+    reason = rules.operations_refusal("BACKUP", date, ctl)
+    if not reason and (validation is None or validation.date != date):
+        reason = "LAST GOOD VALIDATION IS NOT OF THIS DATE"
     if reason:
-        return refused("VALIDATE", date, ctl, reason, ["BACKUP", "OPEN"])
+        return refused("BACKUP", date, ctl, reason, ["BACKUP", "OPEN"])
     store.add_generation("acctbk", list(store.accounts().values()))
     store.add_generation("custbk", list(store.customers().values()))
     ctl.open = date
@@ -145,7 +164,7 @@ def bkbkup(store: Store, date: str, sets: dict, files: dict) -> Result:
 
 
 def history_capacity(space: str) -> int:
-    """Records WORK.HIST can hold for SPACE=(TRK,(primary,secondary)): 15 secondary extents at most."""
+    """Records a history dataset can hold for SPACE=(TRK,(primary,secondary)): 15 secondary extents at most."""
     m = re.fullmatch(r"\(TRK,\((\d+),(\d+)\)\)", space)
     return (int(m[1]) + 15 * int(m[2])) * RECORDS_PER_TRACK
 
@@ -283,6 +302,11 @@ def reconciliation_checks(date: str, before: Decimal, after: Decimal, hp: tuple,
 
 
 def bkrec(store: Store, date: str, sets: dict, files: dict) -> Result:
+    res = Result()
+    record_check(store, res, "RECON", date, reconciled="")
+    if res.rc:
+        res.not_executed = ["REC", "DONE"]
+        return res
     before = sum((a.balance for a in store.newest_backup("acctbk", Account)), Decimal(0))
     after = sum((a.balance for a in store.accounts().values()), Decimal(0))
     hist = store.entries("hist")
@@ -290,12 +314,16 @@ def bkrec(store: Store, date: str, sets: dict, files: dict) -> Result:
     empty = Control("", "", [0, 0, 0, 0], [Decimal(0), Decimal(0)])
     val, post, inte = (store.control(n) or empty for n in ("valctl", "postctl", "intctl"))
     checks = reconciliation_checks(date, before, after, hp, hi, val, post, inte)
-    lines = [r.line("BKREC RECONCILE   BUSINESS DATE ", r.text(date, 8)),
-             r.labelled_amount("BALANCES BEFORE", before), r.labelled_amount("CREDITS", hp[1] + hi[1]),
-             r.labelled_amount("DEBITS", hp[2] + hi[2]), r.labelled_amount("BALANCES AFTER", after)]
-    lines += [r.line(r.text(label, 30), "PASS" if ok else "FAIL") for label, ok in checks.items()]
-    lines.append(r.labelled_remainder("BR-R04 DISCARDED", inte.remainder))
-    return Result(rc=0 if all(checks.values()) else 8, lines=lines)
+    res.lines = [r.line("BKREC RECONCILE   BUSINESS DATE ", r.text(date, 8)),
+                 r.labelled_amount("BALANCES BEFORE", before), r.labelled_amount("CREDITS", hp[1] + hi[1]),
+                 r.labelled_amount("DEBITS", hp[2] + hi[2]), r.labelled_amount("BALANCES AFTER", after)]
+    res.lines += [r.line(r.text(label, 30), "PASS" if ok else "FAIL") for label, ok in checks.items()]
+    res.lines.append(r.labelled_remainder("BR-R04 DISCARDED", inte.remainder))
+    if all(checks.values()):
+        record_check(store, res, "RECONOK", date, reconciled="Y")
+    else:
+        res.rc, res.not_executed = 8, ["DONE"]
+    return res
 
 
 def statement(a: Account, customer: Customer | None, entries: list[Entry]) -> tuple[list[str], Decimal]:
@@ -323,6 +351,11 @@ def month_history(store: Store, month: str) -> dict[str, list[Entry]]:
 
 
 def bkstm(store: Store, date: str, sets: dict, files: dict) -> Result:
+    ctl = store.sysctl()
+    reason = rules.operations_refusal("STATEMNT", date, ctl)
+    if reason:
+        return refused("STATEMNT", date, ctl, reason, ["INITW", "SORT", "STM", "DONE"])
+    store.write("sysctl", replace(ctl, statements="S"))
     res, month = Result(), date[:6]
     accounts, customers = store.accounts(), store.customers()
     by_account = month_history(store, month)
@@ -341,7 +374,10 @@ def bkstm(store: Store, date: str, sets: dict, files: dict) -> Result:
     store.save_accounts(accounts)
     res.lines += [r.labelled_count("STATEMENTS", statements),
                   r.line(r.text("BR-S02 CLOSING = MASTER", 30), "PASS" if ok else "FAIL")]
-    res.rc = 0 if ok else 8
+    if ok:
+        store.write("sysctl", replace(ctl, statements="Y"))
+    else:
+        res.rc, res.not_executed = 8, ["DONE"]
     return res
 
 
@@ -355,7 +391,9 @@ def bkexc(store: Store, date: str, sets: dict, files: dict) -> Result:
         lines += [r.line(reason, " ", reason_text, " ", f"{t.seq:06d}", " ", t.card) for t in group]
         lines.append(r.line("TOTAL ", reason, " ", reason_text, r.count(len(group))))
     lines.append(r.line(r.text("TOTAL EXCEPTIONS", 35), r.count(len(rejects))))
-    return Result(lines=lines)
+    res = Result(lines=lines)
+    record_check(store, res, "EXCEPTOK", date, exceptions="Y")
+    return res
 
 
 def bkcomit(store: Store, date: str, sets: dict, files: dict) -> Result:
@@ -364,9 +402,11 @@ def bkcomit(store: Store, date: str, sets: dict, files: dict) -> Result:
     if reason:
         return refused("COMMIT", date, ctl, reason, ["COMMIT"])
     hist = store.entries("hist")
+    if len(hist) > history_capacity(sets.get("COMTSPC", "(TRK,(30,30))")):
+        return Result(abends=["COMMIT:SD37"])
     store.add_generation("hist", hist)
     store.write("sysctl", SysCtl(last=date))
-    return Result(log=[f"BKCOMIT {date} COMMITTED, HISTORY RECORDS {len(hist):07d}"])
+    return Result(log=[f"BKCOMIT {date} HISTORY RECORDS {len(hist):07d}"])
 
 
 def bkrest(store: Store, date: str, sets: dict, files: dict) -> Result:

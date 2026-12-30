@@ -28,5 +28,13 @@ class BusinessDate:
     def month(self) -> str:
         return self.text[:6]
 
+    @property
+    def month_due(self) -> str:
+        """Month of the business day after this one: the same month or, after its end, the next (BR-O07)."""
+        year, month = int(self.text[:4]), int(self.text[4:6])
+        if self.month_end:
+            year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        return f"{year:04d}{month:02d}"
+
     def last_day(self, month: int) -> int:
         return 29 if month == 2 and is_leap(int(self.text[:4])) else DAYS_IN_MONTH[month - 1]

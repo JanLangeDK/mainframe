@@ -1,5 +1,5 @@
 //! End of day: BKREC reconciliation (BR-R01..R04) and BKEXC exceptions report.
-use super::{Args, Outcome};
+use super::{Args, Outcome, record_check};
 use crate::domain::{Account, Control, Entry, Flow, Transaction};
 use crate::money::Money;
 use crate::report::{COUNT, check, edit_count, line, money, remainder};
@@ -8,6 +8,12 @@ use crate::text::{collate, pad};
 
 pub fn reconcile(a: &Args) -> Outcome {
     let s = &a.store;
+    let mut out = Outcome::default();
+    record_check(a, &mut out, "RECON", |c| c.reconciled.clear());
+    if out.rc != 0 {
+        out.not_executed = vec!["REC".into(), "DONE".into()];
+        return out;
+    }
     let before: Money = s.generations::<Account>("acctbk").pop().unwrap_or_default().iter().map(|x| x.balance).sum();
     let after: Money = s.accounts().values().map(|x| x.balance).sum();
     let hist: Vec<Entry> = s.read("hist");
@@ -25,16 +31,22 @@ pub fn reconcile(a: &Args) -> Outcome {
             [&val, &post, &intr].iter().all(|c| c.date == a.date) && hp.matches(&post) && hi.matches(&intr),
         ),
     ];
-    let mut lines = vec![
+    out.lines = vec![
         line(&["BKREC RECONCILE   BUSINESS DATE ", &pad(&a.date, 8)]),
         money("BALANCES BEFORE", before),
         money("CREDITS", hp.credits + hi.credits),
         money("DEBITS", hp.debits + hi.debits),
         money("BALANCES AFTER", after),
     ];
-    lines.extend(checks.iter().map(|(label, ok)| check(label, *ok)));
-    lines.push(remainder("BR-R04 DISCARDED", intr.remainder));
-    Outcome { rc: if checks.iter().all(|c| c.1) { 0 } else { 8 }, lines, ..Default::default() }
+    out.lines.extend(checks.iter().map(|(label, ok)| check(label, *ok)));
+    out.lines.push(remainder("BR-R04 DISCARDED", intr.remainder));
+    if checks.iter().all(|c| c.1) {
+        record_check(a, &mut out, "RECONOK", |c| c.reconciled = "Y".into());
+    } else {
+        out.rc = 8;
+        out.not_executed = vec!["DONE".into()];
+    }
+    out
 }
 
 pub fn exceptions(a: &Args) -> Outcome {
@@ -49,5 +61,7 @@ pub fn exceptions(a: &Args) -> Outcome {
         lines.push(line(&["TOTAL ", reason, " ", &text, &edit_count(group.len(), COUNT)]));
     }
     lines.push(line(&[&pad("TOTAL EXCEPTIONS", 35), &edit_count(rejects.len(), COUNT)]));
-    Outcome { lines, ..Default::default() }
+    let mut out = Outcome { lines, ..Default::default() };
+    record_check(a, &mut out, "EXCEPTOK", |c| c.exceptions = "Y".into());
+    out
 }

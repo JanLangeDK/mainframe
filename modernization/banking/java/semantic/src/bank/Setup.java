@@ -93,6 +93,11 @@ final class Setup {
 
     static Result loadMasters(Args a) {
         Result res = new Result();
+        Jobs.recordCheck(a, res, "RELOAD", c -> c.withReconciled(""));   // new masters were never reconciled
+        if (res.rc != 0) {
+            res.notExecuted.addAll(List.of("SRTACC", "SRTCUS", "LOAD", "DEFINE", "DUMP"));
+            return res;
+        }
         TreeMap<String, Account> accounts = loadAccounts(a.cards("ACCOUNTS"), res);
         TreeMap<String, Customer> customers = loadCustomers(a.cards("CUSTOMERS"), res);
         if (res.rc != 0) {

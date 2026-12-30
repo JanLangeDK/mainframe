@@ -6,7 +6,7 @@
   {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "refused (BR-O05)"},
   {"job": "BKINT", "date": "20270101"},
   {"job": "BKLOADM", "files": {"ACCOUNTS": "../base/accounts.txt", "CUSTOMERS": "../base/customers.txt"}, "about": "operator error: start data loaded over the posted masters"},
-  {"job": "BKREC", "date": "20270101", "exit": 1, "expect": "expected_bkrec_fail.txt"},
+  {"job": "BKREC", "date": "20270101", "exit": 2, "expect": "expected_bkrec_fail.txt"},
   {"day": "20270101", "restart": true, "expect": {"BKREC": "expected_bkrec_ok.txt"}},
   {"job": "BKDUMP", "expect": "expected_dump.txt"},
   {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "expected_history.txt"}

@@ -156,12 +156,18 @@ public final class Store {
     }
 
     SysCtl sysctl() {
-        List<SysCtl> l = read("sysctl", f -> new SysCtl(f[0], f[1], f.length > 2 ? f[2] : ""));
+        List<SysCtl> l = read("sysctl", f -> new SysCtl(f[0], f[1], optional(f, 2), optional(f, 3), optional(f, 4), optional(f, 5)));
         return l.isEmpty() ? new SysCtl("", "", "") : l.getFirst();
     }
 
+    /** A field that older control records do not have: blank. */
+    private static String optional(String[] f, int i) {
+        return i < f.length ? f[i] : "";
+    }
+
     void saveSysctl(SysCtl c) {
-        write("sysctl", List.of(c), x -> new String[] {x.last(), x.open(), x.stage()});
+        write("sysctl", List.of(c), x -> new String[] {x.last(), x.open(), x.stage(), x.reconciled(), x.statements(),
+                x.exceptions()});
     }
 
     List<Transaction> transactions(String name) {

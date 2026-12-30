@@ -47,6 +47,12 @@ final class EndOfDay {
 
     static Result reconcile(Args a) {
         Store s = a.store();
+        Result res = new Result();
+        Jobs.recordCheck(a, res, "RECON", c -> c.withReconciled(""));
+        if (res.rc != 0) {
+            res.notExecuted.addAll(List.of("REC", "DONE"));
+            return res;
+        }
         BigDecimal before = total(s.generations("acctbk", Store::account).getLast().stream());
         BigDecimal after = total(s.accounts().values().stream());
         List<Entry> hist = s.entries("hist");
@@ -60,13 +66,17 @@ final class EndOfDay {
                 && val.counts().get(1) == post.counts().get(0) + post.counts().get(1));
         checks.put("BR-R03 CONTROL TOTALS", Stream.of(val, post, intr).allMatch(c -> c.date().equals(a.date()))
                 && hp.matches(post) && hi.matches(intr));
-        Result res = new Result();
-        res.rc = checks.containsValue(false) ? 8 : 0;
         res.lines.addAll(List.of(line("BKREC RECONCILE   BUSINESS DATE ", Text.pad(a.date(), 8)),
                 money("BALANCES BEFORE", before), money("CREDITS", hp.credits().add(hi.credits())),
                 money("DEBITS", hp.debits().add(hi.debits())), money("BALANCES AFTER", after)));
         checks.forEach((label, ok) -> res.lines.add(check(label, ok)));
         res.lines.add(sub("BR-R04 DISCARDED", intr.remainder()));
+        if (checks.containsValue(false)) {
+            res.rc = 8;
+            res.notExecuted.add("DONE");
+        } else {
+            Jobs.recordCheck(a, res, "RECONOK", c -> c.withReconciled("Y"));
+        }
         return res;
     }
 
@@ -84,6 +94,7 @@ final class EndOfDay {
             res.lines.add(line("TOTAL ", reason, " ", text, edit(group.size(), COUNT)));
         });
         res.lines.add(line(Text.pad("TOTAL EXCEPTIONS", 35), edit(rejects.size(), COUNT)));
+        Jobs.recordCheck(a, res, "EXCEPTOK", c -> c.withExceptions("Y"));
         return res;
     }
 }

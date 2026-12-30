@@ -34,6 +34,9 @@ public static class Statements
 
     public static Result Run(JobArgs j)
     {
+        var ctl = j.Store.SysCtl();
+        if (Jobs.Refusal(j, "STATEMNT", ctl, "INITW", "SORT", "STM", "DONE") is { } refused) return refused;
+        j.Store.Write("sysctl", ctl with { Statements = "S" });
         string month = j.Date[..6];
         var accounts = j.Store.Accounts();
         var customers = j.Store.Customers();
@@ -58,7 +61,12 @@ public static class Statements
         }
         j.Store.SaveAccounts(accounts);
         res.Lines.AddRange([Counted("STATEMENTS", count), Line(Text.Pad("BR-S02 CLOSING = MASTER", 30), ok ? "PASS" : "FAIL")]);
-        res.Rc = ok ? 0 : 8;
+        if (ok) j.Store.Write("sysctl", ctl with { Statements = "Y" });
+        else
+        {
+            res.Rc = 8;
+            res.NotExecuted.Add("DONE");
+        }
         return res;
     }
 }

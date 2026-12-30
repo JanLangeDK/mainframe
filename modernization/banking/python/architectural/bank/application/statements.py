@@ -1,11 +1,13 @@
 """Month end: BKSTM account statements (BR-S01) with the closing-balance check (BR-S02)."""
-from ..domain import collation
+from dataclasses import replace
+
+from ..domain import collation, policies
 from ..domain.model import Account, Customer, Movement
 from ..domain.money import ZERO
 from ..infrastructure.datastore import DataStore
 from ..reporting.picture import edit
 from ..reporting.report import Report, pad
-from .common import Job, Outcome
+from .common import Job, Outcome, refused
 
 BALANCE = "-Z,ZZZ,ZZZ,ZZ9.99"
 
@@ -49,7 +51,12 @@ class Statement:
 
 
 def statements(job: Job) -> Outcome:
-    s, month = job.store, job.date[:6]
+    s, month, state = job.store, job.date[:6], job.store.day_state()
+    reason = policies.day_refusal("STATEMNT", job.date, state)
+    if reason:
+        return refused("STATEMNT", job.date, reason, state, ["INITW", "SORT", "STM", "DONE"])
+    s.save_day_state(replace(state, statements="S"))
+    s.commit()                              # stays when the job stops: only BKREST goes on (BR-O06)
     accounts, customers = s.accounts(), s.customers()
     by_account = month_movements(s, month)
     rep, count, all_agree = Report().line("BKSTM STATEMENTS  PERIOD ", month), 0, True
@@ -65,4 +72,7 @@ def statements(job: Job) -> Outcome:
     s.save_accounts(accounts)
     rep.count("STATEMENTS", count)
     rep.check("BR-S02 CLOSING = MASTER", all_agree)
-    return Outcome(rc=0 if all_agree else 8, report=rep)
+    if not all_agree:
+        return Outcome(rc=8, report=rep, skipped=["DONE"])
+    s.save_day_state(replace(state, statements="Y"))
+    return Outcome(report=rep)

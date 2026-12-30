@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,13 +55,30 @@ public final class Jobs {
     /** The operations guard of a job: a refusal result (RC 16, later steps skipped) or null when allowed. */
     static Result refusal(Args a, String function, SysCtl ctl, String... skipped) {
         String reason = Rules.operationsRefusal(function, a.date(), ctl);
-        if (reason.isEmpty()) return null;
+        return reason.isEmpty() ? null : refused(a, function, ctl, reason, skipped);
+    }
+
+    private static Result refused(Args a, String function, SysCtl ctl, String reason, String... skipped) {
         Result r = new Result();
         r.rc = 16;
         r.log.add("BKCTL %s %s REFUSED: %s".formatted(function, a.date(), reason));
         r.log.add("BKCTL LAST COMPLETED %s IN PROGRESS %s %s".formatted(ctl.last(), ctl.open(), ctl.stage()));
         r.notExecuted.addAll(List.of(skipped));
         return r;
+    }
+
+    /** Records a report's mark (BR-O06); outside the day in progress after interest it is only logged. */
+    static void recordCheck(Args a, Result res, String function, UnaryOperator<SysCtl> mark) {
+        SysCtl ctl = a.store().sysctl();
+        String reason = Rules.operationsRefusal(function, a.date(), ctl);
+        if (reason.equals(Rules.NO_SYSCTL)) {
+            res.rc = 16;
+            res.log.addAll(refused(a, function, ctl, reason).log);
+        } else if (!reason.isEmpty()) {
+            res.log.add("BKCTL %s %s NOT RECORDED: %s".formatted(function, a.date(), reason));
+        } else {
+            a.store().saveSysctl(mark.apply(ctl));
+        }
     }
 
     static Result validate(Args a) {
@@ -98,8 +116,10 @@ public final class Jobs {
 
     static Result backup(Args a) {
         SysCtl ctl = a.store().sysctl();
-        Result refused = refusal(a, "VALIDATE", ctl, "BACKUP", "OPEN");
+        Result refused = refusal(a, "BACKUP", ctl, "BACKUP", "OPEN");
         if (refused != null) return refused;
+        if (!a.store().control("valctl").date().equals(a.date()))
+            return refused(a, "BACKUP", ctl, "LAST GOOD VALIDATION IS NOT OF THIS DATE", "BACKUP", "OPEN");
         a.store().addGeneration("acctbk", a.store().accounts().values(), Store::fields);
         a.store().addGeneration("custbk", a.store().customers().values(), Store::fields);
         a.store().saveSysctl(new SysCtl(ctl.last(), a.date(), "OPENED"));
@@ -110,10 +130,10 @@ public final class Jobs {
 
     private static final Pattern SPACE = Pattern.compile("\\(TRK,\\((\\d+),(\\d+)\\)\\)");
 
-    /** Records WORK.HIST holds for SPACE=(TRK,(p,s)): 15 secondary extents, 190 records a track. */
+    /** Records a history dataset holds for SPACE=(TRK,(p,s)): 15 secondary extents, 190 records a track. */
     static int historyCapacity(String space) {
         Matcher m = SPACE.matcher(space);
-        if (!m.matches()) throw new IllegalArgumentException("HISTSPC " + space);
+        if (!m.matches()) throw new IllegalArgumentException("SPACE " + space);
         return (Integer.parseInt(m.group(1)) + 15 * Integer.parseInt(m.group(2))) * 190;
     }
 
@@ -195,10 +215,14 @@ public final class Jobs {
         Result refused = refusal(a, "COMMIT", a.store().sysctl(), "COMMIT");
         if (refused != null) return refused;
         List<Entry> hist = a.store().entries("hist");
+        Result res = new Result();
+        if (hist.size() > historyCapacity(a.sets().getOrDefault("COMTSPC", "(TRK,(30,30))"))) {
+            res.abends.add("COMMIT:SD37");
+            return res;
+        }
         a.store().addGeneration("hist", hist, Store::fields);
         a.store().saveSysctl(new SysCtl(a.date(), "", ""));
-        Result res = new Result();
-        res.log.add("BKCOMIT %s COMMITTED, HISTORY RECORDS %07d".formatted(a.date(), hist.size()));
+        res.log.add("BKCOMIT %s HISTORY RECORDS %07d".formatted(a.date(), hist.size()));
         return res;
     }
 

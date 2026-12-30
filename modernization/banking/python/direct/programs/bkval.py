@@ -25,7 +25,7 @@ def main(io) -> int:
     io.output("REPORT")
     if valid_date != "Y":
         return refuse(io, "INVALID BUSINESS DATE", bus_date, sc)
-    ok, reason = bkorule.call("VALIDATE", bus_date, sc["SC-LAST-DATE"], sc["SC-OPEN-DATE"], sc["SC-STAGE"])
+    ok, reason = bkorule.call("VALIDATE", bus_date, sc)
     if ok != "Y":
         return refuse(io, reason, bus_date, sc)
     for dd in ("VALID", "VALREJ", "CTL"):

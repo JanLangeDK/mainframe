@@ -1,0 +1,10 @@
+{"about": "BR-O07: a day is refused when a month end would be skipped; other dates may be skipped.",
+ "masters": "../base",
+ "steps": [
+  {"day": "20261215", "transactions": "transactions_20261215.txt", "about": "first day of a new system: any date"},
+  {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "expect": "expected_bkval_20270101.txt", "about": "December has not ended"},
+  {"day": "20261231", "transactions": "../failures/empty.txt", "about": "dates in between may be skipped; statements include the 15th (RC 8 if not)"},
+  {"job": "BKVAL", "date": "20270201", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "expect": "expected_bkval_20270201.txt", "about": "would skip the end of January"},
+  {"job": "BKVAL", "date": "20271231", "files": {"TRANSACTIONS": "../failures/empty.txt"}, "exit": 1, "expect": "expected_bkval_20271231.txt", "about": "same month a year later"},
+  {"day": "20270115", "transactions": "../failures/empty.txt", "about": "next month, over the year end"}
+ ]}

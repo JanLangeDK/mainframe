@@ -67,14 +67,15 @@ def job_bkloadm(date, sets, files):
         io.cat.write(B + "ACCTMAST", io.input("ACCSEQ"))
         io.cat.write(B + "CUSTMAST", io.input("CUSSEQ"))
         return 0
-    return [Step("SRTACC", lambda io: sort(io, [(1, 10)]),
-                 {"SORTIN": DD(data=files.get("ACCOUNTS", [])), "SORTOUT": DD("&&ACCIN", "NEW", "PASS")}),
+    return [ctl("CHECK", "RELOAD", ""),
+            Step("SRTACC", lambda io: sort(io, [(1, 10)]),
+                 {"SORTIN": DD(data=files.get("ACCOUNTS", [])), "SORTOUT": DD("&&ACCIN", "NEW", "PASS")}, True),
             Step("SRTCUS", lambda io: sort(io, [(2, 8), (1, 1), (10, 1)]),
-                 {"SORTIN": DD(data=files.get("CUSTOMERS", [])), "SORTOUT": DD("&&CUSIN", "NEW", "PASS")}),
+                 {"SORTIN": DD(data=files.get("CUSTOMERS", [])), "SORTOUT": DD("&&CUSIN", "NEW", "PASS")}, True),
             Step("LOAD", bkload.main, {"ACCTIN": DD("&&ACCIN", "OLD", "DELETE"),
                                        "CUSTIN": DD("&&CUSIN", "OLD", "DELETE"),
                                        "ACCTSEQ": DD("&&ACCSEQ", "NEW", "PASS", lrecl=120),
-                                       "CUSTSEQ": DD("&&CUSSEQ", "NEW", "PASS", lrecl=200)}),
+                                       "CUSTSEQ": DD("&&CUSSEQ", "NEW", "PASS", lrecl=200)}, True),
             Step("DEFINE", define, {"ACCSEQ": DD("&&ACCSEQ", "OLD", "DELETE", lrecl=120),
                                     "CUSSEQ": DD("&&CUSSEQ", "OLD", "DELETE", lrecl=200)}, True),
             dump_step(True)]
@@ -101,7 +102,8 @@ def job_bkval(date, sets, files):
 
 
 def job_bkbkup(date, sets, files):
-    return [Step("CHECK", bkctl.main, {"CTLCARD": card(f"VALIDATE{date}"), "SYSCTL": DD(B + "SYSCTL")}),
+    return [Step("CHECK", bkctl.main, {"CTLCARD": card(f"BACKUP  {date}"), "SYSCTL": DD(B + "SYSCTL"),
+                                       "VALCTL": DD(B + "WORK.VALCTL")}),
             Step("BACKUP", repro([(B + "ACCTMAST", "ACCTBK"), (B + "CUSTMAST", "CUSTBK")]),
                  {"ACCTBK": DD(B + "ACCTBK(+1)", "NEW", "CATLG", "DELETE", lrecl=120),
                   "CUSTBK": DD(B + "CUSTBK(+1)", "NEW", "CATLG", "DELETE", lrecl=200)}, True),
@@ -131,31 +133,38 @@ def job_bkint(date, sets, files):
 
 
 def job_bkrec(date, sets, files):
-    return [Step("REC", bkrec.main, {"BKDATE": card(date), "ACCTBK": DD(B + "ACCTBK(0)", lrecl=120),
+    return [ctl("CHECK", "RECON", date),
+            Step("REC", bkrec.main, {"BKDATE": card(date), "ACCTBK": DD(B + "ACCTBK(0)", lrecl=120),
                                      "ACCTMAST": DD(B + "ACCTMAST", lrecl=120), "HIST": DD(B + "WORK.HIST"),
                                      "VALCTL": DD(B + "WORK.VALCTL"), "POSTCTL": DD(B + "WORK.POSTCTL"),
-                                     "INTCTL": DD(B + "WORK.INTCTL"), "REPORT": DD(sysout="Z")})]
+                                     "INTCTL": DD(B + "WORK.INTCTL"), "REPORT": DD(sysout="Z")}, True),
+            ctl("DONE", "RECONOK", date, True)]
 
 
 def job_bkstm(date, sets, files):
-    return [empty("INITW", "&&MONTH", 80),
-            sort_step("SORT", [B + "HIST", B + "WORK.HIST"], "&&MONTH", [(9, 10), (1, 8), (19, 6), (77, 1)], 80),
+    return [ctl("CHECK", "STATEMNT", date),
+            empty("INITW", "&&MONTH", 80, cond=True),
+            sort_step("SORT", [B + "HIST", B + "WORK.HIST"], "&&MONTH", [(9, 10), (1, 8), (19, 6), (77, 1)], 80,
+                      True),
             Step("STM", bkstm.main, {"BKDATE": card(date), "HIST": DD("&&MONTH", "OLD", "DELETE"),
                                      "ACCTMAST": DD(B + "ACCTMAST", "OLD", lrecl=120),
-                                     "CUSTMAST": DD(B + "CUSTMAST", lrecl=200), "REPORT": DD(sysout="Z")}, True)]
+                                     "CUSTMAST": DD(B + "CUSTMAST", lrecl=200), "REPORT": DD(sysout="Z")}, True),
+            ctl("DONE", "STMTDONE", date, True)]
 
 
 def job_bkexc(date, sets, files):
     return [empty("INITW", "&&REJ", 90),
             sort_step("SORT", [B + "WORK.VALREJ", B + "WORK.POSTREJ"], "&&REJ", [(88, 3), (1, 12), (81, 6)], 90),
             Step("EXC", bkexc.main, {"BKDATE": card(date), "REJECTS": DD("&&REJ", "OLD", "DELETE", lrecl=90),
-                                     "REPORT": DD(sysout="Z")}, True)]
+                                     "REPORT": DD(sysout="Z")}, True),
+            ctl("DONE", "EXCEPTOK", date, True)]
 
 
 def job_bkcomit(date, sets, files):
     return [ctl("CHECK", "COMMIT", date),
             Step("COMMIT", bkcomit.main, {"BKDATE": card(date), "WORKHIST": DD(B + "WORK.HIST"),
-                                          "HIST": DD(B + "HIST(+1)", "NEW", "CATLG", "DELETE"),
+                                          "HIST": DD(B + "HIST(+1)", "NEW", "CATLG", "DELETE",
+                                                     space=sets.get("COMTSPC", "(TRK,(30,30))")),
                                           "SYSCTL": DD(B + "SYSCTL", "OLD")}, True)]
 
 

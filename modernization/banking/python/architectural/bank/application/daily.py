@@ -9,7 +9,7 @@ from ..domain.money import ZERO
 from ..reporting.report import Report, pad
 from .common import Abend, Job, Outcome, refused
 
-RECORDS_PER_TRACK = 190  # day-history capacity emulation of SPACE=(TRK,(p,s)), see CONTRACT.md
+RECORDS_PER_TRACK = 190  # history capacity emulation of SPACE=(TRK,(p,s)), see CONTRACT.md
 MAIN_KIND = {"DEP": "DEP", "WDL": "WDL", "XFR": "XFO"}
 
 
@@ -20,6 +20,7 @@ def begin_stage(job: Job, stage: str) -> None:
 
 
 def end_stage(job: Job, stage: str) -> None:
+    """A new stage forgets the checks of the day (BR-O06)."""
     job.store.save_day_state(DayState(job.store.day_state().last_completed, job.date, stage))
 
 
@@ -51,10 +52,12 @@ def validate(job: Job) -> Outcome:
 
 def open_day(job: Job) -> Outcome:
     """Back up both masters (the restart point) and record the day as in progress."""
-    s, state = job.store, job.store.day_state()
-    reason = policies.day_refusal("VALIDATE", job.date, state)
+    s, state, validation = job.store, job.store.day_state(), job.store.controls("BKVAL")
+    reason = policies.day_refusal("BACKUP", job.date, state)
+    if not reason and (validation is None or validation.date != job.date):
+        reason = "LAST GOOD VALIDATION IS NOT OF THIS DATE"
     if reason:
-        return refused("VALIDATE", job.date, reason, state, ["BACKUP", "OPEN"])
+        return refused("BACKUP", job.date, reason, state, ["BACKUP", "OPEN"])
     s.add_generation("account-backups", list(s.accounts().values()))
     s.add_generation("customer-backups", list(s.customers().values()))
     s.save_day_state(DayState(state.last_completed, job.date, "OPENED"))
@@ -183,9 +186,11 @@ def commit(job: Job) -> Outcome:
     if reason:
         return refused("COMMIT", job.date, reason, state, ["COMMIT"])
     history = s.day_history()
+    if len(history) > capacity(job.settings.get("COMTSPC", "(TRK,(30,30))")):
+        raise Abend("COMMIT:SD37")
     s.add_generation("history", history)
     s.save_day_state(DayState(last_completed=job.date))
-    return Outcome(log=[f"BKCOMIT {job.date} COMMITTED, HISTORY RECORDS {len(history):07d}"])
+    return Outcome(log=[f"BKCOMIT {job.date} HISTORY RECORDS {len(history):07d}"])
 
 
 def restart(job: Job) -> Outcome:

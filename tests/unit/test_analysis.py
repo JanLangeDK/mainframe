@@ -64,7 +64,11 @@ class JclScanTest(unittest.TestCase):
         self.assertIn(("HERC02.BANK.WORK.HIST", None, "append"), self.access("BKINT", "INT"))
 
     def test_open_inside_if_is_a_conditional_write(self):
-        self.assertIn(("HERC02.BANK.SYSCTL", None, "read+conditional-write"), self.access("BKBKUP", "CHECK"))
+        self.assertEqual(jclscan.open_access({"INPUT", "OUTPUT?"}), "read+conditional-write")
+        self.assertEqual(jclscan.open_access({"INPUT", "OUTPUT"}), "read+write")
+
+    def test_open_i_o_is_an_update(self):
+        self.assertIn(("HERC02.BANK.SYSCTL", None, "update"), self.access("BKBKUP", "OPEN"))
 
 
 class InventoryTest(unittest.TestCase):
@@ -85,7 +89,7 @@ class InventoryTest(unittest.TestCase):
     def test_decisions_outside_rule_programs_are_captured(self):
         self.assertEqual(self.decision("banking/cobol/BKVDUP.cbl:35")["declared_requirements"], ["BR-V08"])
         self.assertEqual(self.decision("banking/cobol/BKSTM.cbl:146")["category"], "decision")
-        self.assertEqual(self.decision("banking/cobol/BKCTL.cbl:47")["condition"], "CC-FUNCTION NOT = 'VALIDATE' AND CC-FUNCTION NOT = 'COMMIT'")
+        self.assertEqual(self.decision("banking/cobol/BKCTL.cbl:61")["condition"], "CC-FUNCTION NOT = 'VALIDATE' AND CC-FUNCTION NOT = 'BACKUP' AND CC-FUNCTION NOT = 'COMMIT'")
 
     def test_sysctl_edges_from_the_backup_job(self):
         edges = {(e["from"], e["to"], e["when"]) for e in self.data["inventory"]["dataset_edges"]

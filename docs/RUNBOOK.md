@@ -115,10 +115,15 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
   then `bank.py day YYYYMMDD --restart` (BKREST restores both masters from the day's backup, reruns BKPOST..BKCOMIT).
   A plain `day` for that date is refused while the day is in progress.
 - BKBKUP failed in its backup step (day not yet in progress): rerun `bank.py day YYYYMMDD`.
-- BKCOMIT or BKBKUP (OPEN step) abending while it rewrites SYSCTL (tiny window, untested) could leave SYSCTL
-  empty. Every guard then refuses ("SYSCTL EMPTY OR DAMAGED"): rebuild the record by hand from the last committed
-  history generation (`bank.py run BKHLIST --set HIST='HIST(0)'`) and the backups, with approval.
-- Never run BKCOMIT on its own: its guard checks only the day in progress, not that BKREC/BKSTM passed.
+- BKCOMIT closes a day only when it is complete (BR-O06): interest done, BKREC passed, BKEXC printed, at month end BKSTM passed. Refused with
+  `DAY IS NOT COMPLETE`: run the missing job; if BKSTM stopped or failed, only `day YYYYMMDD --restart` goes on (it may run once per posting).
+- BKCOMIT abended (for example SD37 on the new history generation): the generation is deleted and the day is still open. Fix the cause and
+  run `bank.py run BKCOMIT --date YYYYMMDD` again (tested: case commit_restart).
+- SYSCTL is rewritten in place and changed last. If it is ever damaged, every guard refuses ("SYSCTL EMPTY OR DAMAGED"): rebuild the record by
+  hand from the last history generation (`bank.py run BKHLIST --set HIST='HIST(0)'`) and the backups, with approval.
+- After a system failure or cancel during BKCOMIT, before anything else: if SYSCTL says the date is closed, `bank.py run BKHLIST --set
+  HIST='HIST(0)'` must show its movements. If it does not, the generation was lost: run no further day (the next BKPOST deletes WORK.HIST, the
+  last copy) and copy WORK.HIST to a new generation HIST(+1) with IEBGENER.
 - A day in progress cannot be abandoned (for example a wrong but valid transaction file): it can only be restarted
   and completed. Reversing it needs a manual procedure (BKREST, then clear the in-progress date) - not provided in v1.
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
@@ -133,7 +138,7 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
 4. `uv run scripts/golden.py accept CASE --review docs/qa/FILE.md` copies the candidate to tests/golden/CASE/.
 5. From then on banktest compares every report with the golden master (`GOLDEN match`); a difference fails.
    Never delete or replace a golden master to make a test pass: find the cause. A deliberate behaviour change
-   needs a requirements change, a human removing the old golden master, and a new review.
+   needs a requirements change, a human removing the old golden master, and a new review (plans 05-18: D-028).
 `uv run scripts/golden.py status` lists golden masters and candidates.
 Commit an accepted golden master before the next capture: uncommitted files under tests/ mark runs `-dirty`.
 Only banking/, scripts/ and tests/ count for `-dirty`; a requirements change alone does not mark a run.

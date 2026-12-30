@@ -1,5 +1,5 @@
 //! The daily cycle: BKVAL, BKBKUP, BKPOST, BKINT, BKCOMIT and BKREST.
-use super::{Args, Outcome, refusal};
+use super::{Args, Outcome, refusal, refused};
 use crate::domain::{Account, Control, Customer, Entry, Flow, INTEREST_SEQ, SysCtl, Transaction};
 use crate::money::Money;
 use crate::report::{counted, line, money, remainder};
@@ -50,24 +50,28 @@ pub fn validate(a: &Args) -> Outcome {
 
 pub fn backup(a: &Args) -> Outcome {
     let ctl: SysCtl = a.store.first("sysctl");
-    if let Some(r) = refusal(a, "VALIDATE", &ctl, &["BACKUP", "OPEN"]) {
+    if let Some(r) = refusal(a, "BACKUP", &ctl, &["BACKUP", "OPEN"]) {
         return r;
+    }
+    if a.store.first::<Control>("valctl").date != a.date {
+        return refused(a, "BACKUP", &ctl, "LAST GOOD VALIDATION IS NOT OF THIS DATE", &["BACKUP", "OPEN"]);
     }
     a.store.add_generation("acctbk", &a.store.accounts().into_values().collect::<Vec<_>>());
     a.store.add_generation("custbk", &a.store.customers().into_values().collect::<Vec<_>>());
-    a.store.write("sysctl", &[SysCtl { last: ctl.last, open: a.date.clone(), stage: "OPENED".into() }]);
+    record_stage(a, &ctl, "OPENED");
     Outcome { log: vec![format!("BKCTL OPEN {} OK", a.date)], ..Default::default() }
 }
 
-/// Records how far the day in progress is (BR-O05).
+/// Records how far the day in progress is (BR-O05); a new stage forgets its checks (BR-O06).
 fn record_stage(a: &Args, ctl: &SysCtl, stage: &str) {
-    a.store.write("sysctl", &[SysCtl { stage: stage.into(), ..ctl.clone() }]);
+    let day = SysCtl { last: ctl.last.clone(), open: a.date.clone(), stage: stage.into(), ..Default::default() };
+    a.store.write("sysctl", &[day]);
 }
 
-/// Records WORK.HIST holds for SPACE=(TRK,(p,s)): 15 secondary extents, 190 records a track.
+/// Records a history dataset holds for SPACE=(TRK,(p,s)): 15 secondary extents, 190 records a track.
 fn history_capacity(space: &str) -> usize {
     let inner = space.trim_start_matches("(TRK,(").trim_end_matches("))");
-    let (p, s) = inner.split_once(',').expect("HISTSPC (TRK,(p,s))");
+    let (p, s) = inner.split_once(',').expect("SPACE (TRK,(p,s))");
     (p.parse::<usize>().unwrap() + 15 * s.parse::<usize>().unwrap()) * 190
 }
 
@@ -264,9 +268,12 @@ pub fn commit(a: &Args) -> Outcome {
         return r;
     }
     let hist: Vec<Entry> = a.store.read("hist");
+    if hist.len() > history_capacity(a.sets.get("COMTSPC").map_or("(TRK,(30,30))", String::as_str)) {
+        return Outcome { abends: vec!["COMMIT:SD37".into()], ..Default::default() };
+    }
     a.store.add_generation("hist", &hist);
     a.store.write("sysctl", &[SysCtl { last: a.date.clone(), ..Default::default() }]);
-    Outcome { log: vec![format!("BKCOMIT {} COMMITTED, HISTORY RECORDS {:07}", a.date, hist.len())], ..Default::default() }
+    Outcome { log: vec![format!("BKCOMIT {} HISTORY RECORDS {:07}", a.date, hist.len())], ..Default::default() }
 }
 
 pub fn restart(a: &Args) -> Outcome {

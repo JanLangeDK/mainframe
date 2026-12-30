@@ -14,6 +14,7 @@
   {"job": "BKINT", "date": "20270101", "exit": 2, "about": "interest already run"},
   {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "posted already, interest run"},
   {"job": "BKREC", "date": "20270101", "expect": "../restart/expected_bkrec_ok.txt"},
+  {"job": "BKEXC", "date": "20270101"},
   {"job": "BKCOMIT", "date": "20270101"},
   {"job": "BKPOST", "date": "20270101", "exit": 2, "about": "day committed"},
   {"job": "BKINT", "date": "20270101", "exit": 2, "about": "day committed"},

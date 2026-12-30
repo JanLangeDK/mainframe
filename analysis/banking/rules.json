@@ -9,6 +9,8 @@
   "BR-O03",
   "BR-O04",
   "BR-O05",
+  "BR-O06",
+  "BR-O07",
   "BR-P01",
   "BR-P02",
   "BR-P03",
@@ -47,7 +49,41 @@
   {
    "program": "BKCTL",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCTL.cbl:40",
+   "source": "banking/cobol/BKCTL.cbl:48",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'BACKUP' AND WS-OK = 'Y'",
+   "action": "PERFORM CHECK-VALIDATION",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D001"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKCTL.cbl:50",
+   "category": "decision",
+   "condition": "WS-OK = 'S'",
+   "action": "DISPLAY 'BKCTL ' CC-FUNCTION ' ' CC-DATE ' NOT RECORDED: ' WS-REASON STOP RUN",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D002"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKCTL.cbl:54",
    "category": "decision",
    "condition": "WS-OK NOT = 'Y'",
    "action": "DISPLAY 'BKCTL ' CC-FUNCTION ' ' CC-DATE ' REFUSED: ' WS-REASON DISPLAY 'BKCTL LAST COMPLETED ' SC-LAST-DATE ' IN PROGRESS ' SC-OPEN-DATE ' ' SC-STAGE MOVE 16 TO RETURN-CODE STOP RUN",
@@ -56,32 +92,151 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06"
    ],
-   "id": "D001"
+   "id": "D003"
   },
   {
    "program": "BKCTL",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCTL.cbl:47",
+   "source": "banking/cobol/BKCTL.cbl:61",
    "category": "decision",
-   "condition": "CC-FUNCTION NOT = 'VALIDATE' AND CC-FUNCTION NOT = 'COMMIT'",
-   "action": "PERFORM SET-STAGE OPEN OUTPUT SYSCTL-F WRITE SYSCTL-REC FROM SYS-CTL CLOSE SYSCTL-F",
+   "condition": "CC-FUNCTION NOT = 'VALIDATE' AND CC-FUNCTION NOT = 'BACKUP' AND CC-FUNCTION NOT = 'COMMIT'",
+   "action": "PERFORM RECORD-RESULT",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06"
    ],
-   "id": "D002"
+   "id": "D004"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "CHECK-VALIDATION",
+   "source": "banking/cobol/BKCTL.cbl:70",
+   "category": "decision",
+   "condition": "CT-DATE NOT = CC-DATE",
+   "action": "MOVE 'N' TO WS-OK MOVE 'LAST GOOD VALIDATION IS NOT OF THIS DATE' TO WS-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D005"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:77",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'RECON' OR CC-FUNCTION = 'RELOAD'",
+   "action": "MOVE SPACE TO SC-RECON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D006"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:79",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'RECONOK'",
+   "action": "MOVE 'Y' TO SC-RECON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D007"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:80",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'STATEMNT'",
+   "action": "MOVE 'S' TO SC-STMT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D008"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:81",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'STMTDONE'",
+   "action": "MOVE 'Y' TO SC-STMT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D009"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:82",
+   "category": "decision",
+   "condition": "CC-FUNCTION = 'EXCEPTOK'",
+   "action": "MOVE 'Y' TO SC-EXCEPT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D010"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:83",
+   "category": "decision",
+   "condition": "OTHERWISE",
+   "action": "PERFORM SET-STAGE",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06"
+   ],
+   "id": "D011"
   },
   {
    "program": "BKCTL",
    "paragraph": "SET-STAGE",
-   "source": "banking/cobol/BKCTL.cbl:58",
+   "source": "banking/cobol/BKCTL.cbl:90",
    "category": "decision",
    "condition": "CC-FUNCTION = 'OPEN' OR CC-FUNCTION = 'REOPEN'",
    "action": "MOVE 'OPENED' TO SC-STAGE",
@@ -90,15 +245,15 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06"
    ],
-   "id": "D003"
+   "id": "D012"
   },
   {
    "program": "BKCTL",
    "paragraph": "SET-STAGE",
-   "source": "banking/cobol/BKCTL.cbl:60",
+   "source": "banking/cobol/BKCTL.cbl:92",
    "category": "decision",
    "condition": "CC-FUNCTION = 'POST'",
    "action": "MOVE 'POSTING' TO SC-STAGE",
@@ -107,15 +262,15 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06"
    ],
-   "id": "D004"
+   "id": "D013"
   },
   {
    "program": "BKCTL",
    "paragraph": "SET-STAGE",
-   "source": "banking/cobol/BKCTL.cbl:61",
+   "source": "banking/cobol/BKCTL.cbl:93",
    "category": "decision",
    "condition": "CC-FUNCTION = 'RESTART'",
    "action": "MOVE 'RESTORE' TO SC-STAGE",
@@ -124,10 +279,10 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06"
    ],
-   "id": "D005"
+   "id": "D014"
   },
   {
    "program": "BKDATE",
@@ -142,7 +297,7 @@
    "program_comment_claims": [
     "BR-I03"
    ],
-   "id": "D006"
+   "id": "D015"
   },
   {
    "program": "BKDATE",
@@ -157,7 +312,7 @@
    "program_comment_claims": [
     "BR-I03"
    ],
-   "id": "D007"
+   "id": "D016"
   },
   {
    "program": "BKDATE",
@@ -172,7 +327,7 @@
    "program_comment_claims": [
     "BR-I03"
    ],
-   "id": "D008"
+   "id": "D017"
   },
   {
    "program": "BKDATE",
@@ -187,7 +342,7 @@
    "program_comment_claims": [
     "BR-I03"
    ],
-   "id": "D009"
+   "id": "D018"
   },
   {
    "program": "BKDATE",
@@ -202,7 +357,7 @@
    "program_comment_claims": [
     "BR-I03"
    ],
-   "id": "D010"
+   "id": "D019"
   },
   {
    "program": "BKETEXT",
@@ -218,7 +373,7 @@
     "BR-P01",
     "BR-V01"
    ],
-   "id": "D011"
+   "id": "D020"
   },
   {
    "program": "BKETEXT",
@@ -234,7 +389,7 @@
     "BR-P01",
     "BR-V01"
    ],
-   "id": "D012"
+   "id": "D021"
   },
   {
    "program": "BKEXC",
@@ -249,7 +404,7 @@
    "program_comment_claims": [
     "BR-E01"
    ],
-   "id": "D013"
+   "id": "D022"
   },
   {
    "program": "BKEXC",
@@ -264,7 +419,7 @@
    "program_comment_claims": [
     "BR-E01"
    ],
-   "id": "D014"
+   "id": "D023"
   },
   {
    "program": "BKINT",
@@ -279,7 +434,7 @@
    "program_comment_claims": [
     "BR-I01"
    ],
-   "id": "D015"
+   "id": "D024"
   },
   {
    "program": "BKINT",
@@ -294,7 +449,7 @@
    "program_comment_claims": [
     "BR-I01"
    ],
-   "id": "D016"
+   "id": "D025"
   },
   {
    "program": "BKINT",
@@ -309,7 +464,7 @@
    "program_comment_claims": [
     "BR-I01"
    ],
-   "id": "D017"
+   "id": "D026"
   },
   {
    "program": "BKINT",
@@ -324,7 +479,7 @@
    "program_comment_claims": [
     "BR-I01"
    ],
-   "id": "D018"
+   "id": "D027"
   },
   {
    "program": "BKINT",
@@ -339,7 +494,7 @@
    "program_comment_claims": [
     "BR-I01"
    ],
-   "id": "D019"
+   "id": "D028"
   },
   {
    "program": "BKIRULE",
@@ -356,7 +511,7 @@
     "BR-I02",
     "BR-I03"
    ],
-   "id": "D020"
+   "id": "D029"
   },
   {
    "program": "BKIRULE",
@@ -373,7 +528,7 @@
     "BR-I02",
     "BR-I03"
    ],
-   "id": "D021"
+   "id": "D030"
   },
   {
    "program": "BKIRULE",
@@ -390,7 +545,7 @@
     "BR-I02",
     "BR-I03"
    ],
-   "id": "D022"
+   "id": "D031"
   },
   {
    "program": "BKIRULE",
@@ -407,7 +562,7 @@
     "BR-I02",
     "BR-I03"
    ],
-   "id": "D023"
+   "id": "D032"
   },
   {
    "program": "BKLOAD",
@@ -420,7 +575,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D024"
+   "id": "D033"
   },
   {
    "program": "BKLOAD",
@@ -433,7 +588,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D025"
+   "id": "D034"
   },
   {
    "program": "BKLOAD",
@@ -446,7 +601,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D026"
+   "id": "D035"
   },
   {
    "program": "BKLOAD",
@@ -459,7 +614,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D027"
+   "id": "D036"
   },
   {
    "program": "BKLOAD",
@@ -472,7 +627,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D028"
+   "id": "D037"
   },
   {
    "program": "BKLOAD",
@@ -485,7 +640,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D029"
+   "id": "D038"
   },
   {
    "program": "BKLOAD",
@@ -498,7 +653,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D030"
+   "id": "D039"
   },
   {
    "program": "BKLOAD",
@@ -511,7 +666,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D031"
+   "id": "D040"
   },
   {
    "program": "BKLOAD",
@@ -524,7 +679,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D032"
+   "id": "D041"
   },
   {
    "program": "BKLOAD",
@@ -537,7 +692,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D033"
+   "id": "D042"
   },
   {
    "program": "BKLOAD",
@@ -550,7 +705,7 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D034"
+   "id": "D043"
   },
   {
    "program": "BKLOAD",
@@ -563,12 +718,12 @@
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [],
-   "id": "D035"
+   "id": "D044"
   },
   {
    "program": "BKORULE",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKORULE.cbl:30",
+   "source": "banking/cobol/BKORULE.cbl:48",
    "category": "rule",
    "condition": "SC-LAST-DATE = SPACES",
    "action": "MOVE 'N' TO LK-OK MOVE 'SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND' TO LK-REASON",
@@ -577,49 +732,124 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D036"
+   "id": "D045"
   },
   {
    "program": "BKORULE",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKORULE.cbl:34",
+   "source": "banking/cobol/BKORULE.cbl:52",
    "category": "rule",
-   "condition": "LK-FUNCTION = 'VALIDATE' OR LK-FUNCTION = 'OPEN'",
+   "condition": "LK-FUNCTION = 'VALIDATE' OR LK-FUNCTION = 'OPEN' OR LK-FUNCTION = 'BACKUP'",
    "action": "PERFORM CHECK-START",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D037"
+   "id": "D046"
   },
   {
    "program": "BKORULE",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKORULE.cbl:36",
+   "source": "banking/cobol/BKORULE.cbl:55",
    "category": "rule",
-   "condition": "LK-FUNCTION = 'RESTART' OR LK-FUNCTION = 'COMMIT'",
+   "condition": "LK-FUNCTION = 'RESTART'",
    "action": "PERFORM CHECK-IN-PROGRESS",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D038"
+   "id": "D047"
   },
   {
    "program": "BKORULE",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKORULE.cbl:39",
+   "source": "banking/cobol/BKORULE.cbl:57",
+   "category": "rule",
+   "condition": "LK-FUNCTION = 'RELOAD' NEXT SENTENCE",
+   "action": "",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D048"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:59",
+   "category": "rule",
+   "condition": "LK-FUNCTION = 'COMMIT'",
+   "action": "PERFORM CHECK-COMMIT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D049"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:61",
+   "category": "rule",
+   "condition": "LK-FUNCTION = 'STATEMNT' OR LK-FUNCTION = 'STMTDONE'",
+   "action": "PERFORM CHECK-STATEMENTS",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D050"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:63",
+   "category": "rule",
+   "condition": "LK-FUNCTION = 'RECON' OR LK-FUNCTION = 'RECONOK' OR LK-FUNCTION = 'EXCEPTOK'",
+   "action": "PERFORM CHECK-REPORT",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D051"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKORULE.cbl:67",
    "category": "rule",
    "condition": "OTHERWISE",
    "action": "PERFORM CHECK-STAGE",
@@ -628,15 +858,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D039"
+   "id": "D052"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-START",
-   "source": "banking/cobol/BKORULE.cbl:42",
+   "source": "banking/cobol/BKORULE.cbl:70",
    "category": "rule",
    "condition": "SC-OPEN-DATE NOT = SPACES",
    "action": "MOVE 'N' TO LK-OK MOVE 'A DAY IS IN PROGRESS: RESTART OR COMMIT IT' TO LK-REASON",
@@ -645,15 +876,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D040"
+   "id": "D053"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-START",
-   "source": "banking/cobol/BKORULE.cbl:46",
+   "source": "banking/cobol/BKORULE.cbl:74",
    "category": "rule",
    "condition": "LK-DATE NOT > SC-LAST-DATE",
    "action": "MOVE 'N' TO LK-OK MOVE 'NOT AFTER LAST COMPLETED DATE' TO LK-REASON",
@@ -662,32 +894,196 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D041"
+   "id": "D054"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-START",
+   "source": "banking/cobol/BKORULE.cbl:77",
+   "category": "rule",
+   "condition": "SC-LAST-DATE NOT = '00000000'",
+   "action": "PERFORM CHECK-MONTH",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D055"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-MONTH",
+   "source": "banking/cobol/BKORULE.cbl:84",
+   "category": "rule",
+   "condition": "WS-MONTH-END = 'Y'",
+   "action": "ADD 1 TO WD-MONTH",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D056"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-MONTH",
+   "source": "banking/cobol/BKORULE.cbl:85",
+   "category": "rule",
+   "condition": "WD-MONTH > 12",
+   "action": "MOVE 1 TO WD-MONTH ADD 1 TO WD-YEAR",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D057"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-MONTH",
+   "source": "banking/cobol/BKORULE.cbl:88",
+   "category": "rule",
+   "condition": "WS-NEW-MONTH NOT = WS-DUE-MONTH",
+   "action": "MOVE 'N' TO LK-OK MOVE 'A MONTH END WOULD BE SKIPPED: SEE BR-O07' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D058"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-IN-PROGRESS",
-   "source": "banking/cobol/BKORULE.cbl:50",
+   "source": "banking/cobol/BKORULE.cbl:93",
    "category": "rule",
-   "condition": "SC-OPEN-DATE NOT = LK-DATE",
+   "condition": "SC-OPEN-DATE = SPACES OR SC-OPEN-DATE NOT = LK-DATE",
    "action": "MOVE 'N' TO LK-OK MOVE 'DATE IS NOT THE DAY IN PROGRESS' TO LK-REASON",
    "tag": "fact",
    "requirements": [],
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D042"
+   "id": "D059"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-COMMIT",
+   "source": "banking/cobol/BKORULE.cbl:99",
+   "category": "rule",
+   "condition": "LK-OK = 'Y' AND (SC-STAGE NOT = 'INTDONE' OR SC-RECON NOT = 'Y' OR SC-EXCEPT NOT = 'Y' OR (WS-MONTH-END = 'Y' AND SC-STMT NOT = 'Y' ))",
+   "action": "MOVE 'N' TO LK-OK MOVE 'DAY IS NOT COMPLETE: SEE BR-O06' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D060"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-STATEMENTS",
+   "source": "banking/cobol/BKORULE.cbl:106",
+   "category": "rule",
+   "condition": "LK-FUNCTION = 'STMTDONE'",
+   "action": "MOVE 'S' TO WS-NEEDED",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D061"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-STATEMENTS",
+   "source": "banking/cobol/BKORULE.cbl:109",
+   "category": "rule",
+   "condition": "LK-OK = 'Y' AND (SC-STAGE NOT = 'INTDONE' OR SC-STMT NOT = WS-NEEDED OR WS-MONTH-END NOT = 'Y' )",
+   "action": "MOVE 'N' TO LK-OK MOVE 'NOT MONTH END, EARLY OR ALREADY RUN: BR-O06' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D062"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-REPORT",
+   "source": "banking/cobol/BKORULE.cbl:117",
+   "category": "rule",
+   "condition": "LK-OK = 'Y' AND SC-STAGE NOT = 'INTDONE'",
+   "action": "MOVE 'INTEREST NOT DONE' TO LK-REASON",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D063"
+  },
+  {
+   "program": "BKORULE",
+   "paragraph": "CHECK-REPORT",
+   "source": "banking/cobol/BKORULE.cbl:119",
+   "category": "rule",
+   "condition": "LK-REASON NOT = SPACES",
+   "action": "MOVE 'S' TO LK-OK",
+   "tag": "fact",
+   "requirements": [],
+   "declared_requirements": [],
+   "program_comment_claims": [
+    "BR-O02",
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
+   ],
+   "id": "D064"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:55",
+   "source": "banking/cobol/BKORULE.cbl:122",
    "category": "rule",
    "condition": "LK-FUNCTION = 'POST'",
    "action": "MOVE 'OPENED' TO WS-NEEDED",
@@ -696,15 +1092,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D043"
+   "id": "D065"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:56",
+   "source": "banking/cobol/BKORULE.cbl:123",
    "category": "rule",
    "condition": "LK-FUNCTION = 'POSTED'",
    "action": "MOVE 'POSTING' TO WS-NEEDED",
@@ -713,15 +1110,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D044"
+   "id": "D066"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:57",
+   "source": "banking/cobol/BKORULE.cbl:124",
    "category": "rule",
    "condition": "LK-FUNCTION = 'INTEREST'",
    "action": "MOVE 'POSTED' TO WS-NEEDED",
@@ -730,15 +1128,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D045"
+   "id": "D067"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:58",
+   "source": "banking/cobol/BKORULE.cbl:125",
    "category": "rule",
    "condition": "LK-FUNCTION = 'INTDONE'",
    "action": "MOVE 'INTEREST' TO WS-NEEDED",
@@ -747,15 +1146,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D046"
+   "id": "D068"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:59",
+   "source": "banking/cobol/BKORULE.cbl:126",
    "category": "rule",
    "condition": "LK-FUNCTION = 'REOPEN'",
    "action": "MOVE 'RESTORE' TO WS-NEEDED",
@@ -764,15 +1164,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D047"
+   "id": "D069"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:61",
+   "source": "banking/cobol/BKORULE.cbl:128",
    "category": "rule",
    "condition": "WS-NEEDED = SPACES",
    "action": "MOVE 'N' TO LK-OK MOVE 'UNKNOWN FUNCTION' TO LK-REASON",
@@ -781,15 +1182,16 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D048"
+   "id": "D070"
   },
   {
    "program": "BKORULE",
    "paragraph": "CHECK-STAGE",
-   "source": "banking/cobol/BKORULE.cbl:64",
+   "source": "banking/cobol/BKORULE.cbl:131",
    "category": "rule",
    "condition": "LK-OK = 'Y' AND SC-STAGE NOT = WS-NEEDED",
    "action": "MOVE 'N' TO LK-OK MOVE 'OUT OF ORDER OR ALREADY RUN: SEE BR-O05' TO LK-REASON",
@@ -798,10 +1200,11 @@
    "declared_requirements": [],
    "program_comment_claims": [
     "BR-O02",
-    "BR-O03",
-    "BR-O05"
+    "BR-O05",
+    "BR-O06",
+    "BR-O07"
    ],
-   "id": "D049"
+   "id": "D071"
   },
   {
    "program": "BKPFEE",
@@ -818,7 +1221,7 @@
    "program_comment_claims": [
     "BR-P05"
    ],
-   "id": "D050"
+   "id": "D072"
   },
   {
    "program": "BKPOST",
@@ -833,7 +1236,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D051"
+   "id": "D073"
   },
   {
    "program": "BKPOST",
@@ -848,7 +1251,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D052"
+   "id": "D074"
   },
   {
    "program": "BKPOST",
@@ -863,7 +1266,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D053"
+   "id": "D075"
   },
   {
    "program": "BKPOST",
@@ -878,7 +1281,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D054"
+   "id": "D076"
   },
   {
    "program": "BKPOST",
@@ -893,7 +1296,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D055"
+   "id": "D077"
   },
   {
    "program": "BKPOST",
@@ -908,7 +1311,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D056"
+   "id": "D078"
   },
   {
    "program": "BKPOST",
@@ -923,7 +1326,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D057"
+   "id": "D079"
   },
   {
    "program": "BKPOST",
@@ -938,7 +1341,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D058"
+   "id": "D080"
   },
   {
    "program": "BKPOST",
@@ -955,7 +1358,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D059"
+   "id": "D081"
   },
   {
    "program": "BKPOST",
@@ -970,7 +1373,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D060"
+   "id": "D082"
   },
   {
    "program": "BKPOST",
@@ -985,7 +1388,7 @@
    "program_comment_claims": [
     "BR-P01"
    ],
-   "id": "D061"
+   "id": "D083"
   },
   {
    "program": "BKPRULE",
@@ -1005,7 +1408,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D062"
+   "id": "D084"
   },
   {
    "program": "BKPRULE",
@@ -1025,7 +1428,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D063"
+   "id": "D085"
   },
   {
    "program": "BKPRULE",
@@ -1045,7 +1448,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D064"
+   "id": "D086"
   },
   {
    "program": "BKPRULE",
@@ -1065,7 +1468,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D065"
+   "id": "D087"
   },
   {
    "program": "BKPRULE",
@@ -1083,7 +1486,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D066"
+   "id": "D088"
   },
   {
    "program": "BKPRULE",
@@ -1101,7 +1504,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D067"
+   "id": "D089"
   },
   {
    "program": "BKPRULE",
@@ -1119,7 +1522,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D068"
+   "id": "D090"
   },
   {
    "program": "BKPRULE",
@@ -1139,7 +1542,7 @@
     "BR-P03",
     "BR-P04"
    ],
-   "id": "D069"
+   "id": "D091"
   },
   {
    "program": "BKREC",
@@ -1159,7 +1562,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D070"
+   "id": "D092"
   },
   {
    "program": "BKREC",
@@ -1175,7 +1578,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D071"
+   "id": "D093"
   },
   {
    "program": "BKREC",
@@ -1191,7 +1594,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D072"
+   "id": "D094"
   },
   {
    "program": "BKREC",
@@ -1207,7 +1610,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D073"
+   "id": "D095"
   },
   {
    "program": "BKREC",
@@ -1223,7 +1626,7 @@
     "BR-R01",
     "BR-R03"
    ],
-   "id": "D074"
+   "id": "D096"
   },
   {
    "program": "BKRRULE",
@@ -1242,7 +1645,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D075"
+   "id": "D097"
   },
   {
    "program": "BKRRULE",
@@ -1261,7 +1664,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D076"
+   "id": "D098"
   },
   {
    "program": "BKRRULE",
@@ -1280,7 +1683,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D077"
+   "id": "D099"
   },
   {
    "program": "BKRRULE",
@@ -1299,7 +1702,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D078"
+   "id": "D100"
   },
   {
    "program": "BKRRULE",
@@ -1318,7 +1721,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D079"
+   "id": "D101"
   },
   {
    "program": "BKRRULE",
@@ -1337,7 +1740,7 @@
     "BR-R02",
     "BR-R03"
    ],
-   "id": "D080"
+   "id": "D102"
   },
   {
    "program": "BKSTM",
@@ -1355,7 +1758,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D081"
+   "id": "D103"
   },
   {
    "program": "BKSTM",
@@ -1371,7 +1774,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D082"
+   "id": "D104"
   },
   {
    "program": "BKSTM",
@@ -1389,7 +1792,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D083"
+   "id": "D105"
   },
   {
    "program": "BKSTM",
@@ -1405,7 +1808,7 @@
     "BR-S01",
     "BR-S02"
    ],
-   "id": "D084"
+   "id": "D106"
   },
   {
    "program": "BKVAL",
@@ -1422,7 +1825,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D085"
+   "id": "D107"
   },
   {
    "program": "BKVAL",
@@ -1439,7 +1842,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D086"
+   "id": "D108"
   },
   {
    "program": "BKVAL",
@@ -1458,7 +1861,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D087"
+   "id": "D109"
   },
   {
    "program": "BKVAL",
@@ -1475,7 +1878,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D088"
+   "id": "D110"
   },
   {
    "program": "BKVAL",
@@ -1492,7 +1895,7 @@
     "BR-V01",
     "BR-V08"
    ],
-   "id": "D089"
+   "id": "D111"
   },
   {
    "program": "BKVDUP",
@@ -1509,7 +1912,7 @@
    "program_comment_claims": [
     "BR-V08"
    ],
-   "id": "D090"
+   "id": "D112"
   },
   {
    "program": "BKVRULE",
@@ -1528,7 +1931,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D091"
+   "id": "D113"
   },
   {
    "program": "BKVRULE",
@@ -1547,7 +1950,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D092"
+   "id": "D114"
   },
   {
    "program": "BKVRULE",
@@ -1566,7 +1969,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D093"
+   "id": "D115"
   },
   {
    "program": "BKVRULE",
@@ -1585,7 +1988,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D094"
+   "id": "D116"
   },
   {
    "program": "BKVRULE",
@@ -1604,7 +2007,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D095"
+   "id": "D117"
   },
   {
    "program": "BKVRULE",
@@ -1623,7 +2026,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D096"
+   "id": "D118"
   },
   {
    "program": "BKVRULE",
@@ -1642,7 +2045,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D097"
+   "id": "D119"
   },
   {
    "program": "BKVRULE",
@@ -1661,7 +2064,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D098"
+   "id": "D120"
   },
   {
    "program": "BKVRULE",
@@ -1680,7 +2083,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D099"
+   "id": "D121"
   },
   {
    "program": "BKVRULE",
@@ -1699,7 +2102,7 @@
     "BR-V07",
     "BR-V08"
    ],
-   "id": "D100"
+   "id": "D122"
   }
  ],
  "computations": [
@@ -1884,7 +2287,7 @@
   {
    "program": "BKCOMIT",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCOMIT.cbl:43",
+   "source": "banking/cobol/BKCOMIT.cbl:44",
    "statement": "READ DATE-IN",
    "clause": "AT END",
    "action": "MOVE SPACES TO DC-DATE",
@@ -1893,7 +2296,7 @@
   {
    "program": "BKCOMIT",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCOMIT.cbl:45",
+   "source": "banking/cobol/BKCOMIT.cbl:46",
    "statement": "READ HIST-IN",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -1901,8 +2304,17 @@
   },
   {
    "program": "BKCOMIT",
+   "paragraph": "MAIN-LOGIC",
+   "source": "banking/cobol/BKCOMIT.cbl:51",
+   "statement": "READ SYSCTL-F INTO SYS-CTL",
+   "clause": "AT END",
+   "action": "MOVE SPACES TO SYS-CTL",
+   "tag": "fact"
+  },
+  {
+   "program": "BKCOMIT",
    "paragraph": "COPY-ONE",
-   "source": "banking/cobol/BKCOMIT.cbl:59",
+   "source": "banking/cobol/BKCOMIT.cbl:60",
    "statement": "READ HIST-IN",
    "clause": "AT END",
    "action": "MOVE 'Y' TO WS-EOF",
@@ -1911,7 +2323,7 @@
   {
    "program": "BKCTL",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCTL.cbl:35",
+   "source": "banking/cobol/BKCTL.cbl:43",
    "statement": "READ CARD-IN INTO CTL-CARD",
    "clause": "AT END",
    "action": "MOVE SPACES TO CTL-CARD",
@@ -1920,7 +2332,25 @@
   {
    "program": "BKCTL",
    "paragraph": "MAIN-LOGIC",
-   "source": "banking/cobol/BKCTL.cbl:36",
+   "source": "banking/cobol/BKCTL.cbl:44",
+   "statement": "READ SYSCTL-F INTO SYS-CTL",
+   "clause": "AT END",
+   "action": "MOVE SPACES TO SYS-CTL",
+   "tag": "fact"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "CHECK-VALIDATION",
+   "source": "banking/cobol/BKCTL.cbl:68",
+   "statement": "READ VAL-CTL INTO CTL-REC",
+   "clause": "AT END",
+   "action": "MOVE SPACES TO CTL-REC",
+   "tag": "fact"
+  },
+  {
+   "program": "BKCTL",
+   "paragraph": "RECORD-RESULT",
+   "source": "banking/cobol/BKCTL.cbl:76",
    "statement": "READ SYSCTL-F INTO SYS-CTL",
    "clause": "AT END",
    "action": "MOVE SPACES TO SYS-CTL",
@@ -2387,20 +2817,28 @@
   {
    "program": "BKCTL",
    "source": "banking/cobol/BKCTL.cbl:3",
-   "text": "OPERATIONS GUARD (BR-O02, BR-O03). CONTROL CARD: FUNCTION",
+   "text": "OPERATIONS GUARD (BR-O02..O06). CONTROL CARD: FUNCTION",
    "tag": "comment",
    "requirements": [
-    "BR-O02",
-    "BR-O03"
+    "BR-O02"
    ]
   },
   {
    "program": "BKCTL",
    "source": "banking/cobol/BKCTL.cbl:7",
-   "text": "IN PROGRESS AND ITS STAGE IN SYSCTL (BR-O05).",
+   "text": "RECORD THE DAY IN PROGRESS, ITS STAGE (BR-O05) AND THE PASSED",
    "tag": "comment",
    "requirements": [
     "BR-O05"
+   ]
+  },
+  {
+   "program": "BKCTL",
+   "source": "banking/cobol/BKCTL.cbl:8",
+   "text": "CHECKS (BR-O06) IN SYSCTL, IN PLACE: SYSCTL IS NEVER EMPTY.",
+   "tag": "comment",
+   "requirements": [
+    "BR-O06"
    ]
   },
   {
@@ -2491,16 +2929,33 @@
   {
    "program": "BKORULE",
    "source": "banking/cobol/BKORULE.cbl:4",
-   "text": "BUSINESS DATE (BR-O02, BR-O03)? LK-FUNCTION:",
+   "text": "BUSINESS DATE (BR-O02..O07)? LK-FUNCTION:",
    "tag": "comment",
    "requirements": [
-    "BR-O02",
-    "BR-O03"
+    "BR-O02"
    ]
   },
   {
    "program": "BKORULE",
-   "source": "banking/cobol/BKORULE.cbl:13",
+   "source": "banking/cobol/BKORULE.cbl:7",
+   "text": "END SKIPPED (BR-O07).",
+   "tag": "comment",
+   "requirements": [
+    "BR-O07"
+   ]
+  },
+  {
+   "program": "BKORULE",
+   "source": "banking/cobol/BKORULE.cbl:12",
+   "text": "END, STATEMENTS PASSED (BR-O06).",
+   "tag": "comment",
+   "requirements": [
+    "BR-O06"
+   ]
+  },
+  {
+   "program": "BKORULE",
+   "source": "banking/cobol/BKORULE.cbl:19",
    "text": "AND AT THE STAGE THAT MUST COME BEFORE (BR-O05).",
    "tag": "comment",
    "requirements": [
@@ -2763,10 +3218,7 @@
   {
    "requirement": "BR-O03",
    "facts": [],
-   "comment_claims": [
-    "banking/cobol/BKCTL.cbl:3",
-    "banking/cobol/BKORULE.cbl:4"
-   ],
+   "comment_claims": [],
    "interpretations": [
     "I07"
    ]
@@ -2784,7 +3236,28 @@
    "facts": [],
    "comment_claims": [
     "banking/cobol/BKCTL.cbl:7",
-    "banking/cobol/BKORULE.cbl:13"
+    "banking/cobol/BKORULE.cbl:19"
+   ],
+   "interpretations": [
+    "I07"
+   ]
+  },
+  {
+   "requirement": "BR-O06",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKCTL.cbl:8",
+    "banking/cobol/BKORULE.cbl:12"
+   ],
+   "interpretations": [
+    "I07"
+   ]
+  },
+  {
+   "requirement": "BR-O07",
+   "facts": [],
+   "comment_claims": [
+    "banking/cobol/BKORULE.cbl:7"
    ],
    "interpretations": [
     "I07"

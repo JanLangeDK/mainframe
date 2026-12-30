@@ -76,6 +76,12 @@ public static class Setup
     public static Result LoadMasters(JobArgs j)
     {
         var res = new Result();
+        Jobs.RecordCheck(j, res, "RELOAD", c => c with { Reconciled = "" });   // new masters were never reconciled
+        if (res.Rc != 0)
+        {
+            res.NotExecuted.AddRange(["SRTACC", "SRTCUS", "LOAD", "DEFINE", "DUMP"]);
+            return res;
+        }
         var accounts = LoadAccounts(j.Cards("ACCOUNTS"), res);
         var customers = LoadCustomers(j.Cards("CUSTOMERS"), res);
         if (res.Rc != 0)

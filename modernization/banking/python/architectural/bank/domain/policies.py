@@ -3,6 +3,7 @@ from collections.abc import Callable
 from decimal import Decimal
 
 from . import collation
+from .calendar import BusinessDate
 from .model import CURRENT, Account, DayState, Request
 from .money import ZERO
 
@@ -77,24 +78,44 @@ def overdraft_fee(account: Account, balance_before: Decimal, date: str) -> Decim
     return FEE if account.type == CURRENT and crossed and account.fee_date != date else ZERO
 
 
-# ---------- operations (BR-O02, BR-O03, BR-O05) ----------
+# ---------- operations (BR-O02..O07) ----------
 STAGE_NEEDED = {"POST": "OPENED", "INTEREST": "POSTED"}
+NO_DAY_COMPLETED = "00000000"
+NO_STATE = "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND"
+
+
+def day_complete(date: str, state: DayState) -> bool:
+    """BR-O06: interest done, reconciled, exceptions printed and, at month end, statements passed."""
+    checks = [state.reconciled, state.exceptions] + ([state.statements] if BusinessDate(date).month_end else [])
+    return state.stage == "INTDONE" and all(c == "Y" for c in checks)
 
 
 def day_refusal(action: str, date: str, state: DayState) -> str:
     """Empty when the action is allowed on this date, else the operator message."""
     if not state.last_completed.strip():
-        return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND"
-    if action in ("VALIDATE", "OPEN"):
+        return NO_STATE
+    if action in ("VALIDATE", "BACKUP"):
         if state.in_progress.strip():
             return "A DAY IS IN PROGRESS: RESTART OR COMMIT IT"
         if collation.key(date) <= collation.key(state.last_completed):
             return "NOT AFTER LAST COMPLETED DATE"
+        if (state.last_completed != NO_DAY_COMPLETED
+                and BusinessDate(date).month != BusinessDate(state.last_completed).month_due):
+            return "A MONTH END WOULD BE SKIPPED: SEE BR-O07"
         return ""
-    if action in ("RESTART", "COMMIT"):
-        return "" if state.in_progress == date else "DATE IS NOT THE DAY IN PROGRESS"
+    if action == "RELOAD":
+        return ""
+    if not state.in_progress.strip() or state.in_progress != date:
+        return "DATE IS NOT THE DAY IN PROGRESS"
+    if action == "RESTART":
+        return ""
     if action in STAGE_NEEDED:
-        if state.in_progress != date:
-            return "DATE IS NOT THE DAY IN PROGRESS"
         return "" if state.stage == STAGE_NEEDED[action] else "OUT OF ORDER OR ALREADY RUN: SEE BR-O05"
+    if action == "COMMIT":
+        return "" if day_complete(date, state) else "DAY IS NOT COMPLETE: SEE BR-O06"
+    if action == "STATEMNT":
+        allowed = BusinessDate(date).month_end and state.stage == "INTDONE" and not state.statements.strip()
+        return "" if allowed else "NOT MONTH END, EARLY OR ALREADY RUN: BR-O06"
+    if action in ("RECON", "RECONOK", "EXCEPTOK"):
+        return "" if state.stage == "INTDONE" else "INTEREST NOT DONE"
     return "UNKNOWN FUNCTION"

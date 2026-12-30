@@ -26,19 +26,40 @@ public static class Rules
         return (day <= last, day == last);
     }
 
-    /// <summary>BR-O02/O03/O05 guards: empty when allowed, else the reason.</summary>
+    public const string NoSysCtl = "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+
+    /// <summary>BR-O06: interest done, reconciled, exceptions printed and, at month end, statements passed.</summary>
+    static bool DayComplete(string date, SysCtl ctl) =>
+        ctl.Stage == "INTDONE" && ctl.Reconciled == "Y" && ctl.Exceptions == "Y"
+        && (!BusinessDate(date).MonthEnd || ctl.Statements == "Y");
+
+    /// <summary>BR-O07: month YYYYMM of the next day: that of the last completed date or, after its end, the next one.</summary>
+    static string MonthDue(string last)
+    {
+        int year = int.Parse(last[..4]), month = int.Parse(last[4..6]);
+        if (BusinessDate(last).MonthEnd) (year, month) = month == 12 ? (year + 1, 1) : (year, month + 1);
+        return $"{year:D4}{month:D2}";
+    }
+
+    /// <summary>BR-O02..O07 guards: empty when allowed, else the reason.</summary>
     public static string OperationsRefusal(string function, string date, SysCtl ctl)
     {
-        if (string.IsNullOrWhiteSpace(ctl.Last)) return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+        if (string.IsNullOrWhiteSpace(ctl.Last)) return NoSysCtl;
         return function switch
         {
-            "VALIDATE" or "OPEN" when !string.IsNullOrWhiteSpace(ctl.Open) => "A DAY IS IN PROGRESS: RESTART OR COMMIT IT",
-            "VALIDATE" or "OPEN" when Text.Compare(date, ctl.Last) <= 0 => "NOT AFTER LAST COMPLETED DATE",
-            "VALIDATE" or "OPEN" => "",
-            "RESTART" or "COMMIT" => ctl.Open == date ? "" : "DATE IS NOT THE DAY IN PROGRESS",
-            "POST" or "INTEREST" when ctl.Open != date => "DATE IS NOT THE DAY IN PROGRESS",
+            "VALIDATE" or "BACKUP" when !string.IsNullOrWhiteSpace(ctl.Open) => "A DAY IS IN PROGRESS: RESTART OR COMMIT IT",
+            "VALIDATE" or "BACKUP" when Text.Compare(date, ctl.Last) <= 0 => "NOT AFTER LAST COMPLETED DATE",
+            "VALIDATE" or "BACKUP" when ctl.Last != "00000000" && !date.StartsWith(MonthDue(ctl.Last), StringComparison.Ordinal)
+                => "A MONTH END WOULD BE SKIPPED: SEE BR-O07",
+            "VALIDATE" or "BACKUP" or "RELOAD" => "",
+            _ when string.IsNullOrWhiteSpace(ctl.Open) || ctl.Open != date => "DATE IS NOT THE DAY IN PROGRESS",
+            "RESTART" => "",
             "POST" or "INTEREST" => ctl.Stage == (function == "POST" ? "OPENED" : "POSTED")
                 ? "" : "OUT OF ORDER OR ALREADY RUN: SEE BR-O05",
+            "COMMIT" => DayComplete(date, ctl) ? "" : "DAY IS NOT COMPLETE: SEE BR-O06",
+            "STATEMNT" => BusinessDate(date).MonthEnd && ctl.Stage == "INTDONE" && string.IsNullOrWhiteSpace(ctl.Statements)
+                ? "" : "NOT MONTH END, EARLY OR ALREADY RUN: BR-O06",
+            "RECON" or "RECONOK" or "EXCEPTOK" => ctl.Stage == "INTDONE" ? "" : "INTEREST NOT DONE",
             _ => "UNKNOWN FUNCTION",
         };
     }

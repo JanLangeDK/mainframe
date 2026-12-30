@@ -45,20 +45,43 @@ public final class Rules {
         return new BusinessDate(day <= last, day == last);
     }
 
-    /** BR-O02/O03/O05 guards: empty when allowed, else the reason. */
+    static final String NO_SYSCTL = "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+
+    /** BR-O06: interest done, reconciled, exceptions printed and, at month end, statements passed. */
+    private static boolean dayComplete(String date, SysCtl ctl) {
+        return ctl.stage().equals("INTDONE") && ctl.reconciled().equals("Y") && ctl.exceptions().equals("Y")
+                && (!businessDate(date).monthEnd() || ctl.statements().equals("Y"));
+    }
+
+    /** BR-O07: month YYYYMM of the next day: that of the last completed date or, after its end, the next one. */
+    private static String monthDue(String last) {
+        int year = Integer.parseInt(last.substring(0, 4));
+        int month = Integer.parseInt(last.substring(4, 6));
+        if (businessDate(last).monthEnd()) month++;
+        return month > 12 ? "%04d01".formatted(year + 1) : "%04d%02d".formatted(year, month);
+    }
+
+    /** BR-O02..O07 guards: empty when allowed, else the reason. */
     static String operationsRefusal(String function, String date, SysCtl ctl) {
-        if (ctl.last().isBlank()) return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND";
+        if (ctl.last().isBlank()) return NO_SYSCTL;
+        if (function.equals("VALIDATE") || function.equals("BACKUP")) {
+            if (!ctl.open().isBlank()) return "A DAY IS IN PROGRESS: RESTART OR COMMIT IT";
+            if (Text.COLLATION.compare(date, ctl.last()) <= 0) return "NOT AFTER LAST COMPLETED DATE";
+            return ctl.last().equals("00000000") || date.startsWith(monthDue(ctl.last())) ? ""
+                    : "A MONTH END WOULD BE SKIPPED: SEE BR-O07";
+        }
+        if (function.equals("RELOAD")) return "";
+        if (ctl.open().isBlank() || !ctl.open().equals(date)) return "DATE IS NOT THE DAY IN PROGRESS";
         return switch (function) {
-            case "VALIDATE", "OPEN" -> {
-                if (!ctl.open().isBlank()) yield "A DAY IS IN PROGRESS: RESTART OR COMMIT IT";
-                yield Text.COLLATION.compare(date, ctl.last()) <= 0 ? "NOT AFTER LAST COMPLETED DATE" : "";
-            }
-            case "RESTART", "COMMIT" -> ctl.open().equals(date) ? "" : "DATE IS NOT THE DAY IN PROGRESS";
+            case "RESTART" -> "";
             case "POST", "INTEREST" -> {
-                if (!ctl.open().equals(date)) yield "DATE IS NOT THE DAY IN PROGRESS";
                 String needed = function.equals("POST") ? "OPENED" : "POSTED";
                 yield ctl.stage().equals(needed) ? "" : "OUT OF ORDER OR ALREADY RUN: SEE BR-O05";
             }
+            case "COMMIT" -> dayComplete(date, ctl) ? "" : "DAY IS NOT COMPLETE: SEE BR-O06";
+            case "STATEMNT" -> businessDate(date).monthEnd() && ctl.stage().equals("INTDONE") && ctl.statements().isBlank()
+                    ? "" : "NOT MONTH END, EARLY OR ALREADY RUN: BR-O06";
+            case "RECON", "RECONOK", "EXCEPTOK" -> ctl.stage().equals("INTDONE") ? "" : "INTEREST NOT DONE";
             default -> "UNKNOWN FUNCTION";
         };
     }

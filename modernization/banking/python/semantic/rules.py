@@ -29,24 +29,50 @@ def business_date(date: str) -> tuple[bool, bool]:
 
 
 STAGE_NEEDED = {"POST": "OPENED", "INTEREST": "POSTED"}  # BR-O05
+NO_SYSCTL = "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND"
+
+
+def day_complete(date: str, ctl: SysCtl) -> bool:
+    """BR-O06: interest done, reconciled, exceptions printed and, at month end, statements passed."""
+    checks = [ctl.reconciled, ctl.exceptions] + ([ctl.statements] if business_date(date)[1] else [])
+    return ctl.stage == "INTDONE" and all(c == "Y" for c in checks)
+
+
+def month_due(last: str) -> str:
+    """BR-O07: month YYYYMM of the next day: the month of the last completed date or, after its end, the next one."""
+    year, month = int(last[:4]), int(last[4:6])
+    if business_date(last)[1]:
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return f"{year:04d}{month:02d}"
 
 
 def operations_refusal(function: str, date: str, ctl: SysCtl) -> str:
-    """BR-O02/O03/O05 guards: empty string when allowed, else the reason."""
+    """BR-O02..O07 guards: empty string when allowed, else the reason."""
     if not ctl.last.strip():
-        return "SYSCTL EMPTY OR DAMAGED: CHECK IT BY HAND"
-    if function in ("VALIDATE", "OPEN"):
+        return NO_SYSCTL
+    if function in ("VALIDATE", "BACKUP"):
         if ctl.open.strip():
             return "A DAY IS IN PROGRESS: RESTART OR COMMIT IT"
         if ebcdic(date) <= ebcdic(ctl.last):
             return "NOT AFTER LAST COMPLETED DATE"
+        if ctl.last != "00000000" and date[:6] != month_due(ctl.last):
+            return "A MONTH END WOULD BE SKIPPED: SEE BR-O07"
         return ""
-    if function in ("RESTART", "COMMIT"):
-        return "" if ctl.open == date else "DATE IS NOT THE DAY IN PROGRESS"
+    if function == "RELOAD":
+        return ""
+    if not ctl.open.strip() or ctl.open != date:
+        return "DATE IS NOT THE DAY IN PROGRESS"
+    if function == "RESTART":
+        return ""
     if function in STAGE_NEEDED:
-        if ctl.open != date:
-            return "DATE IS NOT THE DAY IN PROGRESS"
         return "" if ctl.stage == STAGE_NEEDED[function] else "OUT OF ORDER OR ALREADY RUN: SEE BR-O05"
+    if function == "COMMIT":
+        return "" if day_complete(date, ctl) else "DAY IS NOT COMPLETE: SEE BR-O06"
+    if function == "STATEMNT":
+        allowed = business_date(date)[1] and ctl.stage == "INTDONE" and not ctl.statements.strip()
+        return "" if allowed else "NOT MONTH END, EARLY OR ALREADY RUN: BR-O06"
+    if function in ("RECON", "RECONOK", "EXCEPTOK"):
+        return "" if ctl.stage == "INTDONE" else "INTEREST NOT DONE"
     return "UNKNOWN FUNCTION"
 
 

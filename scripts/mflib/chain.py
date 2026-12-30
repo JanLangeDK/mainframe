@@ -20,7 +20,7 @@ MONTH_END_ONLY = {"BKSTM"}
 # Highest acceptable step RC per job (default 4). BKREST must restore cleanly: CC 4 there means a REPRO was skipped.
 MAX_RC = {"BKREST": 0}
 # Production values of placeholders that tests may override (e.g. a small HISTSPC to force an out-of-space abend).
-DEFAULTS = {"HISTSPC": "(TRK,(30,30))"}
+DEFAULTS = {"HISTSPC": "(TRK,(30,30))", "COMTSPC": "(TRK,(30,30))"}
 
 
 def month_end(day: str) -> bool:

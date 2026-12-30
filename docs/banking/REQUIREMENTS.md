@@ -103,7 +103,17 @@ programs, tests and the reverse-engineering inventory reference. Status: approve
   only at POSTED, for the day in progress; otherwise they are refused (RC 16) before any dataset is deleted or changed. The first of each
   pair is recorded before the masters are touched, the second after the step ended with RC ≤ 4. A day found at POSTING, INTEREST or
   RESTORE (BKREST did not finish) must go on with BKREST, which returns it to OPENED.
-  Not covered yet (improvement plan 05): BKCOMIT and BKSTM do not look at the stage; only the scripted chain keeps them in order.
+- **BR-O06** (2026-12-30, D-026) A day is closed only when it is complete. Kept with the stage in SYSCTL and forgotten at every new posting or
+  restore: BKREC passed (RC 0), BKEXC printed the exceptions, BKSTM passed (month end only). BKCOMIT is refused (RC 16) unless the date is the
+  day in progress, the stage is INTDONE and all of these are recorded; nothing is copied or closed then.
+  - BKREC and BKEXC may run at any time; their result is recorded only for the day in progress at INTDONE. A new BKREC run and BKLOADM
+    forget the earlier pass, so the last run counts.
+  - BKSTM changes the opening balances of the statements: it runs once per posted day, at month end, at INTDONE. After it stopped or failed
+    only BKREST goes on.
+  - BKBKUP opens a day only if the last good validation is of that date.
+- **BR-O07** (approved by the user 2026-12-30, D-027) A month end is never skipped. A new day is refused (RC 16) unless it is in the month of the
+  last completed date or, when that date was a month end, in the next month. Other dates may be skipped; no interest is accrued for them. The
+  first day of a new system may be any date.
 - **BR-O04** All money results after a restart equal those of an uninterrupted run.
 - Implementation (decision D-016): the day's history is kept in WORK.HIST until the last job, BKCOMIT, copies it
   to a new history generation and records the date as completed. A failed day therefore leaves no permanent
