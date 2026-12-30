@@ -1,0 +1,145 @@
+volume.py, crash_archive, full, control on staging copy c at 974a407
+== volume
+  PASS H01 build the generator
+  PASS H01 first day completes
+  PASS H01 room for many requests
+  PASS H01 3000 finished requests in PENDING
+  3000 requests: inquiry 0.55 s
+  PASS H01 totals with 3000
+  PASS H01 inquiry with 3000 is below 2.5 s
+  PASS H01 12000 finished requests in PENDING
+  12000 requests: inquiry 1.12 s
+  PASS H01 totals with 12000
+  PASS H01 inquiry with 12000 is below 2.5 s
+  PASS H01 19900 finished requests in PENDING
+  19900 requests: inquiry 1.65 s
+  PASS H01 totals with 19900
+  PASS H01 inquiry with 19900 is below 2.5 s
+  PASS H01 30000 finished requests in PENDING
+  30000 requests: inquiry 1.66 s
+  PASS H01 too many: refused, no totals
+  PASS H01 no request is listed
+  PASS H01 inquiry with 30000 is below 2.5 s
+  PASS H01 60000 finished requests in PENDING
+  60000 requests: inquiry 1.65 s
+  PASS H01 too many: refused, no totals
+  PASS H01 no request is listed
+  PASS H01 inquiry with 60000 is below 2.5 s
+  PASS H02 second day: OBEXTR
+  PASS H02 second day: BKVAL
+  PASS H02 second day: BKBKUP
+  PASS H02 ends in error
+  PASS H02 refused while a day is in progress
+  PASS H02 the batch completes the day
+  PASS H02 ends in error
+  PASS H02 refused before OBDONE
+  PASS H02 OBDONE
+  PASS H02 stopped before the archive is written
+  PASS H02 nothing has changed
+  PASS H02 stopped while the new PENDING is written
+  PASS H02 old requests are in both files
+  PASS H02 stopped during the pause
+  PASS H02 old requests are in both files
+  PASS H02 a number that is in both files can be used
+  PASS H02 stopped between delete and rename
+  PASS H02 OBPENDR gives the new file its name
+  PASS H02 what must stay is in PENDING, the rest in the archive
+  PASS H02 the archive job again: nothing left to do
+  PASS H02 it paused before the old file was deleted
+  PASS H02 nothing has changed
+  PASS H02 a second archive file is refused
+  PASS H03 archived A asked for by owner
+  PASS H03 and shown again with Enter
+  PASS H03 archived R asked for by owner
+  PASS H03 and shown again with Enter
+  PASS H03 archived A asked for by supervisor
+  PASS H03 and shown again with Enter
+  PASS H03 archived A asked for by another teller
+  PASS H03 archived I asked for by owner
+  PASS H03 a number that never existed
+  after the archive: inquiry 0.33 s
+  PASS H03 inquiry works again
+  PASS H03 inquiry is fast
+  PASS H03 the fresh number can still be used
+  PASS H03 and is recorded
+  PASS H03 extract takes all three
+  PASS H03 archive with requests IN BATCH
+  PASS H03 they stay
+  PASS H03 third day posts them
+  PASS H03 balances
+  PASS H04 third day is current
+  PASS H04 archive job
+  PASS H04 the request of the day before left
+  PASS H02 larger archive stopped between delete and rename
+  PASS H02 OBARCR gives it its name
+  PASS H02 larger archive
+  PASS H04 fourth day completes
+  PASS H04 archive job
+  PASS H04 nothing is current; the archive is complete
+  PASS H04 the number used late is archived as posted, not as unused
+  PASS H02 control record removed (simulated damage)
+  PASS H02 the archive job is refused
+  PASS H05 OBRECTL
+  PASS H05 OBDONE
+  PASS H05 a new transfer is recorded
+  PASS H05 its number follows the highest archived one
+77/77 checks pass  evidence: results/staging-c/online/20261230-180902
+== crash_archive
+  PASS F10 first day complete
+  PASS F10 second day complete
+  CUT OFF: MVS stopped while the job ran; steps not listed here did not run
+  PASS F04 MVS starts again after the crash
+  PASS F10 the job that was cut off is not reported as successful
+  crash during the pause: ['ON0000000001', 'ON0000000002'] current, ['ON0000000001'] archived
+  PASS F10 during the pause: no request is missing
+  PASS F10 during the pause: the last day is current
+  PASS F10 archive job
+  PASS F04 MVS starts again after the crash
+  crash right after the job: ['ON0000000001', 'ON0000000002'] current, ['ON0000000001'] archived
+  PASS F10 right after the job: no request is missing
+  PASS F10 right after the job: the last day is current
+  PASS F10 archive job again
+  PASS F10 each in its place in the end
+  PASS F10 the old one is found by number
+  PASS F10 balances
+== full
+  PASS F06 build the generator
+  PASS F06 VSAM refused the next record: no space
+  PASS F06 no number is issued: a number needs a record
+  PASS F06 the same again
+  PASS F06 no request lost or added
+  PASS F06 stopped while copying
+  PASS F06 PENDING was not touched
+  PASS F06 stopped between delete and rename
+  PASS F06 OBPENDX does not start without PENDING
+  PASS F06 OBPENDR gives the new file its name
+  PASS F06 all requests still there
+  PASS F06 OBPENDX again, larger
+  PASS F06 OBPENDR is refused while there is a PENDING
+  PASS F06 all requests still there after that
+  PASS F06 transfers are possible again
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+== control
+  PASS F03 day 20261202 completes
+  PASS F03 day 20261202: each posted once
+  PASS F03 day 20261202: balances
+  PASS F07 control record removed (simulated damage)
+  PASS F07 inquiry shows nothing
+  PASS F07 no balance shown
+  PASS F07 no transfer possible
+  PASS F07 status job does not report success
+  PASS F07 no day without the control record
+  PASS F07 new control record
+  PASS F07 a second one is refused
+  PASS F07 still closed: no balance before OBDONE
+  PASS F07 no day before OBDONE
+  PASS F07 status job again
+  PASS F07 inquiry works again
+  PASS F07 a new transfer that equals the old one gets a new number and is recorded
+  PASS F07 numbering goes on after the highest number
+  PASS F03 day 20261203 completes
+  PASS F03 day 20261203: each posted once
+  PASS F03 day 20261203: balances
+52/52 checks pass  evidence: results/staging-c/online/20261230-175748

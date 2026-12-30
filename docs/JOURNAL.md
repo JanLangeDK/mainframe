@@ -209,3 +209,8 @@
 - That change made an older instruction wrong: after a crash a number "in the list" no longer means that the transfer is there. The independent review saw it, no
   test did. Rule since then: when the meaning of a record changes, read every procedure that uses the list.
 - A crash test failed because the crash took one job more than usual with it. MVS and the RUNBOOK were right, the test was too narrow.
+
+## 2026-12-30 Improvement plan 11: the inquiry stays fast
+- The first archive needed two jobs in the right order. The reviewer found the moment between them; one job with a pause of 15 seconds, longer than the disk delay
+  measured in plan 09, replaced both.
+- The crash test then failed because our own tool called a job OK that a crash had cut off. The rule "every step RC 0" is not enough; the job must also have ended.
