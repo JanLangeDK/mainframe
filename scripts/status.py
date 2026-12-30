@@ -15,18 +15,23 @@ PORTS = {"TSO 3270": config.TSO_PORT, "ASCII reader": config.READER_PORT}
 LOOPBACK = ("127.0.0.1:", "[::1]:", "localhost:", "udp:127.0.0.1:", "udp:[::1]:")
 
 
-class AuditError(Exception):
+class AuditError(OSError):
     """The listeners could not be inspected: this is not proof that nothing is exposed."""
 
 
 def hercules_pids() -> list[int]:
     """Hercules processes of this installation, however started. One whose directory is unknown counts as ours."""
-    found = subprocess.run(["pgrep", "-x", "hercules"], capture_output=True, text=True).stdout.split()
-    return [int(pid) for pid in found if working_directory(pid) in (None, config.MVS_HOME.resolve())]
+    r = subprocess.run(["pgrep", "-x", "hercules"], capture_output=True, text=True)
+    if r.returncode > 1:  # 1: no such process
+        raise AuditError(f"pgrep exit {r.returncode}: {r.stderr.strip()}")
+    return [int(pid) for pid in r.stdout.split() if working_directory(pid) in (None, config.MVS_HOME.resolve())]
 
 
 def working_directory(pid: str) -> Path | None:
-    out = subprocess.run(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], capture_output=True, text=True).stdout
+    try:
+        out = subprocess.run(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
     return next((Path(line[1:]) for line in out.splitlines() if line.startswith("n/")), None)
 
 
@@ -87,7 +92,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-mvs", action="store_true", help="skip MVS console query")
     a = ap.parse_args()
-    pids = hercules_pids()
+    try:
+        pids = hercules_pids()
+    except AuditError as e:
+        print(f"Hercules: UNKNOWN, {e}")
+        return 2
     print(f"Hercules: {'running pid ' + ','.join(map(str, pids)) if pids else 'NOT RUNNING'}")
     if not pids:
         return 4
@@ -102,9 +111,10 @@ def main() -> int:
         bad = [f"UNKNOWN, audit failed: {e}"]
     for name in bad:
         print(f"  EXPOSED: {name}")
-    if not a.no_mvs and not report_mvs():
-        return 1
-    return 2 if bad else 0
+    responding = a.no_mvs or report_mvs()
+    if bad:
+        return 2
+    return 0 if responding else 1
 
 
 if __name__ == "__main__":

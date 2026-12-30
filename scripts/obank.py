@@ -168,6 +168,11 @@ def reset(accounts: Path, confirm: bool = False) -> int:
     return code or run("BKINIT") or run("BKLOADM", **masters) or run("OBINIT")
 
 
+def run_command(job: str, date: str, confirm: bool) -> int:
+    jcl = job_jcl(job, {"DATE": date})
+    return jobs.run_and_report(jcl, 600) if bank.may_run(jcl, PREFIX, confirm) else jobs.USAGE
+
+
 def valid_date(date: str) -> bool:
     try:
         return time.strftime("%Y%m%d", time.strptime(date, "%Y%m%d")) == date
@@ -197,7 +202,7 @@ def main() -> int:
         ap.error(f"{a.action} takes one argument")
     actions = {"setup": lambda: jobs.run_and_report(setup_jcl(), 120), "build": lambda: build(a.names),
                "reset": lambda: reset(a.accounts, a.confirm), "day": lambda: day(a.names[0], a.restart),
-               "run": lambda: run(a.names[0].upper(), a.date)}
+               "run": lambda: run_command(a.names[0].upper(), a.date, a.confirm)}
     return jobs.guarded(actions[a.action])
 
 

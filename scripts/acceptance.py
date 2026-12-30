@@ -72,6 +72,8 @@ def main() -> int:
     ap.add_argument("--copies", default="abc")
     ap.add_argument("--only", default="", help="only suites whose name contains TEXT")
     a = ap.parse_args()
+    if not a.copies:
+        ap.error("--copies needs at least one copy")
     for copy in a.copies:
         if subprocess.run(staging(copy, ["status.py"]), capture_output=True).returncode:
             print(f"copy {copy} is not healthy: uv run scripts/staging.py --name {copy} run status.py", file=sys.stderr)
@@ -82,9 +84,9 @@ def main() -> int:
     acceptance, commit = AcceptanceRun(), chain.git_head()
     acceptance.run_all(a.copies, mvs, local)
     (acceptance.out / "summary.json").write_text(json.dumps({"commit": commit, "suites": acceptance.results}, indent=2) + "\n")
-    failed = [name for name, r in acceptance.results.items() if r["exit"]]
-    print(f"{len(acceptance.results) - len(failed)}/{len(acceptance.results)} suites pass  commit {commit}  evidence: {acceptance.out}")
-    return jobs.FAILED if failed else jobs.OK
+    planned, passed = len(mvs + local), sum(r["exit"] == 0 for r in acceptance.results.values())
+    print(f"{passed}/{planned} suites pass  commit {commit}  evidence: {acceptance.out}")
+    return jobs.OK if passed == planned else jobs.FAILED
 
 
 if __name__ == "__main__":
