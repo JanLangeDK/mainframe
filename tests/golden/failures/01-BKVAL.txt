@@ -1,5 +1,0 @@
-BKVAL VALIDATION  BUSINESS DATE 20000229
-RECORDS READ                0
-VALID                       0
-REJECTED                    0
-VALID AMOUNT                         0.00
