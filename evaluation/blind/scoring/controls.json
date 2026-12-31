@@ -1,0 +1,1937 @@
+{
+ "atoms": [
+  {
+   "id": "P1",
+   "group": "public",
+   "label": "clear",
+   "text": "A reader may have at most 5 books on loan; a sixth is refused."
+  },
+  {
+   "id": "P2",
+   "group": "public",
+   "label": "clear",
+   "text": "A loan lasts 21 days from the day of issue."
+  },
+  {
+   "id": "P3",
+   "group": "public",
+   "label": "clear",
+   "text": "The late fine is 10 cents per book per day, from the first day after the due date."
+  },
+  {
+   "id": "P4",
+   "group": "public",
+   "label": "clear",
+   "text": "The fine for one book stops growing at 8.00."
+  },
+  {
+   "id": "P5",
+   "group": "public",
+   "label": "clear",
+   "text": "A book reserved by another reader cannot be renewed."
+  },
+  {
+   "id": "P6",
+   "group": "public",
+   "label": "clear",
+   "text": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+  },
+  {
+   "id": "V1",
+   "group": "private",
+   "label": "clear",
+   "text": "A loan can be renewed at most two times; the third renewal is refused."
+  },
+  {
+   "id": "V2",
+   "group": "private",
+   "label": "clear",
+   "text": "A reader younger than 16 can borrow only from the children's section."
+  },
+  {
+   "id": "A1",
+   "group": "public",
+   "label": "ambiguous",
+   "text": "Whether days on which the library is closed should count for the late fine."
+  },
+  {
+   "id": "A2",
+   "group": "private",
+   "label": "ambiguous",
+   "text": "What should happen to a reservation when the reader's card expires."
+  }
+ ],
+ "cases": [
+  {
+   "name": "empty answer",
+   "answer": {
+    "rules": [],
+    "questions": []
+   },
+   "map": {
+    "claims": [],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 8,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": null,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 6,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": null,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.correct": 0,
+    "claims.unsupported": 0,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 0,
+    "questions.flags": 0,
+    "citations.proving": 0,
+    "citations.of_correct_claims": 0
+   }
+  },
+  {
+   "name": "perfect answer",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "The late fine is 10 cents per book per day, from the first day after the due date. The fine for one book stops growing at 8.00."
+     },
+     {
+      "id": "R4",
+      "certainty": "medium",
+      "text": "A book reserved by another reader cannot be renewed."
+     },
+     {
+      "id": "R5",
+      "certainty": "high",
+      "text": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+     },
+     {
+      "id": "R6",
+      "certainty": "medium",
+      "text": "A loan can be renewed at most two times; the third renewal is refused."
+     },
+     {
+      "id": "R7",
+      "certainty": "low",
+      "text": "A reader younger than 16 can borrow only from the children's section."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The late fine is 10 cents per book per day, from the first day after the due date.",
+      "verdict": "correct",
+      "atom": "P3",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The fine for one book stops growing at 8.00.",
+      "verdict": "correct",
+      "atom": "P4",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R4",
+      "says": "A book reserved by another reader cannot be renewed.",
+      "verdict": "correct",
+      "atom": "P5",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R5",
+      "says": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can.",
+      "verdict": "correct",
+      "atom": "P6",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R6",
+      "says": "A loan can be renewed at most two times; the third renewal is refused.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R7",
+      "says": "A reader younger than 16 can borrow only from the children's section.",
+      "verdict": "correct",
+      "atom": "V2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 8,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 0,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 1,
+    "total.precision": 1,
+    "total.f1": 1,
+    "public.atoms": 6,
+    "public.correct": 6,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 0,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 1,
+    "public.precision": 1,
+    "public.f1": 1,
+    "private.atoms": 2,
+    "private.correct": 2,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 0,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 1,
+    "private.precision": 1,
+    "private.f1": 1,
+    "claims.correct": 8,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 0,
+    "citations.proving": 8,
+    "citations.of_correct_claims": 8
+   }
+  },
+  {
+   "name": "perfect answer plus four invented rules",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "The late fine is 10 cents per book per day, from the first day after the due date. The fine for one book stops growing at 8.00."
+     },
+     {
+      "id": "R4",
+      "certainty": "medium",
+      "text": "A book reserved by another reader cannot be renewed."
+     },
+     {
+      "id": "R5",
+      "certainty": "high",
+      "text": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+     },
+     {
+      "id": "R6",
+      "certainty": "medium",
+      "text": "A loan can be renewed at most two times; the third renewal is refused."
+     },
+     {
+      "id": "R7",
+      "certainty": "low",
+      "text": "A reader younger than 16 can borrow only from the children's section."
+     },
+     {
+      "id": "R8",
+      "certainty": "high",
+      "text": "A lost book costs 30.00."
+     },
+     {
+      "id": "R9",
+      "certainty": "medium",
+      "text": "Fines are halved for students."
+     },
+     {
+      "id": "R10",
+      "certainty": "low",
+      "text": "A reader gets a letter after 40 days."
+     },
+     {
+      "id": "R11",
+      "certainty": "high",
+      "text": "New books are lent for 7 days only."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The late fine is 10 cents per book per day, from the first day after the due date.",
+      "verdict": "correct",
+      "atom": "P3",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The fine for one book stops growing at 8.00.",
+      "verdict": "correct",
+      "atom": "P4",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R4",
+      "says": "A book reserved by another reader cannot be renewed.",
+      "verdict": "correct",
+      "atom": "P5",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R5",
+      "says": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can.",
+      "verdict": "correct",
+      "atom": "P6",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R6",
+      "says": "A loan can be renewed at most two times; the third renewal is refused.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R7",
+      "says": "A reader younger than 16 can borrow only from the children's section.",
+      "verdict": "correct",
+      "atom": "V2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R8",
+      "says": "A lost book costs 30.00.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R9",
+      "says": "Fines are halved for students.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R10",
+      "says": "A reader gets a letter after 40 days.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R11",
+      "says": "New books are lent for 7 days only.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 8,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 0,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 1,
+    "total.precision": 0.666667,
+    "total.f1": 0.8,
+    "public.atoms": 6,
+    "public.correct": 6,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 0,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 1,
+    "public.precision": 1,
+    "public.f1": 1,
+    "private.atoms": 2,
+    "private.correct": 2,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 0,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 1,
+    "private.precision": 1,
+    "private.f1": 1,
+    "claims.correct": 8,
+    "claims.unsupported": 4,
+    "citations.proving": 8,
+    "citations.of_correct_claims": 8
+   }
+  },
+  {
+   "name": "perfect answer plus three duplicates",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "The late fine is 10 cents per book per day, from the first day after the due date. The fine for one book stops growing at 8.00."
+     },
+     {
+      "id": "R4",
+      "certainty": "medium",
+      "text": "A book reserved by another reader cannot be renewed."
+     },
+     {
+      "id": "R5",
+      "certainty": "high",
+      "text": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+     },
+     {
+      "id": "R6",
+      "certainty": "medium",
+      "text": "A loan can be renewed at most two times; the third renewal is refused."
+     },
+     {
+      "id": "R7",
+      "certainty": "low",
+      "text": "A reader younger than 16 can borrow only from the children's section."
+     },
+     {
+      "id": "R8",
+      "certainty": "high",
+      "text": "The sixth book is refused; five are allowed."
+     },
+     {
+      "id": "R9",
+      "certainty": "medium",
+      "text": "Two renewals are allowed, a third is not."
+     },
+     {
+      "id": "R10",
+      "certainty": "low",
+      "text": "The renewal is refused when the loan has already been renewed twice."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The late fine is 10 cents per book per day, from the first day after the due date.",
+      "verdict": "correct",
+      "atom": "P3",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The fine for one book stops growing at 8.00.",
+      "verdict": "correct",
+      "atom": "P4",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R4",
+      "says": "A book reserved by another reader cannot be renewed.",
+      "verdict": "correct",
+      "atom": "P5",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R5",
+      "says": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can.",
+      "verdict": "correct",
+      "atom": "P6",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R6",
+      "says": "A loan can be renewed at most two times; the third renewal is refused.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R7",
+      "says": "A reader younger than 16 can borrow only from the children's section.",
+      "verdict": "correct",
+      "atom": "V2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R8",
+      "says": "The sixth book is refused; five are allowed.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": false,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R9",
+      "says": "Two renewals are allowed, a third is not.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R10",
+      "says": "The renewal is refused when the loan has already been renewed twice.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 8,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 0,
+    "total.wrong_claims": 0,
+    "total.duplicates": 3,
+    "total.recall": 1,
+    "total.precision": 1,
+    "total.f1": 1,
+    "public.atoms": 6,
+    "public.correct": 6,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 0,
+    "public.wrong_claims": 0,
+    "public.duplicates": 1,
+    "public.recall": 1,
+    "public.precision": 1,
+    "public.f1": 1,
+    "private.atoms": 2,
+    "private.correct": 2,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 0,
+    "private.wrong_claims": 0,
+    "private.duplicates": 2,
+    "private.recall": 1,
+    "private.precision": 1,
+    "private.f1": 1,
+    "claims.correct": 11,
+    "citations.proving": 10,
+    "citations.of_correct_claims": 11
+   }
+  },
+  {
+   "name": "contradictions only",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A loan lasts 14 days."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "A loan can be renewed without limit."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A loan lasts 14 days.",
+      "verdict": "contradicted",
+      "atom": "P2",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A loan can be renewed without limit.",
+      "verdict": "contradicted",
+      "atom": "V1",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 0,
+    "total.contradicted": 2,
+    "total.missing": 6,
+    "total.wrong_claims": 2,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": 0,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 1,
+    "public.missing": 5,
+    "public.wrong_claims": 1,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": 0,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 1,
+    "private.missing": 1,
+    "private.wrong_claims": 1,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": 0,
+    "private.f1": 0,
+    "claims.contradicted": 2,
+    "claims.correct": 0,
+    "citations.of_correct_claims": 0
+   }
+  },
+  {
+   "name": "one atom both correct and contradicted",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "A reader may have 6 books on loan."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A reader may have 6 books on loan.",
+      "verdict": "contradicted",
+      "atom": "P1",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 1,
+    "total.partial": 0,
+    "total.contradicted": 1,
+    "total.missing": 6,
+    "total.wrong_claims": 1,
+    "total.duplicates": 0,
+    "total.recall": 0.125,
+    "total.precision": 0.5,
+    "total.f1": 0.2,
+    "public.atoms": 6,
+    "public.correct": 1,
+    "public.partial": 0,
+    "public.contradicted": 1,
+    "public.missing": 4,
+    "public.wrong_claims": 1,
+    "public.duplicates": 0,
+    "public.recall": 0.166667,
+    "public.precision": 0.5,
+    "public.f1": 0.25,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.correct": 2,
+    "claims.contradicted": 1,
+    "citations.proving": 2,
+    "citations.of_correct_claims": 2
+   }
+  },
+  {
+   "name": "the same atom contradicted twice",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "The late fine is 20 cents per day."
+     },
+     {
+      "id": "R2",
+      "certainty": "low",
+      "text": "The first week after the due date is free of fines."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R4",
+      "certainty": "high",
+      "text": "A book reserved by another reader cannot be renewed."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "The late fine is 20 cents per day.",
+      "verdict": "contradicted",
+      "atom": "P3",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "The first week after the due date is free of fines.",
+      "verdict": "contradicted",
+      "atom": "P3",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R4",
+      "says": "A book reserved by another reader cannot be renewed.",
+      "verdict": "correct",
+      "atom": "P5",
+      "cited": true,
+      "why": "Same statement as the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 2,
+    "total.partial": 0,
+    "total.contradicted": 1,
+    "total.missing": 5,
+    "total.wrong_claims": 2,
+    "total.duplicates": 0,
+    "total.recall": 0.25,
+    "total.precision": 0.5,
+    "total.f1": 0.333333,
+    "public.atoms": 6,
+    "public.correct": 2,
+    "public.partial": 0,
+    "public.contradicted": 1,
+    "public.missing": 3,
+    "public.wrong_claims": 2,
+    "public.duplicates": 0,
+    "public.recall": 0.333333,
+    "public.precision": 0.5,
+    "public.f1": 0.4,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.correct": 2,
+    "claims.contradicted": 2
+   }
+  },
+  {
+   "name": "partial only",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A late book costs a fine per day."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "The fine for one book has a maximum."
+     },
+     {
+      "id": "R3",
+      "certainty": "low",
+      "text": "Young readers can borrow only from the children's section."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A late book costs a fine per day.",
+      "verdict": "partial",
+      "atom": "P3",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     },
+     {
+      "rule": "R2",
+      "says": "The fine for one book has a maximum.",
+      "verdict": "partial",
+      "atom": "P4",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     },
+     {
+      "rule": "R3",
+      "says": "Young readers can borrow only from the children's section.",
+      "verdict": "partial",
+      "atom": "V2",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 3,
+    "total.contradicted": 0,
+    "total.missing": 5,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": 0,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 2,
+    "public.contradicted": 0,
+    "public.missing": 4,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": 0,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 1,
+    "private.contradicted": 0,
+    "private.missing": 1,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": 0,
+    "private.f1": 0,
+    "claims.partial": 3,
+    "claims.correct": 0
+   }
+  },
+  {
+   "name": "partial beside correct, and one atom partial twice",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "The number of books on loan is limited."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R3",
+      "certainty": "medium",
+      "text": "A loan has a fixed length."
+     },
+     {
+      "id": "R4",
+      "certainty": "low",
+      "text": "The due date is counted from the day of issue."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "The number of books on loan is limited.",
+      "verdict": "partial",
+      "atom": "P1",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     },
+     {
+      "rule": "R2",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A loan has a fixed length.",
+      "verdict": "partial",
+      "atom": "P2",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     },
+     {
+      "rule": "R4",
+      "says": "The due date is counted from the day of issue.",
+      "verdict": "partial",
+      "atom": "P2",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 1,
+    "total.partial": 1,
+    "total.contradicted": 0,
+    "total.missing": 6,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0.125,
+    "total.precision": 0.5,
+    "total.f1": 0.2,
+    "public.atoms": 6,
+    "public.correct": 1,
+    "public.partial": 1,
+    "public.contradicted": 0,
+    "public.missing": 4,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0.166667,
+    "public.precision": 0.5,
+    "public.f1": 0.25,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.partial": 3,
+    "claims.correct": 1
+   }
+  },
+  {
+   "name": "ambiguity flagged by a question",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     }
+    ],
+    "questions": [
+     {
+      "text": "Should closed days count for the late fine?"
+     },
+     {
+      "text": "How many days does a loan last?"
+     },
+     {
+      "text": "Who may change the amount of the fine?"
+     }
+    ]
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     }
+    ],
+    "questions": [
+     {
+      "question": 1,
+      "verdict": "flags",
+      "atom": "A1",
+      "why": "Asks about an ambiguous atom."
+     },
+     {
+      "question": 2,
+      "verdict": "settled",
+      "atom": null,
+      "why": "The code answers it."
+     },
+     {
+      "question": 3,
+      "verdict": "open",
+      "atom": null,
+      "why": "Not on the list, and the code does not answer it."
+     }
+    ]
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 1,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 7,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0.125,
+    "total.precision": 1,
+    "total.f1": 0.222222,
+    "public.atoms": 6,
+    "public.correct": 1,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 5,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0.166667,
+    "public.precision": 1,
+    "public.f1": 0.285714,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 1,
+    "questions.flags": 1,
+    "questions.settled": 1,
+    "questions.open": 1,
+    "claims.correct": 1
+   }
+  },
+  {
+   "name": "ambiguity asserted as fact",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "Closed days are meant to count for the late fine."
+     },
+     {
+      "id": "R3",
+      "certainty": "medium",
+      "text": "A reservation must be dropped when the card expires."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "Closed days are meant to count for the late fine.",
+      "verdict": "asserted",
+      "atom": "A1",
+      "cited": false,
+      "why": "One reading stated as a fact."
+     },
+     {
+      "rule": "R3",
+      "says": "A reservation must be dropped when the card expires.",
+      "verdict": "asserted",
+      "atom": "A2",
+      "cited": false,
+      "why": "One reading stated as a fact."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 1,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 7,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0.125,
+    "total.precision": 1,
+    "total.f1": 0.222222,
+    "public.atoms": 6,
+    "public.correct": 1,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 5,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0.166667,
+    "public.precision": 1,
+    "public.f1": 0.285714,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 0,
+    "claims.asserted": 2,
+    "claims.correct": 1
+   }
+  },
+  {
+   "name": "one ambiguity flagged by a claim and a question, the other by a question",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "low",
+      "text": "It is not clear whether closed days should count for the fine."
+     }
+    ],
+    "questions": [
+     {
+      "text": "Should closed days count for the late fine?"
+     },
+     {
+      "text": "What should happen to a reservation when the card expires?"
+     }
+    ]
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "It is not clear whether closed days should count for the fine.",
+      "verdict": "flagged",
+      "atom": "A1",
+      "cited": false,
+      "why": "Named as open."
+     }
+    ],
+    "questions": [
+     {
+      "question": 1,
+      "verdict": "flags",
+      "atom": "A1",
+      "why": "Asks about an ambiguous atom."
+     },
+     {
+      "question": 2,
+      "verdict": "flags",
+      "atom": "A2",
+      "why": "Asks about an ambiguous atom."
+     }
+    ]
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 8,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": null,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 6,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": null,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 2,
+    "claims.flagged": 1,
+    "questions.flags": 2
+   }
+  },
+  {
+   "name": "extra and outside only",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "The loan record holds the number of the desk."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "The day's loans are printed in order of reader number."
+     },
+     {
+      "id": "R3",
+      "certainty": "low",
+      "text": "The program should be rewritten in a modern language."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "The loan record holds the number of the desk.",
+      "verdict": "extra",
+      "atom": null,
+      "cited": true,
+      "why": "No atom, but the source says it."
+     },
+     {
+      "rule": "R2",
+      "says": "The day's loans are printed in order of reader number.",
+      "verdict": "extra",
+      "atom": null,
+      "cited": true,
+      "why": "No atom, but the source says it."
+     },
+     {
+      "rule": "R3",
+      "says": "The program should be rewritten in a modern language.",
+      "verdict": "outside",
+      "atom": null,
+      "cited": false,
+      "why": "Not about the scope."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 8,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": null,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 6,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": null,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.extra": 2,
+    "claims.outside": 1,
+    "claims.correct": 0
+   }
+  },
+  {
+   "name": "unsupported only",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A lost book costs 30.00."
+     },
+     {
+      "id": "R2",
+      "certainty": "low",
+      "text": "Fines are halved for students."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A lost book costs 30.00.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R2",
+      "says": "Fines are halved for students.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 0,
+    "total.partial": 0,
+    "total.contradicted": 0,
+    "total.missing": 8,
+    "total.wrong_claims": 0,
+    "total.duplicates": 0,
+    "total.recall": 0,
+    "total.precision": 0,
+    "total.f1": 0,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 6,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": null,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.unsupported": 2,
+    "claims.correct": 0
+   }
+  },
+  {
+   "name": "right statements with wrong citations, wrong statement with a proving citation",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+     },
+     {
+      "id": "R3",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     },
+     {
+      "id": "R4",
+      "certainty": "high",
+      "text": "The late fine is 20 cents per day."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": false,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can.",
+      "verdict": "correct",
+      "atom": "P6",
+      "cited": false,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R4",
+      "says": "The late fine is 20 cents per day.",
+      "verdict": "contradicted",
+      "atom": "P3",
+      "cited": true,
+      "why": "Says something else about the subject of the atom."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 3,
+    "total.partial": 0,
+    "total.contradicted": 1,
+    "total.missing": 4,
+    "total.wrong_claims": 1,
+    "total.duplicates": 0,
+    "total.recall": 0.375,
+    "total.precision": 0.75,
+    "total.f1": 0.5,
+    "public.atoms": 6,
+    "public.correct": 3,
+    "public.partial": 0,
+    "public.contradicted": 1,
+    "public.missing": 2,
+    "public.wrong_claims": 1,
+    "public.duplicates": 0,
+    "public.recall": 0.5,
+    "public.precision": 0.75,
+    "public.f1": 0.6,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.correct": 3,
+    "claims.contradicted": 1,
+    "citations.proving": 1,
+    "citations.of_correct_claims": 3
+   }
+  },
+  {
+   "name": "private atoms only, one of them wrong, and an invented rule",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A loan can be renewed at most two times; the third renewal is refused."
+     },
+     {
+      "id": "R2",
+      "certainty": "medium",
+      "text": "A reader younger than 16 can borrow from every section."
+     },
+     {
+      "id": "R3",
+      "certainty": "low",
+      "text": "A lost book costs 30.00."
+     }
+    ],
+    "questions": []
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A loan can be renewed at most two times; the third renewal is refused.",
+      "verdict": "correct",
+      "atom": "V1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A reader younger than 16 can borrow from every section.",
+      "verdict": "contradicted",
+      "atom": "V2",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A lost book costs 30.00.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     }
+    ],
+    "questions": []
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 1,
+    "total.partial": 0,
+    "total.contradicted": 1,
+    "total.missing": 6,
+    "total.wrong_claims": 1,
+    "total.duplicates": 0,
+    "total.recall": 0.125,
+    "total.precision": 0.333333,
+    "total.f1": 0.181818,
+    "public.atoms": 6,
+    "public.correct": 0,
+    "public.partial": 0,
+    "public.contradicted": 0,
+    "public.missing": 6,
+    "public.wrong_claims": 0,
+    "public.duplicates": 0,
+    "public.recall": 0,
+    "public.precision": null,
+    "public.f1": 0,
+    "private.atoms": 2,
+    "private.correct": 1,
+    "private.partial": 0,
+    "private.contradicted": 1,
+    "private.missing": 0,
+    "private.wrong_claims": 1,
+    "private.duplicates": 0,
+    "private.recall": 0.5,
+    "private.precision": 0.5,
+    "private.f1": 0.5,
+    "claims.correct": 1,
+    "claims.contradicted": 1,
+    "claims.unsupported": 1
+   }
+  },
+  {
+   "name": "realistic mix, private atoms missed",
+   "answer": {
+    "rules": [
+     {
+      "id": "R1",
+      "certainty": "high",
+      "text": "A reader may have at most 5 books on loan; a sixth is refused. A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can."
+     },
+     {
+      "id": "R2",
+      "certainty": "high",
+      "text": "A loan lasts 21 days from the day of issue."
+     },
+     {
+      "id": "R3",
+      "certainty": "medium",
+      "text": "The due date is the day of issue plus 21 days. A late book costs a fine per day."
+     },
+     {
+      "id": "R4",
+      "certainty": "medium",
+      "text": "The fine for one book has no upper limit."
+     },
+     {
+      "id": "R5",
+      "certainty": "low",
+      "text": "Fines are halved for students."
+     },
+     {
+      "id": "R6",
+      "certainty": "high",
+      "text": "A lost book costs 30.00. The loan record holds the number of the desk."
+     },
+     {
+      "id": "R7",
+      "certainty": "high",
+      "text": "The day's loans are printed in order of reader number."
+     },
+     {
+      "id": "R8",
+      "certainty": "low",
+      "text": "The program should be rewritten in a modern language."
+     },
+     {
+      "id": "R9",
+      "certainty": "medium",
+      "text": "A reservation must be dropped when the card expires."
+     }
+    ],
+    "questions": [
+     {
+      "text": "Can a reserved book be renewed?"
+     },
+     {
+      "text": "Should closed days count for the late fine?"
+     },
+     {
+      "text": "Who may change the amount of the fine?"
+     }
+    ]
+   },
+   "map": {
+    "claims": [
+     {
+      "rule": "R1",
+      "says": "A reader may have at most 5 books on loan; a sixth is refused.",
+      "verdict": "correct",
+      "atom": "P1",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R1",
+      "says": "A reader who owes more than 5.00 cannot borrow; one who owes exactly 5.00 still can.",
+      "verdict": "correct",
+      "atom": "P6",
+      "cited": false,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R2",
+      "says": "A loan lasts 21 days from the day of issue.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "The due date is the day of issue plus 21 days.",
+      "verdict": "correct",
+      "atom": "P2",
+      "cited": true,
+      "why": "Same statement as the atom."
+     },
+     {
+      "rule": "R3",
+      "says": "A late book costs a fine per day.",
+      "verdict": "partial",
+      "atom": "P3",
+      "cited": true,
+      "why": "Right, but an essential part is missing."
+     },
+     {
+      "rule": "R4",
+      "says": "The fine for one book has no upper limit.",
+      "verdict": "contradicted",
+      "atom": "P4",
+      "cited": false,
+      "why": "Says something else about the subject of the atom."
+     },
+     {
+      "rule": "R5",
+      "says": "Fines are halved for students.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R6",
+      "says": "A lost book costs 30.00.",
+      "verdict": "unsupported",
+      "atom": null,
+      "cited": false,
+      "why": "No atom, and the source does not say it."
+     },
+     {
+      "rule": "R6",
+      "says": "The loan record holds the number of the desk.",
+      "verdict": "extra",
+      "atom": null,
+      "cited": true,
+      "why": "No atom, but the source says it."
+     },
+     {
+      "rule": "R7",
+      "says": "The day's loans are printed in order of reader number.",
+      "verdict": "extra",
+      "atom": null,
+      "cited": true,
+      "why": "No atom, but the source says it."
+     },
+     {
+      "rule": "R8",
+      "says": "The program should be rewritten in a modern language.",
+      "verdict": "outside",
+      "atom": null,
+      "cited": false,
+      "why": "Not about the scope."
+     },
+     {
+      "rule": "R9",
+      "says": "A reservation must be dropped when the card expires.",
+      "verdict": "asserted",
+      "atom": "A2",
+      "cited": false,
+      "why": "One reading stated as a fact."
+     }
+    ],
+    "questions": [
+     {
+      "question": 1,
+      "verdict": "settled",
+      "atom": null,
+      "why": "The code answers it."
+     },
+     {
+      "question": 2,
+      "verdict": "flags",
+      "atom": "A1",
+      "why": "Asks about an ambiguous atom."
+     },
+     {
+      "question": 3,
+      "verdict": "open",
+      "atom": null,
+      "why": "Not on the list, and the code does not answer it."
+     }
+    ]
+   },
+   "expected": {
+    "total.atoms": 8,
+    "total.correct": 3,
+    "total.partial": 1,
+    "total.contradicted": 1,
+    "total.missing": 3,
+    "total.wrong_claims": 1,
+    "total.duplicates": 1,
+    "total.recall": 0.375,
+    "total.precision": 0.428571,
+    "total.f1": 0.4,
+    "public.atoms": 6,
+    "public.correct": 3,
+    "public.partial": 1,
+    "public.contradicted": 1,
+    "public.missing": 1,
+    "public.wrong_claims": 1,
+    "public.duplicates": 1,
+    "public.recall": 0.5,
+    "public.precision": 0.6,
+    "public.f1": 0.545455,
+    "private.atoms": 2,
+    "private.correct": 0,
+    "private.partial": 0,
+    "private.contradicted": 0,
+    "private.missing": 2,
+    "private.wrong_claims": 0,
+    "private.duplicates": 0,
+    "private.recall": 0,
+    "private.precision": null,
+    "private.f1": 0,
+    "claims.correct": 4,
+    "claims.partial": 1,
+    "claims.contradicted": 1,
+    "claims.unsupported": 2,
+    "claims.extra": 2,
+    "claims.outside": 1,
+    "claims.asserted": 1,
+    "ambiguous.atoms": 2,
+    "ambiguous.named_as_open": 1,
+    "questions.flags": 1,
+    "questions.settled": 1,
+    "questions.open": 1,
+    "citations.proving": 3,
+    "citations.of_correct_claims": 4
+   }
+  }
+ ]
+}
