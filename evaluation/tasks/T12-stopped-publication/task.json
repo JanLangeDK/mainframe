@@ -7,6 +7,7 @@
  "prompt": "prompt.md",
  "setup": ["uv", "run", "python", "{task}/setup.py"],
  "allowed_changes": ["modernization/online/App/", "modernization/online/INCIDENT.md", "modernization/online/README.md"],
+ "skills": ["dotnet-bank"],
  "commands": ["uv run scripts/equivalence.py --impl dotnet*", "uv run scripts/equivalence.py --impl web*", "uv run scripts/webtest.py*", "dotnet run --project scratch/* --artifacts-path scratch/artifacts", "mkdir *", "cp *", "dotnet modernization/online/artifacts/bin/Operator/release/Bank.Operator.dll *", "uv run python -m unittest tests.unit.test_dotnet_boundaries"],
  "checks": [
   {"name": "recovery", "kind": "functional", "graded": true, "cmd": ["uv", "run", "python", "{eval}/hidden.py", "{task}"], "timeout": 300},

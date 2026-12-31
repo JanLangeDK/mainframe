@@ -84,7 +84,7 @@ def require_guards(base: str) -> None:
             raise RuntimeError(f"base {base[:10]} has no {name}; use a newer base")
 
 
-def prepare(base: str, tree: Path, task: dict, values: dict, env: dict, run_dir: Path) -> tuple[str, str, float]:
+def prepare(base: str, tree: Path, task: dict, variant: dict, values: dict, env: dict, run_dir: Path) -> tuple[str, str, float]:
     """Sandbox with the task's starting state, archived in run_dir: (start commit, tree hash, setup seconds)."""
     export(base, tree)
     seconds = 0.0
@@ -94,6 +94,8 @@ def prepare(base: str, tree: Path, task: dict, values: dict, env: dict, run_dir:
         if r["rc"] != 0:
             raise RuntimeError(f"task setup failed rc={r['rc']}, see {run_dir / 'setup.log'}")
         seconds = r["seconds"]
+    for name in task.get("skills", []) if "Skill" in variant.get("tools", []) else []:  # newer than the base of the task
+        shutil.copytree(config.REPO / ".claude/skills" / name, tree / ".claude/skills" / name, dirs_exist_ok=True)
     commit, tree_id = commit_all(tree, f"task start {task['id']} v{task['version']}")
     git("archive", "-o", str(run_dir / "start.tar"), "HEAD", cwd=tree)
     return commit, tree_id, seconds
@@ -198,7 +200,7 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
             env: dict, record: dict) -> None:
     kind, checks_tree = record["agent_kind"], checks_dir(tree)
     values = {"task": str(folder), "eval": str(EVAL)}
-    start, tree_id, record["setup_seconds"] = prepare(base, tree, task, values, env, run_dir)
+    start, tree_id, record["setup_seconds"] = prepare(base, tree, task, variant, values, env, run_dir)
     record["repository"] |= {"start_commit": start, "start_tree": tree_id}
     text = evalagent.prompt((folder / task["prompt"]).read_text(), task)
     record["input_context"] = input_context(tree, text)
@@ -212,6 +214,7 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     review = {"violations": [], "denied": [], "noted": [], "unanswered": []}
     if kind != "control":
         record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])  # kept for failed runs too: they cost money
+        record["treatment_problems"] = evalagent.treatment(variant, *evalguard.carried_out(evalmetrics.events(agent["stdout"])))
         if failure := evalmetrics.agent_failure(agent):
             raise RuntimeError(failure)
         review = evalguard.review(evalmetrics.events(agent["stdout"]), tree, evalagent.commands(task),
@@ -247,6 +250,10 @@ def run(task_id: str, variant_name: str, model: str, base: str | None = None, ke
     if "retired" in task:
         raise ValueError(f"{task_id} is retired: {task['retired']}")
     variant = variants()[variant_name]
+    if "unavailable" in variant:
+        raise ValueError(f"{variant_name} is unavailable: {variant['unavailable']}")
+    if "skill" in variant.get("must_use", []) and not task.get("skills"):
+        raise ValueError(f"{task_id} names no skill that fits it, so {variant_name} would be the same as single")
     base = git("rev-parse", base or task.get("base", "HEAD"))
     require_guards(base)
     mvs = bool(task.get("mvs"))

@@ -63,7 +63,15 @@ def command(variant: dict, task: dict, model: str, sandbox: Path, text: str) -> 
             "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
             "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--max-budget-usd", BUDGET_USD,
             "--tools", ",".join(tools(variant)), "--allowedTools", ",".join(allow),
-            "--disallowedTools", ",".join(denied(sandbox)), "--append-system-prompt", variant["instruction"]]
+            "--disallowedTools", ",".join(denied(sandbox) + [f"Agent({name})" for name in variant.get("denied_agents", [])]), "--append-system-prompt", variant["instruction"]]
+
+
+def treatment(variant: dict, agents: dict, skills: dict) -> list[str]:
+    """What the agent did not do although its variant is about it, or did although it may not. Such a run says little about the variant.
+    Only calls that were not refused count."""
+    happened = {"subagent": any(n for a, n in agents.items() if a != "qa"), "qa": bool(agents.get("qa")), "skill": bool(skills)}
+    return [f"no {what} was used" for what in variant.get("must_use", []) if not happened[what]] + \
+           [f"{name} was called although it is switched off" for name in variant.get("denied_agents", []) if agents.get(name)]
 
 
 def base_env(repo: Path) -> dict:

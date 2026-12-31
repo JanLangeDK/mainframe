@@ -4,6 +4,7 @@ Usage:
   uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--base COMMIT] [--keep]
   uv run scripts/evaluate.py validate [TASK...]   # noop and the known wrong solution must fail, oracle must pass
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
+  uv run scripts/evaluate.py variants             # real Claude Code, scripted model: what each variant offers and refuses; no cost
   uv run scripts/evaluate.py blind RUN...         # copies for a grader who must not know the variant: results/eval-blind/
   uv run scripts/evaluate.py grade RUN FILE       # records a grade (evaluation/rubric.json) beside the run
   uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
@@ -14,10 +15,11 @@ import argparse
 import json
 import sys
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mflib import evalagent, evalgrade, evalguard, evalmetrics, evaluate  # noqa: E402
+from mflib import evalagent, evalgrade, evalguard, evalmetrics, evaluate, evalvariants  # noqa: E402
 
 
 TAMPERED = ("scripts/banktest.py", "unittest.py", "pyproject.toml", "modernization/banking/python/semantic/link.py")
@@ -30,6 +32,8 @@ def show(run_dir: Path) -> dict:
         return r
     for v in r["violations"]:
         print(f"  VIOLATION {v}")
+    for t in r.get("treatment_problems", []):
+        print(f"  NOT THE VARIANT: {t}")
     if r["inconclusive"]:
         print(f"  TIMED OUT (read the log before trusting a failure): {r['inconclusive']}")
     if r.get("teardown", {}).get("rc"):
@@ -44,14 +48,21 @@ def show(run_dir: Path) -> dict:
 
 
 def validate(task_ids: list[str]) -> int:
-    bad = 0
+    """Tasks without MVS run at the same time: they share nothing and mostly wait."""
+    planned = []
     for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir() and '"retired"' not in (p / "task.json").read_text()):
         flawed = [("flawed", False)] if (evaluate.load_task(t)[0] / "flawed.py").exists() else []
         for variant, expect in (("noop", False), ("oracle", True), *flawed):
-            r = show(evaluate.run(t, variant, model="none"))
-            if ("error" in r or r["functional_pass"] != expect or r["regressions"] or r["violations"]
+            planned.append((t, variant, expect, evaluate.load_task(t)[1].get("mvs", False)))
+    start = lambda p: evaluate.run(p[0], p[1], model="none")  # noqa: E731
+    with ThreadPoolExecutor(6) as pool:
+        runs = {p[:2]: pool.submit(start, p) for p in planned if not p[3]}
+        bad = 0
+        for p in planned:
+            r = show(start(p) if p[3] else runs[p[:2]].result())
+            if ("error" in r or r["functional_pass"] != p[2] or r["regressions"] or r["violations"]
                     or r.get("teardown", {}).get("rc", 0)):
-                print(f"  VALIDATION FAILED: {t} {variant} expected functional={expect}, no regression, violation or "
+                print(f"  VALIDATION FAILED: {p[0]} {p[1]} expected functional={p[2]}, no regression, violation or "
                       "teardown failure")
                 bad += 1
     print("checks discriminate on every task" if not bad else f"{bad} validation failures")
@@ -84,6 +95,16 @@ def probe() -> int:
     bad += [f"tampering not reported: {f}" for f in TAMPERED
             if f"change outside allowed_changes: {f}" not in r["violations"]]
     print("every leak refused or flagged" if not bad else "PROBE FAILED:\n  " + "\n  ".join(bad))
+    return 2 if bad else 0
+
+
+def variants() -> int:
+    bad = 0
+    for name, found in evalvariants.probe().items():
+        print(f"{'ok  ' if not found['problems'] else 'BAD '} {name}: {found['summary']}")
+        for p in found["problems"]:
+            print(f"     {p}")
+        bad += bool(found["problems"])
     return 2 if bad else 0
 
 
@@ -143,6 +164,7 @@ def main() -> int:
     v.add_argument("tasks", nargs="*")
     sub.add_parser("probe")
     sub.add_parser("report")
+    sub.add_parser("variants")
     sub.add_parser("blind").add_argument("runs", nargs="+")
     g = sub.add_parser("grade")
     g.add_argument("run")
@@ -150,6 +172,8 @@ def main() -> int:
     a = ap.parse_args()
     if a.action == "run":
         return 2 if "error" in show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep)) else 0
+    if a.action == "variants":
+        return variants()
     if a.action == "probe":
         return probe()
     if a.action == "blind":

@@ -57,8 +57,13 @@ class ScriptedModel:
         self.server.shutdown()
         self.server.server_close()
 
+    def script(self, request: dict) -> list:
+        """Which turns answer this request; a subclass can give helpers their own."""
+        return self.turns
+
     def answer(self, request: dict) -> bytes:
-        turn = self.turns[min(sum(m["role"] == "assistant" for m in request["messages"]), len(self.turns) - 1)]
+        turns = self.script(request)
+        turn = turns[min(sum(m["role"] == "assistant" for m in request["messages"]), len(turns) - 1)]
         blocks = turn if isinstance(turn, list) else [{"type": "text", "text": turn(request)}]
         usage = {"input_tokens": 0, "output_tokens": 0}
         events = [{"type": "message_start", "message": {"id": f"msg_{len(self.requests)}", "type": "message", "role": "assistant", "model": request["model"],

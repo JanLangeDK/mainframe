@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import config
 from .evalagent import HOME, READ_ONLY
-from .evalmetrics import content
+from .evalmetrics import content, skill_calls, tool_uses
 from .evaltree import matches
 
 READERS = {"ls", "cat", "echo", "printf", "pwd", "head", "tail", "grep", "egrep", "rg", "find", "wc", "which",
@@ -198,6 +198,14 @@ def denied_calls(events: list[dict]) -> set[str]:
            and c.get("is_error") and re.match(r"\W*(\w+\W+){0,4}PreToolUse:\w+ hook ", str(c.get("content")))}
     ids |= {e.get("tool_use_id") for e in events if e.get("subtype") == "permission_denied"}
     return ids | {d.get("tool_use_id") for e in events for d in e.get("permission_denials") or []}
+
+
+def carried_out(events: list[dict]) -> tuple[dict, dict]:
+    """(subagent type -> calls, skill -> calls) without the refused ones and those that ended in an error or without an answer."""
+    failed = denied_calls(events) | {c.get("tool_use_id") for e in events for c in content(e) if c.get("type") == "tool_result" and c.get("is_error")}
+    good = answered_calls(events) - failed
+    kept = [{**e, "message": {**e["message"], "content": [c for c in content(e) if c.get("id") in good]}} for e in events if e.get("type") == "assistant"]
+    return dict(tool_uses(kept)[1]), skill_calls(kept)
 
 
 def tool_refusals(events: list[dict]) -> set[str]:

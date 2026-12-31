@@ -39,38 +39,70 @@
  },
  "single": {
   "kind": "claude",
+  "matched": "A",
   "purpose": "one Claude Code agent, no subagents, no skills",
   "tools": [],
-  "instruction": "Work alone: do not use subagents or skills."
+  "must_use": [],
+  "instruction": "Work alone: do not use subagents. Do not use skills."
+ },
+ "single-skills": {
+  "kind": "claude",
+  "matched": "B",
+  "purpose": "A plus the project skills that fit the task",
+  "tools": [
+   "Skill"
+  ],
+  "must_use": [
+   "skill"
+  ],
+  "instruction": "Work alone: do not use subagents. Use the project skills that fit the task."
  },
  "director": {
   "kind": "claude",
-  "purpose": "director delegating to the specialist agents, no skills",
+  "matched": "C",
+  "purpose": "director delegating to the specialist agents; the qa agent is switched off",
   "tools": [
    "Agent"
   ],
-  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills."
+  "denied_agents": [
+   "qa"
+  ],
+  "must_use": [
+   "subagent"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills. The qa agent is not available."
+ },
+ "director-qa": {
+  "kind": "claude",
+  "matched": "D",
+  "purpose": "C plus the independent read-only qa agent",
+  "tools": [
+   "Agent"
+  ],
+  "must_use": [
+   "subagent",
+   "qa"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence and report. Do not use skills. Before finishing, have the qa agent verify the result independently (tell it that it may and must run the test commands named in the task, although its own instructions name only qarun.py) and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
+ },
+ "director-qa-other-model": {
+  "kind": "claude",
+  "matched": "E",
+  "purpose": "D with another model for the qa agent",
+  "unavailable": "needs the owner's approval of a second model; the harness runs every agent of a run on one model"
  },
  "director-skills": {
   "kind": "claude",
-  "purpose": "director + specialist agents + reusable skills",
+  "purpose": "director + specialist agents + reusable skills (Phase H; not one of the matched variants)",
   "tools": [
    "Agent",
    "Skill"
   ],
   "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit, review the evidence and report."
  },
- "director-qa": {
-  "kind": "claude",
-  "purpose": "director + agents + independent read-only QA, no skills",
-  "tools": [
-   "Agent"
-  ],
-  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence. Do not use skills. Before finishing, have the qa agent verify the result independently (tell it that it may and must run the test commands named in the task, although its own instructions name only qarun.py) and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
- },
  "director-skills-qa": {
   "kind": "claude",
-  "purpose": "director + agents + skills + independent read-only QA",
+  "purpose": "director + agents + skills + independent read-only QA (Phase H; not one of the matched variants)",
   "tools": [
    "Agent",
    "Skill"
