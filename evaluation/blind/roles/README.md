@@ -14,7 +14,7 @@ A discovered part of the bank is specified, tested and built by different sessio
 - `uv run scripts/roles.py make ROLE FOLDER`: a new folder outside the repository, with checksums. `check` finds what is too much, missing, changed or linked.
 - `uv run scripts/roles.py probe ROLE`: the attempts of plan 24 to get out of the box, started from the folder of the role. No model, no cost.
 
-- `uv run scripts/daycases.py control`: every obligation and scenario has a case, a small reference model written before the cases were seen agrees with them, and seven wrong readings of the contract are caught. `private`: the same for the private cases, numbers only.
+- `uv run scripts/daycases.py control`: every obligation and scenario has a case, a small reference model written before the cases were seen agrees with them, and twelve wrong readings of the contract are caught. `private`: the same for the private cases, numbers only.
 
 `restart/OPEN.md` lists what the contract leaves open. The builder and the author get no folder while a material decision has no answer.
 

@@ -1,7 +1,7 @@
 {
- "version": 1,
+ "version": 2,
  "slice": "restart",
- "status": "approved by the owner, 2026-12-31",
+ "status": "approved by the owner, version 2",
  "terms": {
   "day in progress": "the one business day that was opened and is not closed yet",
   "last closed day": "the latest business day that was closed; it is final",
@@ -140,7 +140,7 @@
   },
   {
    "id": "RS-05",
-   "text": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished. If any account can not be updated, the whole posting has failed and the day counts as interrupted.",
+   "text": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only when posting is recorded as finished and interest was not started since: once per posting. The start of interest is recorded before the first account changes; when it was interrupted, only a restore goes on. If any account can not be updated, the whole posting has failed and the day counts as interrupted.",
    "from": [
     "R12"
    ],
@@ -168,7 +168,7 @@
    ],
    "kind": "decided",
    "note": "",
-   "decision": "OD-03",
+   "decision": "OD-03, OD-07",
    "old": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished."
   },
   {
@@ -462,7 +462,7 @@
   },
   {
    "id": "RS-17",
-   "text": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told.",
+   "text": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told. A confirmation is accepted only for the day in progress after interest is recorded as finished, statements only at a month end; at any other time it is refused. A month end is the last calendar day of a month.",
    "from": [
     "R16"
    ],
@@ -483,8 +483,10 @@
      "to": 16
     }
    ],
-   "kind": "observed",
-   "note": ""
+   "kind": "decided",
+   "note": "",
+   "old": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told.",
+   "decision": "OD-06"
   },
   {
    "id": "RS-18",
@@ -536,7 +538,7 @@
     }
    ],
    "kind": "decided, differs from the old system",
-   "note": "",
+   "note": "In the old system the closing is recorded a moment before the permanent history is safe; a failure in between leaves a closed day without its history.",
    "decision": "contract approval",
    "old": "If closing fails before the closing is recorded, the day stays in progress with its confirmations, no permanent history remains from the attempt, and the day can be closed again or restored."
   },
@@ -1057,6 +1059,60 @@
     "start the posting itself directly"
    ],
    "then": "Refused in each case; nothing changes."
+  },
+  {
+   "id": "SC-28",
+   "title": "Confirm too early",
+   "covers": [
+    "RS-17"
+   ],
+   "type": "refusal",
+   "given": "One case each: day opened; posting finished without interest; no day in progress; statements on a day that is not a month end.",
+   "when": [
+    "confirm"
+   ],
+   "then": "Refused; nothing changes. After interest has finished the same confirmation is accepted, except statements outside a month end."
+  },
+  {
+   "id": "SC-29",
+   "title": "Interest at the wrong time",
+   "covers": [
+    "RS-05"
+   ],
+   "type": "refusal",
+   "given": "One case each: posting not started; interest finished; interest stopped partway.",
+   "when": [
+    "add interest"
+   ],
+   "then": "Refused; nothing changes. After the interruption the day goes on only with a confirmed restore, posting and interest; no account has interest twice."
+  },
+  {
+   "id": "SC-30",
+   "title": "The permanent history can not be saved",
+   "covers": [
+    "RS-19",
+    "RS-18"
+   ],
+   "type": "interruption",
+   "given": "The day is complete; saving the permanent history is made to fail while the day is closed.",
+   "when": [
+    "close the day (fails)",
+    "close the day"
+   ],
+   "then": "After the failure the day is not closed: it is in progress with its confirmations and the last closed day is the one before. The second closing is accepted."
+  },
+  {
+   "id": "SC-31",
+   "title": "Close another date",
+   "covers": [
+    "RS-17"
+   ],
+   "type": "refusal",
+   "given": "Case a: the day is complete and another date is given. Case b: no day is in progress.",
+   "when": [
+    "close the day"
+   ],
+   "then": "Refused; nothing changes."
   }
  ],
  "decisions": [
@@ -1143,7 +1199,46 @@
    "why": "Known errors must be posted first and corrected later; or, if allowed, the first and second run of a day may differ and this must be traceable. Keeping the old way is safe.",
    "answer": "No: correct on a later day",
    "by": "owner, 2026-12-31"
+  },
+  {
+   "id": "OD-06",
+   "question": "When does a confirmation (balance check, exception report, statements) count for closing the day?",
+   "observed": "Only when it is given after interest was added. Starting posting, interest or a restore forgets earlier ones.",
+   "options": [
+    "Only when given after interest was added",
+    "At any time during the day"
+   ],
+   "blocks": [
+    "RS-17",
+    "RS-03"
+   ],
+   "material": true,
+   "why": "A day could be closed on a balance check made before the balances changed.",
+   "found": "independent review, 2027-01-01; missed by the writer of the contract",
+   "answer": "Only when given after interest was added",
+   "by": "owner, 2027-01-01"
+  },
+  {
+   "id": "OD-07",
+   "question": "How often may interest be added to a posted day?",
+   "observed": "Once. After it stopped partway only a restore goes on.",
+   "options": [
+    "Once; after an interruption restore the day",
+    "Again, as often as wanted"
+   ],
+   "blocks": [
+    "RS-05"
+   ],
+   "material": true,
+   "why": "Accounts could receive interest twice.",
+   "found": "independent review, 2027-01-01; missed by the writer of the contract",
+   "answer": "Once; after an interruption restore the day",
+   "by": "owner, 2027-01-01"
   }
  ],
- "applies_to": "a new experimental version only; the mainframe bank and the .NET bank stay as they are"
+ "applies_to": "a new experimental version only; the mainframe bank and the .NET bank stay as they are",
+ "approvals": [
+  "2026-12-31: version 1, with the recommended answers to OD-01 to OD-05 taken as a whole; RS-19 and RS-23 were named in the same request",
+  "2027-01-01: version 2, with the recommended answers to OD-06 and OD-07"
+ ]
 }

@@ -1,6 +1,6 @@
 """Small model of the approved contract for running a day again (evaluation/blind/roles/restart/CONTRACT.md).
 
-Written before the expected results were seen, to check them and to show that wrong readings are caught. Not a bank.
+Written before the expected results were seen (the rules of version 2 before the cases for them), to check them and to show that wrong readings are caught. Not a bank.
 """
 import copy
 from collections import Counter
@@ -118,7 +118,7 @@ class Reference:
         self.progress = "interest finished"
 
     def may_confirm(self, step):
-        return bool(self.day) and (step["what"] != "statements" or month_end(self.day))
+        return self.progress == "interest finished" and (step["what"] != "statements" or month_end(self.day))
 
     def confirm(self, step):
         self.confirmations.add(step["what"])
@@ -204,13 +204,51 @@ class ClosesFirst(Reference):
     """RS-19 read as in the old system: the closing is recorded before the history is safe."""
     def close(self, step):
         day = self.day
-        super().close({**step, "fault": None})
+        super().close({**step, "fault": None if step.get("fault") == "history" else step.get("fault")})
         if step.get("fault"):
             del self.permanent[day]
             raise Fault
 
 
-WRONG = [KeepsAdded, RestoresAlways, LoadsAlways, DirectUnchecked, SkipsAccount, Resumes, ClosesFirst]
+class ConfirmsEarly(Reference):
+    """RS-17 read as: a confirmation may be given at any time of the day and is kept."""
+    def may_confirm(self, step):
+        return bool(self.day)
+
+    def interest(self, step):
+        kept = set(self.confirmations)
+        super().interest(step)
+        self.confirmations |= kept
+
+
+class InterestAgain(Reference):
+    """RS-05 read as: interest at any time after posting has finished."""
+    def may_interest(self, step):
+        return self.in_progress(step) and self.progress in FINISHED
+
+
+class ClosesAnyDate(Reference):
+    """RS-17 read as: closing means the day in progress, whatever date is given."""
+    def may_close(self, step):
+        return super().may_close({**step, "date": self.day})
+
+
+class OnlyDay31(Reference):
+    """RS-17 read as: a month ends on day 31."""
+    def may_close(self, step):
+        return super().may_close(step) or self.in_progress(step) and self.day[6:] != "31" and self.progress == "interest finished" and {"balance", "exceptions"} <= self.confirmations
+
+
+class AsksAgain(Reference):
+    """RS-08 read as: once posting had finished, every restore needs the confirmation, also after one that failed."""
+    asked = False
+
+    def may_restore(self, step):
+        self.asked = self.asked and self.progress == "restore started" or self.progress in FINISHED
+        return self.in_progress(step) and (not self.asked or bool(step.get("confirmed")))
+
+
+WRONG = [KeepsAdded, RestoresAlways, LoadsAlways, DirectUnchecked, SkipsAccount, Resumes, ClosesFirst, ConfirmsEarly, InterestAgain, ClosesAnyDate, OnlyDay31, AsksAgain]
 
 
 def differences(case: dict, bank) -> list[str]:

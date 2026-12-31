@@ -1,7 +1,7 @@
-# Running a business day again: contract, version 1
+# Running a business day again: contract, version 2
 
-Approved by the owner on 2026-12-31, with the five decisions below. It applies to a new experimental version only; the mainframe bank and the .NET bank stay as they are.
-Written from the discovery and the cited source alone (plan 28); terms, sources and scenarios: `contract.json`. This page is made from it.
+Approved by the owner: version 1 on 2026-12-31, version 2 with OD-06 and OD-07 on 2027-01-01. It applies to a new experimental version only; the mainframe bank and the .NET bank stay as they are.
+Written from the discovery and the cited source alone (plan 28). OD-06 and OD-07 were found by the independent review, not by the writer. Terms, sources and scenarios: `contract.json`. This page is made from it.
 
 ## Decisions of the owner
 
@@ -12,6 +12,10 @@ Written from the discovery and the cited source alone (plan 28); terms, sources 
 | OD-03 | If one account can not be updated during posting, must the whole posting count as failed? | Not visible: the program does not handle this case itself. We can not tell from the source we have whether posting would stop or go on and be recorded as finished. | Yes: the whole posting has failed |
 | OD-04 | May a day still be restored and posted again after it was fully posted, and even after customer statements were made? | Yes, until the day is closed, without a warning or a second person agreeing. | Yes, but only with an explicit confirmation once posting has finished |
 | OD-05 | If a day is repeated because its transactions were wrong, may corrected transactions be brought in? | No. The repeat uses the same transactions; corrections have to wait for a later day. | No: correct on a later day |
+| OD-06 | When does a confirmation (balance check, exception report, statements) count for closing the day? | Only when it is given after interest was added. Starting posting, interest or a restore forgets earlier ones. | Only when given after interest was added |
+| OD-07 | How often may interest be added to a posted day? | Once. After it stopped partway only a restore goes on. | Once; after an interruption restore the day |
+
+Two more differences were approved with the contract itself: the closing and the history belong together (RS-19), and no way of posting avoids the check (RS-23).
 
 ## Obligations
 
@@ -21,7 +25,7 @@ Written from the discovery and the cited source alone (plan 28); terms, sources 
 - RS-02 A refused posting changes nothing: accounts, the day's history, rejected transactions, totals and progress stay as they were. The caller is told the reason, the last closed day, the day in progress and its progress.
 - RS-03 The start of posting is recorded before the first account can change, and the confirmations given so far for the day are withdrawn at that moment.
 - RS-04 After posting was interrupted at any point, even before the first account changed, the day stays 'posting started': posting again, adding interest and closing are refused until a restore has completed. Posting is never continued from the middle.
-- RS-05 Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished. If any account can not be updated, the whole posting has failed and the day counts as interrupted.
+- RS-05 Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only when posting is recorded as finished and interest was not started since: once per posting. The start of interest is recorded before the first account changes; when it was interrupted, only a restore goes on. If any account can not be updated, the whole posting has failed and the day counts as interrupted.
 - RS-06 Transactions rejected during posting, or a day without transactions, do not prevent posting from being recorded as finished.
 - RS-07 A restore is accepted for the day in progress when posting has not started, was interrupted, or an earlier restore failed. It is refused when no day is in progress or another date is given, and then nothing changes and the caller is told.
 - **RS-08** Once posting is recorded as finished (also when interest was started or finished, or confirmations were given), a restore is accepted only when it is explicitly confirmed as such; without this confirmation it is refused and the caller is told that posting had finished. It needs no confirmation when posting has not started, was interrupted, or an earlier restore did not complete. After closing it is refused in any case.
@@ -33,7 +37,7 @@ Written from the discovery and the cited source alone (plan 28); terms, sources 
 - RS-14 Opening a day first makes a restore point of all accounts and customers. The day is opened only if that restore point is complete; otherwise no day is in progress and opening can be tried again.
 - RS-15 While a day is in progress, opening any day is refused and the restore point is not replaced. Every restore of that day goes back to the same moment.
 - RS-16 While a day is in progress, validating transactions is refused. Posting after a restore uses the same transactions as before; corrections are made on a later day.
-- RS-17 Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told.
+- RS-17 Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told. A confirmation is accepted only for the day in progress after interest is recorded as finished, statements only at a month end; at any other time it is refused. A month end is the last calendar day of a month.
 - RS-18 Closing makes the day's history permanent and the day final: posting and restoring it are refused, and so are validating and opening for that date or an earlier one.
 - **RS-19** Recording the closing and making the day's history permanent happen together or not at all. If closing fails, the day stays in progress with its confirmations, there is no permanent history of it, and it can be closed again or restored.
 - **RS-20** Loading the start data is refused while a day is in progress. Otherwise it is accepted only as a complete fresh start, asked for as such: afterwards the bank has exactly the start data, no closed day, no day in progress, no restore point and no permanent history. There is no way to replace the accounts and keep the record of the days.
@@ -70,3 +74,7 @@ Written from the discovery and the cited source alone (plan 28); terms, sources 
 - SC-25 Restore a finished day without confirmation (RS-08)
 - SC-26 One account can not be updated (RS-05, RS-04)
 - SC-27 Post without the usual procedure (RS-23, RS-02)
+- SC-28 Confirm too early (RS-17)
+- SC-29 Interest at the wrong time (RS-05)
+- SC-30 The permanent history can not be saved (RS-19, RS-18)
+- SC-31 Close another date (RS-17)

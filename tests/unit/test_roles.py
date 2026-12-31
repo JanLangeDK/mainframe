@@ -27,7 +27,7 @@ class RolesTest(unittest.TestCase):
 
     def test_builder_and_author_get_no_source_and_no_answers(self):
         for role in ("expected", "implementation"):
-            self.assertEqual(set(roles.contents(role, SOURCE)), {"contract.json", "CONTRACT.md", "CASES.md"})
+            self.assertEqual(set(roles.contents(role, SOURCE)), {"contract.json", "CONTRACT.md", "CASES.md", "OPEN.md"})
 
     def test_every_difference_is_found(self):
         roles.make("implementation", self.folder, SOURCE)
@@ -44,12 +44,23 @@ class RolesTest(unittest.TestCase):
         target.symlink_to(roles.HOME / "restart/CASES.md")
         self.assertEqual(roles.problems("implementation", self.folder, SOURCE), ["link: CASES.md"])
 
+    def test_a_linked_folder_and_a_changed_list_are_found(self):
+        roles.make("implementation", self.folder, SOURCE)
+        (self.folder / "more").symlink_to(roles.HOME / "restart")
+        self.assertEqual(roles.problems("implementation", self.folder, SOURCE), ["too much: more", "link: more"])
+        (self.folder / "more").unlink()
+        (self.folder / "deeper").mkdir()
+        (self.folder / "deeper/MANIFEST.json").write_text("{}")
+        self.assertEqual(roles.problems("implementation", self.folder, SOURCE), ["too much: deeper/MANIFEST.json"])
+        (self.folder / "MANIFEST.json").write_text("{}")
+        self.assertEqual(roles.problems("implementation", self.folder, SOURCE), ["MANIFEST.json is not the list of this role"])
+
     def test_an_open_decision_blocks(self):
         contract = json.loads((roles.HOME / "restart/contract.json").read_text())
         self.assertEqual(roles.undecided(contract), [])
         del contract["decisions"][0]["answer"]
         self.assertEqual(roles.undecided(contract), ["OD-01 has no answer"])
-        self.assertEqual(roles.undecided({"status": "draft", "decisions": []}), ["the contract is not approved"])
+        self.assertEqual(roles.undecided({"version": 2, "status": "approved by the owner, version 1", "decisions": []}), ["the contract is not approved"])
 
 
 class DayCasesTest(unittest.TestCase):

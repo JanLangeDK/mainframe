@@ -19,7 +19,7 @@ A case starts a small bank, does steps one after the other, and says after every
 | `interest` | `date`, `amounts` | adds the given amount to each account named, one history entry each; `fault`: `"after N"` |
 | `confirm` | `what`: `balance`, `exceptions`, `statements` | gives one confirmation; statements only at a month end |
 | `restore` | `date`, `confirmed`: true, `fault`: `"midway"` | |
-| `close` | `date`, `fault`: `"before record"` | |
+| `close` | `date`, `fault`: `"before record"` (stops before anything is recorded), `"history"` (the permanent history can not be saved) | |
 | `load` | `fresh`: true, `accounts`, `customers` | the start data |
 | `add` | `account`, `amount`, `customer` | a new account and customer appear, in whatever way |
 | `damage` | | the record of the last closed day is lost |

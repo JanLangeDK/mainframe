@@ -29,8 +29,8 @@ def contents(role: str, source: dict[str, bytes]) -> dict[str, bytes]:
 
 def undecided(contract: dict) -> list[str]:
     """Why nobody may build or test from this contract yet."""
-    return ([] if contract["status"].startswith("approved") else ["the contract is not approved"]) + [
-        f"{d['id']} has no answer" for d in contract["decisions"] if d["material"] and not d.get("answer")]
+    return ([] if contract["status"] == f"approved by the owner, version {contract['version']}" else ["the contract is not approved"]) + [
+        f"{d['id']} has no answer" for d in contract["decisions"] if not d.get("answer")]
 
 
 def make(role: str, folder: Path, source: dict[str, bytes]) -> dict:
@@ -48,7 +48,10 @@ def make(role: str, folder: Path, source: dict[str, bytes]) -> dict:
 def problems(role: str, folder: Path, source: dict[str, bytes]) -> list[str]:
     """What the folder has too much, too little or changed, compared with what the role may see now."""
     want = {n: hashlib.sha256(c).hexdigest() for n, c in contents(role, source).items()}
-    have = {str(p.relative_to(folder)): p for p in folder.rglob("*") if not p.is_dir() and p.name != LIST}
+    have = {str(p.relative_to(folder)): p for p in folder.rglob("*") if p.is_symlink() or not p.is_dir()}
+    listed = have.pop(LIST, None)
+    if listed is None or listed.is_symlink() or json.loads(listed.read_text()) != {"role": role, "task": manifest()["roles"][role]["task"], "sha256": want}:
+        return [f"{LIST} is not the list of this role"]
     return ([f"too much: {n}" for n in sorted(have.keys() - want.keys())] + [f"missing: {n}" for n in sorted(want.keys() - have.keys())]
             + [f"link: {n}" for n, p in have.items() if p.is_symlink() or p.stat().st_nlink > 1]
-            + [f"changed: {n}" for n in sorted(want.keys() & have.keys()) if hashlib.sha256(have[n].read_bytes()).hexdigest() != want[n]])
+            + [f"changed: {n}" for n in sorted(want.keys() & have.keys()) if have[n].is_file() and hashlib.sha256(have[n].read_bytes()).hexdigest() != want[n]])

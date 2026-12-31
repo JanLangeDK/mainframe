@@ -14,7 +14,8 @@
    "files": [
     "evaluation/blind/roles/restart/contract.json",
     "evaluation/blind/roles/restart/CONTRACT.md",
-    "evaluation/blind/roles/restart/CASES.md"
+    "evaluation/blind/roles/restart/CASES.md",
+    "evaluation/blind/roles/restart/OPEN.md"
    ],
    "source": false
   },
@@ -23,7 +24,8 @@
    "files": [
     "evaluation/blind/roles/restart/contract.json",
     "evaluation/blind/roles/restart/CONTRACT.md",
-    "evaluation/blind/roles/restart/CASES.md"
+    "evaluation/blind/roles/restart/CASES.md",
+    "evaluation/blind/roles/restart/OPEN.md"
    ],
    "source": false
   },
@@ -33,7 +35,8 @@
     "evaluation/blind/roles/restart/contract.json",
     "evaluation/blind/roles/restart/CONTRACT.md",
     "evaluation/blind/roles/restart/expected.json",
-    "evaluation/blind/roles/restart/CASES.md"
+    "evaluation/blind/roles/restart/CASES.md",
+    "evaluation/blind/roles/restart/OPEN.md"
    ],
    "source": true
   }
