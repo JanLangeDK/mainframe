@@ -35,6 +35,17 @@ The table at the end of [DEMO.md](DEMO.md) has every message. The three that mat
   - after it, up to BKCOMIT: `uv run scripts/obank.py day 20261231 --restart`. Worth showing: nothing is posted twice.
   - only OBDONE: `uv run scripts/obank.py run OBDONE --date 20261231`.
 
-The same demonstration on the .NET version, with the same figures: [modernization/online/DEMO.md](../../modernization/online/DEMO.md).
+## Both banks side by side, 25 minutes
+The .NET version has its own data and the same figures: [its walkthrough](../../modernization/online/DEMO.md). Prepare both ("Before" there, "Before the audience comes" here), 3270 window left, browser right.
+
+| Do | 3270 | Browser | Say |
+|---|---|---|---|
+| Enter | steps 1 to 7 | steps 1 to 7 | Same accounts, same amounts, same refusals |
+| Compare | `0000001001`: 1,500.00, out 125.50, in 100.00 | the same | Nothing is posted yet in either |
+| Business day | step 8, about 20 s | step 8, under a second | The same jobs in the same order |
+| Compare | steps 9 and 10 | steps 9 and 10 | 1,474.50, 25,102.22, 50.00, 1,000.00 and four checks PASS in both |
+| Alone | leave MVS as it is | stop the web program, start it again, open `0000001001` | The .NET bank needs no mainframe and keeps its data |
+
+What is the same and what differs on purpose: [COMPARISON.md](COMPARISON.md).
 
 Not in the demonstration because it does not exist: opening accounts or customers online, and starting the batch from the screen (D-038).

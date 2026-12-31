@@ -224,3 +224,6 @@
   With real data or another computer this must be replaced by a real sign-in first.
   - Pages are server-rendered, without script and packages. A restart signs everyone out, because the keys of the cookie are never written down.
   - The workflow cases are played twice: on the use cases, and through the pages as a browser does. Only what a person can read is compared, so a wrong word or field fails a case. Lists and the confirmation page are compared by `webtest.py`.
+- **D-043 Evaluation runs get a score and a blind grade besides pass or fail (plan 22).** The first batch could not separate the variants, because every run passed. Two harder tasks without MVS
+  (T11, T12) count hidden cases; quality is graded with a versioned rubric by a reader who does not know the variant. Skill use is counted from the tool calls. Trials cost money and need the owner's
+  approval each time (evaluation/TRIALS.md).

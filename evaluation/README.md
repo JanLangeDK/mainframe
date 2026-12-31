@@ -5,13 +5,14 @@ Measures how well an AI configuration does representative mainframe engineering 
 ## Parts
 - `tasks/<id>-<slug>/task.json` (versioned): prompt, `allowed_changes` (files, or folders ending in `/`, the agent
   may change), optional `setup` (prepares the starting state), `checks` (commands, exit 0 = pass; `kind` functional
-  or regression), optional `answers` (file, required patterns, required `path:line` citations inside a line range),
+  or regression; `graded`: its passed cases are the score of the run), optional `answers` (file, required patterns, required `path:line` citations inside a line range),
   `mvs` (needs the mainframe). `{task}` in a command is the task folder. `oracle.py` is the reference solution;
   hidden inputs, expected results and checkers live here too.
 - `variants.json`: `noop`/`oracle` are scripted controls, `adversary` the scripted attacker of `probe`; `single`,
   `director`, `director-skills`, `director-skills-qa` are the four orchestration variants of Phase H (extra tools
   and orchestration instruction; everything else is shared and built in `scripts/mflib/evalagent.py`).
-- `scripts/evaluate.py` (`run`, `validate`, `probe`, `report`); libraries in `scripts/mflib/`: `evaluate` (a run),
+- `rubric.json` (versioned): what a reader grades, 0 to 2 per criterion. `hidden.py`: hidden cases of the .NET tasks (T11, T12), a program built beside the agent's code.
+- `scripts/evaluate.py` (`run`, `validate`, `probe`, `report`, `blind`, `grade`); libraries in `scripts/mflib/`: `evaluate` (a run),
   `evaltree` (sandbox and check tree), `evalagent` (permissions, environment), `evalguard` (detection),
   `evalmetrics`, `proc` (timeouts).
 
@@ -67,7 +68,7 @@ the models the agent reports; base and start commits, start tree hash (independe
 checkout's commit and dirty state; hashes of CLAUDE.md + rules, agents, skills and project settings/hooks; Claude
 Code, uv, Python and Hercules versions, platform; setup, agent and check seconds; from the agent's stream-json
 report: turns, API time (inference), tokens, client-side cost estimate, result subtype (e.g. budget exceeded), tool
-calls and subagent calls by type (orchestration overhead), otherwise "unavailable"; the actual bill is always
+calls, subagent calls by type (orchestration overhead) and calls of the Skill tool by skill (`skill_calls`; reading a skill as a file is not one), otherwise "unavailable"; the actual bill is always
 "unavailable". Per check: pass, rc, seconds, [passed, total] cases. Functional pass, regressions, files changed,
 violations, denied calls. MVS tasks: jobs started on MVS during the agent phase and during the checks (from the
 hardcopy log), repeated job names (a normal multi-day chain repeats them), and MVS CPU seconds split into compile,
@@ -75,6 +76,16 @@ link and run (IEF374I in the listings). `harness_attempts` 1 and `human_interven
 attempt per run; headless, no input channel). EVAL-QA.md when the variant writes one, and what each qa subagent
 itself returned (`qa_agent_reports`). `report` adds the pass rate per task version, variant, model and base; a run
 passes only without violation, regression or error.
+
+## Quality, not only pass or fail (plan 22)
+T11 (new requirement in many places) and T12 (a completed day that cannot be shown after a stop) are harder and need no MVS. For each run `report` shows:
+1. **Hidden cases** passed, such as 16/18: measured by a program, the same for every variant.
+2. **Grade**: `evaluate.py blind RUN...` copies diff, final report and check results to `results/eval-blind/A, B, ...` in random order, without the variant. A reader who has not seen
+   the runs grades each folder with `rubric.json`; `evaluate.py grade RUN FILE` checks and stores it, once. Findings beyond the task count only when confirmed with a place in the code.
+   The final report may betray the variant (it can mention its helpers); note it in the grade when it does.
+3. API seconds, elapsed seconds, estimated cost, skills and subagents. The bill itself is never known here.
+
+A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. The next batch: TRIALS.md.
 
 ## Validation of the tasks themselves
 `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
