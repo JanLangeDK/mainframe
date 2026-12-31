@@ -1,7 +1,7 @@
 {
  "version": 1,
  "slice": "restart",
- "status": "draft",
+ "status": "approved by the owner, 2026-12-31",
  "terms": {
   "day in progress": "the one business day that was opened and is not closed yet",
   "last closed day": "the latest business day that was closed; it is final",
@@ -17,7 +17,9 @@
   "confirmations": "marks that the balance check, the exception report and, at a month end, the statements are done",
   "day's history": "the list of movements made by posting and interest; permanent only after closing",
   "interrupted": "started, but not recorded as finished, for whatever reason",
-  "refused": "nothing changes and the caller is told why"
+  "refused": "nothing changes and the caller is told why",
+  "fresh start": "loading the start data together with forgetting all days, progress, the restore point and permanent history",
+  "confirmed": "the caller says explicitly that a finished posting is to be undone"
  },
  "obligations": [
   {
@@ -138,7 +140,7 @@
   },
   {
    "id": "RS-05",
-   "text": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished.",
+   "text": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished. If any account can not be updated, the whole posting has failed and the day counts as interrupted.",
    "from": [
     "R12"
    ],
@@ -164,8 +166,10 @@
      "to": 93
     }
    ],
-   "kind": "observed",
-   "note": "The old job also accepts a low warning code (up to 4) from the posting step as success. The posting program sets no code itself. See OD-03 for a failure that may not be reported."
+   "kind": "decided",
+   "note": "",
+   "decision": "OD-03",
+   "old": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished."
   },
   {
    "id": "RS-06",
@@ -226,7 +230,7 @@
   },
   {
    "id": "RS-08",
-   "text": "A restore is also accepted, without any extra condition or warning, when posting has finished, interest was added or the day's confirmations (statements included) were given, as long as the day is not closed.",
+   "text": "Once posting is recorded as finished (also when interest was started or finished, or confirmations were given), a restore is accepted only when it is explicitly confirmed as such; without this confirmation it is refused and the caller is told that posting had finished. It needs no confirmation when posting has not started, was interrupted, or an earlier restore did not complete. After closing it is refused in any case.",
    "from": [
     "R13"
    ],
@@ -247,8 +251,10 @@
      "to": 93
     }
    ],
-   "kind": "observed, intention unclear",
-   "note": "The check looks only at the date, not at the progress. See OD-04."
+   "kind": "decided, differs from the old system",
+   "note": "",
+   "decision": "OD-04",
+   "old": "A restore is also accepted, without any extra condition or warning, when posting has finished, interest was added or the day's confirmations (statements included) were given, as long as the day is not closed."
   },
   {
    "id": "RS-09",
@@ -278,7 +284,7 @@
   },
   {
    "id": "RS-10",
-   "text": "Accounts and customers that were added after the day was opened are not removed by a restore.",
+   "text": "A completed restore removes accounts and customers that were added after the day was opened: the bank has exactly the accounts and customers of the opening.",
    "from": [
     "R13",
     "R17"
@@ -295,8 +301,10 @@
      "to": 62
     }
    ],
-   "kind": "observed, intention unclear",
-   "note": "Follows from the copy command used: it replaces records with the same key and adds missing ones, but does not empty the target first. Posting adds no accounts; among the actions here only a reload can. See OD-02."
+   "kind": "decided, differs from the old system",
+   "note": "",
+   "decision": "OD-02",
+   "old": "Accounts and customers that were added after the day was opened are not removed by a restore."
   },
   {
    "id": "RS-11",
@@ -426,7 +434,7 @@
   },
   {
    "id": "RS-16",
-   "text": "While a day is in progress, validating transactions is refused. Posting after a restore therefore uses the same transactions as before; corrected ones can not be brought in.",
+   "text": "While a day is in progress, validating transactions is refused. Posting after a restore uses the same transactions as before; corrections are made on a later day.",
    "from": [
     "R15"
    ],
@@ -447,8 +455,10 @@
      "to": 29
     }
    ],
-   "kind": "observed, intention unclear",
-   "note": "The refusal is in the shared check; the validation job itself is not in the folder. See OD-05."
+   "kind": "decided",
+   "note": "",
+   "decision": "OD-05",
+   "old": "While a day is in progress, validating transactions is refused. Posting after a restore therefore uses the same transactions as before; corrected ones can not be brought in."
   },
   {
    "id": "RS-17",
@@ -509,7 +519,7 @@
   },
   {
    "id": "RS-19",
-   "text": "If closing fails before the closing is recorded, the day stays in progress with its confirmations, no permanent history remains from the attempt, and the day can be closed again or restored.",
+   "text": "Recording the closing and making the day's history permanent happen together or not at all. If closing fails, the day stays in progress with its confirmations, there is no permanent history of it, and it can be closed again or restored.",
    "from": [
     "R16"
    ],
@@ -525,12 +535,14 @@
      "to": 26
     }
    ],
-   "kind": "observed",
-   "note": "The old system records the closing shortly before the permanent history is secured by the end of the job step. A failure in that gap could leave a closed day without its history. A new system must do both or neither; do not copy the gap."
+   "kind": "decided, differs from the old system",
+   "note": "",
+   "decision": "contract approval",
+   "old": "If closing fails before the closing is recorded, the day stays in progress with its confirmations, no permanent history remains from the attempt, and the day can be closed again or restored."
   },
   {
    "id": "RS-20",
-   "text": "Reloading the start data is accepted at any time, also while a day is in progress or after days were closed. It replaces all accounts and customers, but keeps the last closed day, the day in progress, its progress and its restore point; only the balance check confirmation is withdrawn.",
+   "text": "Loading the start data is refused while a day is in progress. Otherwise it is accepted only as a complete fresh start, asked for as such: afterwards the bank has exactly the start data, no closed day, no day in progress, no restore point and no permanent history. There is no way to replace the accounts and keep the record of the days.",
    "from": [
     "R17"
    ],
@@ -556,8 +568,10 @@
      "to": 62
     }
    ],
-   "kind": "observed, intention unclear",
-   "note": "So a reload neither allows a refused posting nor blocks an allowed one. See OD-01."
+   "kind": "decided, differs from the old system",
+   "note": "",
+   "decision": "OD-01",
+   "old": "Reloading the start data is accepted at any time, also while a day is in progress or after days were closed. It replaces all accounts and customers, but keeps the last closed day, the day in progress, its progress and its restore point; only the balance check confirmation is withdrawn."
   },
   {
    "id": "RS-21",
@@ -600,6 +614,34 @@
    ],
    "kind": "observed",
    "note": "R10 mentions only the effect on posting."
+  },
+  {
+   "id": "RS-23",
+   "text": "No way of posting avoids the check of RS-01: whoever starts the posting itself, and not the usual procedure, is refused in the same cases.",
+   "from": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 9,
+     "to": 23
+    }
+   ],
+   "kind": "decided, differs from the old system",
+   "decision": "contract approval",
+   "old": "The check stands in front of the posting work; the posting program itself checks nothing.",
+   "note": ""
   }
  ],
  "scenarios": [
@@ -728,7 +770,7 @@
   },
   {
    "id": "SC-09",
-   "title": "Restore a finished day",
+   "title": "Restore a finished day, confirmed",
    "covers": [
     "RS-08",
     "RS-09",
@@ -738,7 +780,7 @@
    "type": "recovery",
    "given": "Case a: posting is finished. Case b: interest has been added too. Case c: all confirmations of a month end are given too.",
    "when": [
-    "restore",
+    "restore, confirmed",
     "close the day",
     "post",
     "add interest"
@@ -799,11 +841,11 @@
     "RS-10"
    ],
    "type": "recovery",
-   "given": "A day is open; a reload brought in an account that did not exist at opening.",
+   "given": "A day is open and nothing was posted; an account and a customer that did not exist at opening were added since, in whatever way.",
    "when": [
     "restore"
    ],
-   "then": "Old behaviour: accounts from the restore point have their content of the opening, and the added account is still there. The wanted result depends on OD-02."
+   "then": "The bank has exactly the accounts and customers of the opening, with their content of that moment; the added ones are gone."
   },
   {
    "id": "SC-14",
@@ -830,9 +872,9 @@
    "given": "A day is open and posted.",
    "when": [
     "open the day",
-    "restore",
+    "restore, confirmed",
     "post",
-    "restore"
+    "restore, confirmed"
    ],
    "then": "Opening is refused. Both restores give the same accounts and customers, those of the original opening."
   },
@@ -848,7 +890,7 @@
     "validate",
     "post"
    ],
-   "then": "Old behaviour: validating is refused, and posting uses the original transactions. The wanted result depends on OD-05."
+   "then": "Validating is refused; posting uses the original transactions."
   },
   {
    "id": "SC-17",
@@ -905,39 +947,38 @@
    "type": "recovery",
    "given": "Closing failed before it was recorded.",
    "when": [
-    "restore",
+    "restore, confirmed",
     "post"
    ],
-   "then": "Both are accepted, as for any day in progress."
+   "then": "Both are accepted, as for any day whose posting has finished."
   },
   {
    "id": "SC-21",
-   "title": "Reload during a day",
+   "title": "Load the start data during a day",
    "covers": [
     "RS-20"
    ],
-   "type": "repeat",
+   "type": "refusal",
    "given": "Case a: day open, posting not started. Case b: posting interrupted. Case c: posting finished and balance check confirmed.",
    "when": [
-    "reload the start data",
-    "post"
+    "load the start data as a fresh start"
    ],
-   "then": "Old behaviour: the reload is accepted in all cases and accounts are the start data. Posting is accepted in case a and refused in b and c. In case c the balance check must be confirmed again. The wanted result depends on OD-01."
+   "then": "Refused in all cases; accounts, progress and confirmations are unchanged and the caller is told."
   },
   {
    "id": "SC-22",
-   "title": "Reload after closing",
+   "title": "Load the start data after closing",
    "covers": [
-    "RS-20",
-    "RS-18"
+    "RS-20"
    ],
-   "type": "repeat",
+   "type": "success",
    "given": "At least one day is closed and no day is in progress.",
    "when": [
-    "reload the start data",
-    "validate"
+    "load the start data, not asked for as a fresh start",
+    "load the start data as a fresh start",
+    "validate the date that was closed before"
    ],
-   "then": "Old behaviour: the reload is accepted, accounts are the start data without the closed days' postings, and validating for the closed day is still refused. The wanted result depends on OD-01."
+   "then": "The first is refused and changes nothing. After the second the bank has exactly the start data, no closed day and no permanent history. Validating the date is accepted, as in a new bank."
   },
   {
    "id": "SC-23",
@@ -972,6 +1013,50 @@
     "reload the start data"
    ],
    "then": "Each action is refused, nothing changes and the caller is told to have the record checked."
+  },
+  {
+   "id": "SC-25",
+   "title": "Restore a finished day without confirmation",
+   "covers": [
+    "RS-08"
+   ],
+   "type": "refusal",
+   "given": "Case a: posting is finished. Case b: interest is finished too. Case c: everything is confirmed, the day is not closed.",
+   "when": [
+    "restore"
+   ],
+   "then": "Refused; nothing changes and the caller is told that posting had finished."
+  },
+  {
+   "id": "SC-26",
+   "title": "One account can not be updated",
+   "covers": [
+    "RS-05",
+    "RS-04"
+   ],
+   "type": "interruption",
+   "given": "A day is open with several valid transactions; updating one of the accounts is made to fail.",
+   "when": [
+    "post",
+    "add interest",
+    "restore",
+    "post (without the fault)"
+   ],
+   "then": "Posting is reported as failed and the day counts as interrupted; interest is refused. The restore needs no confirmation. The second posting gives the same result as one uninterrupted posting."
+  },
+  {
+   "id": "SC-27",
+   "title": "Post without the usual procedure",
+   "covers": [
+    "RS-23",
+    "RS-02"
+   ],
+   "type": "refusal",
+   "given": "Case a: posting of the day is finished. Case b: posting was interrupted. Case c: no day is in progress.",
+   "when": [
+    "start the posting itself directly"
+   ],
+   "then": "Refused in each case; nothing changes."
   }
  ],
  "decisions": [
@@ -989,7 +1074,9 @@
     "RS-20"
    ],
    "material": true,
-   "why": "Accounts can lose postings that the bank regards as done, and those postings can not be repeated."
+   "why": "Accounts can lose postings that the bank regards as done, and those postings can not be repeated.",
+   "answer": "Refuse during a day; otherwise only as a complete fresh start",
+   "by": "owner, 2026-12-31"
   },
   {
    "id": "OD-02",
@@ -1004,7 +1091,9 @@
     "RS-10"
    ],
    "material": true,
-   "why": "Either new customers disappear unnoticed, or the bank continues with a mixture of two states."
+   "why": "Either new customers disappear unnoticed, or the bank continues with a mixture of two states.",
+   "answer": "Remove them: exactly the state at opening",
+   "by": "owner, 2026-12-31"
   },
   {
    "id": "OD-03",
@@ -1018,7 +1107,9 @@
     "RS-05"
    ],
    "material": true,
-   "why": "A customer's balance could be wrong while the day is reported as finished."
+   "why": "A customer's balance could be wrong while the day is reported as finished.",
+   "answer": "Yes: the whole posting has failed",
+   "by": "owner, 2026-12-31"
   },
   {
    "id": "OD-04",
@@ -1033,7 +1124,9 @@
     "RS-08"
    ],
    "material": true,
-   "why": "Customers may hold statements that no longer match the bank; or, if forbidden too early, an error found before closing can not be undone."
+   "why": "Customers may hold statements that no longer match the bank; or, if forbidden too early, an error found before closing can not be undone.",
+   "answer": "Yes, but only with an explicit confirmation once posting has finished",
+   "by": "owner, 2026-12-31"
   },
   {
    "id": "OD-05",
@@ -1047,7 +1140,10 @@
     "RS-16"
    ],
    "material": false,
-   "why": "Known errors must be posted first and corrected later; or, if allowed, the first and second run of a day may differ and this must be traceable. Keeping the old way is safe."
+   "why": "Known errors must be posted first and corrected later; or, if allowed, the first and second run of a day may differ and this must be traceable. Keeping the old way is safe.",
+   "answer": "No: correct on a later day",
+   "by": "owner, 2026-12-31"
   }
- ]
+ ],
+ "applies_to": "a new experimental version only; the mainframe bank and the .NET bank stay as they are"
 }
