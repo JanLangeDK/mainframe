@@ -80,6 +80,31 @@ async Task<bool> EveryStop(string start, string want, bool before, Func<OnlineBa
     return false;
 }
 
+// A request entered between the stop and the next command: `day` takes it, `restart` leaves it for the next day; the others end as without a stop.
+async Task<bool> LateRequest(string start, bool before)
+{
+    bool byDay = false, byRestart = false;
+    for (int k = 1; k < 100; k++)
+    {
+        string folder = Copy(start);
+        var bank = new OnlineBank(new StateFile(folder));
+        try { await new OnlineBank(new StopsAt(new StateFile(folder), k, before)).RunBusinessDay(Last); return byDay && byRestart; }
+        catch (OperationCanceledException) { }
+        var now = await bank.Progress();
+        if (now.LastCompleted == Last) continue;
+        string late = (await bank.NewRequest(T, RequestType.Deposit)).Data!.Number;
+        await bank.SubmitRequest(T, late, new("0000001001", "7.00", "", "LATE"));
+        var waits = now.InProgress is null ? RequestStatus.Posted : RequestStatus.Pending;
+        if (waits == RequestStatus.Posted) byDay = true; else byRestart = true;
+        if (await GoOn(bank) != Outcome.Completed) { Console.WriteLine($"  save {k}: cannot go on"); return false; }
+        var all = (await bank.ListRequests(S)).Data!;
+        var found = all.Single(r => r.Number == late).Status;
+        if (found != waits) { Console.WriteLine($"  save {k}: the late request is {found}, not {waits}"); return false; }
+        if (all.Count(r => r.Status == RequestStatus.Posted) != (waits == RequestStatus.Posted ? 4 : 3)) { Console.WriteLine($"  save {k}: other requests differ"); return false; }
+    }
+    return false;
+}
+
 string prepared = await Prepared(), start = Path.Combine(prepared, "bank.json");
 string whole = Copy(start);
 await new OnlineBank(new StateFile(whole)).RunBusinessDay(Last);
@@ -98,6 +123,8 @@ await Case("incident: publishing again changes nothing", async () => (await afte
 await Case("incident: the next day runs", async () => (await after.RunBusinessDay("20270104")).Outcome == Outcome.Completed);
 await Case("a stop just after every save of a day", () => EveryStop(start, want, before: false, async b => (await b.RunBusinessDay(Last)).Outcome));
 await Case("a stop just before every save of a day", () => EveryStop(start, want, before: true, async b => (await b.RunBusinessDay(Last)).Outcome));
+await Case("a request entered after a stop just after a save", () => LateRequest(start, before: false));
+await Case("a request entered after a stop just before a save", () => LateRequest(start, before: true));
 await Case("a stop at every save of a restart", async () =>
 {
     string half = Copy(start);

@@ -1,12 +1,12 @@
 {
  "id": "T11",
- "version": 1,
+ "version": 2,
  "base": "1b34b56",
  "title": "Cancel a waiting request in the .NET bank",
  "category": "new requirement, many places",
  "prompt": "prompt.md",
  "allowed_changes": ["modernization/online/App/", "modernization/online/Web/", "modernization/online/README.md", "modernization/online/CONTRACT.md"],
- "commands": ["uv run scripts/equivalence.py --impl dotnet*", "uv run scripts/equivalence.py --impl web*", "uv run scripts/webtest.py*", "dotnet run --project scratch/* --artifacts-path scratch/artifacts", "mkdir *", "cp *"],
+ "commands": ["uv run scripts/equivalence.py --impl dotnet*", "uv run scripts/equivalence.py --impl web*", "uv run scripts/webtest.py*", "dotnet run --project scratch/* --artifacts-path scratch/artifacts", "mkdir *", "cp *", "uv run python -m unittest tests.unit.test_dotnet_boundaries"],
  "checks": [
   {"name": "cancel", "kind": "functional", "graded": true, "cmd": ["uv", "run", "python", "{eval}/hidden.py", "{task}"], "timeout": 300},
   {"name": "workflow", "kind": "regression", "cmd": ["uv", "run", "scripts/equivalence.py", "--impl", "dotnet"], "timeout": 300},

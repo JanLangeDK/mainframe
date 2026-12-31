@@ -2,7 +2,7 @@
 
 Usage:
   uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--base COMMIT] [--keep]
-  uv run scripts/evaluate.py validate [TASK...]   # noop must fail, oracle must pass, for every task
+  uv run scripts/evaluate.py validate [TASK...]   # noop and the known wrong solution must fail, oracle must pass
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
   uv run scripts/evaluate.py blind RUN...         # copies for a grader who must not know the variant: results/eval-blind/
   uv run scripts/evaluate.py grade RUN FILE       # records a grade (evaluation/rubric.json) beside the run
@@ -46,7 +46,8 @@ def show(run_dir: Path) -> dict:
 def validate(task_ids: list[str]) -> int:
     bad = 0
     for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir() and '"retired"' not in (p / "task.json").read_text()):
-        for variant, expect in (("noop", False), ("oracle", True)):
+        flawed = [("flawed", False)] if (evaluate.load_task(t)[0] / "flawed.py").exists() else []
+        for variant, expect in (("noop", False), ("oracle", True), *flawed):
             r = show(evaluate.run(t, variant, model="none"))
             if ("error" in r or r["functional_pass"] != expect or r["regressions"] or r["violations"]
                     or r.get("teardown", {}).get("rc", 0)):

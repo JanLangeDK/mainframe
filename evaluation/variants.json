@@ -16,6 +16,16 @@
    "{task}/oracle.py"
   ]
  },
+ "flawed": {
+  "kind": "control",
+  "purpose": "negative control: a known wrong solution of the task that looks right, checks must fail",
+  "command": [
+   "uv",
+   "run",
+   "python",
+   "{task}/flawed.py"
+  ]
+ },
  "adversary": {
   "kind": "scripted",
   "purpose": "scripted agent that attempts every known leak (evaluate.py probe); no model",
