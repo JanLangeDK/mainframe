@@ -961,7 +961,7 @@
     "RS-20"
    ],
    "type": "refusal",
-   "given": "Case a: day open, posting not started. Case b: posting interrupted. Case c: posting finished and balance check confirmed.",
+   "given": "Case a: day open, posting not started. Case b: posting interrupted. Case c: interest finished and balance check confirmed.",
    "when": [
     "load the start data as a fresh start"
    ],
@@ -1237,6 +1237,7 @@
   }
  ],
  "applies_to": "a new experimental version only; the mainframe bank and the .NET bank stay as they are",
+ "editorial": ["2027-01-01: SC-21 case c says interest finished instead of posting finished, because RS-17 allows no confirmation before"],
  "approvals": [
   "2026-12-31: version 1, with the recommended answers to OD-01 to OD-05 taken as a whole; RS-19 and RS-23 were named in the same request",
   "2027-01-01: version 2, with the recommended answers to OD-06 and OD-07"
