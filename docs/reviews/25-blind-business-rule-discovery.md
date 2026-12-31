@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2026-12-31 ([evidence](evidence/PLAN-25-acceptance.md)); one approved run, not scored |
 | Prerequisites | 24 accepted; fresh reference freeze and explicit approval for any model experiment |
 | Session budget target | 7–10k + approved run cap generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-1, F24-2 |
@@ -24,9 +24,9 @@ Recover a limited but end-to-end slice of the banking rules without the original
 
 ## Plan-specific acceptance criteria
 
-- [ ] Frozen scope, reference hash and run configuration predate the run; output is machine-readable, traceable and no leakage is observed.
-- [ ] Positive, negative and uncertain examples from the chosen slice are represented; do not require a fabricated accuracy threshold before Plan 26.
-- [ ] An independent reviewer verifies isolation and provenance; a failed/unfinished run is recorded as such and may not be described as successful discovery.
+- [x] Frozen scope, reference hash and run configuration predate the run; output is machine-readable, traceable and no leakage is observed.
+- [x] Positive, negative and uncertain examples from the chosen slice are represented; do not require a fabricated accuracy threshold before Plan 26.
+- [x] An independent reviewer verifies isolation and provenance; a failed/unfinished run is recorded as such and may not be described as successful discovery.
 
 ## Demonstration checkpoint
 

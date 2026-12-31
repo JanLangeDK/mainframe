@@ -257,3 +257,9 @@
 - Several "holes" were faulty attempts, and one "refusal" was too. An attempt counts only when it works outside the box.
 - Claude Code returns the answers to parallel reads in changing order. The first control passed by luck.
 - A planted fault from an evaluation stayed on a test machine, because a failed cleanup was only a number in a record. The old volume test found it.
+
+## 2026-12-31 Plan 25: one paid discovery run
+- 112 seconds and 0.35 USD of the allowed 5. The preparation took far longer than the run, and that was right: the reviewer stopped it twice, both times with reason.
+- My own code told which rule the private variation changes. A secret is also given away by a file name.
+- The repair of the money limit made a new fault: rejected requests counted as paid. A repair needs its own review.
+- The compiler here takes one program per step; caller and subprogram are compiled one after the other into the same object file.
