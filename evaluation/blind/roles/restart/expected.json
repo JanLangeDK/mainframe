@@ -302,6 +302,20 @@
   {"do": "confirm", "what": "statements", "expect": {"result": "accepted", "confirmations": ["balance", "exceptions", "statements"]}},
   {"do": "close", "date": "20270630", "expect": {"result": "accepted", "progress": "none", "day": "", "last_closed": "20270630", "balances": {"A1": "111.10"}, "permanent": {"20270630": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]]}}}
  ]},
+{"id": "EX-17g", "scenario": "SC-17", "covers": ["RS-17"],
+ "why": "20270228 is the last calendar day of February 2027, so a month end (RS-17): without the statements closing is refused, with them accepted. 100.00+10.00+1.10=111.10.",
+ "start": {"accounts": {"A1": "100.00"}, "customers": ["C1"], "last_closed": "20270227"},
+ "steps": [
+  {"do": "validate", "date": "20270228", "transactions": [{"id": "T1", "type": "deposit", "account": "A1", "amount": "10.00"}], "expect": {"result": "accepted"}},
+  {"do": "open", "date": "20270228", "expect": {"result": "accepted"}},
+  {"do": "post", "date": "20270228", "expect": {"result": "accepted"}},
+  {"do": "interest", "date": "20270228", "amounts": {"A1": "1.10"}, "expect": {"result": "accepted"}},
+  {"do": "confirm", "what": "balance", "expect": {"result": "accepted"}},
+  {"do": "confirm", "what": "exceptions", "expect": {"result": "accepted"}},
+  {"do": "close", "date": "20270228", "expect": {"result": "refused", "progress": "interest finished", "day": "20270228", "last_closed": "20270227", "balances": {"A1": "111.10"}, "history": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]], "confirmations": ["balance", "exceptions"], "permanent": {}}},
+  {"do": "confirm", "what": "statements", "expect": {"result": "accepted", "confirmations": ["balance", "exceptions", "statements"]}},
+  {"do": "close", "date": "20270228", "expect": {"result": "accepted", "progress": "none", "day": "", "last_closed": "20270228", "balances": {"A1": "111.10"}, "permanent": {"20270228": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]]}}}
+ ]},
 {"id": "EX-18", "scenario": "SC-18", "covers": ["RS-17", "RS-18", "RS-08"],
  "why": "100.00+10.00+1.10=111.10. After closing, posting, restoring (even confirmed), validating and opening 20270102 are refused, and so are validating and opening the earlier 20270101 (RS-18).",
  "start": {"accounts": {"A1": "100.00"}, "customers": ["C1"], "last_closed": "20270101"},
@@ -644,6 +658,17 @@
   {"do": "post", "date": "20270102", "expect": {"result": "accepted", "progress": "posting finished", "balances": {"A1": "110.00", "A2": "50.00"}, "history": [["T1", "A1", "10.00", "110.00"]]}},
   {"do": "interest", "date": "20270102", "amounts": {"A1": "1.10", "A2": "0.50"}, "expect": {"result": "accepted", "progress": "interest finished", "balances": {"A1": "111.10", "A2": "50.50"}, "history": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"], ["interest", "A2", "0.50", "50.50"]]}}
  ]},
+{"id": "EX-29d", "scenario": "SC-29", "covers": ["RS-05"],
+ "why": "Posting of 20270102 is finished (110.00). Interest is for the day in progress only: 20270103 and 20270101 are refused and nothing changes. The refusals do not count as a start, so the right date is accepted: 110.00+1.10=111.10.",
+ "start": {"accounts": {"A1": "100.00"}, "customers": ["C1"], "last_closed": "20270101"},
+ "steps": [
+  {"do": "validate", "date": "20270102", "transactions": [{"id": "T1", "type": "deposit", "account": "A1", "amount": "10.00"}], "expect": {"result": "accepted"}},
+  {"do": "open", "date": "20270102", "expect": {"result": "accepted"}},
+  {"do": "post", "date": "20270102", "expect": {"result": "accepted", "progress": "posting finished"}},
+  {"do": "interest", "date": "20270103", "amounts": {"A1": "1.10"}, "expect": {"result": "refused", "progress": "posting finished", "day": "20270102", "last_closed": "20270101", "balances": {"A1": "110.00"}, "history": [["T1", "A1", "10.00", "110.00"]], "confirmations": []}},
+  {"do": "interest", "date": "20270101", "amounts": {"A1": "1.10"}, "expect": {"result": "refused", "progress": "posting finished", "day": "20270102", "last_closed": "20270101", "balances": {"A1": "110.00"}, "history": [["T1", "A1", "10.00", "110.00"]], "confirmations": []}},
+  {"do": "interest", "date": "20270102", "amounts": {"A1": "1.10"}, "expect": {"result": "accepted", "progress": "interest finished", "balances": {"A1": "111.10"}, "history": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]]}}
+ ]},
 {"id": "EX-30", "scenario": "SC-30", "covers": ["RS-19", "RS-18"],
  "why": "The permanent history can not be saved, so the closing is not recorded either (RS-19): the last closed day stays 20270101 and the confirmations stay. The second closing is accepted; the history (110.00, +1.10=111.10) is permanent once.",
  "start": {"accounts": {"A1": "100.00"}, "customers": ["C1"], "last_closed": "20270101"},
@@ -655,6 +680,19 @@
   {"do": "confirm", "what": "balance", "expect": {"result": "accepted"}},
   {"do": "confirm", "what": "exceptions", "expect": {"result": "accepted"}},
   {"do": "close", "date": "20270102", "fault": "history", "expect": {"result": "failed", "progress": "interest finished", "day": "20270102", "last_closed": "20270101", "balances": {"A1": "111.10"}, "history": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]], "confirmations": ["balance", "exceptions"], "permanent": {}}},
+  {"do": "close", "date": "20270102", "expect": {"result": "accepted", "progress": "none", "day": "", "last_closed": "20270102", "balances": {"A1": "111.10"}, "permanent": {"20270102": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]]}}}
+ ]},
+{"id": "EX-30b", "scenario": "SC-30", "covers": ["RS-19", "RS-18"],
+ "why": "Case b: the permanent history was saved, then the closing can not be recorded. Together or not at all (RS-19): no permanent history of 20270102 remains, the last closed day stays 20270101, the confirmations stay. The second closing is accepted; the history (110.00, +1.10=111.10) is permanent once, not twice.",
+ "start": {"accounts": {"A1": "100.00"}, "customers": ["C1"], "last_closed": "20270101"},
+ "steps": [
+  {"do": "validate", "date": "20270102", "transactions": [{"id": "T1", "type": "deposit", "account": "A1", "amount": "10.00"}], "expect": {"result": "accepted"}},
+  {"do": "open", "date": "20270102", "expect": {"result": "accepted"}},
+  {"do": "post", "date": "20270102", "expect": {"result": "accepted"}},
+  {"do": "interest", "date": "20270102", "amounts": {"A1": "1.10"}, "expect": {"result": "accepted"}},
+  {"do": "confirm", "what": "balance", "expect": {"result": "accepted"}},
+  {"do": "confirm", "what": "exceptions", "expect": {"result": "accepted"}},
+  {"do": "close", "date": "20270102", "fault": "after history", "expect": {"result": "failed", "progress": "interest finished", "day": "20270102", "last_closed": "20270101", "balances": {"A1": "111.10"}, "history": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]], "confirmations": ["balance", "exceptions"], "permanent": {}}},
   {"do": "close", "date": "20270102", "expect": {"result": "accepted", "progress": "none", "day": "", "last_closed": "20270102", "balances": {"A1": "111.10"}, "permanent": {"20270102": [["T1", "A1", "10.00", "110.00"], ["interest", "A1", "1.10", "111.10"]]}}}
  ]},
 {"id": "EX-31a", "scenario": "SC-31", "covers": ["RS-17"],
