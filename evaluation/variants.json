@@ -56,7 +56,7 @@
   "tools": [
    "Agent"
   ],
-  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence. Do not use skills. Before finishing, have the qa agent verify the result independently (it may run the tests named in the task) and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence. Do not use skills. Before finishing, have the qa agent verify the result independently (tell it that it may and must run the test commands named in the task, although its own instructions name only qarun.py) and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
  },
  "director-skills-qa": {
   "kind": "claude",
