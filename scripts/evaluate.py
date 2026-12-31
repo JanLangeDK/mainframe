@@ -32,6 +32,8 @@ def show(run_dir: Path) -> dict:
         print(f"  VIOLATION {v}")
     if r["inconclusive"]:
         print(f"  TIMED OUT (read the log before trusting a failure): {r['inconclusive']}")
+    if r.get("teardown", {}).get("rc"):
+        print("  THE MACHINE STILL HAS THE PROGRAMS OF THIS RUN, planted faults included: bank.py compress, then bank.py build with all programs (RUNBOOK, Staging copies)")
     checks = " ".join(f"{c['name']}={'ok' if c['passed'] else 'FAIL'}" for c in r["checks"])
     teardown = f" teardown rc={r['teardown']['rc']}" if "teardown" in r else ""
     print(f"{r['run_id']}: functional={'PASS' if r['functional_pass'] else 'FAIL'} {checks} "

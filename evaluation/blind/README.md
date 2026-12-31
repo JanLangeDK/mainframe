@@ -6,7 +6,7 @@ has been run, and no model has been called.
 | Command | What it does |
 |---|---|
 | `uv run scripts/blind.py export FOLDER` / `check FOLDER` | makes the export / compares a folder with `manifest.json` |
-| `uv run scripts/blind.py probe` | tries every forbidden way out; exit 2 when one is open. Record: `results/blind/` |
+| `uv run scripts/blind.py probe` | tries every forbidden way out; exit 2 when one is open. Record, with versions and checksums of what was tested: `results/blind/` |
 | `uv run scripts/blind.py control` | two scripted sessions on fresh exports must give the same answer; no model, no cost |
 | `uv run scripts/blind.py private` | is the evaluator's folder closed and unchanged? Never shows its content |
 
@@ -31,7 +31,8 @@ Named parts of macOS are open, every other file is closed, so nothing forgotten 
 
 The probe tests each wall alone, and both together. For the first it opens the wall around files; for the second it leaves Claude Code out and lets a shell and small programs try, as code written by an agent would. Random marks lie where secrets would be, and none may
 come back. Where harmless, the same attempt must work outside the box, otherwise it proves nothing; where that would disturb
-something, the record says "not tried outside" and keeps the refusal. A session that only tries something forbidden is invalid, even when it was refused.
+something, the record says "not tried outside" and keeps the exit code. For ports and hosts that alone could
+also mean "not running"; the proof for them is the row "local port", which answers outside. A session that only tries something forbidden is invalid, even when it was refused.
 
 | Who | Export | Private folder | Repository, history | Session records | MVS, .NET bank | Internet |
 |---|---|---|---|---|---|---|
@@ -55,6 +56,7 @@ guessed from it. There is no backup. After an intended change: `blind.py private
 - The probe looks for the names of the user and of this repository and for mail addresses in what the model is told, not for every fact about this Mac. A session is told the folder of the export and the date.
 - The codes of rejected transactions (V01, P01) and some field names (RT-R01) follow the numbering of the rules. They are data of the bank and stay.
 - `check` compares names, content, links and write permission, not extended attributes.
+- Nobody may link or copy a file into the folders of a session from outside: a hard link made there opens the file for the box. The relay of plan 25 must not do so either.
 - The probe puts a mark into the private folder and removes it. After an interrupted probe `private` says so.
 - `sandbox-exec` is marked as deprecated by Apple. Run the probe before every batch, and after an update of macOS or Claude Code.
 - The person or session that made the holdout knows which rule was changed, not the values. It must not take part in a discovery session.

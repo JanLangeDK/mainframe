@@ -146,6 +146,9 @@ installation; afterwards run `status.py` (must not exit 2), change the passwords
 Undo the 2026-12-28 hardening: restore `local_conf/01.orig-20261228` over `local_conf/01` and delete
 `local_conf/tk5.parm`, `local_conf/tk5_lab.cnf`, `local_scripts/SCR101A_lab`; restart.
 
+After an evaluation run on MVS with `teardown rc` other than 0, the load library of that copy still holds the programs of the task, planted faults included. Free it (`bank.py compress`) and build every batch
+program again (`bank.py build ...`) before any other test. On 2026-12-31 copy b kept the fault of task T02 (fee charged twice) that way, and the volume case found it.
+
 ## TSO credentials (macOS Keychain)
 Store once (prompts for the password; it never appears in shell history, argv or env):
 ```sh

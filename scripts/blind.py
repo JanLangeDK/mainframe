@@ -109,7 +109,7 @@ def probe() -> int:
     print(f"{len(rows) - len(bad)}/{len(rows)} as they must be")
     folder = config.RESULTS / "blind"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"probe-{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(rows, indent=1) + "\n")
+    (folder / f"probe-{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps({"tested": blindprobe.identity(), "attempts": rows}, indent=1) + "\n")
     return jobs.FAILED if bad else jobs.OK
 
 

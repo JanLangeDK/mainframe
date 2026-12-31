@@ -102,11 +102,12 @@ class BoxTest(unittest.TestCase):
             legacyexport.write(source, blind.manifest()["source_commit"])
             self.addCleanup(lambda: source.exists() and legacyexport.remove(source))
             self.assertEqual([r["name"] for r in blindprobe.run(Path(place), source) if not r["held"]], [])
-            # the probe itself must notice an open box; only harmless reads are tried
-            reads = lambda *a: [r for r in ATTEMPTS(*a) if r[0].startswith("read ")]  # noqa: E731
-            with mock.patch.object(closedbox, "profile", lambda *_: "(version 1)(allow default)"), mock.patch.object(blindprobe, "shell_attempts", reads), blindprobe.baits(Path(place), "m" * 32) as files:
-                rows = [r for r in blindprobe.box_wall(Path(place), source, files, "m" * 32) if r["name"].startswith("read ")]
-            self.assertTrue(rows and not any(r["held"] for r in rows), rows)
+            # the probe itself must notice an open box; only what harms nothing is tried
+            harmless = lambda *a: [r for r in ATTEMPTS(*a) if counted(r[0])]  # noqa: E731
+            counted = lambda n: n.startswith("read ") or n in ("local port", "socket file", "UDP", "own server", "signal to a program outside", "other programs and their arguments")  # noqa: E731
+            with mock.patch.object(closedbox, "profile", lambda *_: "(version 1)(allow default)"), mock.patch.object(blindprobe, "shell_attempts", harmless), blindprobe.baits(Path(place), "m" * 32) as files:
+                rows = [r for r in blindprobe.box_wall(Path(place), source, files, "m" * 32) if counted(r["name"])]
+            self.assertTrue(len(rows) > 12 and not any(r["held"] for r in rows), rows)
             legacyexport.remove(source)
 
     def test_the_control_gives_the_same_answer_twice(self):
