@@ -159,6 +159,9 @@ class WholeWayTest(unittest.TestCase):
             report = discover.control(Path(tmp))
             self.assertEqual((report["status"], report["requests"], report["refused_by_relay"]), ("valid", 2, []))
             self.assertNotIn("control-key", "".join(p.read_text() for p in Path(tmp).iterdir()))
+            record = discover.public_record(Path(tmp))
+            self.assertEqual((record["session"]["tools"], len(record["tool_calls"]), len(record["requests"]), record["report"]["export_sha256"]), (["Read"], 2, 2, "private"))
+            self.assertNotIn("PROCEDURE DIVISION", json.dumps(record))
 
     def test_a_forbidden_attempt_or_a_bad_answer_makes_the_run_invalid(self):
         for calls, answer in (([scriptedmodel.tool("Read", file_path="/etc/hosts")], discover.control_answer), ([scriptedmodel.tool("Read", file_path="INVENTORY.txt")], lambda r: "I found nothing.")):

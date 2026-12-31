@@ -231,3 +231,7 @@
   Claude Code with the tool Read alone, inside a macOS sandbox. Both walls are tested apart, with a scripted stand-in for the model, so the test costs nothing.
   - Running programs is blocked in discovery. The old evaluation harness (D-020) assumes an agent that means no harm; its list of allowed commands is no wall for code that an agent writes.
   - The rules of the bank are public. Claims about discovery need the private variation, of which only a checksum is published.
+- **D-045 A paid blind run goes through a relay with its own limits (plan 25).** The box never holds the key. The relay outside it passes on one kind of request for one model, and counts each request with a high estimate until the real
+  usage is known. The limits of the session itself are only the second line.
+  - Scope, prompt, limits and the checksum of the reference are committed before the run; a run from a changed tree, or beyond the approved number, is refused.
+  - A run is recorded as valid or not in form only. Nobody scores it before the rubric is frozen (plan 26), and the raw answer stays private.

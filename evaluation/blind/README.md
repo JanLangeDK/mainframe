@@ -53,8 +53,9 @@ guessed from it. There is no backup. After an intended change: `blind.py private
 - **A real model is reached only through the relay** (`scripts/mflib/relay.py`): a program outside the box that holds the key. It passes on requests to one address for one model with the tool Read, within the
   limits for money, time and turns of `discovery/config.json`. It refuses every other field, and requests that name the user, this repository or a mail address. The estimate before each request is too high on purpose. The real bill is known only to the provider.
 - An answer whose cost cannot be read counts with its estimate, and the report then calls the amount an upper bound. A run whose answer has faults of form is recorded as not valid; its raw answer is kept and may be scored with that remark.
-- The frozen setup is proven by a local commit and checksums, not by anybody outside this Mac, unless it is pushed before the run. The scope in the prompt says that something is charged; it says neither when nor how much.
+- The frozen setup is proven by a local commit and checksums, not by anybody outside this Mac, unless it is pushed before the run. The scope in the prompt names what to look for, without values or conditions.
 - The checksum of the export of a run stays private: the changed values could be guessed from it.
+- "Valid" in the record of a run means form, citations, isolation and limits. Whether a rule is right is a matter of scoring (plan 26).
 - What the session reads goes to the provider of the model, the private variation included.
 - The programs and libraries of macOS stay readable for a program in the box, though not for a session. A program could also learn the number of the user and general facts such as the version of macOS.
 - The probe looks for the names of the user and of this repository and for mail addresses in what the model is told, not for every fact about this Mac. A session is told the folder of the export and the date.

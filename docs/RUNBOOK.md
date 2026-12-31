@@ -267,3 +267,7 @@ Not covered, so no claim of complete isolation:
 ## Blind experiments (plan 24, D-044)
 Method and limits: evaluation/blind/README.md. Before a batch, and after an update of macOS or Claude Code: `uv run scripts/blind.py probe`, `control` and `private`, all exit 0.
 A line `OPEN` means that the box does not hold: run no session until the cause is found. Exports for a session lie in `/Users/Shared/legacy-discovery` and are deleted afterwards; that folder is empty between runs.
+
+Discovery (plan 25, D-045): `uv run scripts/discover.py control` costs nothing. `run` is paid: it needs the owner's approval, then the new number of `runs` in evaluation/blind/discovery/config.json, committed.
+After a run: `discover.py check RUN`, `discover.py record RUN` (for the reviewer) and `blind.py private`. The raw record stays in `~/mainframe/evaluator-private/runs/`; do not read the answer before the rubric of plan 26 is frozen.
+The key comes from the environment variable `ANTHROPIC_API_KEY`; only the relay outside the box uses it.

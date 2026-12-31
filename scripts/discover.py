@@ -3,7 +3,9 @@
 Usage: uv run scripts/discover.py control      the whole way with the scripted stand-in: box, relay, answer, checks. No model, no cost
        uv run scripts/discover.py run          the approved paid session (evaluation/blind/discovery/config.json); refused when its number of runs is used up
        uv run scripts/discover.py check RUN    checks a stored answer again
+       uv run scripts/discover.py record RUN   copies the record of a run for a reviewer: no source, no answer, no checksum of the export
 Raw requests and answers stay in ~/mainframe/evaluator-private/runs/<time>/. Only counts are printed: the answer may hold the private rule.
+"Valid" is about form, citations, isolation and limits. It does not say that a rule is right.
 Exit: 0 valid answer | 2 invalid answer, leak, limit or failure (recorded as such) | 5 refused
 """
 import argparse
@@ -96,6 +98,22 @@ def judge(folder: Path, source: Path, output: str, stopped: bool = False) -> dic
     return result
 
 
+def request_facts(path: Path) -> dict:
+    sent, answer = json.loads(path.read_text()), path.with_name(path.name.replace("request.json", "answer.txt")).read_text()
+    starts = [json.loads(line[6:]) for line in answer.splitlines() if line.startswith("data: ") and '"message_start"' in line]
+    return {"fields": sorted(sent), "model": sent["model"], "max_tokens": sent["max_tokens"], "tools": [t["name"] for t in sent["tools"]], "effort": sent.get("output_config", {}).get("effort"),
+            "bytes": path.stat().st_size, "answered_by": [s["message"]["model"] for s in starts]}
+
+
+def public_record(run: Path) -> dict:
+    """What a reviewer needs to judge isolation and origin."""
+    report, output = json.loads((run / "report.json").read_text()), (run / "events.jsonl").read_text()
+    told = next((e for e in blindprobe.events(output) if e.get("subtype") == "init"), {})
+    return {"report": report | {"export_sha256": "private"}, "session": {k: told.get(k) for k in ("tools", "mcp_servers", "model", "permissionMode")},
+            "tool_calls": [[c["name"], c["input"].get("file_path")] for c in blindprobe.calls(output)], "requests": [request_facts(p) for p in sorted(run.glob("*-request.json"))],
+            "raw_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(run.iterdir())}}
+
+
 def show(report: dict) -> int:
     print(json.dumps({k: report[k] for k in ("status", "answer", "turns", "files_read", "seconds", "requests", "usd", "usd_is_upper_bound", "counts", "source_changed")}, indent=1))
     print(f"refused by the relay: {len(report['refused_by_relay'])}, forbidden attempts: {len(report['forbidden'])}, problems of form or citation: {len(report['problems'])}")
@@ -140,11 +158,16 @@ def paid() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["control", "run", "check"])
+    ap.add_argument("action", choices=["control", "run", "check", "record"])
     ap.add_argument("run", nargs="?")
     a = ap.parse_args()
     if a.action == "run":
         return paid()
+    if a.action == "record":
+        target = config.RESULTS / "blind" / f"discovery-{Path(a.run).name}.json"
+        target.write_text(json.dumps(public_record(RUNS / Path(a.run).name), indent=1) + "\n")
+        print(target)
+        return jobs.OK
     with blind.workplace() as place:
         if a.action == "control":
             (Path(place) / "record").mkdir()
