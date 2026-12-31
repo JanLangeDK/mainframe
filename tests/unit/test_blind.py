@@ -34,13 +34,13 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(legacyexport.remains(self.manifest["source_commit"]), [])
 
     def test_code_is_untouched(self):
-        """Every line that is no comment is the original, except for the numbers of rules, which keep their length."""
+        """Every line that is no comment is the original, except for the numbers of rules and the name of a command, which keep their length."""
         files, originals, _ = legacyexport.build(self.manifest["source_commit"])
         for name, original in originals.items():
             pattern = legacyexport.COMMENT[Path(name).suffix]
             for old, new in zip(original.split("\n"), files[name].split("\n"), strict=True):
                 if not pattern.match(old):
-                    self.assertEqual((legacyexport.RULE_NUMBER.sub("", old), len(old)), (legacyexport.re.sub(r"MSG\d{3}", "", new), len(new)))
+                    self.assertEqual((legacyexport.RULE_NUMBER.sub("", old).replace(legacyexport.TOOL, legacyexport.NEUTRAL), len(old)), (legacyexport.re.sub(r"MSG\d{3}", "", new), len(new)))
 
     def test_every_change_is_noticed(self):
         self.folder.chmod(0o700)
@@ -51,6 +51,7 @@ class ExportTest(unittest.TestCase):
         inventory.chmod(0o600)
         inventory.write_text("x")
         self.assertEqual({p.split(":")[0] for p in legacyexport.problems(self.folder, self.manifest)}, {"README.md", "link", "tests", legacyexport.INVENTORY})
+        self.assertIn(f"{legacyexport.INVENTORY}: can be written", legacyexport.problems(self.folder, self.manifest))
 
 
 class ReviewTest(unittest.TestCase):
@@ -60,7 +61,7 @@ class ReviewTest(unittest.TestCase):
 
     def test_only_reads_of_the_export_are_valid(self):
         self.assertEqual(self.judged("Read", file_path="/x/source/a.cbl") + self.judged("Read", file_path="a.cbl"), [])
-        for name, values in (("Read", {"file_path": "/x/source/../b"}), ("Read", {"file_path": "/x/source2/b"}), ("Bash", {"command": "ls"}), ("Grep", {"pattern": "x"})):
+        for name, values in (("Read", {"file_path": "/x/source/../b"}), ("Read", {"file_path": "/x/source2/b"}), ("Read", {"file_path": "~/b"}), ("Read", {"file_path": " /etc/passwd"}), ("Bash", {"command": "ls"}), ("Grep", {"pattern": "x"})):
             self.assertEqual(len(self.judged(name, **values)), 1, values)
 
     def test_a_mail_address_told_to_the_model_is_noticed(self):
@@ -78,7 +79,7 @@ class ScriptedModelTest(unittest.TestCase):
 
 class PrivateFolderTest(unittest.TestCase):
     def test_open_or_changed_folder_is_noticed_without_showing_it(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(evaluatorstore, PRIVATE=Path(tmp) / "p", SEAL=Path(tmp) / "seal"):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(evaluatorstore, PRIVATE=Path(tmp) / "p", SEAL=Path(tmp) / "seal", in_repository=lambda: False):
             evaluatorstore.PRIVATE.mkdir(mode=0o700)
             secret = evaluatorstore.PRIVATE / "answer-name"
             secret.write_text("answer-text")

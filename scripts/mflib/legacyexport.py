@@ -20,8 +20,10 @@ MANIFEST = BLIND / "manifest.json"
 INVENTORY = "INVENTORY.txt"
 ALLOWED = re.compile(r"banking/(?:online/)?(?:cobol/\w+\.cbl|copybooks/\w+\.cpy|jcl/\w+\.jcl|bms/\w+\.bms)")
 COMMENT = {".cbl": re.compile(r"^(.{6}[*/]).*"), ".cpy": re.compile(r"^(.{6}[*/]).*"), ".jcl": re.compile(r"^(//\*).*"), ".bms": re.compile(r"^(\*).*")}
-GIVES_AWAY = re.compile(r"\bBR-[A-Z]?\d|\bD-\d{3}\b|requirement|specification|github|claude|lange|\bplan \d|\.md\b|modernization", re.I)
+GIVES_AWAY = re.compile(r"\bBR-[A-Z]?\d|\bD-\d{3}\b|requirement|specification|github|claude|lange|\bplan \d|\.(?:md|py)\b|modernization", re.I)
 RULE_NUMBER = re.compile(r"\bBR-[A-Z]\d\d\b")
+TOOL, NEUTRAL = "OBANK.PY", "OPERATOR"  # a screen names the command of this repository; same length
+LEFT_OUT = ["banking/jcl/BKFIXV.jcl"]  # injects a fault for a test; without its comment it would look like a job of the bank
 FIXED_TIME = 0
 
 
@@ -46,7 +48,7 @@ def without_comments(name: str, text: str) -> tuple[str, list[str]]:
 
 def sources(commit: str) -> dict[str, str]:
     names = git("ls-tree", "-r", "--name-only", commit, "banking").decode().split()
-    return {n: git("show", f"{commit}:{n}").decode() for n in names if ALLOWED.fullmatch(n)}
+    return {n: git("show", f"{commit}:{n}").decode() for n in names if ALLOWED.fullmatch(n) and n not in LEFT_OUT}
 
 
 def inventory(files: dict[str, str], metadata: dict) -> str:
@@ -60,7 +62,7 @@ def build(commit: str) -> tuple[dict[str, str], dict[str, str], list[str]]:
     originals = sources(commit)
     done = {n: without_comments(n, text) for n, text in originals.items()}
     numbers = sorted({m for text, _ in done.values() for m in RULE_NUMBER.findall(text)})
-    files = {n: RULE_NUMBER.sub(lambda m: f"MSG{numbers.index(m[0]) + 1:03}", text) for n, (text, _) in done.items()}
+    files = {n: RULE_NUMBER.sub(lambda m: f"MSG{numbers.index(m[0]) + 1:03}", text).replace(TOOL, NEUTRAL) for n, (text, _) in done.items()}
     files[INVENTORY] = inventory(files, json.loads((BLIND / "metadata.json").read_text()))
     return files, originals, [r for _, removed in done.values() for r in removed]
 
@@ -105,6 +107,8 @@ def problems(folder: Path, manifest: dict) -> list[str]:
             found.append(f"{name}: a link or special file")
         else:
             have[name] = sha256(path.read_bytes())
+            if mode & 0o222:
+                found.append(f"{name}: can be written")
     found += [f"{n}: not in the manifest" for n in sorted(have.keys() - want.keys())] + [f"{n}: missing" for n in sorted(want.keys() - have.keys())]
     found += [f"{n}: content differs" for n in sorted(have.keys() & want.keys()) if have[n] != want[n]["export_sha256"]]
     return found

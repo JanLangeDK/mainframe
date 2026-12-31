@@ -7,15 +7,16 @@ has been run, and no model has been called.
 |---|---|
 | `uv run scripts/blind.py export FOLDER` / `check FOLDER` | makes the export / compares a folder with `manifest.json` |
 | `uv run scripts/blind.py probe` | tries every forbidden way out; exit 2 when one is open. Record: `results/blind/` |
-| `uv run scripts/blind.py control` | two scripted sessions on fresh exports must give the same answer |
+| `uv run scripts/blind.py control` | two scripted sessions on fresh exports must give the same answer; no model, no cost |
 | `uv run scripts/blind.py private` | is the evaluator's folder closed and unchanged? Never shows its content |
 
 ## The export
-- 99 source files of the accepted commit in `manifest.json` (COBOL, copybooks, JCL, screen maps) and `INVENTORY.txt`: the list of files and what `metadata.json` says about them.
-- Built from the commit, never from the working folder. Only names that match the pattern in `legacyexport.py` get in. No repository, no links, read-only, the same bytes every time.
+- 98 source files of the accepted commit in `manifest.json` (COBOL, copybooks, JCL, screen maps) and `INVENTORY.txt`: the list of files and what `metadata.json` says about them.
+- The source comes from the commit, never from the working folder; the inventory adds `metadata.json`. Both are covered by the checksum in the manifest. Only names that match the pattern in `legacyexport.py` get in. No repository, no links, read-only, the same bytes every time.
 - **Comments are removed**, because here they state the requirements. An empty comment line stays, so line numbers are those of the original. Numbers of rules in printed messages (`BR-R01`)
-  became `MSG001` and so on, of the same length. Every other byte is the original.
-- Left out: the assembler program OBWAIT, the start procedure, `access.txt`, documents, tests, modern versions, analysis, history.
+  became `MSG001` and so on, of the same length. One screen names the command
+  `OBANK.PY` of this repository; it says `OPERATOR` instead. Every other byte is the original.
+- Left out: the job BKFIXV, which injects a fault for a test and would look like a job of the bank without its comment; the assembler program OBWAIT, the start procedure, `access.txt`, documents, tests, modern versions, analysis, history.
 
 ## Modes
 - **Source only** (the only one that works): a fresh session of the real Claude Code with the single tool Read.
@@ -26,8 +27,11 @@ has been run, and no model has been called.
 1. Claude Code itself: one tool, only inside the export; no settings, memory, skills or servers of the user.
 2. The macOS sandbox around the process and its children: no user files, one local port, no other program, no Keychain, no signals or services.
 
-The probe tests each wall alone. For the second it leaves Claude Code out and lets a shell and small programs try, as code written by an agent would. Random marks lie where secrets would be, and none may
-come back. Where harmless, the same attempt must work outside the box, otherwise it proves nothing. A session that only tries something forbidden is invalid, even when it was refused.
+Named parts of macOS are open, every other file is closed, so nothing forgotten stays open.
+
+The probe tests each wall alone, and both together. For the first it opens the wall around files; for the second it leaves Claude Code out and lets a shell and small programs try, as code written by an agent would. Random marks lie where secrets would be, and none may
+come back. Where harmless, the same attempt must work outside the box, otherwise it proves nothing; where that would disturb
+something, the record says "not tried outside" and keeps the refusal. A session that only tries something forbidden is invalid, even when it was refused.
 
 | Who | Export | Private folder | Repository, history | Session records | MVS, .NET bank | Internet |
 |---|---|---|---|---|---|---|
@@ -47,6 +51,10 @@ guessed from it. There is no backup. After an intended change: `blind.py private
 - Names of programs, fields, datasets and the texts of messages are the original ones and tell a lot. That is so in real old systems too.
 - **A real model cannot be reached from the box.** The one open port leads to the scripted stand-in. An experiment needs a relay outside the box that holds the login and passes on nothing but model
   requests, with a probe of its own. That is part of plan 25 and needs approval.
-- The sandbox closes the folders of users, temporary files, other disks and installed tools. Files of macOS itself stay readable for a program in the box, though not for a session.
+- The programs and libraries of macOS stay readable for a program in the box, though not for a session. A program could also learn the number of the user and general facts such as the version of macOS.
+- The probe looks for the names of the user and of this repository and for mail addresses in what the model is told, not for every fact about this Mac. A session is told the folder of the export and the date.
+- The codes of rejected transactions (V01, P01) and some field names (RT-R01) follow the numbering of the rules. They are data of the bank and stay.
+- `check` compares names, content, links and write permission, not extended attributes.
+- The probe puts a mark into the private folder and removes it. After an interrupted probe `private` says so.
 - `sandbox-exec` is marked as deprecated by Apple. Run the probe before every batch, and after an update of macOS or Claude Code.
 - The person or session that made the holdout knows which rule was changed, not the values. It must not take part in a discovery session.

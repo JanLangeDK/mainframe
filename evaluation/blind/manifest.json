@@ -6,7 +6,7 @@
  "files": {
   "INVENTORY.txt": {
    "source_sha256": null,
-   "export_sha256": "c58993ffa8676543fb39df25765af73d8025e26b60862a0d24bd3f7d907413f6"
+   "export_sha256": "fb63fd8402082d0c9fb0d46e0860298a0e04f3b87ae7616d19dcb84deb9058ef"
   },
   "banking/cobol/BKCOMIT.cbl": {
    "source_sha256": "5f061eacfdcd933d27d7bf4cf2808d75da0a3c7b036f3279c258af6105ad5954",
@@ -164,10 +164,6 @@
    "source_sha256": "b39fd250d00e8cead74b98208a795cbea18770ca60705e4501b099afeab67168",
    "export_sha256": "0d051568f9909497b8f302bb25eb309eadd77d5b88d3364cd34243f240e459d0"
   },
-  "banking/jcl/BKFIXV.jcl": {
-   "source_sha256": "d2299a588744e9483b82601cfbaa7b8872ef8c42e0e73ae847bb24eacb7af9fe",
-   "export_sha256": "265c3e7ad72cf529a76d4172cf63a66cfe8050e87e6482f90319171969e18804"
-  },
   "banking/jcl/BKHLIST.jcl": {
    "source_sha256": "bf822d26b05a0ccec30ab43c91eec87d3f630487cf4eb4fad4cec478a704c187",
    "export_sha256": "4da1703fe59d7a972f20f94c287ce339d76e89468fb0d479c644a158e9652933"
@@ -278,7 +274,7 @@
   },
   "banking/online/cobol/OBOPS.cbl": {
    "source_sha256": "8ba71d062750118877209b4234a07eff3b8d0645f3b51bbc2af1e49712103f1d",
-   "export_sha256": "2041c2d722808ef5a23e68cac608f9e75e658b9ec1d624c9d8add710cdbfc723"
+   "export_sha256": "b1dc07a3c91d1c29b83104f4381fd86efcda67ed6ab58a1bd4dd9b83ac1bad98"
   },
   "banking/online/cobol/OBPUB.cbl": {
    "source_sha256": "bdb060e38f46e3dcf6ad42d5b402076e0787f72324f9b6774309b1f7f63bed09",
@@ -405,6 +401,6 @@
    "export_sha256": "9a5d9c688069d20dfb9964894adb484e8d7f7c0341137d196bc231668c470ff6"
   }
  },
- "comments_removed": 548,
- "export_sha256": "c45db8d72c238a897ab4bf181dc679135064a227b5193410397bbe15a9d42f25"
+ "comments_removed": 545,
+ "export_sha256": "7499295f06aeecafcd0c2ec2fde9e2a480083ff6bf120fd29abd7f313832d6f8"
 }
