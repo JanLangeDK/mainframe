@@ -89,6 +89,8 @@ A comparison uses one base commit: give `--base COMMIT` for every run of a batch
 their answers: never move that base past docs/qa/plan-21B-22-review.md. The next batch: TRIALS.md.
 
 ## Validation of the tasks themselves
+T10 is retired: `task.json` says why. MVS tasks can be validated on a staging copy: `uv run scripts/staging.py --name b run evaluate.py validate T02`.
+
 `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
 `oracle` (must pass everything without a violation); errors and failed teardowns also fail validation. A task whose
 checks do not discriminate is not used. Re-validate after changing a task or the base.

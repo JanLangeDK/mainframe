@@ -1,6 +1,7 @@
 {
  "id": "T10",
  "version": 4,
+ "retired": "its incident, posting a day twice, cannot happen any more: since improvement plan 04 BKPOST refuses it (RC 16)",
  "title": "Recover from an interrupted batch day on MVS",
  "category": "recovery",
  "mvs": true,

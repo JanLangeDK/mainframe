@@ -1,4 +1,5 @@
 """Every banking JCL template lints after substitution (col 71, one SYSOUT=Z, no PASSWORD=)."""
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -40,6 +41,11 @@ class BankingJclTest(unittest.TestCase):
 
 
 class ResetTest(unittest.TestCase):
+    def test_compress_names_only_the_load_library(self):
+        jcl = bank.compress_jcl()
+        jobs.lint(jcl)
+        self.assertEqual(re.findall(r"DSN=([^,]+),DISP=(\w+)", jcl), [(bank.LOADLIB, "OLD")])
+
     def test_reset_never_touches_other_datasets(self):
         jcl = bank.reset_jcl([("NONVSAM", "HERC02.BANK.WORK.HIST"), ("NONVSAM", "HERC02.BANKX.DATA"),
                               ("NONVSAM", "SYS1.PARMLIB"), ("NONVSAM", bank.LOADLIB),

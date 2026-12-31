@@ -210,6 +210,8 @@ HERC02.BANK.* except to read the programs in its LOADLIB.
 - Environments created before D-017 lack the BKINIT-created validation outputs: `bank.py reset`, then BKINIT.
 - Tests: `uv run scripts/banktest.py [case]` (about 10 minutes for all cases).
 
+- A build ends with `LKED ABEND SE37`: the load library is full of old copies. `uv run scripts/bank.py compress`, then build again. Not while a job or session uses the library.
+
 ## .NET online bank (no MVS, D-041)
 Start, stop, data and parts: [modernization/online/README.md](../modernization/online/README.md). It does not need MVS and cannot reach it. Tests: `uv run scripts/equivalence.py --impl dotnet`,
 `uv run scripts/webtest.py`. If port 5080 is taken, use `--port`. If it does not start because the data is damaged, move the data folder away; it is never repaired or replaced by itself.

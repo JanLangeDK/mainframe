@@ -130,6 +130,7 @@ def build_programs(tree: Path, env: dict, log: Path) -> dict:
     cobol = tree / "banking" / "cobol"
     names = sorted(p.stem for p in cobol.glob("*.cbl"))
     subs = [n for n in names if "PROCEDURE DIVISION USING" in (cobol / f"{n}.cbl").read_text()]
+    timed(["uv", "run", str(config.REPO / "scripts/bank.py"), "compress"], tree, env, timeout=BUILD_TIMEOUT)  # several full builds in a row fill the library
     r = timed(["uv", "run", "scripts/bank.py", "build", *subs, *[n for n in names if n not in subs]], tree, env,
               timeout=BUILD_TIMEOUT)
     log.write_text(r["stdout"] + r["stderr"])
@@ -243,6 +244,8 @@ def collect(tree: Path, run_dir: Path, keep: bool) -> None:
 
 def run(task_id: str, variant_name: str, model: str, base: str | None = None, keep: bool = False) -> Path:
     folder, task = load_task(task_id)
+    if "retired" in task:
+        raise ValueError(f"{task_id} is retired: {task['retired']}")
     variant = variants()[variant_name]
     base = git("rev-parse", base or task.get("base", "HEAD"))
     require_guards(base)

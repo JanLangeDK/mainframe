@@ -41,7 +41,7 @@ def show(run_dir: Path) -> dict:
 
 def validate(task_ids: list[str]) -> int:
     bad = 0
-    for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir()):
+    for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir() and '"retired"' not in (p / "task.json").read_text()):
         for variant, expect in (("noop", False), ("oracle", True)):
             r = show(evaluate.run(t, variant, model="none"))
             if ("error" in r or r["functional_pass"] != expect or r["regressions"] or r["violations"]

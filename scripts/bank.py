@@ -4,6 +4,8 @@ Usage: uv run scripts/bank.py setup                   allocate HERC02.BANK.LOADL
        uv run scripts/bank.py reset [--confirm]       delete all HERC02.BANK.* test data except LOADLIB
                                                       (--confirm: required on the normal MVS)
        uv run scripts/bank.py build NAME [NAME ...]   compile + link banking/cobol/NAME.cbl into the load library
+       uv run scripts/bank.py compress                give the space of replaced programs in the load library back (after SE37 in a
+                                                      build; waits while the library is in use; if it is interrupted, build again)
        uv run scripts/bank.py day YYYYMMDD [--transactions FILE] [--restart]
                                                       run the daily chain (--restart: restore masters, resume
                                                       at BKPOST; evidence in results/bank/)
@@ -31,6 +33,13 @@ def setup_jcl() -> str:
     return "\n".join([CARD.format(name="BKSETUP", text="BANK SETUP"), "//ALLOC   EXEC PGM=IEFBR14",
                       f"//LIB      DD DSN={LOADLIB},DISP=(NEW,CATLG),UNIT=SYSDA,",
                       "//            SPACE=(TRK,(30,10,20)),DCB=(RECFM=U,BLKSIZE=6144)"]) + "\n"
+
+
+def compress_jcl(loadlib: str = LOADLIB) -> str:
+    """IEBCOPY of the library onto itself. Every build leaves the old copy of the program behind as dead space."""
+    return "\n".join([CARD.format(name="BKCOMPR", text="COMPRESS"), "//COPY    EXEC PGM=IEBCOPY", "//SYSPRINT DD SYSOUT=*", f"//LIB      DD DSN={loadlib},DISP=OLD",
+                      "//SYSUT3   DD UNIT=SYSDA,SPACE=(TRK,(5,5))", "//SYSUT4   DD UNIT=SYSDA,SPACE=(TRK,(5,5))",
+                      "//SYSIN    DD *", "  COPY OUTDD=LIB,INDD=LIB", "/*"]) + "\n"
 
 
 def reset_jcl(entries: list[tuple[str, str]], prefix: str = PREFIX, keep: tuple[str, ...] = (LOADLIB,)) -> str:
@@ -114,7 +123,7 @@ def day(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["setup", "reset", "build", "day", "run"])
+    ap.add_argument("action", choices=["setup", "reset", "build", "compress", "day", "run"])
     ap.add_argument("names", nargs="*", type=config.sandbox_path)
     ap.add_argument("--date")
     ap.add_argument("--set", action="append", default=[], metavar="K=V")
@@ -125,6 +134,8 @@ def main() -> int:
     a = ap.parse_args()
     if a.action == "setup":
         return jobs.run_and_report(setup_jcl(), 120)
+    if a.action == "compress":
+        return jobs.run_and_report(compress_jcl(), 300)
     if a.action == "reset":
         return jobs.guarded(lambda: reset(confirm=a.confirm))
     if a.action == "build":
