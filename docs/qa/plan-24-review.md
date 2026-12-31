@@ -1,6 +1,6 @@
 # Plan 24: independent review
 
-Reports of the independent reviewer, unchanged except for paths and the name of the user.
+Reports of the independent reviewer, unchanged except for paths, the name of the user and one quoted line with a dummy key, which the secret scan would report.
 
 ## Round 1
 
@@ -20,7 +20,7 @@ QA of plan 24 at a557d36. The verdict is PROVISIONAL: the 12 escape attempts bel
 ## Findings
 
 **1. HIGH: the commit breaks the offline check, in two places.**
-- **Secret scan:** `scripts/mflib/closedbox.py: key assignment in line 37`. The text is `"ANTHROPIC_API_KEY": "none-local-control"`. It is a dummy, not a leak. `offline.py` will be red for anyone who runs it, not only in QA.
+- **Secret scan:** `scripts/mflib/closedbox.py: key assignment in line 37`. The text is a dictionary entry that sets the key variable to the dummy `none-local-control`. It is a dummy, not a leak. `offline.py` will be red for anyone who runs it, not only in QA.
 - **Unit tests:** `Ran 213 tests ... FAILED (failures=1, skipped=9)`. The log does not name the test. I infer `PrivateFolderTest.test_open_or_changed_folder_is_noticed_without_showing_it` (tests/unit/test_blind.py:80-92):
   - `evaluatorstore.problems()` (evaluatorstore.py:34) reports any parent folder that contains `.git`.
   - qarun sets TMPDIR to `results/qa/.../output/tmp`, which lies inside this repository, so the assertion at line 87 cannot hold there.

@@ -25,6 +25,7 @@ RULE_NUMBER = re.compile(r"\bBR-[A-Z]\d\d\b")
 TOOL, NEUTRAL = "OBANK.PY", "OPERATOR"  # a screen names the command of this repository; same length
 LEFT_OUT = ["banking/jcl/BKFIXV.jcl"]  # injects a fault for a test; without its comment it would look like a job of the bank
 FIXED_TIME = 0
+Holdout = tuple[tuple[str, str], ...]  # files that a private variation puts in place of the public ones: ((name, text), ...)
 
 
 def git(*args: str) -> bytes:
@@ -46,9 +47,9 @@ def without_comments(name: str, text: str) -> tuple[str, list[str]]:
     return "\n".join(lines), [r for r in removed if r]
 
 
-def sources(commit: str) -> dict[str, str]:
+def sources(commit: str, holdout: Holdout = ()) -> dict[str, str]:
     names = git("ls-tree", "-r", "--name-only", commit, "banking").decode().split()
-    return {n: git("show", f"{commit}:{n}").decode() for n in names if ALLOWED.fullmatch(n) and n not in LEFT_OUT}
+    return {n: git("show", f"{commit}:{n}").decode() for n in names if ALLOWED.fullmatch(n) and n not in LEFT_OUT} | dict(holdout)
 
 
 def inventory(files: dict[str, str], metadata: dict) -> str:
@@ -57,9 +58,9 @@ def inventory(files: dict[str, str], metadata: dict) -> str:
 
 
 @functools.cache
-def build(commit: str) -> tuple[dict[str, str], dict[str, str], list[str]]:
+def build(commit: str, holdout: Holdout = ()) -> tuple[dict[str, str], dict[str, str], list[str]]:
     """(files of the export, their originals, every removed comment)."""
-    originals = sources(commit)
+    originals = sources(commit, holdout)
     done = {n: without_comments(n, text) for n, text in originals.items()}
     numbers = sorted({m for text, _ in done.values() for m in RULE_NUMBER.findall(text)})
     files = {n: RULE_NUMBER.sub(lambda m: f"MSG{numbers.index(m[0]) + 1:03}", text).replace(TOOL, NEUTRAL) for n, (text, _) in done.items()}
@@ -71,17 +72,17 @@ def total(hashes: dict[str, str]) -> str:
     return sha256("".join(f"{h}  {n}\n" for n, h in sorted(hashes.items())).encode())
 
 
-def freeze(commit: str, release: str) -> dict:
-    files, originals, removed = build(commit)
+def freeze(commit: str, release: str, holdout: Holdout = ()) -> dict:
+    files, originals, removed = build(commit, holdout)
     hashes = {n: sha256(text.encode()) for n, text in files.items()}
     return {"format": 1, "source_commit": commit, "release": release, "mode": "source only; running anything is not possible",
             "files": {n: {"source_sha256": sha256(originals[n].encode()) if n in originals else None, "export_sha256": h} for n, h in sorted(hashes.items())},
             "comments_removed": len(removed), "export_sha256": total(hashes)}
 
 
-def write(folder: Path, commit: str) -> None:
+def write(folder: Path, commit: str, holdout: Holdout = ()) -> None:
     """A new folder with only the export: no repository, no links, read-only, the same times in every copy."""
-    files, _, _ = build(commit)
+    files, _, _ = build(commit, holdout)
     folder.mkdir(mode=0o700)
     for name, text in files.items():
         path = folder / name
@@ -114,9 +115,9 @@ def problems(folder: Path, manifest: dict) -> list[str]:
     return found
 
 
-def remains(commit: str) -> list[str]:
+def remains(commit: str, holdout: Holdout = ()) -> list[str]:
     """Removed comments that are still readable somewhere in the export, and words that point to the documents."""
-    files, _, removed = build(commit)
+    files, _, removed = build(commit, holdout)
     everything = "\n".join(files.values())
     found = [f"comment still there: {r}" for r in sorted(set(removed)) if len(r) > 15 and r in everything]
     return found + [f"{n}:{text.count(chr(10), 0, m.start()) + 1}: {m[0]}" for n, text in files.items() if n != INVENTORY for m in GIVES_AWAY.finditer(text)]

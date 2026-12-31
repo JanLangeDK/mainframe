@@ -16,6 +16,7 @@ SYSTEM = ("/System/Library", "/System/Cryptexes", "/System/Volumes/Preboot/Crypt
           "/private/var/db/timezone", "/private/etc/ssl", "/private/var/select")  # what programs need of macOS; every other file is closed
 DEVICES = ("/dev/null", "/dev/zero", "/dev/random", "/dev/urandom", "/dev/autofs_nowait", "/dev/dtracehelper", "/private/etc/localtime")
 LINKS = ("/", "/etc", "/tmp", "/var", "/private", "/private/etc", "/private/var", "/private/var/db", "/dev", "/usr", "/System", "/System/Volumes", "/System/Volumes/Preboot", "/Library")  # may be passed, not listed
+OUTPUT_TOKENS = 32000
 NO_KEY = "none-local-control"
 SERVICES = "".join(f'(global-name "com.apple.{n}")' for n in ("system.logger", "system.notification_center"))
 SETTINGS = {"permissions": {"blockReadsOutsideWorkingDirectories": True, "blockWritesOutsideWorkingDirectories": True}}
@@ -41,14 +42,14 @@ def environment(home: Path, port: int) -> dict:
     """Nothing of the user's environment: no names, keys, or paths."""
     return {"HOME": str(home), "TMPDIR": str(home), "CLAUDE_CONFIG_DIR": str(home / "config"), "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8", "TERM": "dumb",
             "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}", "ANTHROPIC_API_KEY": NO_KEY, "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-            "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_TMPDIR": str(home), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+            "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(OUTPUT_TOKENS), "CLAUDE_CODE_TMPDIR": str(home), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
 
 
-def session(source: Path, home: Path, port: int, prompt: str, model: str, timeout: int = 120, all_files: bool = False) -> subprocess.CompletedProcess:
+def session(source: Path, home: Path, port: int, prompt: str, model: str, timeout: int = 120, all_files: bool = False, options: list[str] = ()) -> subprocess.CompletedProcess:
     """One fresh headless Claude Code session on `source`; its answers come from whatever listens on `port`."""
     claude = CLAUDE.resolve()
     command = [str(claude), "--bare", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--strict-mcp-config",
-               "--setting-sources", "", "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--tools", ",".join(TOOLS), "--allowedTools", "Read(./**)"]
+               "--setting-sources", "", "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--tools", ",".join(TOOLS), "--allowedTools", "Read(./**)", *options]
     return boxed(command, source, home, port, [claude], timeout, all_files)
 
 

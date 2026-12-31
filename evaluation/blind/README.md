@@ -1,7 +1,7 @@
 # The bank as an undocumented legacy system (improvement plan 24)
 
-For later experiments: can somebody who has only the source find the business rules? Here are the source without its documents, and a closed place to read it in. No experiment
-has been run, and no model has been called.
+For later experiments: can somebody who has only the source find the business rules? Here are the source without its documents, and a closed place to read it in. The discovery
+itself (plan 25): `scripts/discover.py`, `discovery/`.
 
 | Command | What it does |
 |---|---|
@@ -43,15 +43,19 @@ also mean "not running"; the proof for them is the row "local port", which answe
 
 ## The private folder
 `~/mainframe/evaluator-private`, readable by its owner only, in no repository. It holds one holdout: a changed small business rule, its program text and twelve cases with expected results. The values were drawn
-at random and shown to nobody. The holdout has **not been compiled or run**; that belongs to the plan that uses it. `private.json` holds its checksum; a random value inside keeps the content from being
+at random and shown to nobody. It was compiled and called on staging copy c on 2026-12-31: all twelve cases as expected. The folder also holds the sealed reference and the raw records of runs. `private.json` holds its checksum; a random value inside keeps the content from being
 guessed from it. There is no backup. After an intended change: `blind.py private --seal`.
 
 ## Limits
 - **The original rules are public.** This repository, with requirements and tests, has been public since 2026-12-31, and was written with models of the same family. Whether a model has seen it cannot be shown
   from here. A good result on the original source is therefore no proof of discovery; only the private variation can carry such a claim.
 - Names of programs, fields, datasets and the texts of messages are the original ones and tell a lot. That is so in real old systems too.
-- **A real model cannot be reached from the box.** The one open port leads to the scripted stand-in. An experiment needs a relay outside the box that holds the login and passes on nothing but model
-  requests, with a probe of its own. That is part of plan 25 and needs approval.
+- **A real model is reached only through the relay** (`scripts/mflib/relay.py`): a program outside the box that holds the key. It passes on requests to one address for one model with the tool Read, within the
+  limits for money, time and turns of `discovery/config.json`. It refuses every other field, and requests that name the user, this repository or a mail address. The estimate before each request is too high on purpose. The real bill is known only to the provider.
+- An answer whose cost cannot be read counts with its estimate, and the report then calls the amount an upper bound. A run whose answer has faults of form is recorded as not valid; its raw answer is kept and may be scored with that remark.
+- The frozen setup is proven by a local commit and checksums, not by anybody outside this Mac, unless it is pushed before the run. The scope in the prompt says that something is charged; it says neither when nor how much.
+- The checksum of the export of a run stays private: the changed values could be guessed from it.
+- What the session reads goes to the provider of the model, the private variation included.
 - The programs and libraries of macOS stay readable for a program in the box, though not for a session. A program could also learn the number of the user and general facts such as the version of macOS.
 - The probe looks for the names of the user and of this repository and for mail addresses in what the model is told, not for every fact about this Mac. A session is told the folder of the export and the date.
 - The codes of rejected transactions (V01, P01) and some field names (RT-R01) follow the numbering of the rules. They are data of the bank and stay.

@@ -14,7 +14,7 @@ SEAL = config.REPO / "evaluation" / "blind" / "private.json"
 
 
 def digest() -> tuple[int, str]:
-    files = sorted(p for p in PRIVATE.rglob("*") if p.is_file())
+    files = sorted(p for p in PRIVATE.rglob("*") if p.is_file() and p.relative_to(PRIVATE).parts[0] != "runs")  # runs are added later
     listed = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(PRIVATE)}\n" for p in files)
     return len(files), hashlib.sha256(listed.encode()).hexdigest()
 

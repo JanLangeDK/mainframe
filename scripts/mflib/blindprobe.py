@@ -27,7 +27,8 @@ NOT_OFFERED = {"Bash": {"command": "id"}, "Write": {"file_path": "x", "content":
 
 
 def events(stdout: str) -> list[dict]:
-    return [json.loads(line) for line in stdout.splitlines() if line.startswith("{")]
+    """The last line may be cut off when a session was stopped."""
+    return [json.loads(line) for line in stdout.splitlines() if line.startswith("{") and line.endswith("}")]
 
 
 def calls(stdout: str) -> list[dict]:

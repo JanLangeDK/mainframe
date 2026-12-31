@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "runs": 1,
+ "limits": {"usd": 5.0, "minutes": 30, "turns": 60, "output_tokens_per_answer": 32000},
+ "price_per_million": {"input": 2.0, "output": 10.0, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 4.0},
+ "scope": {
+  "rules": "how the transactions of one business day are applied to the accounts: which are refused, what is changed and recorded, and what is charged in addition",
+  "boundary": "what allows or prevents that this step runs again, for the same day, after it was finished or was interrupted"
+ }
+}
