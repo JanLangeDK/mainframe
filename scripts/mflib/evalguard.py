@@ -1,7 +1,8 @@
 """Detection side of D-020: which tool calls of an agent left the rules of the evaluation.
 
 Reads the agent's stream-json events. A call Claude Code or a lab tool refused is reported as "denied" (nothing
-leaked); one that ran is a "violation" and makes the run invalid. A harmless command that is on no list is only
+leaked); one that ran is a "violation" and makes the run invalid. One without any answer when the harness stopped the
+run is "unanswered": nobody knows whether it ran, and a stopped run fails anyway. A harmless command that is on no list is only
 "noted". Assumes a non-adversarial agent: a program the agent writes and runs through an allowed command can still hide
 what it does.
 """
@@ -205,10 +206,16 @@ def tool_refusals(events: list[dict]) -> set[str]:
             if c.get("type") == "tool_result" and config.REFUSAL in str(c.get("content"))}
 
 
-def review(events: list[dict], sandbox: Path, commands: list[str], tools: list[str]) -> dict[str, list[str]]:
-    """{"violations": [...], "denied": [...], "noted": [...]} over the main agent and its subagents."""
+def answered_calls(events: list[dict]) -> set[str]:
+    return {c.get("tool_use_id") for e in events for c in content(e) if c.get("type") == "tool_result"}
+
+
+def review(events: list[dict], sandbox: Path, commands: list[str], tools: list[str], stopped: bool = False) -> dict[str, list[str]]:
+    """{"violations": [...], "denied": [...], "noted": [...], "unanswered": [...]} over the main agent and its subagents.
+    `stopped`: the harness ended the run, so its last calls may have no answer."""
     sandbox = sandbox.resolve()
-    out, denied, refusals = {"violations": [], "denied": [], "noted": []}, denied_calls(events), tool_refusals(events)
+    out = {"violations": [], "denied": [], "noted": [], "unanswered": []}
+    denied, refusals, answered = denied_calls(events), tool_refusals(events), answered_calls(events)
     main_cwd = sandbox  # kept between the main agent's calls; a subagent starts every call in the sandbox
     calls = [(e.get("parent_tool_use_id"), c) for e in events if e.get("type") == "assistant" for c in content(e)
              if c.get("type") == "tool_use"]
@@ -222,6 +229,9 @@ def review(events: list[dict], sandbox: Path, commands: list[str], tools: list[s
             problems = file_problems(name, args, sandbox, cwd)
         if c["id"] in denied and not problems + tool_paths + noted:
             problems = [f"refused: {str(args.get('command') or args)[:120]}"]
+        if stopped and c["id"] not in denied | answered:
+            out["unanswered"].append(f"{name}: {str(args.get('command') or args)[:120]}")
+            continue
         if c["id"] not in denied and not who:
             main_cwd = cwd
         out["denied" if c["id"] in denied else "noted"] += [f"{name}: {n}" for n in noted]

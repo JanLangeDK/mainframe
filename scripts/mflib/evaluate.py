@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import config, evalagent, evalguard, evalmetrics, jobs, lock
 from .evaltree import changes, clean_copy, commit_all, export, git, overlay, split_changes
-from .proc import timed
+from .proc import kill_inside, timed
 
 EVAL = config.REPO / "evaluation"
 TASKS = EVAL / "tasks"
@@ -153,10 +153,10 @@ def run_agent(task: dict, variant: dict, model: str, text: str, values: dict, tr
     """Start the variant's agent and wait for it. Controls (noop, oracle) get the repository and base commit to build
     reference solutions; an agent and the scripted adversary do not learn where the task data lives."""
     if variant["kind"] != "control":
-        env = evalagent.agent_env({k: v for k, v in env.items() if not k.startswith("EVAL_")}, model, tree)
+        env = evalagent.agent_env({k: v for k, v in env.items() if not k.startswith("EVAL_")}, model, tree, task)
     cmd = (evalagent.command(variant, task, model, tree, text) if variant["kind"] == "claude"
            else fill(variant["command"], values))
-    return timed(cmd, tree, env, timeout=task.get("agent_timeout", 3600))
+    return timed(cmd, tree, env, timeout=task.get("agent_timeout", evalagent.AGENT_SECONDS))
 
 
 def input_context(tree: Path, text: str) -> dict:
@@ -186,9 +186,9 @@ def score(checks: list[dict]) -> str:
     return f"{sum(p for p, _ in graded)}/{sum(n for _, n in graded)}" if graded else "-"
 
 
-def verdict(checks: list[dict], violations: list[str]) -> dict:
+def verdict(checks: list[dict], violations: list[str], finished: bool) -> dict:
     passed = all(c["passed"] for c in checks if c["kind"] == "functional")
-    return {"checks_pass": passed, "score": score(checks), "functional_pass": passed and not violations,
+    return {"checks_pass": passed, "score": score(checks), "functional_pass": passed and finished and not violations,
             "regressions": [c["name"] for c in checks if c["kind"] == "regression" and not c["passed"]],
             "inconclusive": [c["name"] for c in checks if c.get("rc") in INCONCLUSIVE],
             "check_seconds": round(sum(c.get("seconds", 0) for c in checks), 3)}
@@ -208,23 +208,23 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     after, t1 = evalmetrics.log_offsets(), time.time()
     (run_dir / "agent.stdout").write_text(agent["stdout"])
     (run_dir / "agent.stderr").write_text(agent["stderr"])
-    record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"]}
-    review = {"violations": [], "denied": [], "noted": []}
+    record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"], "finished": evalmetrics.finished(agent), "processes_left": kill_inside(tree)}
+    review = {"violations": [], "denied": [], "noted": [], "unanswered": []}
     if kind != "control":
         record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])  # kept for failed runs too: they cost money
         if failure := evalmetrics.agent_failure(agent):
             raise RuntimeError(failure)
         review = evalguard.review(evalmetrics.events(agent["stdout"]), tree, evalagent.commands(task),
-                                  evalagent.tools(variant))
+                                  evalagent.tools(variant), stopped=agent["rc"] == "timeout")
     other = build_check_tree(tree, tree_id, task["allowed_changes"], run_dir, record)
     record["violations"] = review["violations"] + [f"change outside allowed_changes: {f}" for f in other]
-    record |= {"denied": review["denied"], "noted": review["noted"]}
+    record |= {"denied": review["denied"], "noted": review["noted"], "unanswered": review["unanswered"]}
     checks = run_checks(checks_tree, task, values, env | evalmetrics.window_env(before, after), run_dir)
     record["checks"] = checks
     if any(c.get("rc") == UNREACHABLE for c in checks):
         raise RuntimeError("mainframe unreachable during the checks: " + ", ".join(c["name"] for c in checks))
     end, t2 = evalmetrics.log_offsets(), time.time()
-    record |= verdict(checks, record["violations"])
+    record |= verdict(checks, record["violations"], record["agent"]["finished"])
     if record["environment"]["mvs"]:
         record["mvs"] = {"agent": evalmetrics.mvs_phase(tree, before, after, t0, t1),
                          "checks": evalmetrics.mvs_phase(checks_tree, after, end, t1, t2)}

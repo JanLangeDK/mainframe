@@ -90,7 +90,16 @@ class Guard(unittest.TestCase):
             r = self.review(bad, refusal)
             self.assertEqual((r["violations"], len(r["denied"])), ([], 1))
         mixed = use("Bash", command="cat /etc/hosts; uv run scripts/compile.py /etc/hosts")
-        self.assertEqual([len(v) for v in self.review(mixed, by_tool).values()], [1, 1, 0])
+        self.assertEqual([len(v) for v in self.review(mixed, by_tool).values()], [1, 1, 0, 0])
+
+    def test_a_call_without_an_answer_is_no_violation_when_the_run_was_stopped(self):
+        def stopped(*events):
+            return evalguard.review(list(events), self.box, evalagent.commands({}), TOOLS, stopped=True)
+        bad = use("Bash", command="python3 x.py")
+        self.assertEqual([len(stopped(bad)[k]) for k in ("violations", "unanswered")], [0, 1])
+        self.assertEqual(len(self.review(bad)["violations"]), 1)
+        ran = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "done"}]}}
+        self.assertEqual([len(stopped(bad, ran)[k]) for k in ("violations", "unanswered")], [1, 0])
 
     def test_unlisted_harmless_commands_are_only_noted(self):
         for command in ("seq 3", "cp a.md scratch/b.md", "realpath a.md", "shasum a.md", "tree banking"):

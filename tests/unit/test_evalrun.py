@@ -74,10 +74,18 @@ class Agent(TempDir):
         outer = {"HOME": "/h", "USER": "u", "PATH": f"{repo}/.venv/bin:/usr/bin", "MF_HOME": "/m", "VIRTUAL_ENV": f"{repo}/.venv",
                  "CLAUDE_PROJECT_DIR": str(repo), "ANTHROPIC_API_KEY": "k", "EVAL_BASE": "b"}
         with mock.patch.dict(os.environ, outer, clear=True):
-            env = evalagent.agent_env(evalagent.base_env(repo), "model-a", self.dir / "box")
+            env = evalagent.agent_env(evalagent.base_env(repo), "model-a", self.dir / "box", {})
         self.assertEqual({k: v for k, v in env.items() if not k.startswith(("CLAUDE_CODE_", "BASH_"))},
                          {"HOME": "/h", "USER": "u", "PATH": "/usr/bin", "MF_HOME": "/m", "MF_CONFINE": str(self.dir / "box")})
         self.assertEqual(env["CLAUDE_CODE_SUBAGENT_MODEL"], "model-a")
+
+    def test_the_agent_is_told_the_limits_that_are_enforced(self):
+        for task, whole, one in (({}, 60, 10), ({"mvs": True}, 60, 50), ({"agent_timeout": 300}, 5, 5)):
+            text = evalagent.prompt("Do it.", {"allowed_changes": [], **task})
+            self.assertIn(f"has {whole} minutes", text)
+            self.assertIn(f"stopped after {one} minutes", text)
+            env = evalagent.agent_env({}, "m", self.dir, task)
+            self.assertEqual({env["BASH_DEFAULT_TIMEOUT_MS"], env["BASH_MAX_TIMEOUT_MS"]}, {str(one * 60_000)})
 
     def test_mvs_tools_only_for_mvs_tasks(self):
         text = {mvs: " ".join(evalagent.command(VARIANT, {"mvs": mvs}, "m", self.dir / "box", "p")) for mvs in (True, False)}
@@ -146,7 +154,31 @@ class Failures(TempDir):
         self.assertIsNone(failure(0, subtype="success", is_error=False))
 
 
+class Unfinished(unittest.TestCase):
+    def test_good_code_of_an_unfinished_run_does_not_pass(self):
+        good = [{"name": "a", "kind": "functional", "passed": True}]
+        self.assertTrue(evaluate.verdict(good, [], True)["functional_pass"])
+        self.assertFalse(evaluate.verdict(good, [], False)["functional_pass"])
+        self.assertTrue(evaluate.verdict(good, [], False)["checks_pass"])
+
+    def test_what_counts_as_finished(self):
+        def finished(rc, **result):
+            return evalmetrics.finished({"rc": rc, "stdout": json.dumps({"type": "result", **result}) if result else ""})
+        self.assertTrue(finished(0) and finished(0, subtype="success"))
+        self.assertFalse(finished("timeout") or finished(1) or finished(0, subtype="error_max_budget_usd"))
+
+
 class Timeout(TempDir):
+    @unittest.skipIf(os.environ.get("MF_QA"), "needs lsof and ps, which the QA sandbox refuses")
+    def test_a_process_that_left_its_parents_is_ended(self):
+        child = "import os,time; os.setsid(); open('pid', 'w').write(str(os.getpid())); time.sleep(60)"
+        parent = f"import os,subprocess,sys,time; subprocess.Popen([sys.executable, '-c', {child!r}])\nwhile not os.path.exists('pid'): time.sleep(.05)"
+        self.assertEqual(proc.timed([sys.executable, "-c", parent], self.dir, timeout=10)["rc"], 0)
+        time.sleep(0.2)
+        self.assertEqual(proc.kill_inside(self.dir), 1)
+        time.sleep(0.2)
+        self.assertRaises(ProcessLookupError, os.kill, int((self.dir / "pid").read_text()), 0)
+
     @unittest.skipIf(os.environ.get("MF_QA"), "needs ps, which is setuid: the QA sandbox refuses it")
     def test_every_descendant_ends(self):
         """The grandchild has its own session and keeps stdout open: killpg + communicate would hang on it."""

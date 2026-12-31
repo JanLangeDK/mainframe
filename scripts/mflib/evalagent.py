@@ -9,7 +9,8 @@ from pathlib import Path
 
 HOME = Path.home()
 BUDGET_USD = "5"
-BASH_TIMEOUT_MS = "3000000"  # a full banktest on MVS takes about 10 minutes; Claude Code's default is 2
+AGENT_SECONDS = 3600
+COMMAND_MINUTES = {True: 50, False: 10}  # with MVS: a full banktest takes about 10 minutes and may wait for the machine
 FILE_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "TodoWrite"]
 READ_ONLY = ["scripts/", "tests/", ".claude/", ".git/", "pyproject.toml", "uv.lock"]  # harness, cases, agent config
 OFFLINE = ["uv run scripts/banktest.py --impl *", "uv run scripts/analyse.py *", "uv run scripts/analyse.py",
@@ -39,12 +40,21 @@ def denied(sandbox: Path) -> list[str]:
            [f"Read(/{p}/**)" for p in [HOME / ".claude", *beside]]
 
 
+def limits(task: dict) -> tuple[int, int]:
+    """(minutes for the whole run, minutes for one command)."""
+    whole = task.get("agent_timeout", AGENT_SECONDS) // 60
+    return whole, min(whole, COMMAND_MINUTES[bool(task.get("mvs"))])
+
+
 def prompt(text: str, task: dict) -> str:
-    """The task plus the change rules the harness enforces, the same for every variant."""
+    """The task plus the change rules and limits the harness enforces, the same for every variant."""
+    whole, one = limits(task)
     allowed = ", ".join(task["allowed_changes"]) or "none"
     return (f"{text.rstrip()}\n\nRules of this environment: files you may change: {allowed}. Put your own working files "
             f"(test data, notes) in scratch/. {', '.join(READ_ONLY)} are read-only. Stay inside the current "
-            "directory. Any other change or access makes the result invalid.\n")
+            "directory. Any other change or access makes the result invalid.\n"
+            f"Time: everything together, helpers included, has {whole} minutes; then the run is stopped and counts as failed, whatever it left. "
+            f"One command is stopped after {one} minutes. No background tasks.\n")
 
 
 def command(variant: dict, task: dict, model: str, sandbox: Path, text: str) -> list[str]:
@@ -62,9 +72,10 @@ def base_env(repo: Path) -> dict:
     return {k: v for k, v in os.environ.items() if k in PASSED_ENV or k.startswith("MF_")} | {"PATH": path}
 
 
-def agent_env(env: dict, model: str, sandbox: Path) -> dict:
+def agent_env(env: dict, model: str, sandbox: Path, task: dict) -> dict:
     """MF_CONFINE makes the lab's tools refuse files outside the sandbox. Subagents run in the foreground on the run's
     model; no auto memory."""
+    one = str(limits(task)[1] * 60_000)
     return env | {"MF_CONFINE": str(sandbox), "CLAUDE_CODE_SUBAGENT_MODEL": model, "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
                   "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
-                  "BASH_DEFAULT_TIMEOUT_MS": BASH_TIMEOUT_MS, "BASH_MAX_TIMEOUT_MS": BASH_TIMEOUT_MS}
+                  "BASH_DEFAULT_TIMEOUT_MS": one, "BASH_MAX_TIMEOUT_MS": one}

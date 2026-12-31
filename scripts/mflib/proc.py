@@ -31,6 +31,20 @@ def kill_family(root: int) -> None:
             pass  # ended meanwhile, or not ours
 
 
+def kill_inside(folder: Path) -> int:
+    """Ends every process that works inside the folder, also one that left its parents behind; returns how many there were."""
+    listed = subprocess.run(["lsof", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"], capture_output=True, text=True).stdout
+    found, pid = set(), 0
+    for line in listed.splitlines():
+        if line[0] == "p":
+            pid = int(line[1:])
+        elif line[0] == "n" and Path(line[1:]).is_relative_to(folder.resolve()):
+            found.add(pid)
+    for pid in found - {os.getpid()}:
+        kill_family(pid)
+    return len(found - {os.getpid()})
+
+
 def timed(cmd: list[str], cwd: Path, env: dict | None = None, timeout: float | None = None) -> dict:
     """{rc, seconds, stdout, stderr}; rc is "timeout" or "not-found" when there is no exit code. Output goes to files:
     a surviving grandchild that holds a pipe open cannot block the harness."""

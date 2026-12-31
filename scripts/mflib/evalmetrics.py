@@ -92,6 +92,12 @@ def agent_failure(agent: dict) -> str | None:
     return None
 
 
+def finished(agent: dict) -> bool:
+    """Did the agent end by itself, within its time and budget? What an unfinished run left behind does not count."""
+    result = next((e for e in reversed(events(agent["stdout"])) if e.get("type") == "result"), {})
+    return agent["rc"] == 0 and not str(result.get("subtype", "")).startswith("error")
+
+
 def log_offsets() -> dict[str, int]:
     """Current end of the MVS hardcopy log and of PRINTER1: two of these bound what happened on MVS in between."""
     return {"HARDCOPY": spool.size(config.HARDCOPY), "PRINTER1": spool.size(config.PRINTER1)}
