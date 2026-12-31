@@ -2,7 +2,7 @@
  "format": 1,
  "name": "2026-12-30-plan-19",
  "created": "2026-12-30",
- "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+ "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
  "environment": {
   "mvs": "MVS 3.8j, TK5",
   "kicks": "KICKS for TSO 1.5.0",
@@ -1892,7 +1892,7 @@
  },
  "qa_runs": [
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 03-business-day",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1902,7 +1902,7 @@
    "log_sha256": "d33cb281d4ead5febd17f1fd5b2574d3f150466e801164ceed0bbb140a7050b8"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 04-retry",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1912,7 +1912,7 @@
    "log_sha256": "281f2696e59a0278333bfcf61e917e2ad3156813f5ef1487fa8b6be3508867df"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 06-month-end",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1922,7 +1922,7 @@
    "log_sha256": "524eac62f5597d86dfb0787d116e798621fedd5a8c72459a2c84aa9b7353b821"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 08-publishing",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1932,7 +1932,7 @@
    "log_sha256": "a8956ccae9af7a6a228eca95cb34c68d3dadf8e9af75b9f72c02fc67f916c4ef"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 10-access-withdrawn",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1942,7 +1942,7 @@
    "log_sha256": "7c4ebc4f30f9bda7cb146cfe028d9b3e958c31067f5b04e811d92038d9c18d02"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "workflow 11-order-of-numbers",
    "where": "MVS, staging copy c",
    "exit": 0,
@@ -1952,7 +1952,7 @@
    "log_sha256": "60ff31362d06375f1274cf651f87fd12d16284ea4a0e1f70b348d689db35c7f1"
   },
   {
-   "commit": "828d917646ef602ac04c426975be6fe2415bb2ba",
+   "commit": "0714ba0990699d7f5f918e2990848a1772c28088",
    "check": "offline",
    "where": "Mac, offline",
    "exit": 0,

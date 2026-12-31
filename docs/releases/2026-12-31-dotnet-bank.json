@@ -2,7 +2,7 @@
  "format": 1,
  "name": "2026-12-31-dotnet-bank",
  "created": "2026-12-31",
- "commit": "410048a7ed5a6a7838476b5368dbe6e0bd31cb17",
+ "commit": "920cff5cbd7945f5f753465eb400741c92757196",
  "environment": {
   "mvs": "MVS 3.8j, TK5",
   "kicks": "KICKS for TSO 1.5.0",
@@ -1911,7 +1911,7 @@
  },
  "qa_runs": [
   {
-   "commit": "410048a7ed5a6a7838476b5368dbe6e0bd31cb17",
+   "commit": "920cff5cbd7945f5f753465eb400741c92757196",
    "check": "offline",
    "where": "Mac, offline",
    "exit": 0,
@@ -1921,7 +1921,7 @@
    "log_sha256": "d0fdfc5e31e37d853dba81d33a8d7ec8da48dacf9d3c37fc0e867b462f544ab0"
   },
   {
-   "commit": "410048a7ed5a6a7838476b5368dbe6e0bd31cb17",
+   "commit": "920cff5cbd7945f5f753465eb400741c92757196",
    "check": "dotnet",
    "where": "Mac, offline",
    "exit": 0,
@@ -1931,7 +1931,7 @@
    "log_sha256": "4f14ac00e5a9a10e7a8cf4bf059ff6d355bc5898b044a6435ff7571ab8a72b1e"
   },
   {
-   "commit": "410048a7ed5a6a7838476b5368dbe6e0bd31cb17",
+   "commit": "920cff5cbd7945f5f753465eb400741c92757196",
    "check": "pages",
    "where": "Mac, offline",
    "exit": 0,
@@ -1941,7 +1941,7 @@
    "log_sha256": "68e2792d07a800a2d5bf3efceb1b377f1556d6fc7abc6ef5c4e003d5c1da0a26"
   },
   {
-   "commit": "410048a7ed5a6a7838476b5368dbe6e0bd31cb17",
+   "commit": "920cff5cbd7945f5f753465eb400741c92757196",
    "check": "web",
    "where": "Mac, offline",
    "exit": 0,

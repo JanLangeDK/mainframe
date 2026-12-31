@@ -2,7 +2,7 @@
  "format": 1,
  "name": "2026-12-30",
  "created": "2026-12-30",
- "commit": "6b8d1241771fe244f06d8c81fc527a7191986438",
+ "commit": "ec989f1079393ff4e1482c8d7710c6a3b6d12cda",
  "environment": {
   "mvs": "MVS 3.8j, TK5",
   "kicks": "KICKS for TSO 1.5.0",
@@ -1576,7 +1576,7 @@
  },
  "qa_runs": [
   {
-   "commit": "6b8d1241771fe244f06d8c81fc527a7191986438",
+   "commit": "ec989f1079393ff4e1482c8d7710c6a3b6d12cda",
    "check": "offline",
    "where": "Mac, offline",
    "exit": 0,
@@ -1586,7 +1586,7 @@
    "log_sha256": "d0fdfc5e31e37d853dba81d33a8d7ec8da48dacf9d3c37fc0e867b462f544ab0"
   },
   {
-   "commit": "6b8d1241771fe244f06d8c81fc527a7191986438",
+   "commit": "ec989f1079393ff4e1482c8d7710c6a3b6d12cda",
    "check": "modern csharp-semantic",
    "where": "Mac, offline",
    "exit": 0,
@@ -1596,7 +1596,7 @@
    "log_sha256": "6d30b06e1b49d5ef596904124283a699f0b653b3488861179403102db6b02c8f"
   },
   {
-   "commit": "6b8d1241771fe244f06d8c81fc527a7191986438",
+   "commit": "ec989f1079393ff4e1482c8d7710c6a3b6d12cda",
    "check": "online demo",
    "where": "MVS, staging copy b",
    "exit": 0,
