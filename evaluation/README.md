@@ -86,7 +86,7 @@ T11 (new requirement in many places) and T12 (a completed day that cannot be sho
 3. API seconds, elapsed seconds, estimated cost, skills and subagents. The bill itself is never known here.
 
 A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. T11 and T12 are frozen on a commit from before the reviews that describe
-their answers: never move that base past docs/qa/plan-21B-22-review.md. The next batch: TRIALS.md.
+their answers: never move that base past docs/qa/plan-21B-22-review.md. The last batch: TRIALS.md, what to change before another: RESULTS.md.
 
 ## Validation of the tasks themselves
 T10 is retired: `task.json` says why. MVS tasks can be validated on a staging copy: `uv run scripts/staging.py --name b run evaluate.py validate T02`.

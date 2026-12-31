@@ -34,7 +34,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Independent QA of a commit (snapshot, sandbox) | `uv run scripts/qarun.py COMMIT offline` / `modern NAME` / `online SCENARIO --copy c` / `bank CASE` (RUNBOOK) |
 | Release evidence | `uv run scripts/release.py create NAME --acceptance DIR --review F.md --verdict V` / `verify` (docs/releases/README.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
-| AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `report` / `blind` / `grade` (see evaluation/README.md; next trials, not approved: evaluation/TRIALS.md) |
+| AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `report` / `blind` / `grade` (see evaluation/README.md; results: evaluation/RESULTS.md; a new batch needs approval) |
 | AI evaluation, real agents (approval: costs money) | `uv run scripts/evaluate.py run TASK --variant V --model M` |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |

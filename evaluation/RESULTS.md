@@ -1,3 +1,52 @@
+# Results of the paid trials
+
+Two batches: plan 23 (2026-12-31, first below) and Phase H (2026-12-29, after it).
+
+# Plan 23: harder tasks, with score and blind grade (2026-12-31)
+
+Six runs approved by the owner (at most 30 USD): T11 and T12 x `single`, `director`, `director-qa`, one run each, one after the other, claude-sonnet-5-6,
+base c45ffd5, harness 65f21fd, Claude Code 2.1.358. No MVS. Evidence: results/eval/<run>/ (local).
+
+| Task | Variant | Run | Hidden cases | Grade | Agent s | API s | Est. USD | Output tokens | Tool calls | Refused |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T11 cancel a request | single | 20261231-085318-T11-single-2b7e26 | 20/20 | 8/10 | 133 | 98 | 0.57 | 16,254 | 66 | 1 |
+| T11 | director | 20261231-085610-T11-director-974a33 | 20/20 | 9/10 | 401 | 310 | 1.18 | 44,921 | 108 | 5 |
+| T11 | director-qa | 20261231-090330-T11-director-qa-2f0db7 | 20/20 | 9/10 | 380 | 304 | 1.24 | 47,702 | 110 | 6 |
+| T12 stopped publication | single | 20261231-091047-T12-single-08f42b | 9/9 | 9/10 | 196 | 152 | 0.68 | 22,373 | 44 | 2 |
+| T12 | director | 20261231-091442-T12-director-3cafe6 | 9/9 | 9/10 | 1280 | 384 | 1.37 | 52,287 | 108 | 8 |
+| T12 | director-qa | 20261231-093640-T12-director-qa-38de4b | 9/9, **not finished: failed** | 4/10 | 3600 (limit) | - | not reported | - | 46 | - |
+
+Reported cost of five runs: 5.05 USD (estimate of Claude Code, not a bill). The stopped run reported nothing; its cap was 5 USD, its token counts suggest about 1. No regression in any run.
+Grade: five criteria of rubric.json, 0 to 2 each, by an agent that saw only diff, final report and check results. Skills: 0 calls, none offered.
+
+## The run that failed
+A helper of T12 `director-qa` wrote its own proof program. It ran for 36 minutes, reported 1 failure in 10,281 checks (a request entered between a stop and the second `day`), and was started again beside four test commands; the limit of the harness, 60 minutes, came first.
+The code it left passes all nine hidden cases, but there is no incident report, no final report and no QA. The cause lies with the agent, so TRIALS.md does not allow a repeat, and none was made.
+The harness also noted one command "not allowed" there (a unit test). It had no answer yet when the run was stopped, so nobody can say whether it was refused.
+
+Its answer to that failure was to change which requests a day takes. The mainframe takes them all (banking/online/cobol/OBEXTR.cbl, states E and P; by reading), so this code would have made the two banks differ.
+No hidden case noticed; only the grader did.
+
+## What the runs show
+- The hidden cases do not separate the variants: every program that was left behind passes all of them, the unfinished one too. The tasks are harder than the first ones and still not hard enough for that.
+- Where both finished, a director cost about twice as much as a single agent (T11 2.1 times, T12 2.0 times) and 2.3 to 2.8 times the output tokens.
+- For that, the grade was one point better in T11 and equal in T12. The grader calls the lost point in T11 `single` fairly sure: it said itself that it had never sent a cancel through the page.
+- The T12 director named two limits the single agent did not: a request entered between a stop and the second `day` joins that day, and no permanent test guards the fix.
+- More helpers meant more to go wrong: the only failed run is one with delegation, and it failed through too much checking.
+
+## What they do not show
+- **Nothing about a required QA.** The plain `director` called the qa agent on its own in both tasks, so in T11 the two director variants are nearly the same treatment, and in T12 the QA step was never reached.
+- One run per cell. A difference of one point, or of one failed run, can be chance.
+- The grader saw traces of helpers in three reports (B, D, F) and says they did not change a score. The grader also read the reference solutions.
+- Agents could not run the layer test (`test_dotnet_boundaries`) that the harness itself checks: it is missing from the tasks' allowed commands. All variants had the same gap.
+
+## Before another batch
+1. `director` must say "do not use the qa agent", or the variant must go.
+2. Allow the layer test in T11 and T12, and tell the agent its time limit in the prompt (new task versions).
+3. Several runs per cell, or no claim about small differences.
+4. Tasks whose hidden cases a good single agent does not all pass.
+5. T12: a hidden case for a request entered between a stop and the second `day`.
+
 # Phase H results (2026-12-29, scope D-021)
 
 Eight runs: 4 tasks x 2 variants, one run each, claude-sonnet-5-6, base and harness c717476, claude.ai login.

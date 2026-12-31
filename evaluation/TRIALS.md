@@ -1,6 +1,6 @@
-# Next batch of trials (plan 23), prepared and not approved
+# Batch of trials of plan 23: approved and done on 2026-12-31
 
-No run of this list may start without the owner's approval of model, runs and largest cost.
+The owner approved these six runs, at most 30 USD. All six were made, none was repeated; results: RESULTS.md. A further batch needs a new approval of model, runs and largest cost.
 
 | Item | Value |
 |---|---|

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | N |
-| Status | Prepared, waits for the owner's approval of the cost: [evaluation/TRIALS.md](../../evaluation/TRIALS.md) |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-23-acceptance.md) |
 | Prerequisites | 22; explicit per-batch model spend and MVS test authorization |
 | Session budget target | 5–8k planning/analysis + separately approved capped experiment runs generated tokens, subject to actual available usage |
 | Review traceability | Review §12, Phase N. |
@@ -21,8 +21,8 @@ Run a small controlled batch of trials and produce an evidence-based comparison 
 
 ## Plan-specific acceptance criteria
 
-- [ ] Approved trial batch completes or is explicitly inconclusive, with clean teardown and evidence; no unapproved spend or leaked data.
-- [ ] Existing source/load modules and both independently runnable demonstrations restored and verified, QA confirms valid evidence and no regression. Each trial batch independently leaves both systems demonstrable.
+- [x] Approved trial batch completes or is explicitly inconclusive, with clean teardown and evidence; no unapproved spend or leaked data.
+- [x] Existing source/load modules and both independently runnable demonstrations restored and verified, QA confirms valid evidence and no regression. Each trial batch independently leaves both systems demonstrable.
 
 ## Demonstration checkpoint
 

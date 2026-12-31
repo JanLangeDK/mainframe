@@ -245,3 +245,8 @@
 - Tests that read hidden attributes of a page would have passed a page with the wrong words. Now the words are compared.
 - A test failed twice by chance for the reviewer. The cause was my own evaluation run on the same port at the same second; the reviewer could not see it. The program now waits for that one error.
 - A solved task can stop being solvable: two evaluation tasks no longer worked with the grown repository. Validation belongs to every release, not to the day a task is written.
+
+## 2026-12-31 Plan 23: six paid trials
+- All six programs passed the hidden cases, also the one whose author never finished. Harder tasks were not hard enough; the blind grade told more than the score.
+- The only failed run failed through too much checking: a proof program of 36 minutes, started twice, against a limit of 60 minutes the agent had not been told.
+- The plain director called the QA agent without being asked. A comparison needs a variant that is told what not to do, too.

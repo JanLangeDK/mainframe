@@ -4,8 +4,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-22 are accepted; 01-18 are installed on the normal MVS, 19 to 22 change nothing there. Left: plan 23, paid trials, which need
-  the owner's approval (evaluation/TRIALS.md).
+- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. No plan is left.
+- Paid trials of plan 23: six runs, results and what to change before another batch in evaluation/RESULTS.md. A new batch needs the owner's approval.
 - Last complete acceptance suite: 53 suites at 410048a (results/acceptance/20261231-010236). The evaluation tasks were validated on 2026-12-31 (T10 is retired).
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
 - The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
