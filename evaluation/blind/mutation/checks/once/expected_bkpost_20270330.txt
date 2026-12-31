@@ -1,0 +1,7 @@
+BKPOST POSTING    BUSINESS DATE 20270330
+POSTED                      5
+REJECTED                    1
+HISTORY RECORDS             7
+OVERDRAFT FEES              1
+CREDITS                            330.00
+DEBITS                             375.00

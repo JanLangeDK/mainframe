@@ -1,0 +1,9 @@
+{"about": "BR-I01..I03, R1, R2 exactly at, just below and just above the rounding limits, credit and debit: an accrual day, then a month end. See cases.py.",
+ "masters": ".",
+ "steps": [
+  {"day": "20270130", "expect": {"BKINT": "expected_bkint_20270130.txt", "BKREC": "expected_bkrec_20270130.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump_20270130.txt"},
+  {"day": "20270131", "expect": {"BKINT": "expected_bkint_20270131.txt", "BKREC": "expected_bkrec_20270131.txt"}},
+  {"job": "BKDUMP", "expect": "expected_dump_20270131.txt"},
+  {"job": "BKHLIST", "set": {"HIST": "HIST(0)"}, "expect": "expected_history_20270131.txt"}
+ ]}

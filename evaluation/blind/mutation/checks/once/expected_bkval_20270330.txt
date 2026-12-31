@@ -1,0 +1,5 @@
+BKVAL VALIDATION  BUSINESS DATE 20270330
+RECORDS READ               13
+VALID                       6
+REJECTED                    7
+VALID AMOUNT                       980.00

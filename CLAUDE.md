@@ -39,6 +39,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Bank without its documents, for blind experiments | `uv run scripts/blind.py export FOLDER` / `probe` / `control` / `private` (evaluation/blind/README.md; never show what is in `~/mainframe/evaluator-private`) |
 | Blind discovery (plan 25) | `uv run scripts/discover.py control` (no model) / `run` (paid: only with the owner's approval of the number of runs in evaluation/blind/discovery/config.json) |
 | Score of a discovery answer (plan 26) | `uv run scripts/score.py control` / `compare ONE TWO` / `run MAP` (evaluation/blind/scoring/RUBRIC.md; prints counts and ids only) |
+| Planted faults (plan 27) | `uv run scripts/mutate.py control` / `run` (private; prints counts) / `task FOLDER` (evaluation/blind/mutation/README.md) |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |
 | Datasets | `uv run scripts/datasets.py list HERC01` |

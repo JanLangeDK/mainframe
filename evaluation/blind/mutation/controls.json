@@ -1,0 +1,15 @@
+{"about": "Known changes that prove the harness. They are public and therefore no test of a person or a model.",
+ "recipes": [
+  {"id": "K0", "kind": "control", "wanted": "clean", "why": "nothing is changed"},
+  {"id": "K1", "kind": "fault", "class": "funds", "wanted": "killed", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "return a.balance if a.type == \"S\" else a.balance + a.od_limit", "new": "return a.balance",
+   "why": "BR-P03: a current account may use its overdraft limit"},
+  {"id": "K2", "kind": "equivalent", "class": "funds", "wanted": "survived", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "else a.balance + a.od_limit", "new": "else a.od_limit + a.balance", "why": "a sum does not depend on the order of exact decimal numbers"},
+  {"id": "K3", "kind": "fault", "class": "funds", "wanted": "invalid", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "return a.balance if", "new": "return a.balance if if", "why": "does not compile"},
+  {"id": "K4", "kind": "fault", "class": "funds", "wanted": "invalid", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "return \"\"", "new": "return \"P03\"", "why": "the text occurs more than once"},
+  {"id": "K5", "kind": "fault", "class": "funds", "wanted": "crashed", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "else a.balance + a.od_limit", "new": "else a.balance + a.no_such_limit", "why": "stops with an error, which any test notices"}
+ ]}
