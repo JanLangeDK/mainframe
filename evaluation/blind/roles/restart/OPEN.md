@@ -18,6 +18,6 @@ How to read it, where a sentence could be read in two ways:
 - RS-05: an account that can not be updated during interest interrupts it like any other reason (see the term "interrupted"). Interest, like every action of a day, is for the day in progress only.
 - RS-03: confirmations are withdrawn at the start of posting, but under RS-17 none can exist then.
 
-Outside this contract: opening a day needs validated transactions of the same date and may not skip a month end. Both are rules of the existing banks about opening, not about running again.
+Outside this contract: what a balance check looks at, and that a later check that fails withdraws an earlier confirmation (in the existing banks the last run counts; the form of the cases knows only confirmations that are given). A bank for real use needs that rule. Also outside: opening a day needs validated transactions of the same date and may not skip a month end. These two are rules of the existing banks about opening, not about running again.
 
 Required, but not visible in the form of the cases; assurance has to read the build for it: the caller is told why (RS-02, RS-07, RS-08, RS-17, RS-20, RS-22), totals of a posting (RS-02, RS-12), the start of posting and of interest is recorded before the first change (RS-03, RS-05), the content of a customer after a restore (RS-09: the form holds names only), two postings that really overlap (RS-21).

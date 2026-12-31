@@ -210,6 +210,14 @@ class ClosesFirst(Reference):
             raise Fault
 
 
+class HistoryFirst(Reference):
+    """RS-19 read as: save the history first; if the closing fails then, the history stays."""
+    def close(self, step):
+        if step.get("fault") == "after history":
+            self.permanent[self.day] = list(self.history)
+        super().close(step)
+
+
 class ConfirmsEarly(Reference):
     """RS-17 read as: a confirmation may be given at any time of the day and is kept."""
     def may_confirm(self, step):
@@ -248,7 +256,7 @@ class AsksAgain(Reference):
         return self.in_progress(step) and (not self.asked or bool(step.get("confirmed")))
 
 
-WRONG = [KeepsAdded, RestoresAlways, LoadsAlways, DirectUnchecked, SkipsAccount, Resumes, ClosesFirst, ConfirmsEarly, InterestAgain, ClosesAnyDate, OnlyDay31, AsksAgain]
+WRONG = [KeepsAdded, RestoresAlways, LoadsAlways, DirectUnchecked, SkipsAccount, Resumes, ClosesFirst, HistoryFirst, ConfirmsEarly, InterestAgain, ClosesAnyDate, OnlyDay31, AsksAgain]
 
 
 def differences(case: dict, bank) -> list[str]:

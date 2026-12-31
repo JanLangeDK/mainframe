@@ -27,9 +27,15 @@ def contents(role: str, source: dict[str, bytes]) -> dict[str, bytes]:
     return files
 
 
+def approved_text(contract: dict) -> str:
+    """Checksum of what the owner approves: the obligations and the decisions with their answers."""
+    text = [[o["id"], o["text"]] for o in contract["obligations"]] + [[d["id"], d["question"], d.get("answer")] for d in contract["decisions"]]
+    return hashlib.sha256(json.dumps(text).encode()).hexdigest()
+
+
 def undecided(contract: dict) -> list[str]:
     """Why nobody may build or test from this contract yet."""
-    return ([] if contract["status"] == f"approved by the owner, version {contract['version']}" else ["the contract is not approved"]) + [
+    return ([] if contract["status"].startswith("approved") and contract.get("approved_sha256") == approved_text(contract) else ["this text is not approved"]) + [
         f"{d['id']} has no answer" for d in contract["decisions"] if not d.get("answer")]
 
 
@@ -50,7 +56,8 @@ def problems(role: str, folder: Path, source: dict[str, bytes]) -> list[str]:
     want = {n: hashlib.sha256(c).hexdigest() for n, c in contents(role, source).items()}
     have = {str(p.relative_to(folder)): p for p in folder.rglob("*") if p.is_symlink() or not p.is_dir()}
     listed = have.pop(LIST, None)
-    if listed is None or listed.is_symlink() or json.loads(listed.read_text()) != {"role": role, "task": manifest()["roles"][role]["task"], "sha256": want}:
+    right = json.dumps({"role": role, "task": manifest()["roles"][role]["task"], "sha256": dict(sorted(want.items()))}, indent=1) + "\n"
+    if listed is None or listed.is_symlink() or listed.read_bytes() != right.encode():
         return [f"{LIST} is not the list of this role"]
     return ([f"too much: {n}" for n in sorted(have.keys() - want.keys())] + [f"missing: {n}" for n in sorted(want.keys() - have.keys())]
             + [f"link: {n}" for n, p in have.items() if p.is_symlink() or p.stat().st_nlink > 1]

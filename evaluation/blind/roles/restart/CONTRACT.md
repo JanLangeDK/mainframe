@@ -76,5 +76,5 @@ Two more differences were approved with the contract itself: the closing and the
 - SC-27 Post without the usual procedure (RS-23, RS-02)
 - SC-28 Confirm too early (RS-17)
 - SC-29 Interest at the wrong time (RS-05)
-- SC-30 The permanent history can not be saved (RS-19, RS-18)
+- SC-30 The permanent history or the closing can not be saved (RS-19, RS-18)
 - SC-31 Close another date (RS-17)

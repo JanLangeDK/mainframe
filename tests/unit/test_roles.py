@@ -59,8 +59,12 @@ class RolesTest(unittest.TestCase):
         contract = json.loads((roles.HOME / "restart/contract.json").read_text())
         self.assertEqual(roles.undecided(contract), [])
         del contract["decisions"][0]["answer"]
-        self.assertEqual(roles.undecided(contract), ["OD-01 has no answer"])
-        self.assertEqual(roles.undecided({"version": 2, "status": "approved by the owner, version 1", "decisions": []}), ["the contract is not approved"])
+        self.assertEqual(roles.undecided(contract), ["this text is not approved", "OD-01 has no answer"])
+
+    def test_a_changed_obligation_blocks(self):
+        contract = json.loads((roles.HOME / "restart/contract.json").read_text())
+        contract["obligations"][0]["text"] += " Or not."
+        self.assertEqual(roles.undecided(contract), ["this text is not approved"])
 
 
 class DayCasesTest(unittest.TestCase):

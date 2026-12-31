@@ -164,12 +164,17 @@
      "file": "banking/cobol/BKCTL.cbl",
      "from": 74,
      "to": 93
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
     }
    ],
    "kind": "decided",
    "note": "",
    "decision": "OD-03, OD-07",
-   "old": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished."
+   "before_decision": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished."
   },
   {
    "id": "RS-06",
@@ -458,7 +463,7 @@
    "kind": "decided",
    "note": "",
    "decision": "OD-05",
-   "old": "While a day is in progress, validating transactions is refused. Posting after a restore therefore uses the same transactions as before; corrected ones can not be brought in."
+   "before_decision": "While a day is in progress, validating transactions is refused. Posting after a restore therefore uses the same transactions as before; corrected ones can not be brought in."
   },
   {
    "id": "RS-17",
@@ -481,12 +486,17 @@
      "file": "banking/jcl/BKCOMIT.jcl",
      "from": 9,
      "to": 16
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 115,
+     "to": 119
     }
    ],
    "kind": "decided",
    "note": "",
-   "old": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told.",
-   "decision": "OD-06"
+   "decision": "OD-06",
+   "before_decision": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told."
   },
   {
    "id": "RS-18",
@@ -1088,18 +1098,18 @@
   },
   {
    "id": "SC-30",
-   "title": "The permanent history can not be saved",
+   "title": "The permanent history or the closing can not be saved",
    "covers": [
     "RS-19",
     "RS-18"
    ],
    "type": "interruption",
-   "given": "The day is complete; saving the permanent history is made to fail while the day is closed.",
+   "given": "The day is complete. Case a: saving the permanent history is made to fail while the day is closed. Case b: the permanent history was saved, then recording the closing is made to fail.",
    "when": [
     "close the day (fails)",
     "close the day"
    ],
-   "then": "After the failure the day is not closed: it is in progress with its confirmations and the last closed day is the one before. The second closing is accepted."
+   "then": "After the failure the day is not closed: it is in progress with its confirmations, the last closed day is the one before, and there is no permanent history of it. The second closing is accepted and the history is permanent once."
   },
   {
    "id": "SC-31",
@@ -1237,9 +1247,13 @@
   }
  ],
  "applies_to": "a new experimental version only; the mainframe bank and the .NET bank stay as they are",
- "editorial": ["2027-01-01: SC-21 case c says interest finished instead of posting finished, because RS-17 allows no confirmation before"],
+ "editorial": [
+  "2027-01-01: SC-21 case c says interest finished instead of posting finished, because RS-17 allows no confirmation before",
+  "2027-01-01: SC-30 has a second case; sources of RS-05 and RS-17 completed"
+ ],
  "approvals": [
   "2026-12-31: version 1, with the recommended answers to OD-01 to OD-05 taken as a whole; RS-19 and RS-23 were named in the same request",
   "2027-01-01: version 2, with the recommended answers to OD-06 and OD-07"
- ]
+ ],
+ "approved_sha256": "0d13e2da2fe6d96e4336eb3da4b61b395df25b97d3dd01910185674e8da77fe2"
 }
