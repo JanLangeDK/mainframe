@@ -247,6 +247,7 @@
 - A solved task can stop being solvable: two evaluation tasks no longer worked with the grown repository. Validation belongs to every release, not to the day a task is written.
 
 ## 2026-12-31 Plan 23: six paid trials
-- All six programs passed the hidden cases, also the one whose author never finished. Harder tasks were not hard enough; the blind grade told more than the score.
+- All six programs passed the hidden cases, also the one whose author never finished. Harder tasks were not hard enough; the grade and the confirmed findings told more than the score. The grade was less blind than planned: the reports of the directors mention their helpers.
 - The only failed run failed through too much checking: a proof program of 36 minutes, started twice, against a limit of 60 minutes the agent had not been told.
+- I first wrote that the failed run changed a rule because its test failed. The log says the opposite; the independent reviewer read it, I had not.
 - The plain director called the QA agent without being asked. A comparison needs a variant that is told what not to do, too.
