@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-21-acceptance.md) |
 | Prerequisites | 20 |
 | Session budget target | 10–14k generated tokens, subject to actual available usage |
 | Review traceability | Review §§9,14 Phase M. |
@@ -21,8 +21,8 @@ Build the core financial transaction workflow of the independent .NET banking ap
 
 ## Plan-specific acceptance criteria
 
-- [ ] Accepted core financial workflows succeed in both implementations with matching independently expected outcomes; negative, duplicate and restart cases meet the documented contract. Reports/operations completeness is not claimed before 21A/21B.
-- [ ] Mainframe and C# launch independently and are demonstrable; all existing batch regression contracts remain intact.
+- [x] Accepted core financial workflows succeed in both implementations with matching independently expected outcomes; negative, duplicate and restart cases meet the documented contract. Reports/operations completeness is not claimed before 21A/21B.
+- [x] Mainframe and C# launch independently and are demonstrable; all existing batch regression contracts remain intact.
 
 ## Demonstration checkpoint
 

@@ -237,3 +237,11 @@
   a peculiarity that I had read into the extract job does not exist, because the job checks the date first.
 - The reviewer calculated every amount again and found none wrong, but found a sentence in the contract that contradicted the cases, and seven kinds of wrong program that would
   have passed all of them. Each now has a step. An expected answer that is right is not enough; the question is which wrong answer it would catch.
+
+## 2026-12-31 Improvement plans 19A-22: the bank in .NET, and harder tasks for the AI
+- The cases of plan 19 did what they were made for: the same expected answers judged COBOL screens, C# use cases and browser pages. They also found an error in the new program that no one had
+  asked about, archiving before the first day.
+- "No packages" was true in every file and false in the build: the SDK added one by itself, and the developer's Mac had it already. Only the reviewer's sandbox without internet showed it.
+- Tests that read hidden attributes of a page would have passed a page with the wrong words. Now the words are compared.
+- A test failed twice by chance for the reviewer. The cause was my own evaluation run on the same port at the same second; the reviewer could not see it. The program now waits for that one error.
+- A solved task can stop being solvable: two evaluation tasks no longer worked with the grown repository. Validation belongs to every release, not to the day a task is written.

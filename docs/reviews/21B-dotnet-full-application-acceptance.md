@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-21B-acceptance.md) |
 | Prerequisites | 21A |
 | Session budget target | 7–10k generated tokens, subject to actual available usage |
 | Review traceability | Review §§9,14; explicit .NET end goal in Plan 00 |
@@ -21,9 +21,9 @@ Accept the independent .NET application as the complete modern version of the im
 
 ## Plan-specific acceptance criteria
 
-- [ ] All required accepted mainframe banking workflows are implemented and independently validated in .NET; exact financial results, status and recovery guarantees match the approved contract, with any intentional differences explicitly reviewed and documented.
-- [ ] Modern app runs without the mainframe, preserves data after restart and is demonstrable using its local browser UI; the legacy application remains demonstrable through c3270. Both deployments have documented accepted versions and reproducible synthetic inputs.
-- [ ] Final evidence shows no critical/high integrity findings or unexplained parity differences; release documentation identifies the limits of the laboratory.
+- [x] All required accepted mainframe banking workflows are implemented and independently validated in .NET; exact financial results, status and recovery guarantees match the approved contract, with any intentional differences explicitly reviewed and documented.
+- [x] Modern app runs without the mainframe, preserves data after restart and is demonstrable using its local browser UI; the legacy application remains demonstrable through c3270. Both deployments have documented accepted versions and reproducible synthetic inputs.
+- [x] Final evidence shows no critical/high integrity findings or unexplained parity differences; release documentation identifies the limits of the laboratory.
 
 ## Demonstration checkpoint
 

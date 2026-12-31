@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-19A-acceptance.md) |
 | Prerequisites | 19; all 01–18 accepted; explicit Phase M approval |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §§9,14; explicit .NET end goal in Plan 00 |
@@ -21,8 +21,8 @@ Establish a maintainable independent .NET banking application while preserving t
 
 ## Plan-specific acceptance criteria
 
-- [ ] C# CLI and all registered batch implementations pass their existing tests; reusable application/domain interfaces are verified against frozen fixtures without duplicated financial logic.
-- [ ] The .NET host starts, responds to local health checks and stops cleanly with synthetic data even when MVS connectivity is unavailable. Actual c3270 baseline demo remains operational. No new service infrastructure.
+- [x] C# CLI and all registered batch implementations pass their existing tests; reusable application/domain interfaces are verified against frozen fixtures without duplicated financial logic.
+- [x] The .NET host starts, responds to local health checks and stops cleanly with synthetic data even when MVS connectivity is unavailable. Actual c3270 baseline demo remains operational. No new service infrastructure.
 
 ## Demonstration checkpoint
 

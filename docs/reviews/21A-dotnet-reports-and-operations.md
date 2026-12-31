@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-21A-acceptance.md) |
 | Prerequisites | 21 |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §§9,14; explicit .NET end goal in Plan 00 |
@@ -21,8 +21,8 @@ Complete the remaining accepted user-facing banking and operations functions, re
 
 ## Plan-specific acceptance criteria
 
-- [ ] All accepted mainframe user-facing reports and operator controls in the Plan 19 capability matrix are present and demonstrable in .NET or any explicitly approved difference is evidenced; no omitted required function is silently marked complete.
-- [ ] Report values, accounting outcomes, authorization and recovery behavior match the accepted contract; the .NET application and MVS remain independently operable.
+- [x] All accepted mainframe user-facing reports and operator controls in the Plan 19 capability matrix are present and demonstrable in .NET or any explicitly approved difference is evidenced; no omitted required function is silently marked complete.
+- [x] Report values, accounting outcomes, authorization and recovery behavior match the accepted contract; the .NET application and MVS remain independently operable.
 
 ## Demonstration checkpoint
 

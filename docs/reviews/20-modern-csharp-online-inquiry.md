@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | M |
-| Status | Proposed — not started |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-20-acceptance.md) |
 | Prerequisites | 19A; explicit approval for local browser interface |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | Review §9, recommended C# browser comparison; no new infrastructure. |
@@ -21,8 +21,8 @@ Deliver the first usable banking browser workflow in the independent ASP.NET Cor
 
 ## Plan-specific acceptance criteria
 
-- [ ] Same approved inquiry inputs yield equivalent observable results on the tested workflows; unauthorized access is refused.
-- [ ] Both mainframe and modern read-only application can be started and demonstrated locally; modern inquiry works even without a mainframe connection. No new infrastructure or external hosting.
+- [x] Same approved inquiry inputs yield equivalent observable results on the tested workflows; unauthorized access is refused.
+- [x] Both mainframe and modern read-only application can be started and demonstrated locally; modern inquiry works even without a mainframe connection. No new infrastructure or external hosting.
 
 ## Demonstration checkpoint
 

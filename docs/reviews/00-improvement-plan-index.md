@@ -3,7 +3,7 @@
 **Created:** 2026-12-30  
 **Repository:** JanLangeDK/mainframe  
 **Baseline review:** [2026-12-30 independent architecture and implementation review](2026-12-30-independent-architecture-review.md) (reviewed commit b8331037bf8f4e10473ee2a1bc016be8ea0d1359).  
-**Plan status:** Proposed backlog, not implementation approval. The original numbered backlog is extended with 19A, 21A and 21B. All 26 work packages are proposed; check the current handoff for actual implementation status.
+**Plan status (2026-12-31):** 01 to 22 accepted, 23 waits for the approval of its cost. Original text: Proposed backlog, not implementation approval. The original numbered backlog is extended with 19A, 21A and 21B. All 26 work packages are proposed; check the current handoff for actual implementation status.
 
 ## Purpose
 

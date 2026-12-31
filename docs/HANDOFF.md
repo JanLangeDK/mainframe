@@ -1,14 +1,15 @@
-# Handoff — 2026-12-30
+# Handoff — 2026-12-31
 
 Current state only; history is in JOURNAL.md and git. Prerequisites and quick start: README.md. Evidence paths under
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-19 are accepted and pushed; 01-18 are installed on the normal MVS, 19 changes nothing there. Next: plan 19A (first .NET code), only after the user's approval.
-- Last complete acceptance suite: 50 suites at 828d917 (results/acceptance/20261230-225216): 42 MVS suites (11 of them workflow cases of the online contract), six modern
-  with 19/19 cases, 189 unit tests and the analysis check. The evaluation tasks T01, T02, T05, T10 were validated at ccd5800/5fb5819, before the later cases existed.
-- Release manifest: docs/releases/2026-12-30-plan-19.json (reference for the .NET version; the one before: 2026-12-30.json); `uv run scripts/offline.py` checks both without MVS.
-- Contract for the .NET version: modernization/online/CONTRACT.md, cases tests/equivalence/v1, runner scripts/equivalence.py (D-040).
+- All phases A-I are done (PLAN.md). Improvement plans 01-22 are accepted; 01-18 are installed on the normal MVS, 19 to 22 change nothing there. Left: plan 23, paid trials, which need
+  the owner's approval (evaluation/TRIALS.md).
+- Last complete acceptance suite: 53 suites at 410048a (results/acceptance/20261231-010236). The evaluation tasks were validated on 2026-12-31 (T10 is retired).
+- Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
+- The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
+- Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).
 - Open for the user (D-032): transfers confirmed in the last 10 seconds before a crash can be lost; a shorter disk interval is a Hercules configuration change.
 - Open for the user (D-033): the roles keep users of the screens apart, but a TSO user can get around them; real protection is a RAKF configuration change.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
@@ -17,8 +18,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   `local_scripts/SCR101A_lab`. They are not in this repo, but they are in the backup below.
 - Backup to restore from: `~/mainframe/backups/tk5-20261230-103214.tar.gz` (cold, with KICKS and the pilot; restored, started and
   tested on 2026-12-30). Procedure: RUNBOOK, Backup. Older archives predate KICKS or the hardening.
-- Improvement plans (docs/reviews/, index 00): work in order, one plan at a time, evidence in docs/reviews/evidence/. Plan 19A and later need
-  their own approval.
+- Improvement plans (docs/reviews/, index 00): evidence in docs/reviews/evidence/.
 - Tests run on three staging copies (D-024): `scripts/staging.py`, `scripts/acceptance.py`. The normal MVS holds the demonstration data;
   reset and test commands refuse there without `--confirm`.
 
@@ -36,8 +36,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 
 ## Phase G (2026-12-29)
 - `uv run scripts/evaluate.py run TASK --variant V [--model M]` / `validate [TASK...]` / `probe` / `report`; method,
-  threat model (D-020) and limits: evaluation/README.md. 10 tasks (T01, T02, T05, T10 use MVS); variants noop, oracle,
-  adversary (scripted), single, director, director-skills, director-skills-qa; budget 5 USD per run.
+  threat model (D-020) and limits: evaluation/README.md. 12 tasks (T01, T02, T05 use MVS, T10 is retired); variants noop, oracle,
+  adversary (scripted), single, director, director-qa, director-skills, director-skills-qa; budget 5 USD per run.
 - Runs: sandbox ~/mainframe/eval-sandboxes/<run>, evidence results/eval/<run>/. MVS tasks hold the experiment lock
   ~/mainframe/.locks/experiment.lock; every MVS tool waits for it.
 - Commit first, then validate or probe: runs export the base commit (default HEAD), not the working tree.

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | N |
-| Status | Proposed — not started |
+| Status | Prepared, waits for the owner's approval of the cost: [evaluation/TRIALS.md](../../evaluation/TRIALS.md) |
 | Prerequisites | 22; explicit per-batch model spend and MVS test authorization |
 | Session budget target | 5–8k planning/analysis + separately approved capped experiment runs generated tokens, subject to actual available usage |
 | Review traceability | Review §12, Phase N. |
