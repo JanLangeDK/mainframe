@@ -271,3 +271,6 @@ A line `OPEN` means that the box does not hold: run no session until the cause i
 Discovery (plan 25, D-045): `uv run scripts/discover.py control` costs nothing. `run` is paid: it needs the owner's approval, then the new number of `runs` in evaluation/blind/discovery/config.json, committed.
 After a run: `discover.py check RUN`, `discover.py record RUN` (for the reviewer) and `blind.py private`. The raw record stays in `~/mainframe/evaluator-private/runs/`; do not read the answer before the rubric of plan 26 is frozen.
 The key comes from the environment variable `ANTHROPIC_API_KEY`; only the relay outside the box uses it.
+
+Scoring (plan 26, D-046): first freeze rubric and atoms by commit and `blind.py private --seal`, then two readers map the answer without seeing each other's map (`~/mainframe/evaluator-private/runs/maps-N/`, new number per run),
+then `score.py compare ONE TWO`; a third reader decides the differences; `score.py run MAP` gives the scorecard. Whoever has read atoms or answers takes no part in a later discovery session.

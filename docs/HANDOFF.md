@@ -4,10 +4,10 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. All 26 original packages are accepted. Phase O: plans 24 and 25 are accepted (evidence/PLAN-25-acceptance.md), 26–32 are proposed: [follow-up findings](reviews/2026-12-31-follow-up-findings-blind-legacy-modernization.md), [roadmap](reviews/00-improvement-plan-index.md). Next: 26 (scoring; freeze the rubric before anybody reads the answer of the run); new approvals needed for implementation/disruptive actions/paid experiments. No change to either accepted bank.
+- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. All 26 original packages are accepted. Phase O: plans 24 to 26 are accepted (evidence/PLAN-26-acceptance.md), 27–32 are proposed: [follow-up findings](reviews/2026-12-31-follow-up-findings-blind-legacy-modernization.md), [roadmap](reviews/00-improvement-plan-index.md). Next: 27 (planted faults, first on this Mac only); new approvals needed for implementation/disruptive actions/paid experiments. No change to either accepted bank.
 - Paid trials of plan 23: six runs, results and what to change before another batch in evaluation/RESULTS.md. A new batch needs the owner's approval.
-- Blind experiments: `scripts/blind.py`, method and limits in evaluation/blind/README.md. One paid discovery run was made and is not scored; its approval is used up. Private folder `~/mainframe/evaluator-private`: never show or publish its content.
-- Last complete acceptance suite: 552f563, 53 of 53 (results/acceptance/20261231-220620). The evaluation tasks were validated on 2026-12-31 (T10 is retired).
+- Blind experiments: `scripts/blind.py`, method and limits in evaluation/blind/README.md. One paid discovery run was made and scored (evaluation/blind/RESULTS.md); its approval is used up. Private folder `~/mainframe/evaluator-private`: never show or publish its content.
+- Last complete acceptance suite: ea90773, 53 of 53 (results/acceptance/20261231-224251). The evaluation tasks were validated on 2026-12-31 (T10 is retired).
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
 - The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
 - Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).

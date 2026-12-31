@@ -235,3 +235,6 @@
   usage is known. The limits of the session itself are only the second line.
   - Scope, prompt, limits and the checksum of the reference are committed before the run; a run from a changed tree, or beyond the approved number, is refused.
   - A run is recorded as valid or not in form only. Nobody scores it before the rubric is frozen (plan 26), and the raw answer stays private.
+- **D-046 A discovery answer is scored against single statements, frozen before the answer is read (plan 26).** Two readers map independently, a third decides. The program only counts; judging meaning stays with readers who give a reason.
+  - The list of statements stays private, because it would show which rule was varied. The rubric, the counts and the checksums are public.
+  - The rubric is not changed for an answer already read. Its known gaps wait for version 2.

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2026-12-31 ([evidence](evidence/PLAN-26-acceptance.md)) |
 | Prerequisites | 25 accepted; reference remains sealed from discovery |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-3, F24-5 |
@@ -24,9 +24,9 @@ Measure discovery rather than judge a persuasive narrative.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Noop/empty output scores zero recall; oracle scores full on unambiguous atoms; deliberately false and duplicate rules do not increase score; ambiguity is not scored as a hallucination merely for being flagged.
-- [ ] Independent QA can reproduce counts from immutable inputs and maps; semantic decisions have justification, citation validity and uncertainty separately visible.
-- [ ] Report actual scores or unavailable, not invented precision; no rule extraction truth claim beyond the frozen scope.
+- [x] Noop/empty output scores zero recall; oracle scores full on unambiguous atoms; deliberately false and duplicate rules do not increase score; ambiguity is not scored as a hallucination merely for being flagged.
+- [x] Independent QA can reproduce counts from immutable inputs and maps; semantic decisions have justification, citation validity and uncertainty separately visible.
+- [x] Report actual scores or unavailable, not invented precision; no rule extraction truth claim beyond the frozen scope.
 
 ## Demonstration checkpoint
 

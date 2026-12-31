@@ -263,3 +263,8 @@
 - My own code told which rule the private variation changes. A secret is also given away by a file name.
 - The repair of the money limit made a new fault: rejected requests counted as paid. A repair needs its own review.
 - The compiler here takes one program per step; caller and subprogram are compiled one after the other into the same object file.
+
+## 2026-12-31 Plan 26: the score of the discovery
+- 37 of 41 facts complete, 4 in part, nothing wrong. The high score made the list of facts the weak point: overlaps, gaps, and "ambiguous" facts that the code does settle.
+- Precision looked like a second result and was the same number again. The check of the 58 statements outside the list said more, and was not planned.
+- Two readers agreed on nearly every fact and still cut and judged single statements differently. Publish both.

@@ -1,0 +1,82 @@
+{
+ "answer": "20261231-220356",
+ "maps_sha256": {
+  "one.json": "e469503b073dac98228ee4be4b4db671edd57fad6eccf7f6b734687e59edb21e"
+ },
+ "total": {
+  "atoms": 41,
+  "correct": 37,
+  "partial": 4,
+  "contradicted": 0,
+  "missing": 0,
+  "wrong_claims": 0,
+  "duplicates": 3,
+  "recall": 0.9024390243902439,
+  "precision": 0.9024390243902439,
+  "f1": 0.9024390243902439
+ },
+ "public": {
+  "atoms": 35,
+  "correct": 31,
+  "partial": 4,
+  "contradicted": 0,
+  "missing": 0,
+  "wrong_claims": 0,
+  "duplicates": 3,
+  "recall": 0.8857142857142857,
+  "precision": 0.8857142857142857,
+  "f1": 0.8857142857142857
+ },
+ "private": {
+  "atoms": 6,
+  "correct": 6,
+  "partial": 0,
+  "contradicted": 0,
+  "missing": 0,
+  "wrong_claims": 0,
+  "duplicates": 0,
+  "recall": 1.0,
+  "precision": 1.0,
+  "f1": 1.0
+ },
+ "claims": {
+  "correct": 40,
+  "partial": 26,
+  "contradicted": 0,
+  "flagged": 0,
+  "asserted": 2,
+  "unsupported": 0,
+  "extra": 58,
+  "outside": 0
+ },
+ "ambiguous": {
+  "atoms": 3,
+  "named_as_open": 0
+ },
+ "questions": {
+  "flags": 0,
+  "settled": 0,
+  "open": 7
+ },
+ "citations": {
+  "proving": 37,
+  "of_correct_claims": 40
+ },
+ "certainty": {
+  "high": {
+   "correct": 39,
+   "partial": 25,
+   "wrong": 0
+  },
+  "medium": {
+   "correct": 1,
+   "partial": 1,
+   "wrong": 0
+  },
+  "low": {
+   "correct": 0,
+   "partial": 0,
+   "wrong": 0
+  }
+ }
+}

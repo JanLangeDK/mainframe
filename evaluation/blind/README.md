@@ -1,7 +1,7 @@
 # The bank as an undocumented legacy system (improvement plan 24)
 
 For later experiments: can somebody who has only the source find the business rules? Here are the source without its documents, and a closed place to read it in. The discovery
-itself (plan 25): `scripts/discover.py`, `discovery/`.
+itself (plan 25): `scripts/discover.py`, `discovery/`. Its score (plan 26): `scripts/score.py`, `scoring/RUBRIC.md`; results: `RESULTS.md`.
 
 | Command | What it does |
 |---|---|
