@@ -36,3 +36,6 @@ Agents: director, mainframe-engineer, cobol-developer, automation-engineer, mode
 Start with `docs/HANDOFF.md` (current state). Also: `docs/RUNBOOK.md` operations, `docs/ARCHITECTURE.md` design,
 `docs/PLAN.md` plan and status, `docs/DECISIONS.md`, `docs/JOURNAL.md` history. Evidence files under `results/` are local and
 not in git.
+
+## License
+MIT, see [LICENSE](LICENSE). It covers the files of this repository only. MVS 3.8j (TK5), Hercules and KICKS are not included and have their own terms.
