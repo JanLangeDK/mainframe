@@ -47,6 +47,8 @@ class JudgeTest(unittest.TestCase):
         made = lambda *pairs: [{"kind": k, "status": s, "targeted": []} for k, s in pairs]  # noqa: E731
         total = mutants.score(made(("control", "clean"), ("fault", "killed"), ("fault", "survived"), ("fault", "invalid"), ("fault", "crashed"), ("fault", "harness error"), ("equivalent", "survived"), ("equivalent", "killed")))
         self.assertEqual((total["mutation_score"], total["faults"], total["invalid"], total["crashed"], total["harness_errors"], total["equivalent"], total["equivalent_but_noticed"]), (0.5, 5, 1, 1, 1, 2, 1))
+        crashed = {"kind": "fault", "status": "crashed", "targeted": ["targeted_once"]}
+        self.assertEqual(mutants.score([crashed])["killed_by_targeted_check"], 0)
         self.assertIsNone(mutants.score(made(("fault", "killed")))["mutation_score"])
         self.assertIsNone(mutants.score(made(("control", "clean"), ("control", "flagged"), ("fault", "killed")))["mutation_score"])
 

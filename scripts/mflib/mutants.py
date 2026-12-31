@@ -98,5 +98,5 @@ def score(results: list[dict]) -> dict:
     judged = faults["killed"] + faults["survived"]
     sound = controls["clean"] > 0 and controls["clean"] == sum(controls.values())
     return {"faults": sum(faults.values()), "killed": faults["killed"], "survived": faults["survived"], "crashed": faults["crashed"], "invalid": faults["invalid"], "harness_errors": sum(r["status"] == "harness error" for r in results),
-            "mutation_score": faults["killed"] / judged if judged and sound else None, "killed_by_targeted_check": sum(r["kind"] == "fault" and bool(r.get("targeted")) for r in results),
+            "mutation_score": faults["killed"] / judged if judged and sound else None, "killed_by_targeted_check": sum(r["kind"] == "fault" and r["status"] == "killed" and bool(r["targeted"]) for r in results),
             "equivalent": sum(same.values()), "equivalent_but_noticed": sum(same.values()) - same["survived"], "controls": sum(controls.values()), "controls_flagged": controls["flagged"], "sound": sound}
