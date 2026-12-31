@@ -82,6 +82,13 @@ class RelayTest(unittest.TestCase):
                     self.assertGreater(self.relay.spent, 0.01)  # 1000 tokens of output alone
         self.assertEqual(self.relay.estimated, 3)
 
+    def test_a_rejected_request_costs_nothing(self):
+        for status in (429, 529):
+            with mock.patch.object(self.model.server.RequestHandlerClass, "do_POST", lambda h, s=status: h.send_error(s)):
+                self.assertEqual(self.ask(GOOD)[0], status)
+            with self.relay.lock:
+                self.assertEqual((self.relay.spent, self.relay.estimated), (0, 0))
+
     def test_a_box_that_hangs_up_does_not_hide_the_cost(self):
         usage = {"type": "message_delta", "usage": {"output_tokens": 100000}}
         whole = self.model.answer(GOOD).decode().replace("event: message_stop", f"event: x\ndata: {json.dumps(usage)}\n\n" + ": filler\n" * 200000 + "event: message_stop").encode()

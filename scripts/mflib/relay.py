@@ -119,9 +119,11 @@ class Relay:
             headers = {k: handler.headers[k] for k in PASSED if handler.headers[k]} | {"x-api-key": self.key}
             connection = self.upstream()
             connection.request("POST", handler.path, body, headers)
-            answer = self.pass_back(handler, connection.getresponse())
+            response = connection.getresponse()
+            answer = self.pass_back(handler, response)
             connection.close()
-            if (real := self.cost(answer)) is not None:
+            real = self.cost(answer) if response.status == 200 else 0.0  # the provider does not charge for a request it rejects
+            if real is not None:
                 self.spent += real - most
                 self.estimated -= 1
 
