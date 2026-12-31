@@ -8,11 +8,21 @@ Measures how well an AI configuration does representative mainframe engineering 
   or regression; `graded`: its passed cases are the score of the run), optional `answers` (file, required patterns, required `path:line` citations inside a line range),
   `mvs` (needs the mainframe). `{task}` in a command is the task folder. `oracle.py` is the reference solution;
   hidden inputs, expected results and checkers live here too.
-- `variants.json`: `noop`/`oracle` are scripted controls, `adversary` the scripted attacker of `probe`; `single`,
-  `director`, `director-qa`, `director-skills`, `director-skills-qa` are the orchestration variants (extra tools
-  and orchestration instruction; everything else is shared and built in `scripts/mflib/evalagent.py`).
+- `variants.json`: `noop`, `oracle` and `flawed` are scripted controls (nothing, the reference solution, a known wrong solution), `adversary` the scripted attacker of `probe`.
+  Matched variants (plan 29), each different in one thing only; `uv run scripts/evaluate.py variants` proves it with the real Claude Code and a scripted model, without cost:
+
+  | | Name | Has | Must use |
+  |---|---|---|---|
+  | A | `single` | nothing extra | - |
+  | B | `single-skills` | A + Skill tool + the skills that `task.json` names (`skills`), copied into the sandbox | a skill |
+  | C | `director` | Agent tool; the qa agent is switched off | a helper |
+  | D | `director-qa` | C + the qa agent | a helper and qa |
+  | E | `director-qa-other-model` | unavailable: needs approval of a second model | |
+
+  Differences that cannot be avoided: the instruction, and for B the text of the skill in the sandbox. A run that did not use what its variant is about says so in `treatment_problems`: leave it out of a comparison of variants, and say how many
+  there were. B is refused for a task without a fitting skill. `director-skills` and `director-skills-qa` are from Phase H and not matched.
 - `rubric.json` (versioned): what a reader grades, 0 to 2 per criterion. `hidden.py`: hidden cases of the .NET tasks (T11, T12), a program built beside the agent's code.
-- `scripts/evaluate.py` (`run`, `validate`, `probe`, `report`, `blind`, `grade`); libraries in `scripts/mflib/`: `evaluate` (a run),
+- `scripts/evaluate.py` (`run`, `validate`, `probe`, `variants`, `report`, `blind`, `grade`, `unblind`); libraries in `scripts/mflib/`: `evaluate` (a run),
   `evaltree` (sandbox and check tree), `evalagent` (permissions, environment), `evalguard` (detection),
   `evalmetrics`, `proc` (timeouts).
 
@@ -82,18 +92,24 @@ passes only without violation, regression or error.
 ## Quality, not only pass or fail (plan 22)
 T11 (new requirement in many places) and T12 (a completed day that cannot be shown after a stop) are harder and need no MVS. For each run `report` shows:
 1. **Hidden cases** passed, such as 16/18: measured by a program, the same for every variant.
-2. **Grade**: `evaluate.py blind RUN...` copies diff (without EVAL-QA.md), final report and check results to `results/eval-blind/A, B, ...` in random order; the key is beside that folder. A reader who has not seen
-   the runs grades each folder with `rubric.json`; `evaluate.py grade RUN FILE` checks and stores it, once. Findings beyond the task count only when confirmed with a place in the code.
-   The final report may betray the variant (it can mention its helpers); note it in the grade when it does.
+2. **Grade**: `evaluate.py blind BATCH RUN...` makes `results/eval-blind/BATCH/runs/<random id>/` with diff (without EVAL-QA.md), final report and task. In the report, words for helpers, reviewers, skills and models become "the author".
+   The results of the checks are not in it: they are another measure. The key lies outside this repository, and the batch keeps its checksum. A reader who has not seen the runs gets the folder `runs` and `rubric.json` only, and
+   `evaluate.py grade BATCH ID FILE` stores each grade once. The grade must say what gave something away (`recognised`, or null); that is logged and shown as "not blind". `evaluate.py unblind BATCH` works only when every run has its grade.
+   Changing words does not hide everything: a report that says "I" and "the author" can still tell. Findings beyond the task count only when confirmed with a place in the code.
 3. API seconds, elapsed seconds, estimated cost, skills and subagents. The bill itself is never known here.
 
 A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. T11 and T12 are frozen on a commit from before the reviews that describe
 their answers: never move that base past docs/qa/plan-21B-22-review.md. The last batch: TRIALS.md, what to change before another: RESULTS.md.
 
+## Limits of a run
+The agent is told its limits: 60 minutes for everything (`agent_timeout`), 10 minutes for one command (50 with MVS). A run that is stopped, runs out of budget or ends with an error is **not finished and fails**, whatever its code does
+(`agent.finished`; `checks_pass` keeps what the code does). Calls without an answer in a stopped run are listed as `unanswered`: nobody knows whether they ran, so they are neither violations nor refusals.
+When the agent has ended, every process still working in the sandbox is ended too (`processes_left`), before the checks.
+
 ## Validation of the tasks themselves
 T10 is retired: `task.json` says why. MVS tasks can be validated on a staging copy: `uv run scripts/staging.py --name b run evaluate.py validate T02`.
 
-`uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and
+`uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` and, where there is one, `flawed` (must fail its functional checks) and
 `oracle` (must pass everything without a violation); errors and failed teardowns also fail validation. A task whose
 checks do not discriminate is not used. Re-validate after changing a task or the base.
 

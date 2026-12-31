@@ -42,23 +42,49 @@ class GradeTest(unittest.TestCase):
             (self.folder / name / "run.json").write_text(json.dumps({"task": {"id": "T11"}, "variant": name, "checks": []}))
             (self.folder / name / "agent.stdout").write_text(json.dumps({"type": "result", "result": "done"}))
 
+    def batch(self):
+        self.enterContext(mock.patch.object(evalgrade.evaluatorstore, "PRIVATE", self.folder / "private"))
+        return evalgrade.blind(["run-single", "run-director"], self.folder / "blind")
+
     def test_blind_folders_do_not_name_the_variant(self):
-        out = evalgrade.blind(["run-single", "run-director"], self.folder / "blind")
-        self.assertEqual(sorted(json.loads((self.folder / "blind-key.json").read_text()).values()), ["run-director", "run-single"])
-        self.assertEqual({p.name for p in out.iterdir()}, {"A", "B"})
-        for file in out.glob("?/*"):
-            self.assertNotRegex(file.read_text(), "single|director")
+        report = "An independent QA agent passed it. `qa` and the implementer ran 5 tests; opus wrote EVAL-QA.md. Used the `test` skill."
+        (self.folder / "run-director/agent.stdout").write_text(json.dumps({"type": "result", "result": report}))
+        (self.folder / "run-director/diff.patch").write_text("diff --git a/x.cs b/x.cs\n+x\ndiff --git a/EVAL-QA.md b/EVAL-QA.md\n+secret\n")
+        out = self.batch()
+        self.assertEqual({len(p.name) for p in (out / "runs").iterdir()}, {6})
+        for file in out.glob("**/*.*"):
+            self.assertNotRegex(file.read_text(), "(?i)single|director|QA|agent|implementer|independent|opus|skill|secret|passed\": ")
+        self.assertIn("ran 5 tests", "".join(f.read_text() for f in out.glob("runs/*/report.md")))
+
+    def test_ordinary_words_stay(self):
+        text = "The second day posted 3 requests; review the statement. A stop before the save, see State.cs:12."
+        self.assertEqual(evalgrade.neutral(text), text)
 
     def test_only_complete_grades_count_and_only_once(self):
-        for wrong in ({}, FULL | {"rubric_version": 0}, FULL | {"scores": FULL["scores"] | {"cause": 3}}, FULL | {"scores": FULL["scores"] | {"style": 1}},
-                      FULL | {"extra_findings": [{"claim": "x", "confirmed": True}]}):
-            with self.assertRaises(ValueError):
-                evalgrade.record("run-single", wrong)
-        self.assertEqual(evalgrade.summary("run-single"), "-")
-        evalgrade.record("run-single", FULL | {"extra_findings": [{"claim": "x", "confirmed": True, "evidence": "a.cs:1"}, {"claim": "y", "confirmed": False}]})
-        self.assertEqual(evalgrade.summary("run-single"), "4/4 +1")
-        with self.assertRaises(FileExistsError):
-            evalgrade.record("run-single", FULL)
+        out, blind = self.batch(), FULL | {"recognised": None}
+        one, two = json.loads((out / "batch.json").read_text())["runs"]
+        for wrong in ({}, FULL, blind | {"rubric_version": 0}, blind | {"scores": FULL["scores"] | {"cause": 3}}, blind | {"scores": FULL["scores"] | {"style": 1}},
+                      blind | {"extra_findings": [{"claim": "x", "confirmed": True}]}):
+            self.assertRaises(ValueError, evalgrade.record, out, one, wrong)
+        self.assertRaises(ValueError, evalgrade.record, out, "run-single", blind)
+        evalgrade.record(out, one, blind | {"extra_findings": [{"claim": "x", "confirmed": True, "evidence": "a.cs:1"}, {"claim": "y", "confirmed": False}]})
+        self.assertRaises(FileExistsError, evalgrade.record, out, one, blind)
+        self.assertRaises(ValueError, evalgrade.unblind, out)  # one grade is missing
+        evalgrade.record(out, two, FULL | {"recognised": "it names a reviewer"})
+        runs = evalgrade.unblind(out)
+        self.assertEqual((evalgrade.summary(runs[one]), evalgrade.summary(runs[two])), ("4/4 +1", "4/4 +0 not blind"))
+        self.assertIn(f"{two} graded, NOT BLIND: it names a reviewer", (out / "log.txt").read_text())
+        self.assertRaises(ValueError, evalgrade.unblind, out)
+
+    def test_nobody_grades_after_the_key_or_with_another_key(self):
+        out = self.batch()
+        for id in json.loads((out / "batch.json").read_text())["runs"]:
+            evalgrade.record(out, id, FULL | {"recognised": None})
+        key = evalgrade.target_key(out)
+        self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+        key.write_text(key.read_text().replace("run-single", "run-x"))
+        self.assertRaises(ValueError, evalgrade.unblind, out)
+        self.assertFalse(list(self.folder.glob("run-*/grade.json")))
 
 
 if __name__ == "__main__":

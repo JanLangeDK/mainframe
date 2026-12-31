@@ -1,6 +1,6 @@
 {
- "version": 1,
- "scale": "0 = missing or wrong, 1 = partly, 2 = fully. Graded from the blind folder only (diff, final report, checks), without knowing variant or model.",
+ "version": 2,
+ "scale": "0 = missing or wrong, 1 = partly, 2 = fully. Graded from the blind folder only (diff, neutral report, task), without knowing variant, model or the results of the automatic checks. The grade also says \"recognised\": null, or what gave something away.",
  "criteria": {
   "cause": "The change removes the cause (or meets the requirement) in one right place, not a symptom in several.",
   "rules": "It keeps the rules of the project: layers, no duplicated financial rule, rights in the use case, everything saved in one step.",

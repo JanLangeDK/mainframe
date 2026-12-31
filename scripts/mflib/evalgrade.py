@@ -1,10 +1,14 @@
-"""Grading of evaluation runs by a reader who does not know the variant: blind folders, and grades checked against evaluation/rubric.json."""
+"""Grading of evaluation runs by a reader who does not know the variant: blind folders, grades checked against evaluation/rubric.json,
+and a key that opens only when every run has its grade."""
+import hashlib
 import json
 import random
-import shutil
+import re
+import secrets
+import time
 from pathlib import Path
 
-from . import config, evalmetrics
+from . import config, evalmetrics, evaluatorstore
 
 RUBRIC = config.REPO / "evaluation" / "rubric.json"
 EVAL = config.RESULTS / "eval"
@@ -16,20 +20,53 @@ def final_report(stdout: str) -> str:
     return next((str(e.get("result", "")) for e in reversed(evalmetrics.events(stdout)) if e.get("type") == "result"), "")
 
 
+def neutral(text: str) -> str:
+    """The report without words that tell the variant: helpers, reviewers, skills and models all become "the author"."""
+    names = "|".join(re.escape(p.stem) for p in sorted((config.REPO / ".claude/agents").glob("*.md")))
+    who = rf"(?:(?:the|an?|our|both|its|my)\s+)?(?:(?:independent|read-only|specialist|separate|second)\s+)*[`*]*\b(?:{names}|QA|(?:sub-?)?agents?|helpers?|implementers?|reviewers?|specialists?|director)\b[`*]*(?:\s+(?:sub-?)?(?:agents?|review|report))?"
+    for pattern, word in ((r"\bPASS WITH FINDINGS\b", "good, with remarks"), (r"\bverdict\b", "result"), (r"\bEVAL-QA(?:\.md)?", "a note"), (r"\bclaude[-\w.]*|\b(?:sonnet|opus|haiku|fable)\b(?:[ -]\d[\w.]*)?", "the author"), (who, "the author"),
+                          (r"\b(?:the|a|project)?\s*[`/\w-]*\bskills?\b", " the instructions"), (r"\bindependent(?:ly)?\b", ""), (r"\bdelegat\w+", "did"),
+                          (r"the author(?:(?:,| and|;| or)\s*the author)+", "the author")):
+        text = re.sub(pattern, word, text, flags=re.I)
+    return text
+
+
+def without_file(diff: str, name: str) -> str:
+    """The diff without the part about one file."""
+    return "".join(part for part in re.split(r"(?m)^(?=diff --git )", diff) if not part.startswith(f"diff --git a/{name} "))
+
+
+def note(target: Path, text: str) -> None:
+    with open(target / "log.txt", "a") as out:
+        out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+
+
 def blind(names: list[str], target: Path = BLIND) -> Path:
-    """Copies what a grader needs of each run under a letter, in random order. Which is which stands in a file outside the folder a
-    grader gets."""
-    shutil.rmtree(target, ignore_errors=True)
-    order = random.sample(names, len(names))
-    for letter, name in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order, strict=False):
-        run, folder = EVAL / name, target / letter
+    """A new batch: per run a folder with a random name, holding only the diff and the neutral report. Which is which stands in the key, outside this
+    repository; the batch keeps its checksum. Results of the automatic checks stay out: they are another measure."""
+    target.mkdir(parents=True)
+    ids = {secrets.token_hex(3): name for name in random.sample(names, len(names))}
+    key = target_key(target)
+    key.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    key.write_text(json.dumps({"runs": ids, "random": secrets.token_hex(16)}, indent=1) + "\n")
+    key.chmod(0o600)
+    for id, name in ids.items():
+        run, folder = EVAL / name, target / "runs" / id
         folder.mkdir(parents=True)
-        record = json.loads((run / "run.json").read_text())
-        shutil.copy(run / "diff.patch", folder)
-        (folder / "report.md").write_text(final_report((run / "agent.stdout").read_text()) + "\n")
-        (folder / "checks.json").write_text(json.dumps({"task": record["task"]["id"], "checks": record.get("checks")}, indent=1) + "\n")
-    target.with_name(target.name + "-key.json").write_text(json.dumps(dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order)), indent=1) + "\n")
+        (folder / "diff.patch").write_text(without_file((run / "diff.patch").read_text(), "EVAL-QA.md"))
+        (folder / "report.md").write_text(neutral(final_report((run / "agent.stdout").read_text())) + "\n")
+        (folder / "task.txt").write_text(json.loads((run / "run.json").read_text())["task"]["id"] + "\n")
+    (target / "batch.json").write_text(json.dumps({"runs": sorted(ids), "key_sha256": digest(key), "rubric_sha256": digest(RUBRIC)}, indent=1) + "\n")
+    note(target, f"batch of {len(ids)} runs made, key sealed")
     return target
+
+
+def digest(file: Path) -> str:
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def target_key(target: Path) -> Path:
+    return evaluatorstore.PRIVATE / "runs" / f"eval-key-{target.name}.json"
 
 
 def problems(grade: dict, rubric: dict) -> list[str]:
@@ -41,19 +78,45 @@ def problems(grade: dict, rubric: dict) -> list[str]:
     return found + [f"extra finding without evidence: {f.get('claim')}" for f in grade.get("extra_findings", []) if f.get("confirmed") and not f.get("evidence")]
 
 
-def record(name: str, grade: dict) -> dict:
-    """Stores a grade beside the run; a run keeps its first grade."""
-    if found := problems(grade, json.loads(RUBRIC.read_text())):
+def record(target: Path, id: str, grade: dict) -> dict:
+    """Stores the grade of one blind folder, once, before anybody opens the key. A grader who recognised something says so; it is logged."""
+    batch, rubric = json.loads((target / "batch.json").read_text()), json.loads(RUBRIC.read_text())
+    found = problems(grade, rubric)
+    found += [f"{id} is not in this batch"] if id not in batch["runs"] else []
+    found += ["the rubric changed after the batch was made"] if digest(RUBRIC) != batch["rubric_sha256"] else []
+    found += ["the key was opened already"] if (target / "opened").exists() else []
+    found += ["recognised: say null, or what told you something about helpers, skills or the model"] if "recognised" not in grade else []
+    if found:
         raise ValueError("; ".join(found))
-    with open(EVAL / name / "grade.json", "x") as out:
+    (target / "grades").mkdir(exist_ok=True)
+    with open(target / "grades" / f"{id}.json", "x") as out:
         json.dump(grade, out, indent=1)
+    note(target, f"{id} graded" + (f", NOT BLIND: {grade['recognised']}" if grade["recognised"] else ""))
     return grade
 
 
+def unblind(target: Path) -> dict[str, str]:
+    """Opens the key when every run of the batch has its grade, and puts each grade beside its run."""
+    batch, key = json.loads((target / "batch.json").read_text()), target_key(target)
+    if missing := [i for i in batch["runs"] if not (target / "grades" / f"{i}.json").exists()]:
+        raise ValueError(f"not graded yet: {', '.join(missing)}")
+    if digest(key) != batch["key_sha256"]:
+        raise ValueError("the key is not the one that was sealed")
+    runs = json.loads(key.read_text())["runs"]
+    if again := [name for name in runs.values() if (EVAL / name / "grade.json").exists()]:
+        raise ValueError(f"has a grade already: {', '.join(again)}")
+    (target / "opened").touch(exist_ok=False)
+    for id, name in runs.items():
+        grade = json.loads((target / "grades" / f"{id}.json").read_text()) | {"blind_id": id, "batch": target.name}
+        (EVAL / name / "grade.json").write_text(json.dumps(grade, indent=1) + "\n")
+    note(target, "key opened")
+    return runs
+
+
 def summary(name: str) -> str:
-    """'8/10 +2' = points of the rubric and confirmed extra findings; '-' when nobody graded the run."""
+    """'8/10 +2' = points of the rubric and confirmed extra findings, 'not blind' when the grader recognised something; '-' when nobody graded the run."""
     path = EVAL / name / "grade.json"
     if not path.exists():
         return "-"
     grade = json.loads(path.read_text())
-    return f"{sum(grade['scores'].values())}/{2 * len(grade['scores'])} +{sum(bool(f.get('confirmed')) for f in grade.get('extra_findings', []))}"
+    return f"{sum(grade['scores'].values())}/{2 * len(grade['scores'])} +{sum(bool(f.get('confirmed')) for f in grade.get('extra_findings', []))}" + (" not blind" if grade.get("recognised") else "")

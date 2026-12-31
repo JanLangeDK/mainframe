@@ -5,8 +5,9 @@ Usage:
   uv run scripts/evaluate.py validate [TASK...]   # noop and the known wrong solution must fail, oracle must pass
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
   uv run scripts/evaluate.py variants             # real Claude Code, scripted model: what each variant offers and refuses; no cost
-  uv run scripts/evaluate.py blind RUN...         # copies for a grader who must not know the variant: results/eval-blind/
-  uv run scripts/evaluate.py grade RUN FILE       # records a grade (evaluation/rubric.json) beside the run
+  uv run scripts/evaluate.py blind BATCH RUN...   # results/eval-blind/BATCH/runs/<random id>/: all a grader gets
+  uv run scripts/evaluate.py grade BATCH ID FILE  # records a grade (evaluation/rubric.json) for a blind id, once
+  uv run scripts/evaluate.py unblind BATCH        # only when every run has its grade: opens the key, puts the grades beside the runs
   uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
 Exit: 0 ok | 2 run error, failed validation or probe (a run whose checks fail still exits 0: that is a result)
 Method: evaluation/README.md. Evidence: results/eval/<run>/run.json.
@@ -165,9 +166,13 @@ def main() -> int:
     sub.add_parser("probe")
     sub.add_parser("report")
     sub.add_parser("variants")
-    sub.add_parser("blind").add_argument("runs", nargs="+")
+    b = sub.add_parser("blind")
+    b.add_argument("batch")
+    b.add_argument("runs", nargs="+")
+    sub.add_parser("unblind").add_argument("batch")
     g = sub.add_parser("grade")
-    g.add_argument("run")
+    g.add_argument("batch")
+    g.add_argument("id")
     g.add_argument("file", type=Path)
     a = ap.parse_args()
     if a.action == "run":
@@ -176,12 +181,16 @@ def main() -> int:
         return variants()
     if a.action == "probe":
         return probe()
+    if a.action == "unblind":
+        for id, run in evalgrade.unblind(evalgrade.BLIND / a.batch).items():
+            print(f"{id} = {run}: {evalgrade.summary(run)}")
+        return 0
     if a.action == "blind":
-        print(evalgrade.blind(a.runs))
+        print(evalgrade.blind(a.runs, evalgrade.BLIND / a.batch) / "runs")
         return 0
     if a.action == "grade":
-        evalgrade.record(a.run, json.loads(a.file.read_text()))
-        print(f"{a.run}: {evalgrade.summary(a.run)}")
+        evalgrade.record(evalgrade.BLIND / a.batch, a.id, json.loads(a.file.read_text()))
+        print(f"{a.id}: recorded")
         return 0
     return validate(a.tasks) if a.action == "validate" else report()
 

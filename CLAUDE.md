@@ -34,7 +34,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Independent QA of a commit (snapshot, sandbox) | `uv run scripts/qarun.py COMMIT offline` / `modern NAME` / `online SCENARIO --copy c` / `bank CASE` (RUNBOOK) |
 | Release evidence | `uv run scripts/release.py create NAME --acceptance DIR --review F.md --verdict V` / `verify` (docs/releases/README.md) |
 | Unit tests (offline) | `uv run python -m unittest discover -s tests/unit` |
-| AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `report` / `blind` / `grade` (see evaluation/README.md; results: evaluation/RESULTS.md; a new batch needs approval) |
+| AI evaluation | `uv run scripts/evaluate.py validate [TASK]` / `probe` / `variants` / `report` / `blind` / `grade` / `unblind` (see evaluation/README.md; results: evaluation/RESULTS.md; a new batch needs approval) |
 | AI evaluation, real agents (approval: costs money) | `uv run scripts/evaluate.py run TASK --variant V --model M` |
 | Bank without its documents, for blind experiments | `uv run scripts/blind.py export FOLDER` / `probe` / `control` / `private` (evaluation/blind/README.md; never show what is in `~/mainframe/evaluator-private`) |
 | Blind discovery (plan 25) | `uv run scripts/discover.py control` (no model) / `run` (paid: only with the owner's approval of the number of runs in evaluation/blind/discovery/config.json) |

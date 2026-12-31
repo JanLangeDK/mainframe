@@ -50,6 +50,8 @@ together with four test commands. None of the five had answered when the limit c
 - Agents could not run the layer test (`test_dotnet_boundaries`) that the harness itself checks: it is missing from the tasks' allowed commands. All variants had the same gap.
 
 ## Before another batch
+Points 1 to 4 and 7 are done (plan 29): T11 and T12 are version 2 now. The results above stay those of version 1 and are not comparable with new runs.
+
 1. `director` must say "do not use the qa agent", or the variant must go.
 2. Allow the layer test in T11 and T12, tell the agent its time limit, and shorten the limit of one command (new task versions).
 3. The harness should not call an unanswered command a violation when it stopped the run itself.
