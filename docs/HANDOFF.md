@@ -4,7 +4,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. No plan is left.
+- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. All 26 original packages are accepted. Phase O, plans 24–32, is proposed (not started): [follow-up findings](reviews/2026-12-31-follow-up-findings-blind-legacy-modernization.md), [roadmap](reviews/00-improvement-plan-index.md). Next proposed plan: 24 (source-only discovery isolation); new approvals needed for implementation/disruptive actions/paid experiments. No change to either accepted bank.
 - Paid trials of plan 23: six runs, results and what to change before another batch in evaluation/RESULTS.md. A new batch needs the owner's approval.
 - Last complete acceptance suite: 53 suites at 410048a (results/acceptance/20261231-010236). The evaluation tasks were validated on 2026-12-31 (T10 is retired).
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
