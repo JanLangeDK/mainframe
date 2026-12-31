@@ -17,6 +17,7 @@
 - After it only evaluation tools, the QA command guard, documents and one new command (`bank.py compress`, tried on staging copy c) changed; unit tests, offline checks and web tests were repeated at the final commit.
 - Release manifest docs/releases/2026-12-31-dotnet-bank.json. No golden master changed. Nothing was installed on the normal MVS.
 - Validation filled the load library of two staging copies (SE37). Cause: every build leaves the old program as dead space. `bank.py compress` frees it: 175 of 180 tracks. The normal MVS was not touched.
+- MVS tasks on staging copy c, library compressed: T01 20261231-015149/-015331, T02 -015516/-015800, T05 -020106/-022504 (noop fails, oracle passes, teardown clean; T05 with 19 of 19 banking cases). T05 finished after this file was first pushed. Earlier runs on copies b and c failed on the full library (SE37) and do not count.
 - T10 is retired: BKPOST has refused its incident since plan 04.
 - T06 and T07 had stopped working with today's repository without anybody noticing; repaired (new task versions).
 
