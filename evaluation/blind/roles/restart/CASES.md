@@ -15,7 +15,7 @@ A case starts a small bank, does steps one after the other, and says after every
 | `validate` | `date`, `transactions` | list of `{"id", "type": "deposit"/"withdrawal"/"transfer", "account", "to", "amount"}`; all are taken as valid |
 | `open` | `date`, `fault`: `"restore point"` | makes the restore point and opens the day |
 | `post` | `date`, `direct`: true, `fault` | `direct`: started without the usual procedure. Faults: `"at start"` (after the start is recorded, before any change), `"after N"` (after N whole transactions), `"inside N"` (transaction N is a transfer: taken from one account, not given to the other), `"finish"` (all done, the finish can not be recorded), `"account A2"` (this account can not be updated) |
-| `post twice` | `date` | two postings at the same time; `result` is a list of the two results, in the order of their end |
+| `post twice` | `date`, `fault` | two postings at the same time; a fault hits the one that works first; `result` is a list of the two results, in the order of their end |
 | `interest` | `date`, `amounts` | adds the given amount to each account named, one history entry each; `fault`: `"after N"` |
 | `confirm` | `what`: `balance`, `exceptions`, `statements` | gives one confirmation; statements only at a month end |
 | `restore` | `date`, `confirmed`: true, `fault`: `"midway"` | |
@@ -38,5 +38,7 @@ Posting: a deposit adds, a withdrawal takes, a transfer does both. An unknown ac
 | `history` | history of the day in progress: list of `[id, account, signed amount, balance after]`; for interest the id is `interest` |
 | `permanent` | dates with permanent history -> its entries in the same form |
 | `rejected` | ids |
+
+Order and form: transactions are posted in the order of the list. A transfer gives two history entries with its id, first the account it is taken from. Interest follows the order of `amounts`. No plus sign. `permanent` starts empty, also when `last_closed` is filled. `add` and `damage` have no result.
 
 After a refusal everything not named must be as before the step. While accounts are half changed after a fault, balances need not be named.

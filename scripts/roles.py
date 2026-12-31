@@ -7,6 +7,7 @@ Roles: evaluation/blind/roles/roles.json
 Exit: 0 ok | 2 a wrong folder or an open way | 5 refused
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -42,6 +43,10 @@ def main() -> int:
         return probe(a.role)
     if a.folder is None or config.REPO in a.folder.resolve().parents or (a.action == "make") == a.folder.exists():
         print("refused: name a folder outside the repository, a new one for make", file=sys.stderr)
+        return jobs.USAGE
+    contract = roles.HOME / roles.manifest()["slice"] / "contract.json"
+    if a.role != "specification" and (waits := roles.undecided(json.loads(contract.read_text()))):
+        print("refused: " + "; ".join(waits), file=sys.stderr)
         return jobs.USAGE
     if a.action == "make":
         print(*roles.make(a.role, a.folder, source())["sha256"], sep="\n")

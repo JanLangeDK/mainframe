@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-from mflib import roles  # noqa: E402
+import daycases  # noqa: E402
+from mflib import dayreference, roles  # noqa: E402
 
 DISCOVERY = json.loads((roles.HOME / "restart/discovery.json").read_text())
 SOURCE = {name: name.encode() for name in roles.cited(DISCOVERY)} | {"banking/cobol/SECRET.cbl": b"not cited"}
@@ -42,6 +43,34 @@ class RolesTest(unittest.TestCase):
         target.unlink()
         target.symlink_to(roles.HOME / "restart/CASES.md")
         self.assertEqual(roles.problems("implementation", self.folder, SOURCE), ["link: CASES.md"])
+
+    def test_an_open_decision_blocks(self):
+        contract = json.loads((roles.HOME / "restart/contract.json").read_text())
+        self.assertEqual(roles.undecided(contract), [])
+        del contract["decisions"][0]["answer"]
+        self.assertEqual(roles.undecided(contract), ["OD-01 has no answer"])
+        self.assertEqual(roles.undecided({"status": "draft", "decisions": []}), ["the contract is not approved"])
+
+
+class DayCasesTest(unittest.TestCase):
+    CASES = json.loads((roles.HOME / "restart/expected.json").read_text())["cases"]
+
+    def test_everything_has_a_case_and_the_model_agrees(self):
+        self.assertEqual(daycases.uncovered(self.CASES), [])
+        self.assertEqual([d for c in self.CASES for d in dayreference.differences(c, dayreference.Reference)], [])
+
+    def test_every_wrong_reading_is_caught(self):
+        for reading in dayreference.WRONG:
+            with self.subTest(reading.__name__):
+                self.assertTrue(any(dayreference.differences(c, reading) for c in self.CASES))
+
+    def test_a_refusal_that_changes_something_is_found(self):
+        class Careless(dayreference.Reference):
+            def may_post(self, step):
+                self.confirmations.add("balance")
+                return False
+        case = {"id": "X", "start": {}, "steps": [{"do": "post", "date": "20270102", "expect": {"result": "refused"}}]}
+        self.assertEqual(dayreference.differences(case, Careless), ["X step 1 post: refused, but something changed"])
 
 
 if __name__ == "__main__":

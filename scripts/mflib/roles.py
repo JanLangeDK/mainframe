@@ -27,6 +27,12 @@ def contents(role: str, source: dict[str, bytes]) -> dict[str, bytes]:
     return files
 
 
+def undecided(contract: dict) -> list[str]:
+    """Why nobody may build or test from this contract yet."""
+    return ([] if contract["status"].startswith("approved") else ["the contract is not approved"]) + [
+        f"{d['id']} has no answer" for d in contract["decisions"] if d["material"] and not d.get("answer")]
+
+
 def make(role: str, folder: Path, source: dict[str, bytes]) -> dict:
     """Writes the folder with a list of its files and their checksums."""
     folder.mkdir()
