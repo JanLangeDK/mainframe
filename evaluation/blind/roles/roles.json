@@ -1,0 +1,8 @@
+{"slice": "restart",
+ "about": "Who gets what when a discovered part of the bank is specified, tested and built. A role sees the files named here and nothing else.",
+ "roles": {
+  "specification": {"task": "writes the contract from the discovery and the cited source", "files": ["evaluation/blind/roles/restart/discovery.json"], "source": true},
+  "expected": {"task": "works out expected results by hand from the approved contract", "files": ["evaluation/blind/roles/restart/contract.json", "evaluation/blind/roles/restart/CONTRACT.md"], "source": false},
+  "implementation": {"task": "builds from the approved contract", "files": ["evaluation/blind/roles/restart/contract.json", "evaluation/blind/roles/restart/CONTRACT.md"], "source": false},
+  "assurance": {"task": "checks the build against public and private expected results", "files": ["evaluation/blind/roles/restart/contract.json", "evaluation/blind/roles/restart/CONTRACT.md", "evaluation/blind/roles/restart/expected.json"], "source": true}
+ }}

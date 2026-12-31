@@ -1,0 +1,378 @@
+{
+ "about": "Rules and questions of discovery run 1 (Claude Sonnet 5.6, 2026-12-31) about running a day again, unchanged. The other rules of the run stay private.",
+ "rules": [
+  {
+   "id": "R10",
+   "title": "Posting may start only for the open day in stage OPENED",
+   "effect": "applies",
+   "condition": "Function POST: SC-LAST-DATE not blank, SC-OPEN-DATE not blank and equal to the card date, and SC-STAGE = 'OPENED'.",
+   "action": "Otherwise BKCTL ends with return code 16, and the CLEAN, POST and DONE steps are bypassed, so the work files and accounts stay untouched. A second run after success (stage POSTED or later) or after an interruption (stage POSTING) is therefore refused.",
+   "fields": {
+    "SC-LAST-DATE": "last committed day",
+    "SC-OPEN-DATE": "day in progress",
+    "SC-STAGE": "progress of that day"
+   },
+   "exceptions": [
+    "The guard is only the CHECK step of the job. BKPOST itself does not read SYSCTL."
+   ],
+   "side_effects": [
+    "Refusal message shows last completed date, open date and stage."
+   ],
+   "depends_on": [],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 9,
+     "to": 23
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 54,
+     "to": 60
+    }
+   ],
+   "certainty": "high",
+   "intended": "Never post a day twice."
+  },
+  {
+   "id": "R11",
+   "title": "The stage is set to POSTING before any account is touched",
+   "effect": "applies",
+   "condition": "The POST check passes.",
+   "action": "BKCTL rewrites SYSCTL with SC-STAGE = 'POSTING' and blanks SC-RECON, SC-STMT and SC-EXCEPT, before the CLEAN and POST steps run. Any later failure leaves POSTING, even if no account was changed.",
+   "fields": {
+    "SC-STAGE": "'POSTING' means started and not confirmed finished",
+    "SC-RECON": "reconciliation flag",
+    "SC-STMT": "statement flag",
+    "SC-EXCEPT": "exception report flag"
+   },
+   "exceptions": [
+    "BKPOST has no checkpoint or resume logic. It always starts at the first record."
+   ],
+   "side_effects": [
+    "An interrupted run can leave some accounts posted, including a transfer debited but not credited. Running again needs a restore (R13)."
+   ],
+   "depends_on": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 61,
+     "to": 63
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 86,
+     "to": 93
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 85,
+     "to": 98
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 137,
+     "to": 140
+    }
+   ],
+   "certainty": "high",
+   "intended": "Mark the day as unsafe to repeat as soon as updating may begin."
+  },
+  {
+   "id": "R12",
+   "title": "POSTED is recorded only after the posting job runs through",
+   "effect": "applies",
+   "condition": "DONE step: runs when no earlier step returned more than 4 (COND=(4,LT)). The POSTED function needs the same open date and stage 'POSTING'.",
+   "action": "Sets SC-STAGE = 'POSTED'. After an abend of POST, standard MVS behaviour bypasses this step, so the stage stays POSTING.",
+   "fields": {
+    "SC-STAGE": "'POSTED' allows interest to run"
+   },
+   "exceptions": [
+    "BKPOST sets no return code, so rejected transactions or an empty input still lead to POSTED."
+   ],
+   "side_effects": [
+    "Blanks the three flags again."
+   ],
+   "depends_on": [
+    "R11"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 42,
+     "to": 48
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 123,
+     "to": 123
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 74,
+     "to": 93
+    }
+   ],
+   "certainty": "medium",
+   "intended": "Confirm that posting completed."
+  },
+  {
+   "id": "R13",
+   "title": "RESTART restores the masters and reopens the day, which allows posting again",
+   "effect": "applies",
+   "condition": "Function RESTART: SC-OPEN-DATE not blank and equal to the card date, at any stage. REOPEN then needs stage 'RESTORE' and runs only if every earlier step returned 0.",
+   "action": "Sets stage RESTORE, copies ACCTBK(0) and CUSTBK(0) over the account and customer masters with REPLACE, then sets stage OPENED. POST is then accepted again (R10). This works after an interrupted posting and also after a finished one, including after interest, as long as the day is not committed.",
+   "fields": {
+    "SC-STAGE": "'RESTORE' while restoring, then 'OPENED'"
+   },
+   "exceptions": [
+    "If the restore fails, the stage stays RESTORE: POST is refused and RESTART can be run again.",
+    "Not possible after COMMIT, because no day is open."
+   ],
+   "side_effects": [
+    "The restore also undoes any other change made to either master since the backup, including interest.",
+    "The restart job does not itself delete work history; see R14."
+   ],
+   "depends_on": [
+    "R10",
+    "R15"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 9,
+     "to": 32
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 90,
+     "to": 93
+    }
+   ],
+   "certainty": "high",
+   "intended": "The only supported way to repeat a day: go back to the state before posting."
+  },
+  {
+   "id": "R14",
+   "title": "An accepted posting run discards the earlier run's work files",
+   "effect": "applies",
+   "condition": "CHECK step returned 0.",
+   "action": "Deletes WORK.HIST, WORK.POSTREJ and WORK.POSTCTL; POST creates them anew. A repeat after restore therefore does not duplicate history.",
+   "fields": {},
+   "exceptions": [
+    "Nothing is deleted when the check refuses the run.",
+    "Interest history appended to WORK.HIST is discarded too.",
+    "Permanent HIST generations are not touched."
+   ],
+   "side_effects": [],
+   "depends_on": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 16,
+     "to": 40
+    },
+    {
+     "file": "banking/jcl/BKINT.jcl",
+     "from": 23,
+     "to": 24
+    }
+   ],
+   "certainty": "high",
+   "intended": "Start each posting run from clean output."
+  },
+  {
+   "id": "R15",
+   "title": "The restore point is taken when the day is opened and cannot be replaced while it is open",
+   "effect": "applies",
+   "condition": "BACKUP and OPEN: no day in progress, date > SC-LAST-DATE, and the month-end rule satisfied. BACKUP also needs the date in VALCTL to equal the card date.",
+   "action": "Writes new backup generations of both masters, then opens the day with stage OPENED. While a day is open, VALIDATE, BACKUP and OPEN are refused, so neither the backup nor the validated file is replaced by these jobs.",
+   "fields": {
+    "CT-DATE": "date of the last validation control record",
+    "SC-OPEN-DATE": "day in progress"
+   },
+   "exceptions": [
+    "The day is opened only if the backup step returned 0.",
+    "The month-end test is skipped when SC-LAST-DATE = '00000000'."
+   ],
+   "side_effects": [],
+   "depends_on": [],
+   "sources": [
+    {
+     "file": "banking/jcl/BKBKUP.jcl",
+     "from": 9,
+     "to": 36
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 69,
+     "to": 91
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 66,
+     "to": 73
+    }
+   ],
+   "certainty": "high",
+   "intended": "Guarantee a clean point to return to."
+  },
+  {
+   "id": "R16",
+   "title": "After COMMIT the day can never be posted again through these jobs",
+   "effect": "applies",
+   "condition": "COMMIT needs the open date to match, stage INTDONE, SC-RECON = 'Y', SC-EXCEPT = 'Y', and at a month end SC-STMT = 'Y'.",
+   "action": "BKCOMIT copies WORK.HIST to a new HIST generation, then blanks SYSCTL and stores only SC-LAST-DATE. POST and RESTART are refused because no day is open; VALIDATE, BACKUP and OPEN are refused for a date <= SC-LAST-DATE.",
+   "fields": {
+    "SC-LAST-DATE": "last committed day"
+   },
+   "exceptions": [
+    "If BKCOMIT fails before rewriting SYSCTL, the day stays open and RESTART remains possible."
+   ],
+   "side_effects": [
+    "Permanent history generation"
+   ],
+   "depends_on": [
+    "R10",
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 96,
+     "to": 103
+    },
+    {
+     "file": "banking/cobol/BKCOMIT.cbl",
+     "from": 43,
+     "to": 56
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 69,
+     "to": 76
+    },
+    {
+     "file": "banking/jcl/BKCOMIT.jcl",
+     "from": 9,
+     "to": 26
+    }
+   ],
+   "certainty": "high",
+   "intended": "Make a completed day final."
+  },
+  {
+   "id": "R17",
+   "title": "Reloading the masters does not reset the posting stage",
+   "effect": "does not apply",
+   "condition": "Function RELOAD (job BKLOADM), accepted whenever SC-LAST-DATE is not blank, even with a day open.",
+   "action": "Only blanks SC-RECON, then the job deletes and rebuilds the masters. SC-STAGE and the dates are unchanged, so a reload neither re-enables posting after POSTING or POSTED nor blocks it when the stage is OPENED.",
+   "fields": {
+    "SC-RECON": "blanked by RELOAD"
+   },
+   "exceptions": [],
+   "side_effects": [
+    "A later RESTART would overwrite reloaded records with those of the older backup."
+   ],
+   "depends_on": [
+    "R10",
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 48,
+     "to": 58
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 77,
+     "to": 78
+    },
+    {
+     "file": "banking/jcl/BKLOADM.jcl",
+     "from": 6,
+     "to": 12
+    },
+    {
+     "file": "banking/jcl/BKLOADM.jcl",
+     "from": 49,
+     "to": 62
+    }
+   ],
+   "certainty": "high",
+   "intended": ""
+  }
+ ],
+ "questions": [
+  {
+   "text": "BKPOST does not check SYSCTL itself. If an operator restarts the job at the CLEAN or POST step, skipping CHECK, nothing in the program stops a second posting. Is that forbidden by an operating procedure?",
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 9,
+     "to": 23
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 85,
+     "to": 94
+    }
+   ]
+  },
+  {
+   "text": "The REWRITE and the re-read before it have no INVALID KEY handling, and no size errors are trapped. What happens at run time if one fails: an abend, or does the run continue and get marked POSTED?",
+   "sources": [
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 137,
+     "to": 139
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 162,
+     "to": 168
+    }
+   ]
+  },
+  {
+   "text": "A reload is accepted while a day is open, even halfway through posting. The backup used by RESTART would then predate the reload. Is this meant to be allowed?",
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 57,
+     "to": 58
+    },
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 18,
+     "to": 24
+    }
+   ]
+  }
+ ]
+}

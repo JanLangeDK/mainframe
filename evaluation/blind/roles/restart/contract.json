@@ -1,0 +1,1053 @@
+{
+ "version": 1,
+ "slice": "restart",
+ "status": "draft",
+ "terms": {
+  "day in progress": "the one business day that was opened and is not closed yet",
+  "last closed day": "the latest business day that was closed; it is final",
+  "progress": "how far the day in progress is: opened, posting started, posting finished, interest started, interest finished, or restore started",
+  "validate": "check the transactions delivered for a business day before the day is opened",
+  "open the day": "make a restore point and start a new business day",
+  "post": "apply all validated transactions of the day to the accounts",
+  "add interest": "the step after posting that adds interest to accounts and to the day's history",
+  "restore": "bring accounts and customers back from the restore point so that the day can be posted again",
+  "restore point": "the copy of all accounts and customers made when the day was opened",
+  "close the day": "make the day's history permanent and the day final",
+  "reload the start data": "replace all accounts and customers with the initial set",
+  "confirmations": "marks that the balance check, the exception report and, at a month end, the statements are done",
+  "day's history": "the list of movements made by posting and interest; permanent only after closing",
+  "interrupted": "started, but not recorded as finished, for whatever reason",
+  "refused": "nothing changes and the caller is told why"
+ },
+ "obligations": [
+  {
+   "id": "RS-01",
+   "text": "Posting is accepted only for the day in progress, and only when posting has not been started since that day was opened or last restored.",
+   "from": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 9,
+     "to": 23
+    }
+   ],
+   "kind": "observed",
+   "note": "The old check stands in front of the posting work, not inside it; the posting program itself checks nothing. A new system must make sure no way of posting avoids the check. Whether staff ever start the old job past the check is not visible in the source."
+  },
+  {
+   "id": "RS-02",
+   "text": "A refused posting changes nothing: accounts, the day's history, rejected transactions, totals and progress stay as they were. The caller is told the reason, the last closed day, the day in progress and its progress.",
+   "from": [
+    "R10",
+    "R14"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 54,
+     "to": 60
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 16,
+     "to": 23
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 42,
+     "to": 42
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-03",
+   "text": "The start of posting is recorded before the first account can change, and the confirmations given so far for the day are withdrawn at that moment.",
+   "from": [
+    "R11"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 61,
+     "to": 63
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 74,
+     "to": 93
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 9,
+     "to": 23
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-04",
+   "text": "After posting was interrupted at any point, even before the first account changed, the day stays 'posting started': posting again, adding interest and closing are refused until a restore has completed. Posting is never continued from the middle.",
+   "from": [
+    "R11",
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 96,
+     "to": 103
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 86,
+     "to": 93
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 85,
+     "to": 98
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 137,
+     "to": 140
+    }
+   ],
+   "kind": "observed",
+   "note": "An interrupted run can leave some transactions applied and others not, and a transfer taken from one account but not yet given to the other."
+  },
+  {
+   "id": "RS-05",
+   "text": "Posting is recorded as finished only after it has run to its end without reporting a failure. If the finish itself can not be recorded, the day counts as interrupted. Interest is accepted only once posting is recorded as finished.",
+   "from": [
+    "R12"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 42,
+     "to": 48
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 123,
+     "to": 124
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 131,
+     "to": 134
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 74,
+     "to": 93
+    }
+   ],
+   "kind": "observed",
+   "note": "The old job also accepts a low warning code (up to 4) from the posting step as success. The posting program sets no code itself. See OD-03 for a failure that may not be reported."
+  },
+  {
+   "id": "RS-06",
+   "text": "Transactions rejected during posting, or a day without transactions, do not prevent posting from being recorded as finished.",
+   "from": [
+    "R12"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 93,
+     "to": 98
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 109,
+     "to": 114
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 42,
+     "to": 48
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-07",
+   "text": "A restore is accepted for the day in progress when posting has not started, was interrupted, or an earlier restore failed. It is refused when no day is in progress or another date is given, and then nothing changes and the caller is told.",
+   "from": [
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 55,
+     "to": 56
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 54,
+     "to": 60
+    },
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 9,
+     "to": 32
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-08",
+   "text": "A restore is also accepted, without any extra condition or warning, when posting has finished, interest was added or the day's confirmations (statements included) were given, as long as the day is not closed.",
+   "from": [
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 55,
+     "to": 56
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 86,
+     "to": 93
+    }
+   ],
+   "kind": "observed, intention unclear",
+   "note": "The check looks only at the date, not at the progress. See OD-04."
+  },
+  {
+   "id": "RS-09",
+   "text": "A completed restore gives every account and customer that existed when the day was opened its content of that moment, so posting and interest are undone. The day is then as just opened: posting is accepted, all confirmations are withdrawn, and interest must be added again.",
+   "from": [
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 16,
+     "to": 32
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 126,
+     "to": 126
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 86,
+     "to": 93
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-10",
+   "text": "Accounts and customers that were added after the day was opened are not removed by a restore.",
+   "from": [
+    "R13",
+    "R17"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 23,
+     "to": 24
+    },
+    {
+     "file": "banking/jcl/BKLOADM.jcl",
+     "from": 49,
+     "to": 62
+    }
+   ],
+   "kind": "observed, intention unclear",
+   "note": "Follows from the copy command used: it replaces records with the same key and adds missing ones, but does not empty the target first. Posting adds no accounts; among the actions here only a reload can. See OD-02."
+  },
+  {
+   "id": "RS-11",
+   "text": "If a restore does not complete, posting, adding interest and closing are refused; the restore can be started again, and only a completed restore reopens the day for posting.",
+   "from": [
+    "R13"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 16,
+     "to": 32
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 96,
+     "to": 103
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 120,
+     "to": 134
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 93,
+     "to": 93
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-12",
+   "text": "An accepted posting first discards the day's history, rejected transactions and posting totals of an earlier run, including history written by interest. The permanent history of closed days is not touched.",
+   "from": [
+    "R14"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 16,
+     "to": 40
+    },
+    {
+     "file": "banking/jcl/BKINT.jcl",
+     "from": 23,
+     "to": 24
+    }
+   ],
+   "kind": "observed",
+   "note": "Until then the output of the earlier run still exists after a restore. It can not be made permanent, because closing is refused."
+  },
+  {
+   "id": "RS-13",
+   "text": "Posting again after a completed restore leaves the same balances and the same history of the day as one uninterrupted posting: no transaction counts twice or is missing.",
+   "from": [
+    "R13",
+    "R14"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 23,
+     "to": 32
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 16,
+     "to": 40
+    },
+    {
+     "file": "banking/cobol/BKPOST.cbl",
+     "from": 85,
+     "to": 98
+    }
+   ],
+   "kind": "observed",
+   "note": "Derived from the obligations on restore, discarding and unchanged transactions. Two called programs (posting rules, fees) are not in the folder; they are assumed to depend only on what is passed to them. Assumes no reload in between."
+  },
+  {
+   "id": "RS-14",
+   "text": "Opening a day first makes a restore point of all accounts and customers. The day is opened only if that restore point is complete; otherwise no day is in progress and opening can be tried again.",
+   "from": [
+    "R15"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKBKUP.jcl",
+     "from": 9,
+     "to": 36
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 88,
+     "to": 91
+    }
+   ],
+   "kind": "observed",
+   "note": "Opening also needs a validation for the same date (CTL:66-73), a date after the last closed day and no skipped month end (RULE:69-91)."
+  },
+  {
+   "id": "RS-15",
+   "text": "While a day is in progress, opening any day is refused and the restore point is not replaced. Every restore of that day goes back to the same moment.",
+   "from": [
+    "R15"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 69,
+     "to": 73
+    },
+    {
+     "file": "banking/jcl/BKBKUP.jcl",
+     "from": 9,
+     "to": 36
+    },
+    {
+     "file": "banking/jcl/BKREST.jcl",
+     "from": 18,
+     "to": 19
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-16",
+   "text": "While a day is in progress, validating transactions is refused. Posting after a restore therefore uses the same transactions as before; corrected ones can not be brought in.",
+   "from": [
+    "R15"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 52,
+     "to": 54
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 69,
+     "to": 73
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 29,
+     "to": 29
+    }
+   ],
+   "kind": "observed, intention unclear",
+   "note": "The refusal is in the shared check; the validation job itself is not in the folder. See OD-05."
+  },
+  {
+   "id": "RS-17",
+   "text": "Closing is accepted only for the day in progress, after posting and interest are recorded as finished, with the balance check and the exception report confirmed, and at a month end the statements too. Otherwise nothing changes and the caller is told.",
+   "from": [
+    "R16"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 96,
+     "to": 103
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 54,
+     "to": 60
+    },
+    {
+     "file": "banking/jcl/BKCOMIT.jcl",
+     "from": 9,
+     "to": 16
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-18",
+   "text": "Closing makes the day's history permanent and the day final: posting and restoring it are refused, and so are validating and opening for that date or an earlier one.",
+   "from": [
+    "R16"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKCOMIT.cbl",
+     "from": 43,
+     "to": 56
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 69,
+     "to": 76
+    },
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 92,
+     "to": 95
+    },
+    {
+     "file": "banking/jcl/BKCOMIT.jcl",
+     "from": 16,
+     "to": 26
+    }
+   ],
+   "kind": "observed",
+   "note": ""
+  },
+  {
+   "id": "RS-19",
+   "text": "If closing fails before the closing is recorded, the day stays in progress with its confirmations, no permanent history remains from the attempt, and the day can be closed again or restored.",
+   "from": [
+    "R16"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKCOMIT.cbl",
+     "from": 43,
+     "to": 56
+    },
+    {
+     "file": "banking/jcl/BKCOMIT.jcl",
+     "from": 16,
+     "to": 26
+    }
+   ],
+   "kind": "observed",
+   "note": "The old system records the closing shortly before the permanent history is secured by the end of the job step. A failure in that gap could leave a closed day without its history. A new system must do both or neither; do not copy the gap."
+  },
+  {
+   "id": "RS-20",
+   "text": "Reloading the start data is accepted at any time, also while a day is in progress or after days were closed. It replaces all accounts and customers, but keeps the last closed day, the day in progress, its progress and its restore point; only the balance check confirmation is withdrawn.",
+   "from": [
+    "R17"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 57,
+     "to": 58
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 77,
+     "to": 85
+    },
+    {
+     "file": "banking/jcl/BKLOADM.jcl",
+     "from": 6,
+     "to": 12
+    },
+    {
+     "file": "banking/jcl/BKLOADM.jcl",
+     "from": 44,
+     "to": 62
+    }
+   ],
+   "kind": "observed, intention unclear",
+   "note": "So a reload neither allows a refused posting nor blocks an allowed one. See OD-01."
+  },
+  {
+   "id": "RS-21",
+   "text": "Two postings can not work at the same time: a second one waits until the first has ended and is then judged by the progress the first one left.",
+   "from": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 15,
+     "to": 15
+    },
+    {
+     "file": "banking/jcl/BKPOST.jcl",
+     "from": 48,
+     "to": 48
+    }
+   ],
+   "kind": "observed",
+   "note": "Not in the discovered rules. Follows from the exclusive use of the control record from the first to the last step of the job."
+  },
+  {
+   "id": "RS-22",
+   "text": "If the record of the last closed day is missing or damaged, every action is refused, including restore and reload, and the caller is told to have it checked by hand.",
+   "from": [
+    "R10"
+   ],
+   "sources": [
+    {
+     "file": "banking/cobol/BKORULE.cbl",
+     "from": 48,
+     "to": 51
+    },
+    {
+     "file": "banking/cobol/BKCTL.cbl",
+     "from": 44,
+     "to": 60
+    }
+   ],
+   "kind": "observed",
+   "note": "R10 mentions only the effect on posting."
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "SC-01",
+   "title": "Post the open day once",
+   "covers": [
+    "RS-01",
+    "RS-03",
+    "RS-05"
+   ],
+   "type": "success",
+   "given": "A day is open and posting has not started.",
+   "when": [
+    "post",
+    "add interest"
+   ],
+   "then": "Posting is recorded as finished, every valid transaction has been applied once, and interest is accepted."
+  },
+  {
+   "id": "SC-02",
+   "title": "Post a finished day again",
+   "covers": [
+    "RS-01",
+    "RS-02"
+   ],
+   "type": "repeat",
+   "given": "Posting of the day in progress is recorded as finished.",
+   "when": [
+    "post"
+   ],
+   "then": "Refused. Balances, the day's history, totals and progress are unchanged. The caller is told the reason, last closed day, day in progress and progress."
+  },
+  {
+   "id": "SC-03",
+   "title": "Post with no day open or another date",
+   "covers": [
+    "RS-01",
+    "RS-02"
+   ],
+   "type": "refusal",
+   "given": "Case a: no day is in progress. Case b: a day is open and another date is given.",
+   "when": [
+    "post"
+   ],
+   "then": "Refused in both cases; nothing changes and the caller is told."
+  },
+  {
+   "id": "SC-04",
+   "title": "Posting stops partway",
+   "covers": [
+    "RS-03",
+    "RS-04"
+   ],
+   "type": "interruption",
+   "given": "A day is open with several valid transactions; posting is made to stop after some of them.",
+   "when": [
+    "post (stops)",
+    "post",
+    "add interest",
+    "close the day"
+   ],
+   "then": "The three later actions are each refused. The day still counts as 'posting started' and nothing changes after the interruption."
+  },
+  {
+   "id": "SC-05",
+   "title": "Posting stops before the first change",
+   "covers": [
+    "RS-03",
+    "RS-04"
+   ],
+   "type": "interruption",
+   "given": "A day is open; posting is made to stop after its start is recorded but before any account changes.",
+   "when": [
+    "post (stops)",
+    "post"
+   ],
+   "then": "The second posting is refused although no account changed."
+  },
+  {
+   "id": "SC-06",
+   "title": "Finish can not be recorded",
+   "covers": [
+    "RS-04",
+    "RS-05"
+   ],
+   "type": "interruption",
+   "given": "A day is open; all transactions are applied, but recording the finish fails.",
+   "when": [
+    "post (finish not recorded)",
+    "add interest",
+    "post"
+   ],
+   "then": "Interest and the second posting are refused; the day counts as interrupted."
+  },
+  {
+   "id": "SC-07",
+   "title": "Only rejected transactions, or none",
+   "covers": [
+    "RS-06"
+   ],
+   "type": "success",
+   "given": "Case a: all validated transactions are rejected during posting. Case b: there are no transactions.",
+   "when": [
+    "post",
+    "add interest"
+   ],
+   "then": "In both cases no balance is changed by posting, posting is recorded as finished and interest is accepted."
+  },
+  {
+   "id": "SC-08",
+   "title": "Recover from an interrupted posting",
+   "covers": [
+    "RS-07",
+    "RS-09",
+    "RS-12",
+    "RS-13"
+   ],
+   "type": "recovery",
+   "given": "Posting stopped after a transfer was taken from one account but not given to the other.",
+   "when": [
+    "restore",
+    "post"
+   ],
+   "then": "After the restore all accounts and customers are as at opening. After posting, balances and the day's history equal those of one uninterrupted posting from the same start."
+  },
+  {
+   "id": "SC-09",
+   "title": "Restore a finished day",
+   "covers": [
+    "RS-08",
+    "RS-09",
+    "RS-12",
+    "RS-13"
+   ],
+   "type": "recovery",
+   "given": "Case a: posting is finished. Case b: interest has been added too. Case c: all confirmations of a month end are given too.",
+   "when": [
+    "restore",
+    "close the day",
+    "post",
+    "add interest"
+   ],
+   "then": "The restore is accepted and undoes posting and interest. Closing is refused, because all confirmations are withdrawn. After posting and interest, balances and history equal those of a single run, and history holds nothing from the first run."
+  },
+  {
+   "id": "SC-10",
+   "title": "Restore without a matching day",
+   "covers": [
+    "RS-07"
+   ],
+   "type": "refusal",
+   "given": "Case a: no day is in progress. Case b: a day is in progress and another date is given.",
+   "when": [
+    "restore"
+   ],
+   "then": "Refused; accounts, customers and progress are unchanged and the caller is told."
+  },
+  {
+   "id": "SC-11",
+   "title": "Restore before posting",
+   "covers": [
+    "RS-07",
+    "RS-09"
+   ],
+   "type": "success",
+   "given": "A day has just been opened and nothing was posted.",
+   "when": [
+    "restore",
+    "post"
+   ],
+   "then": "The restore is accepted, accounts are as at opening, and posting is accepted."
+  },
+  {
+   "id": "SC-12",
+   "title": "Restore fails partway",
+   "covers": [
+    "RS-07",
+    "RS-11"
+   ],
+   "type": "interruption",
+   "given": "Posting was interrupted; the first restore is made to fail.",
+   "when": [
+    "restore (fails)",
+    "post",
+    "add interest",
+    "close the day",
+    "restore",
+    "post"
+   ],
+   "then": "Posting, interest and closing are refused after the failed restore. The second restore is accepted and completes; posting is then accepted."
+  },
+  {
+   "id": "SC-13",
+   "title": "Accounts added since opening",
+   "covers": [
+    "RS-10"
+   ],
+   "type": "recovery",
+   "given": "A day is open; a reload brought in an account that did not exist at opening.",
+   "when": [
+    "restore"
+   ],
+   "then": "Old behaviour: accounts from the restore point have their content of the opening, and the added account is still there. The wanted result depends on OD-02."
+  },
+  {
+   "id": "SC-14",
+   "title": "Restore point can not be completed",
+   "covers": [
+    "RS-14"
+   ],
+   "type": "interruption",
+   "given": "No day is in progress and the transactions of the next day are validated; making the restore point is made to fail.",
+   "when": [
+    "open the day (fails)",
+    "post",
+    "open the day"
+   ],
+   "then": "After the failure no day is in progress and posting is refused. The second opening, without the fault, is accepted."
+  },
+  {
+   "id": "SC-15",
+   "title": "Restore point stays the same",
+   "covers": [
+    "RS-15"
+   ],
+   "type": "repeat",
+   "given": "A day is open and posted.",
+   "when": [
+    "open the day",
+    "restore",
+    "post",
+    "restore"
+   ],
+   "then": "Opening is refused. Both restores give the same accounts and customers, those of the original opening."
+  },
+  {
+   "id": "SC-16",
+   "title": "Corrected transactions during the day",
+   "covers": [
+    "RS-16"
+   ],
+   "type": "refusal",
+   "given": "A day is in progress and restored; its transactions turned out to be wrong.",
+   "when": [
+    "validate",
+    "post"
+   ],
+   "then": "Old behaviour: validating is refused, and posting uses the original transactions. The wanted result depends on OD-05."
+  },
+  {
+   "id": "SC-17",
+   "title": "Close too early",
+   "covers": [
+    "RS-17"
+   ],
+   "type": "refusal",
+   "given": "One case each: posting not started; posting finished without interest; balance check not confirmed; exception report not confirmed; month end without confirmed statements.",
+   "when": [
+    "close the day"
+   ],
+   "then": "Refused in each case; the day stays in progress, nothing changes and the caller is told."
+  },
+  {
+   "id": "SC-18",
+   "title": "A closed day is final",
+   "covers": [
+    "RS-17",
+    "RS-18"
+   ],
+   "type": "success",
+   "given": "Posting and interest are finished and all needed confirmations are given.",
+   "when": [
+    "close the day",
+    "post",
+    "restore",
+    "validate",
+    "open the day"
+   ],
+   "then": "Closing is accepted and the day's history is permanent. The four later actions for the same date are refused and change nothing."
+  },
+  {
+   "id": "SC-19",
+   "title": "Closing fails",
+   "covers": [
+    "RS-19"
+   ],
+   "type": "interruption",
+   "given": "The day is complete; closing is made to fail before it is recorded.",
+   "when": [
+    "close the day (fails)",
+    "close the day"
+   ],
+   "then": "After the failure the day is still in progress and there is no permanent history of it. The second closing is accepted, and the history is permanent exactly once."
+  },
+  {
+   "id": "SC-20",
+   "title": "Restore after a failed closing",
+   "covers": [
+    "RS-19",
+    "RS-08"
+   ],
+   "type": "recovery",
+   "given": "Closing failed before it was recorded.",
+   "when": [
+    "restore",
+    "post"
+   ],
+   "then": "Both are accepted, as for any day in progress."
+  },
+  {
+   "id": "SC-21",
+   "title": "Reload during a day",
+   "covers": [
+    "RS-20"
+   ],
+   "type": "repeat",
+   "given": "Case a: day open, posting not started. Case b: posting interrupted. Case c: posting finished and balance check confirmed.",
+   "when": [
+    "reload the start data",
+    "post"
+   ],
+   "then": "Old behaviour: the reload is accepted in all cases and accounts are the start data. Posting is accepted in case a and refused in b and c. In case c the balance check must be confirmed again. The wanted result depends on OD-01."
+  },
+  {
+   "id": "SC-22",
+   "title": "Reload after closing",
+   "covers": [
+    "RS-20",
+    "RS-18"
+   ],
+   "type": "repeat",
+   "given": "At least one day is closed and no day is in progress.",
+   "when": [
+    "reload the start data",
+    "validate"
+   ],
+   "then": "Old behaviour: the reload is accepted, accounts are the start data without the closed days' postings, and validating for the closed day is still refused. The wanted result depends on OD-01."
+  },
+  {
+   "id": "SC-23",
+   "title": "Two postings at once",
+   "covers": [
+    "RS-21",
+    "RS-01"
+   ],
+   "type": "repeat",
+   "given": "A day is open and posting has not started.",
+   "when": [
+    "post",
+    "post (started while the first is running)"
+   ],
+   "then": "Exactly one posting is applied. The second is refused after the first has ended, whether that finished or was interrupted."
+  },
+  {
+   "id": "SC-24",
+   "title": "Damaged record of the last closed day",
+   "covers": [
+    "RS-22"
+   ],
+   "type": "refusal",
+   "given": "The record of the last closed day is empty.",
+   "when": [
+    "validate",
+    "open the day",
+    "post",
+    "add interest",
+    "restore",
+    "close the day",
+    "reload the start data"
+   ],
+   "then": "Each action is refused, nothing changes and the caller is told to have the record checked."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "OD-01",
+   "question": "May the start data be loaded again while a day is in progress, or after days have been closed?",
+   "observed": "It is always allowed. All accounts go back to the start data, but the bank still believes the day was posted or closed. A later restore brings back older data from the opening of the day.",
+   "options": [
+    "Refuse it while a day is in progress, and after any day was closed",
+    "Refuse it only while a day is in progress",
+    "Allow it only as a full new beginning that also clears the days and their progress",
+    "Keep it as it is"
+   ],
+   "blocks": [
+    "RS-20"
+   ],
+   "material": true,
+   "why": "Accounts can lose postings that the bank regards as done, and those postings can not be repeated."
+  },
+  {
+   "id": "OD-02",
+   "question": "When a day is restored, what should happen to accounts and customers that were added after the day was opened?",
+   "observed": "They stay. All others go back to how they were at opening.",
+   "options": [
+    "Remove them: the restore gives exactly the state at opening",
+    "Keep them and tell the user which ones",
+    "Refuse the restore until someone has looked at them"
+   ],
+   "blocks": [
+    "RS-10"
+   ],
+   "material": true,
+   "why": "Either new customers disappear unnoticed, or the bank continues with a mixture of two states."
+  },
+  {
+   "id": "OD-03",
+   "question": "If one account can not be updated during posting, must the whole posting count as failed?",
+   "observed": "Not visible: the program does not handle this case itself. We can not tell from the source we have whether posting would stop or go on and be recorded as finished.",
+   "options": [
+    "Yes: posting counts as interrupted and the day must be restored",
+    "No: finish the others and report this one for correction"
+   ],
+   "blocks": [
+    "RS-05"
+   ],
+   "material": true,
+   "why": "A customer's balance could be wrong while the day is reported as finished."
+  },
+  {
+   "id": "OD-04",
+   "question": "May a day still be restored and posted again after it was fully posted, and even after customer statements were made?",
+   "observed": "Yes, until the day is closed, without a warning or a second person agreeing.",
+   "options": [
+    "Yes, always until closing",
+    "Yes, but with an explicit confirmation once posting has finished",
+    "No longer once statements were made"
+   ],
+   "blocks": [
+    "RS-08"
+   ],
+   "material": true,
+   "why": "Customers may hold statements that no longer match the bank; or, if forbidden too early, an error found before closing can not be undone."
+  },
+  {
+   "id": "OD-05",
+   "question": "If a day is repeated because its transactions were wrong, may corrected transactions be brought in?",
+   "observed": "No. The repeat uses the same transactions; corrections have to wait for a later day.",
+   "options": [
+    "No, keep it: correct on a later day",
+    "Yes, after a restore and before posting, with a new validation"
+   ],
+   "blocks": [
+    "RS-16"
+   ],
+   "material": false,
+   "why": "Known errors must be posted first and corrected later; or, if allowed, the first and second run of a day may differ and this must be traceable. Keeping the old way is safe."
+  }
+ ]
+}
