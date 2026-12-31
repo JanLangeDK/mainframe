@@ -1,7 +1,9 @@
 """Planted faults: how a changed program is judged and counted (scripts/mflib/mutants.py)."""
 import json
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -28,12 +30,26 @@ class PlantTest(unittest.TestCase):
         self.assertEqual(self.plant("y = 0\nx = 1\n"), (2, "y = 0\nx = 2\n"))
 
     def test_a_recipe_that_does_not_fit_is_invalid(self):
-        for text, change in (("x = 1\nx = 1\n", {}), ("y = 1\n", {}), ("x = 1\n", {"new": "x = 1"}), ("x = 1\n", {"new": "x = ("})):
+        for text, change in (("x = 1\nx = 1\n", {}), ("y = 1\n", {}), ("x = 1\n", {"new": "x = 1"}), ("x = 1\n", {"new": "x = ("}), ("x = 1\n", {"file": "../a.py"}), ("x = 1\n", {"file": "/etc/hosts"}), ("x = 1\n", {"file": "b.py"})):
             with self.assertRaises(mutants.Invalid):
                 self.plant(text, **change)
 
 
+class LimitTest(unittest.TestCase):
+    def test_children_are_stopped_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                mutants.limited(["/bin/sh", "-c", "(sleep 2; touch late) & wait"], Path(tmp), {}, 0.3)
+            time.sleep(2.2)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+
 class JudgeTest(unittest.TestCase):
+    def test_a_prediction_is_looked_for_in_its_own_check(self):
+        recipe, printed = FAULT | {"check": "one"}, "== case one\n    +TOTAL 3\n== case two\n    +TOTAL 2\n"
+        self.assertFalse(mutants.judge(recipe, [case("one", False)], printed)["as_predicted"])
+        self.assertTrue(mutants.judge(recipe | {"check": "two"}, [case("two", False)], printed)["as_predicted"])
+
     def test_outcomes(self):
         ok, bad, targeted = case("daily", True), case("daily", False), case("targeted_once", False)
         self.assertEqual(mutants.judge(FAULT, [ok], "")["status"], "survived")
@@ -73,8 +89,15 @@ class DetectionTest(unittest.TestCase):
         self.assertEqual([detection.grade(self.answer(*p), self.CLEAN)["clean_program_flagged"] for p in ((), (other,))], [False, True])
 
     def test_a_malformed_answer_is_no_answer(self):
-        for bad in ({}, {"defects": "none"}, {"defects": [{"file": "x"}]}, []):
+        for bad in ({}, {"defects": "none"}, {"defects": [{"file": "x"}]}, [], {"defects": [self.answer(("a", 1))["defects"][0] | {"confidence": "sure"}]}):
             self.assertFalse(detection.grade(bad, self.CLEAN)["valid"])
+
+    def test_a_task_gives_nothing_away(self):
+        recipe = json.loads(mutate.CONTROLS.read_text())["recipes"]
+        with tempfile.TemporaryDirectory() as tmp:
+            key = detection.prepare(recipe[:2], "HEAD", Path(tmp) / "task")
+            files = [p for p in (Path(tmp) / "task").rglob("*")]
+            self.assertEqual((len(key), {p.stat().st_mtime for p in files}, {p.stat().st_mode & 0o077 for p in files}), (2, {detection.DATE}, {0}))
 
 
 if __name__ == "__main__":

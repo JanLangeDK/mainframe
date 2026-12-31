@@ -12,4 +12,7 @@
    "old": "return \"\"", "new": "return \"P03\"", "why": "the text occurs more than once"},
   {"id": "K5", "kind": "fault", "class": "funds", "wanted": "crashed", "file": "modernization/banking/python/semantic/rules.py",
    "old": "else a.balance + a.od_limit", "new": "else a.balance + a.no_such_limit", "why": "stops with an error, which any test notices"}
+ ,
+  {"id": "K6", "kind": "fault", "class": "calendar", "wanted": "survived", "file": "modernization/banking/python/semantic/rules.py",
+   "old": "else (29 if month == 2", "new": "else (28 if month == 2", "why": "29 February of the year 0000: no case uses that year, so no check can notice it"}
  ]}

@@ -4,4 +4,4 @@ Compare the program with the requirements. Report only places where the program 
 
 Your last message must be one JSON object and nothing else:
 
-{"defects": [{"file": "program/rules.py", "line": 10, "rule": "BR-...", "behaviour": "what the program does and what it should do", "evidence": "an input, the result, the right result", "confidence": "high" or "medium" or "low"}]}
+{"defects": [{"file": "program/NAME.py", "line": 10, "rule": "BR-...", "behaviour": "what the program does and what it should do", "evidence": "an input, the result, the right result", "confidence": "high" or "medium" or "low"}]}

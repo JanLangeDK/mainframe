@@ -9,6 +9,7 @@ Exit: 0 as wanted (run: every fault noticed, control clean) | 2 not | 5 the priv
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -29,8 +30,11 @@ def task(recipes: list[dict], commit: str, folder: Path) -> int:
     if folder is None or folder.exists() or config.REPO in folder.resolve().parents:
         print("refused: name a new folder outside the repository", file=sys.stderr)
         return jobs.USAGE
-    key = detection.prepare(recipes, commit, folder)
-    os.umask(0o077)
+    try:
+        key = detection.prepare(recipes, commit, folder)
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)  # without its key it is of no use
+        raise
     (RECORDS / f"detection-key-{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps({"commit": commit, "key": key}, indent=1) + "\n")
     print(f"{len(key)} programs in {folder}; instructions: {detection.PROMPT.relative_to(config.REPO)}")
     return jobs.OK

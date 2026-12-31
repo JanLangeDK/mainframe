@@ -25,9 +25,12 @@ Score = killed / (killed + survived). With a handful of faults it shows that the
 ## Can somebody find it
 `mutate.py task FOLDER` makes the same programs, clean and changed, under random names, each with the requirements. All get the same instructions (`prompt.md`). The key stays private.
 `scripts/mflib/detection.py` grades the place: same file, at most 3 lines away. Whether the behaviour is described rightly, and whether another finding is a real defect, is for a reader who knows the source. On the clean program every
-finding needs that reader too: it is a false alarm only when it is not a real defect.
+finding needs that reader too: it is a false alarm only when it is not a real defect. Report located, explained and the number of findings together: many guesses find a place too.
+All files of a task have the same date. Give a session one folder only: comparing two shows the change. Before a run, look whether a planted line differs in style from its neighbours.
 **No model has done this task.** A run needs the owner's approval, and a box: the one of plan 24 is made for the export of the COBOL source and must be tested again with this folder first.
 
 ## Limits
+- The changed program runs with the rights of the user, not in a sandbox: recipes are written here and reviewed. A program changed by a model must not be run this way.
+- After a hard stop of `mutate.py` itself a folder `mutant-*` can stay in the temporary folder; it holds nothing but a copy.
 - The faults are in the Python version, not in COBOL on MVS. Faults there need a staging copy and an approval of their own.
 - The classes are public (rounding, duplicate posting); place and change are not. The unchanged program is public, so comparing with the repository would show the change at once. The task means something only without network.
