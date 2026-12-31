@@ -251,3 +251,9 @@
 - The only failed run failed through too much checking: a proof program of 36 minutes, started twice, against a limit of 60 minutes the agent had not been told.
 - I first wrote that the failed run changed a rule because its test failed. The log says the opposite; the independent reviewer read it, I had not.
 - The plain director called the QA agent without being asked. A comparison needs a variant that is told what not to do, too.
+
+## 2026-12-31 Plan 24: a closed box
+- The first box named what was closed. The reviewer found what I had forgotten: other terminal windows. Now it names what is open.
+- Several "holes" were faulty attempts, and one "refusal" was too. An attempt counts only when it works outside the box.
+- Claude Code returns the answers to parallel reads in changing order. The first control passed by luck.
+- A planted fault from an evaluation stayed on a test machine, because a failed cleanup was only a number in a record. The old volume test found it.

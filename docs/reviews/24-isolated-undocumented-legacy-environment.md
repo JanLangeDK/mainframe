@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2026-12-31: [evidence](evidence/PLAN-24-acceptance.md) |
 | Prerequisites | 23 accepted; owner approves storage/isolation and staging access |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-1, F24-2, F24-3 |
@@ -24,9 +24,9 @@ Build a source-only experiment boundary, not a second application.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Manifest and deterministic probe show only allowlisted files; every attempted forbidden access is blocked or the run is invalid, and no secret/reference is revealed in logs.
-- [ ] Fresh export reproduces hashes and cannot recover removed material; public-training contamination and remaining isolation limits are stated honestly.
-- [ ] Source-only smoke discovery using a scripted control is repeatable; runtime access remains disabled unless separately approved and proven isolated.
+- [x] Manifest and deterministic probe show only allowlisted files; every attempted forbidden access is blocked or the run is invalid, and no secret/reference is revealed in logs.
+- [x] Fresh export reproduces hashes and cannot recover removed material; public-training contamination and remaining isolation limits are stated honestly.
+- [x] Source-only smoke discovery using a scripted control is repeatable; runtime access remains disabled unless separately approved and proven isolated.
 
 ## Demonstration checkpoint
 
