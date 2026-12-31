@@ -31,6 +31,6 @@ All files of a task have the same date. Give a session one folder only: comparin
 
 ## Limits
 - The changed program runs with the rights of the user, not in a sandbox: recipes are written here and reviewed. A program changed by a model must not be run this way.
-- After a hard stop of `mutate.py` itself a folder `mutant-*` can stay in the temporary folder; it holds nothing but a copy.
+- After a hard stop of `mutate.py` itself a folder `mutant-*` can stay in the temporary folder; it holds nothing but a copy. Ctrl-C does not reach the running tests: they end by themselves or at the limit of 5 minutes.
 - The faults are in the Python version, not in COBOL on MVS. Faults there need a staging copy and an approval of their own.
 - The classes are public (rounding, duplicate posting); place and change are not. The unchanged program is public, so comparing with the repository would show the change at once. The task means something only without network.

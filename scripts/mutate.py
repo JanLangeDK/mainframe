@@ -55,13 +55,13 @@ def main() -> int:
         return task(recipes, commit, a.folder)
     results = mutants.run_all(recipes, commit)
     total = mutants.score(results)
-    print(*map(line, results), json.dumps(total), sep="\n")
+    print(f"commit {commit}", *map(line, results), json.dumps(total), sep="\n")
     record = {"commit": commit, "results": results, "score": total}
     if not private:
         return jobs.OK if all(r["status"] == w["wanted"] for r, w in zip(results, recipes)) else jobs.FAILED
     os.umask(0o077)
     (RECORDS / f"mutants-{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(record, indent=1) + "\n")
-    good = total["sound"] and total["killed"] == total["faults"] and not total["equivalent_but_noticed"] and all(r.get("as_predicted") is not False for r in results)
+    good = total["sound"] and total["killed"] == total["faults"] and all(r["status"] == "survived" for r in results if r["kind"] == "equivalent") and all(r.get("as_predicted") is not False for r in results)
     return jobs.OK if good else jobs.FAILED
 
 
