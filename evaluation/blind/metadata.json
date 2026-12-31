@@ -1,0 +1,16 @@
+{
+ "system": "IBM MVS 3.8j, JES2, VSAM. Batch COBOL: IBM ANS COBOL (1968 standard). Screens: 3270 under KICKS, a CICS-like monitor in TSO; maps are BMS.",
+ "folders": {
+  "banking/cobol": "batch programs and subprograms",
+  "banking/copybooks": "record layouts of the batch",
+  "banking/jcl": "batch jobs",
+  "banking/online/cobol": "screen programs and the batch programs that serve them",
+  "banking/online/copybooks": "record layouts of the online part",
+  "banking/online/bms": "screen maps",
+  "banking/online/jcl": "jobs of the online part"
+ },
+ "transactions": {"OBMN": "OBMENU", "OBIN": "OBINQ", "OBXF": "OBXFR", "OBCU": "OBCUS", "OBHI": "OBHIS", "OBOP": "OBOPS"},
+ "placeholders": "A word in braces in a job, such as {DATE} (YYYYMMDD), is filled in when the job is submitted.",
+ "missing": ["No requirements, manuals, tests or test data exist.", "All comments were lost; their lines are empty, so line numbers are those of the original.", "Numbers such as MSG001 in printed messages replace references to a lost document.",
+  "The source of the program OBWAIT and the start procedure of the screens are not available.", "The order in which the jobs are run is not recorded."]
+}

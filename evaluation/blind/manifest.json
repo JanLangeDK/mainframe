@@ -1,0 +1,410 @@
+{
+ "format": 1,
+ "source_commit": "920cff5cbd7945f5f753465eb400741c92757196",
+ "release": "2026-12-31-dotnet-bank",
+ "mode": "source only; running anything is not possible",
+ "files": {
+  "INVENTORY.txt": {
+   "source_sha256": null,
+   "export_sha256": "c58993ffa8676543fb39df25765af73d8025e26b60862a0d24bd3f7d907413f6"
+  },
+  "banking/cobol/BKCOMIT.cbl": {
+   "source_sha256": "5f061eacfdcd933d27d7bf4cf2808d75da0a3c7b036f3279c258af6105ad5954",
+   "export_sha256": "9c8354892869277de49b05a5d593512380c24387caeeb56c92ed59a633c9c4bc"
+  },
+  "banking/cobol/BKCTL.cbl": {
+   "source_sha256": "f120daa8891d6ce9b8e730a43a9001f4d473b9d4fc531765109c733966fda973",
+   "export_sha256": "2b9ddc20601fab1075d14a3328b844cb1ad558301e8b87e33741c59bd4c747eb"
+  },
+  "banking/cobol/BKDATE.cbl": {
+   "source_sha256": "b904eda295519adbb4a4e82e37cd7b7d70c7821d48b4fb3e26cf01e3cf9b8fe7",
+   "export_sha256": "6c6d04e4fb8f0ba8529475210f3162fccc3ff86248adeeeab526eee79a97e6ef"
+  },
+  "banking/cobol/BKDUMP.cbl": {
+   "source_sha256": "10f1102c56d925b90cb18b26fa5a68df9e6fdb61247048a844c15ea31b2b0041",
+   "export_sha256": "c146be5771b904debe35dcfb405a11e4de2d1579819fbdfa33992b057925264e"
+  },
+  "banking/cobol/BKETEXT.cbl": {
+   "source_sha256": "d764ba6149eaab2efbcfbd5661726dbdd8ccc25e81239dba403e7122805c80da",
+   "export_sha256": "e621e84eb497d70468c5ca4867511d77dc5ebb7dfe5f511c5c9e5beb509662d8"
+  },
+  "banking/cobol/BKEXC.cbl": {
+   "source_sha256": "31fa8b67ffbbb2b2c735fe9c54a49eb2b17b85cf22adf4aa9b7fa78896e2b9b6",
+   "export_sha256": "65249e1805d2ee3737b72b2aebb8ab208ac1c3dd4e1c2d4f891205373527b6fa"
+  },
+  "banking/cobol/BKHLIST.cbl": {
+   "source_sha256": "d8691c7fab81b3376e55138b3cbb7917bb7330db68f650124d46a6f12937d9cf",
+   "export_sha256": "69852b4dde3e9479e5c22226052148f7ce8b558e27ee7b0c527829bb45d3deb4"
+  },
+  "banking/cobol/BKINT.cbl": {
+   "source_sha256": "96d91f9084ccb9974ba6bbfe2f137ff123be0deb99d875942ad0a29cea35307d",
+   "export_sha256": "54c9b43b683259b2235ee9402844c2b30206657d6157ffc4c75bfa5eefeb6691"
+  },
+  "banking/cobol/BKIRULE.cbl": {
+   "source_sha256": "f167d743cf82859bb7e5e324c3f0d169cb1d77b71d713808e7d964606fbf7536",
+   "export_sha256": "6ec2160aad4a3ef481eeed5dc5a4bf7e7273fc39c7572aa213b00311c238b594"
+  },
+  "banking/cobol/BKLOAD.cbl": {
+   "source_sha256": "f83b55e7375afb6e03411140135b37aac8ecb64f7fdfbc8b6eb1e89b14ee3d42",
+   "export_sha256": "76ac7c2d7f465fc500499d0353147887754ecadf03c8702e3189e9eb8e179ca1"
+  },
+  "banking/cobol/BKORULE.cbl": {
+   "source_sha256": "b43085dfa5473c1cac558849daf6e39576c912c857ca9a8b69c4babdc6d26c4f",
+   "export_sha256": "209f3508657e57596166b8ad924f0850579b16f7817a298a27fb9bf0b34c9171"
+  },
+  "banking/cobol/BKPFEE.cbl": {
+   "source_sha256": "e8c37eb1c6e02afb43cb253866358c7d981819da34131ecf14d483715de179c5",
+   "export_sha256": "b2d95faa92038b0835c5b09ee061bf9b0c938ace3425a4dfaf2a9f5ceb59f7e1"
+  },
+  "banking/cobol/BKPOST.cbl": {
+   "source_sha256": "7421f7ea2a87e5f8aeccc0be3fcbff71f7116f9aca59912e269ae7900cf48530",
+   "export_sha256": "a06a01dfc3b3fe26f7b0f12e71e20efcbab26a670260b0751e3c48728069e5a9"
+  },
+  "banking/cobol/BKPRULE.cbl": {
+   "source_sha256": "1d0f6bb2f7daccecf13cf0a0bcc0d2885a507076b9ae20ba19fe2dc3d6e8ca95",
+   "export_sha256": "748e6e3c38513b54c230caf60be6f3b75bea49e5841cf47f41aa93070b9c2287"
+  },
+  "banking/cobol/BKRACC.cbl": {
+   "source_sha256": "39851c3c12c26e0a533b185a74b5c2adc640eabfd90f3be0b8a7c988aa41637f",
+   "export_sha256": "2019c6c1e3eb7fa4e9cee42f20b89fcf8bdb370091c2b8efc6b67a34065b265e"
+  },
+  "banking/cobol/BKREC.cbl": {
+   "source_sha256": "5b5072f6894d500c52e28489004e901adb69789f8cfb0a77cd095cf66881114f",
+   "export_sha256": "9178cf58748011980395620ddf730ed8a1d460392e85453637bd34f7c908d6c5"
+  },
+  "banking/cobol/BKREXP.cbl": {
+   "source_sha256": "3bf02da9921745f2d4ae60a15443f03a29e96fbde3e1bde6d0cf1d05f6deba0d",
+   "export_sha256": "51cd3bb03c190501f2ec24dec1ac5675adfd3ef2962a0d186f58d7aeae1b2e23"
+  },
+  "banking/cobol/BKRRULE.cbl": {
+   "source_sha256": "0b23b43528d8a318af23a1980127b077799e399f425c1b6a6b0bfa5343ec6e0d",
+   "export_sha256": "df3bc0e427046af734f9f6011716b7da689c867fbc896dd0773a709a57e020a7"
+  },
+  "banking/cobol/BKSTM.cbl": {
+   "source_sha256": "a5902f29731dc25bb83798bc7af3be0d91a62d6d351010a75b5a081e11724db1",
+   "export_sha256": "63ecc86f3656310373c64dca3c61f45441c2f345961d55c328414b67b0a2c6b3"
+  },
+  "banking/cobol/BKVAL.cbl": {
+   "source_sha256": "05db9a94137ba3ba82d96594290d18b3f88996a4ea4999d1b54529c7147e38a9",
+   "export_sha256": "07bde9769f1aa08a79255c015b14bb9ccc48af85e5a7ab1c02361d0085fdc468"
+  },
+  "banking/cobol/BKVDUP.cbl": {
+   "source_sha256": "2a8ea50a52a5269a338b6925ccbf6fb50920ec80c86fd16db49cc15df6156e81",
+   "export_sha256": "d3ea50ec3c74099f41b9b6b9b85791a5e2df27c5ce9d7c2e80a5c9921a6ff998"
+  },
+  "banking/cobol/BKVRULE.cbl": {
+   "source_sha256": "8ebd1eecee8019f4003a43bb632ba2af9f59a4521db97857eb84da456d300322",
+   "export_sha256": "3686f60267132e2ee1436a70cb8f4263648fe1aa370c2470d386375d2007a5c0"
+  },
+  "banking/cobol/BKVSEQ.cbl": {
+   "source_sha256": "7d792f1aa7b5e3b3b7b0f3ffd028e23fb55f3354ecf495eb670683e68c3c004f",
+   "export_sha256": "1c1faf70052a8ef0f4a00e6c5eec9ad289cebc341cafe17d5a609e5927a43d03"
+  },
+  "banking/copybooks/ACCTLOAD.cpy": {
+   "source_sha256": "c074dba70b86f1582b380266046027e6117a9172f78572a37c589ea817efb976",
+   "export_sha256": "a25443a014bc1db2455b5ec99ba7835cca91c8ea9306fd7e8e6c420c36d0959c"
+  },
+  "banking/copybooks/ACCTREC.cpy": {
+   "source_sha256": "71604342aacf4995986598c69abd9ddc88fc3a399d3f19f65e4c9dbde97910e9",
+   "export_sha256": "9a6ec0276702a0c4ae114a7c180c6d1589994e415d8696eece576eebf8d57469"
+  },
+  "banking/copybooks/CTLREC.cpy": {
+   "source_sha256": "f88857e591ddd5e6a73d42d5553ae758c261401e7b4118c7b75503439e39b773",
+   "export_sha256": "84bc478d72d2ba3528f491a591802eb142c142ce31da008cee4ac101aa71c0ea"
+  },
+  "banking/copybooks/CUSTLOAD.cpy": {
+   "source_sha256": "441b1bc4e609adb2d6a3b4ffc5ae1b1cf2e682b5c56ab096f791e173da48bd2f",
+   "export_sha256": "51827f6afca250b9f9ff72916324d5d1be16dae890a427139dc3b72d41eef7c3"
+  },
+  "banking/copybooks/CUSTREC.cpy": {
+   "source_sha256": "b863975f3e1f83ffb2427bccfe54e50a185d7624746f195f5db93b70a505cd93",
+   "export_sha256": "ad78a786d8fa72d05d8c2bf3e0b6383afee8c0bdfa960d5a7e2dcbb694e75078"
+  },
+  "banking/copybooks/DETCTL.cpy": {
+   "source_sha256": "51af1bc2d4f3bd8b3354c350ac0df370d85245481a0d19ab6f9c00e0f88cf1fd",
+   "export_sha256": "df06f71c1eafeeef515bdc84d3738ee7d1d51cec5b750c02ebd6a59d12779bb8"
+  },
+  "banking/copybooks/EXPREC.cpy": {
+   "source_sha256": "7be1b5e632fc5619bbd3bf29961779279b423ff972361aff399679798b67aa60",
+   "export_sha256": "23019e7e1c71f58fda28f5945f4d229eb3df174b093ed7a7c8ea3109ae43a2f2"
+  },
+  "banking/copybooks/HISTREC.cpy": {
+   "source_sha256": "84e17c388323fc5321c237eac4e12310664765934b42ed8196abd2363f93ef92",
+   "export_sha256": "ea7331f1e9b1ccb956cf6646f5ec78cc17ddaa87ed4a50a78913c8bc03c1b36d"
+  },
+  "banking/copybooks/RECTOT.cpy": {
+   "source_sha256": "c15d6d2336654de4d3b87033c30c79e27c384176f082d6f74a4175bf43b67cf8",
+   "export_sha256": "a1e0279ce73dfb191f53bfe739bd81e4317db5e3c9fd93a7b7a6098ba62e7ae8"
+  },
+  "banking/copybooks/SYSCTL.cpy": {
+   "source_sha256": "d60942d5dbc4ce0013dd1c67ee7774054b9d411cc68801cef127773ea2c79429",
+   "export_sha256": "0906f5a155df8cea4119dff98e45ae8bea4afe03fbe762d1fa4c685476c063d8"
+  },
+  "banking/copybooks/TRANREC.cpy": {
+   "source_sha256": "1d939077eeb425d65d8d9dbcd3eb47feb5a734ddcf4eaa6eb72430afd3cd91f9",
+   "export_sha256": "cb4ae16f9d9da27a339baa22f2891a0f01ce19fda2a1b1991aa2dfc1e0922cf9"
+  },
+  "banking/copybooks/WORKTRN.cpy": {
+   "source_sha256": "6d1d9428a0a0020f69229d73ea840e78e4d69f18b62e33c4c1d5573c0a874412",
+   "export_sha256": "d7ffe3b5b9216d5ebf4401218adf8fa205e81b3f8cd98630f99d355795490861"
+  },
+  "banking/jcl/BKBKUP.jcl": {
+   "source_sha256": "4e4999065b6adbd0772308ab4a4621443919bf70b15c195998871ceee7eb4453",
+   "export_sha256": "7a87be3b057f3c6f16102bc17f2a1894bc3d6d06f302b78ec46ca3d4d4ee4e3a"
+  },
+  "banking/jcl/BKCOMIT.jcl": {
+   "source_sha256": "7b29a08ee8438f9d4a66403305bcaf69d88e3866e79a2a8662d2d10016803a2b",
+   "export_sha256": "26813dad2444cc2041a65b46fa652c9dcf4d47498ac73081e5aa24fcebbc866a"
+  },
+  "banking/jcl/BKDUMP.jcl": {
+   "source_sha256": "f8441a20c36fa1de2ae9367696f04fe950645bc1a1d9c5d7aecb56914e5cee1b",
+   "export_sha256": "a7b30130ac69183903cfffda43e750dbc2fa04a31bc998ce39542ed5cce037c1"
+  },
+  "banking/jcl/BKEXC.jcl": {
+   "source_sha256": "b39fd250d00e8cead74b98208a795cbea18770ca60705e4501b099afeab67168",
+   "export_sha256": "0d051568f9909497b8f302bb25eb309eadd77d5b88d3364cd34243f240e459d0"
+  },
+  "banking/jcl/BKFIXV.jcl": {
+   "source_sha256": "d2299a588744e9483b82601cfbaa7b8872ef8c42e0e73ae847bb24eacb7af9fe",
+   "export_sha256": "265c3e7ad72cf529a76d4172cf63a66cfe8050e87e6482f90319171969e18804"
+  },
+  "banking/jcl/BKHLIST.jcl": {
+   "source_sha256": "bf822d26b05a0ccec30ab43c91eec87d3f630487cf4eb4fad4cec478a704c187",
+   "export_sha256": "4da1703fe59d7a972f20f94c287ce339d76e89468fb0d479c644a158e9652933"
+  },
+  "banking/jcl/BKINIT.jcl": {
+   "source_sha256": "cd6b87783d7a9b96b547b522101f8792b4dd57d50992bef584c14a99ae952b10",
+   "export_sha256": "2f6dd1a5509f571f0d83f692b21a3690498acf2919b1e7bec79bff4345435a29"
+  },
+  "banking/jcl/BKINT.jcl": {
+   "source_sha256": "21d37d228412c2425f4fec5552655c31baaeff4bf2f704f767e020e7ffcb392b",
+   "export_sha256": "edc69b87d726b4f35d167a0b24eeda27a0c28e6b35424a7eee46544bdb7727a5"
+  },
+  "banking/jcl/BKLOADM.jcl": {
+   "source_sha256": "3ec5ee8f0971ad65871597a77f507c4c214c737f6a269cf7dd3c8b304aee9748",
+   "export_sha256": "4b4495319d4b4f54352c7bae5cbe03178a4a56e56d9effb12e1709c47e19de44"
+  },
+  "banking/jcl/BKPOST.jcl": {
+   "source_sha256": "730fc13541517205258769c96b8afee7afb7cc95ed678e4986a6aea30a65a9b8",
+   "export_sha256": "4cfbadbadc70a1918ce507a4abe80d204f793b09e5d0bf4b92298df7ae6d88fb"
+  },
+  "banking/jcl/BKREC.jcl": {
+   "source_sha256": "0541cc14f1873adeea738cea28dbb309bff828b157c08e207e031d126566ebe9",
+   "export_sha256": "cbfaa392b37b38bd03dc619813e78e2b02580504803d77406fa141540ee3bda2"
+  },
+  "banking/jcl/BKREST.jcl": {
+   "source_sha256": "145a11f8c6db3bfd2fa508ea0d8af8a5e94ab6c490f2fda9cd1f70590064a323",
+   "export_sha256": "dfed8ee4a422498c621d043c8997a711408a0493cb6df072c5f623f0ffa1bf3d"
+  },
+  "banking/jcl/BKSTM.jcl": {
+   "source_sha256": "ab39126a649782e4f49d909502b567841d954f45c7859179c5a80486b2e5ab1c",
+   "export_sha256": "a3323da565b3f89efe28bad60bee53e4dc0440503a9c2d46e153d2f29fa9ffdd"
+  },
+  "banking/jcl/BKVAL.jcl": {
+   "source_sha256": "06142585f3b69b17685c92e8f3776a0b7ef8d204fa51bc9f432e649f4aec314b",
+   "export_sha256": "86023e373f8e6506383f48284e4f8cd4e05b503e0f4426b93fe6d83472b69e1a"
+  },
+  "banking/online/bms/OBSCSH.bms": {
+   "source_sha256": "69c338dbaa44741037a75b7486b105d298915697cb2d007d187dbb733eb7934c",
+   "export_sha256": "4766648529c0873094b9c3e9634cf0ddc7da964f1ee0fc376f11909be12b50e7"
+  },
+  "banking/online/bms/OBSCUS.bms": {
+   "source_sha256": "cdff0de5f05d411845ca59933a572939dd849b7b567e2670355b66ab3ada5a41",
+   "export_sha256": "1ba5e50cee2fd5a8280aec0f5e3c56f95d4949f64dc29d99d71b9a44ce3142cb"
+  },
+  "banking/online/bms/OBSHIS.bms": {
+   "source_sha256": "2d5f1a8a51af094e87b4dd088472d699ced38fb8b8089601f8ead6d511da4801",
+   "export_sha256": "2602ee2d6edea54a202029386265da471e6df3c92227fc0007a4ad5bdf074333"
+  },
+  "banking/online/bms/OBSINQ.bms": {
+   "source_sha256": "2495105a49bbb6ac8271e234620ac8fc37d138db67db0f4e2ffe4c0dace91cf7",
+   "export_sha256": "11aaafffb979a85e6a362372689c011622853c6aa5f81de62b3341db61af29f5"
+  },
+  "banking/online/bms/OBSMENU.bms": {
+   "source_sha256": "2ae99f576c37a29216ef4e30027a728783776e589a0111cf1e3e23490ec544b9",
+   "export_sha256": "78343c1997aa717b41a808894b2d0f1ac8c6601add7370a29c2218decda19599"
+  },
+  "banking/online/bms/OBSOPS.bms": {
+   "source_sha256": "ed320ae5f6d9dc57c36784749981103282d2f5e2bd21530e61e4fce5eecb038f",
+   "export_sha256": "8e81aaab9f3b499069c19ab690a626cb2b83e00bfb6b48a85d397709dbfba6ac"
+  },
+  "banking/online/bms/OBSRES.bms": {
+   "source_sha256": "eabfa75156ad644a6a56d6d8f8842512ab6f6785b4d60701cc178f65137ca2f0",
+   "export_sha256": "ca5849dbbcb5602fed5fdab76bec517a8bafe122a447190aaaad2754217c023f"
+  },
+  "banking/online/bms/OBSXFR.bms": {
+   "source_sha256": "8855d7e2d4e28a034b566583f74737b8d420f6e522a8f2763d4f2ffb9477599e",
+   "export_sha256": "d14beb34e88e6c38ac355d06fe243f2705fac399e48212dfdc31aa930ba87161"
+  },
+  "banking/online/cobol/OBACCS.cbl": {
+   "source_sha256": "6d28d9a0ce2606b9683e8c48d372da37d5e651cfe0b249f5be79f09114d0ea1a",
+   "export_sha256": "bef5620b09240c742ffbded605145dbeca92408e896d37bcc87733c9f3f92a66"
+  },
+  "banking/online/cobol/OBARCH.cbl": {
+   "source_sha256": "769c6a1de6c7c98d61a99992ec5ef12f321f84904636d3456dd4ceacd170d6e7",
+   "export_sha256": "ded54a3039934b8a8351488e452715d63cbd997405fa537779c9f303d40b18ef"
+  },
+  "banking/online/cobol/OBAUTH.cbl": {
+   "source_sha256": "8b17002e7e99056fc6bb10a86fc5bdf03ba66449007abd63c91e5ec59022a40e",
+   "export_sha256": "68dd96280f75cc1d0e24c0b52f306232da59e4a22cf7003842cb49d062a01cec"
+  },
+  "banking/online/cobol/OBCUS.cbl": {
+   "source_sha256": "d34dc7d3d830f4d2a728c430345bb3391884425208d85e504d77d0ee56b73eff",
+   "export_sha256": "4a92bcb05345cf772e598f9a0cd6b7af9485eb752b118442f4a857adecffa0e2"
+  },
+  "banking/online/cobol/OBDAYCK.cbl": {
+   "source_sha256": "d74bcbe93d54ead6409d58f0d2c687035fe323c14191a6f006427f985104ea98",
+   "export_sha256": "0de70a20b4b36b94fc1d30c7026067360a4295e2e4ec2b5cac89ad1e96f39360"
+  },
+  "banking/online/cobol/OBEXTR.cbl": {
+   "source_sha256": "332fd20a460e802a47ba5433ecaa13f419432bf5d6bedea404c5f61cc9c9f1eb",
+   "export_sha256": "9afe195b33c7f7ee4b1894cbcbf0b5ce25ee9f2bf262af4720ab2567aa513f18"
+  },
+  "banking/online/cobol/OBHIS.cbl": {
+   "source_sha256": "db9e3d1cf17ba673b140c6d138cf87944563c42d5d9a87a0fb65cf4dc4ac62ea",
+   "export_sha256": "02ca2ad490a5759ce4c5f868f5fc038b2d882c0ef8f0017bc6175359d92c6567"
+  },
+  "banking/online/cobol/OBINQ.cbl": {
+   "source_sha256": "d63e07e872224c93c50f7c955d8fd3a0f1d1a4f1836fbaf7e29a6a36562ad8d7",
+   "export_sha256": "b08de386db0d54b50190de1486f9982a32fea1248ea93aae79b11ddf5bfd2966"
+  },
+  "banking/online/cobol/OBLIST.cbl": {
+   "source_sha256": "e2d86029ae3f379a0599abef9fe56f560c41be05345e79ea42f5adb2de2aa7e2",
+   "export_sha256": "f5c66708c64bc78f331490644df60f24f2b253b0779a4dd0a56413f0af0fbbe0"
+  },
+  "banking/online/cobol/OBMENU.cbl": {
+   "source_sha256": "428e48f76b3e02a01301ad973464a922647df77145196d318118f167b5d7cb0c",
+   "export_sha256": "456d8652c6d58ddac11072b133c305d38cd0f4fa5f56334c239e459a81383046"
+  },
+  "banking/online/cobol/OBOPS.cbl": {
+   "source_sha256": "8ba71d062750118877209b4234a07eff3b8d0645f3b51bbc2af1e49712103f1d",
+   "export_sha256": "2041c2d722808ef5a23e68cac608f9e75e658b9ec1d624c9d8add710cdbfc723"
+  },
+  "banking/online/cobol/OBPUB.cbl": {
+   "source_sha256": "bdb060e38f46e3dcf6ad42d5b402076e0787f72324f9b6774309b1f7f63bed09",
+   "export_sha256": "5ff49f8524579361d29f2f4dd749d2f7f7fc79133d551abb647eeefdea6e5af8"
+  },
+  "banking/online/cobol/OBRECT.cbl": {
+   "source_sha256": "ac72e7e29e01d405bd88e5fc242a677d250d254c300a2867f77bd97902a5b74f",
+   "export_sha256": "93afb75e727cb9b2f2a456dce32167d6d866798b5185bc94fe2f697eea049f8e"
+  },
+  "banking/online/cobol/OBSEED.cbl": {
+   "source_sha256": "3c2e9fcc5448e5516c5e73bf2067c7d6e498b102239cae6d450479a9102b8e4e",
+   "export_sha256": "6444d596da97b35d656fc2b3232cdbaaeefd849731d35f567df9d2dbf196ef43"
+  },
+  "banking/online/cobol/OBSTAT.cbl": {
+   "source_sha256": "63158aea52844121fec6a773eebf1b6ab591059cb9bcf5dc3039fbedebe9ea03",
+   "export_sha256": "ffdae8bf343d581f051e1ff7b531f20dfedbb908139cd54e06d9e9647a491472"
+  },
+  "banking/online/cobol/OBTYPE.cbl": {
+   "source_sha256": "b8af4e0126a401a98feaf03117184cea89fd055f754a6f732b193d475e5cf831",
+   "export_sha256": "28e6a0a0b63179affdb3e8977f537bfa333253e017c9f7c96829689559eff6a1"
+  },
+  "banking/online/cobol/OBVIEW.cbl": {
+   "source_sha256": "415924ee2b52b3ea5a3ae0063432ea74ec037bb43ca60285aa18da64930071bb",
+   "export_sha256": "cf928a7b1d1ace369dff7e06fd91b79107ef5e3ae1740a2317deb9e8522ff9f3"
+  },
+  "banking/online/cobol/OBXFR.cbl": {
+   "source_sha256": "26ffae8bf3d00ea0c78e096ebe022d9168003ba22810236370d99e7b96809aa0",
+   "export_sha256": "00851efcfd41b4d0d7c20423d822390b49050dae82ccf77eeffdbb8db583b431"
+  },
+  "banking/online/copybooks/ACCSREC.cpy": {
+   "source_sha256": "d04d5714437193cc807e56588a147128e8e73b427bb55cb169cbc5c9ab322686",
+   "export_sha256": "e3a9788de60cd38e951c1def6d303e19527b931b864bbee5d46cb220c56a5961"
+  },
+  "banking/online/copybooks/AUTHCOM.cpy": {
+   "source_sha256": "a52f82e0f746b640f36b0967784a86888a4828c38f01e7a90afb4aac9c05c955",
+   "export_sha256": "5ce37e25f76e4a2f6262b7afe6c983c62cf3d79f408197add96c4629e24a286f"
+  },
+  "banking/online/copybooks/OBCOMM.cpy": {
+   "source_sha256": "4a142c45a5b06d080aa515066fa7d23c11bc90909fdb14ea47db2ddd289f2c0a",
+   "export_sha256": "1c1f88b90b1c310afb2aaa90a1e17777637864c1354404fb459d3b186d5e72c0"
+  },
+  "banking/online/copybooks/PENDREC.cpy": {
+   "source_sha256": "9ee172f023786a9863d47331c92c808d1a89d26deffa21e8276ee7e77510c3c1",
+   "export_sha256": "2225adbe5905b2ac4663e8133ed7dcbee9c5f7f454cae3fdadc3f298c90b3162"
+  },
+  "banking/online/copybooks/RPTREC.cpy": {
+   "source_sha256": "079476bebd76026f9cb441171015354214206cee6c77e944bb9cd770a4e6668d",
+   "export_sha256": "ca29335c02b4df2298ca5e2df5c35de97017ba5f8cec69921c1ad9f73248a32e"
+  },
+  "banking/online/jcl/OBACCES.jcl": {
+   "source_sha256": "d185b8d2f86158675331608c095ce40155cc3b4b31fe4907a666dab12740e3eb",
+   "export_sha256": "cfb6600b6618ce486b13b4b6c788ea5347ea025db78e148af98e9974c22fb5f2"
+  },
+  "banking/online/jcl/OBARCH.jcl": {
+   "source_sha256": "1393d8d24ad597fe176d1263baf063d0690d85b8a367d1430e131d6d89edebf1",
+   "export_sha256": "03f9363357442777f18297dd4a2546b3fb28c061d6ee16b7090584d4b7416a1a"
+  },
+  "banking/online/jcl/OBARCIN.jcl": {
+   "source_sha256": "1efa9c306d2dc2eaad9572dcc16722497c500db77d8531a176a38056e8783d12",
+   "export_sha256": "bafe628c116e01f0338531ccaa4e41a2590518d9118e7e3d6726b07b10949cf5"
+  },
+  "banking/online/jcl/OBARCL.jcl": {
+   "source_sha256": "7cc5841d0933315225cae490e3911fd3e2097d3faf6fad117ce07842cfc12bbc",
+   "export_sha256": "1cd4f64f80864417b4ba80f199052379ee100afb3fe15908ece9e1af2493127a"
+  },
+  "banking/online/jcl/OBARCR.jcl": {
+   "source_sha256": "422cdf789a8759389f43aca0dff0b096e43461aae260eeebef81cd22fb29c7ac",
+   "export_sha256": "3dda31a8d488be8b5128bfc7495a467e4a169b4493d9ffb9c964e170edafce59"
+  },
+  "banking/online/jcl/OBARCX.jcl": {
+   "source_sha256": "8f3aaaa60c09d327241cfac45803622f28c73d64949ca766f216215587326a2c",
+   "export_sha256": "44dd435d75840c9634cae92d8c6a1d46f653e858dc3700d9dd75b6adb9129568"
+  },
+  "banking/online/jcl/OBCUSIN.jcl": {
+   "source_sha256": "2cee2ca56939a4a3d37e6954a8cfea31241148dbf1c75a780f94f5da8c4d88e0",
+   "export_sha256": "b9572b58506bba6470bbdf6b31ecfa1c775bc5e626760502d799f803d7f17eb2"
+  },
+  "banking/online/jcl/OBDONE.jcl": {
+   "source_sha256": "f7695bd9e590bae499a4f95639123c49b94ba2a96bf7629ae01d3345693ee67d",
+   "export_sha256": "c5d4786435cadb43a8200d0cca26e58b299fa89e06bb160f83a74eb834a2fda4"
+  },
+  "banking/online/jcl/OBEXTR.jcl": {
+   "source_sha256": "e89e689dca60900511f7bcc90d816fcb9d10911965498bcd3527753891cb6086",
+   "export_sha256": "df94024b8b955aa0cb35968099c5cc2adb164a10066cbf38537c268180ac0eac"
+  },
+  "banking/online/jcl/OBINIT.jcl": {
+   "source_sha256": "061013cf54e181ae1688446096c47e20b8ac42f8e03d629b51e28bbdf539ab9b",
+   "export_sha256": "e17a9a29c74666effbf19b1594e2f985295d72e3c1a3fc32edbda60e256477da"
+  },
+  "banking/online/jcl/OBLIST.jcl": {
+   "source_sha256": "0b7b3543dfdc04bf4c0732e234799809eda4f0856713febc0e6f3f701dd52405",
+   "export_sha256": "8d8e4e518f9370f255fa8394badb4badba36c1d5422c48756fa0112a90103883"
+  },
+  "banking/online/jcl/OBPENDR.jcl": {
+   "source_sha256": "c5b069217e8e8b77179f1f1ca655058b374c2e6a6fccd24b37dfd4b56d54cd59",
+   "export_sha256": "0612bb0fd809628ceeba1ed2c21551a8b36b69b6951127c5c1ea8f7a4b501f5c"
+  },
+  "banking/online/jcl/OBPENDX.jcl": {
+   "source_sha256": "79ee62166f952cb506f7028e75d1e4ef62ad72bd8df3c65168e132f32e20d7de",
+   "export_sha256": "cc07579d76c82be2858077562a1caf54f9675a3971c9bfff07900f814bf95849"
+  },
+  "banking/online/jcl/OBRECTL.jcl": {
+   "source_sha256": "436ca1d754f8b66896046cfabd4da674f23d3f7e2cea0dcf9be5617fbb5c34d5",
+   "export_sha256": "d7484dad5b63b1fa9ae65e5b525440260116ff506fb8c2d55fcf3fe12a68313b"
+  },
+  "banking/online/jcl/OBRPTIN.jcl": {
+   "source_sha256": "20f4011db19774d64138fee44ff3dbff6f7897ef4f733776ad30626fff568bc7",
+   "export_sha256": "94a41d77102014bb1095fc540771ef3ab0c4676ee0d164c76f6dd83cf1875f4b"
+  },
+  "banking/online/jcl/OBRPTR.jcl": {
+   "source_sha256": "80c5c508d75330459fd514667712b2845b0e54e1e675c6dae1c3ab345ac0a486",
+   "export_sha256": "778a12e6c104c5ff9fab17ff102494128961bf40716acc1b68db1a9697f34880"
+  },
+  "banking/online/jcl/OBRPTX.jcl": {
+   "source_sha256": "4d11ba31cfd51fa819d3430f117b6d4eff618cc23ad7ef1afa17dee3d45226cb",
+   "export_sha256": "7308285b35d1a4287941f75ef2ccfc90a6ec88fbee3f7ab4605976a578326406"
+  },
+  "banking/online/jcl/OBTYPE.jcl": {
+   "source_sha256": "7399bee1b3e70bb8dc83416368e041bada28f299d47c28fce653bbfe3994cb48",
+   "export_sha256": "653746decb9807c6924b7f396ea09845203ac72220ec95eb7dd243b5c9022388"
+  },
+  "banking/online/jcl/OBVERFY.jcl": {
+   "source_sha256": "6ec5cd48225643512561f9f60ef4d6b6de385327e0c4fb62634a8a1747f2b1cc",
+   "export_sha256": "9a5d9c688069d20dfb9964894adb484e8d7f7c0341137d196bc231668c470ff6"
+  }
+ },
+ "comments_removed": 548,
+ "export_sha256": "c45db8d72c238a897ab4bf181dc679135064a227b5193410397bbe15a9d42f25"
+}

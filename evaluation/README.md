@@ -16,6 +16,8 @@ Measures how well an AI configuration does representative mainframe engineering 
   `evaltree` (sandbox and check tree), `evalagent` (permissions, environment), `evalguard` (detection),
   `evalmetrics`, `proc` (timeouts).
 
+Blind experiments on the source without its documents: [blind/README.md](blind/README.md) (plan 24).
+
 ## One run
 1. **Sandbox**: `git archive` of the base commit into `~/mainframe/eval-sandboxes/<run>`, without `evaluation/`.
    Task setup runs, then the result becomes the only commit of a new git repository: no history, so nothing the

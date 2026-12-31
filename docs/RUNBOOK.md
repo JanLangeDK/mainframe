@@ -260,3 +260,7 @@ Not covered, so no claim of complete isolation:
 - A check on MVS changes the data and load modules of that staging copy; two checks on one copy wait for each other.
 - `sandbox-exec` is marked deprecated by Apple. If it stops working, `qarun.py` refuses to run anything.
 - One unit test (of the evaluation tool) needs `ps` and is skipped inside the sandbox, with the reason.
+
+## Blind experiments (plan 24, D-044)
+Method and limits: evaluation/blind/README.md. Before a batch, and after an update of macOS or Claude Code: `uv run scripts/blind.py probe`, `control` and `private`, all exit 0.
+A line `OPEN` means that the box does not hold: run no session until the cause is found. Exports for a session lie in `/Users/Shared/legacy-discovery` and are deleted afterwards; that folder is empty between runs.

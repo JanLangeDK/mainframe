@@ -227,3 +227,7 @@
 - **D-043 Evaluation runs get a score and a blind grade besides pass or fail (plan 22).** The first batch could not separate the variants, because every run passed. Two harder tasks without MVS
   (T11, T12) count hidden cases; quality is graded with a versioned rubric by a reader who does not know the variant. Skill use is counted from the tool calls. Trials cost money and need the owner's
   approval each time (evaluation/TRIALS.md).
+- **D-044 Blind experiments read an export without comments, in a box with two walls (plan 24).** The comments of the bank state its requirements, so they are removed; line numbers stay. The session is the real
+  Claude Code with the tool Read alone, inside a macOS sandbox. Both walls are tested apart, with a scripted stand-in for the model, so the test costs nothing.
+  - Running programs is blocked in discovery. The old evaluation harness (D-020) assumes an agent that means no harm; its list of allowed commands is no wall for code that an agent writes.
+  - The rules of the bank are public. Claims about discovery need the private variation, of which only a checksum is published.
