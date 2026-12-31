@@ -268,3 +268,7 @@
 - 37 of 41 facts complete, 4 in part, nothing wrong. The high score made the list of facts the weak point: overlaps, gaps, and "ambiguous" facts that the code does settle.
 - Precision looked like a second result and was the same number again. The check of the 58 statements outside the list said more, and was not planned.
 - Two readers agreed on nearly every fact and still cut and judged single statements differently. Publish both.
+
+## 2026-12-31 Plan 27: planted faults
+- Both faults were noticed, and the case made for interest was not the one that noticed the rounding. A test finds what its data touches, not what its name says.
+- The task to find a fault gave itself away: the changed file was newer. Look at a riddle from outside before giving it to anybody.

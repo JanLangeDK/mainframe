@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2026-12-31 ([evidence](evidence/PLAN-27-acceptance.md)); the task for a model is prepared, not run |
 | Prerequisites | 26 accepted; owner approves isolated staging use if needed |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-3, F24-5 |
@@ -24,9 +24,9 @@ Test whether agents detect real defects and whether the deterministic tests catc
 
 ## Plan-specific acceptance criteria
 
-- [ ] At least two known non-equivalent mutants demonstrably killed, clean control passes and all changed files discarded after use; no weakening of existing tests.
-- [ ] Mutation score and false-positive denominator distinguish clean controls, equivalent mutants, unexecuted/invalid cases and confirmed defects.
-- [ ] QA verifies oracle, isolation and teardown. No published hidden recipes or unapproved execution/spend.
+- [x] At least two known non-equivalent mutants demonstrably killed, clean control passes and all changed files discarded after use; no weakening of existing tests.
+- [x] Mutation score and false-positive denominator distinguish clean controls, equivalent mutants, unexecuted/invalid cases and confirmed defects.
+- [x] QA verifies oracle, isolation and teardown. No published hidden recipes or unapproved execution/spend.
 
 ## Demonstration checkpoint
 
