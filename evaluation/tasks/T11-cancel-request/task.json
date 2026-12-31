@@ -1,6 +1,7 @@
 {
  "id": "T11",
  "version": 1,
+ "base": "c45ffd5",
  "title": "Cancel a waiting request in the .NET bank",
  "category": "new requirement, many places",
  "prompt": "prompt.md",

@@ -1,6 +1,7 @@
 {
  "id": "T12",
  "version": 1,
+ "base": "c45ffd5",
  "title": "Recover a business day that was completed and cannot be shown",
  "category": "recovery, root cause",
  "prompt": "prompt.md",
