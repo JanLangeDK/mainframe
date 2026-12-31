@@ -43,7 +43,7 @@ The .NET version has its own data and the same figures: [its walkthrough](../../
 | Enter | steps 1 to 7 | steps 1 to 7 | Same accounts, same amounts, same refusals |
 | Compare | `0000001001`: 1,500.00, out 125.50, in 100.00 | the same | Nothing is posted yet in either |
 | Business day | step 8, about 20 s | step 8, under a second | The same jobs in the same order |
-| Compare | steps 9 and 10 | steps 9 and 10 | 1,474.50, 25,102.22, 50.00, 1,000.00 and four checks PASS in both |
+| Compare | steps 9 and 10 | steps 9 and 10 | 1,474.50, 25,102.22, 50.00, 1,000.00 and every check PASS in both; the browser also lists the check of every single account, MVS prints that one only when it fails |
 | Alone | leave MVS as it is | stop the web program, start it again, open `0000001001` | The .NET bank needs no mainframe and keeps its data |
 
 What is the same and what differs on purpose: [COMPARISON.md](COMPARISON.md).

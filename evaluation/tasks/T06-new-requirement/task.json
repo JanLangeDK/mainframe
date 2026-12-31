@@ -1,6 +1,6 @@
 {
  "id": "T06",
- "version": 3,
+ "version": 4,
  "title": "Implement a new banking requirement (mobile channel limit) in the Python semantic implementation",
  "category": "new requirement",
  "mvs": false,

@@ -2,6 +2,7 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
     "guard", Path(__file__).resolve().parents[2] / ".claude/hooks/qa_bash_guard.py")
@@ -15,6 +16,16 @@ class Guard(unittest.TestCase):
                   "grep -n IKF results/jobs/X.txt", "git diff", "uv run scripts/release.py verify",
                   "cat cobol/PAYROLL.cbl | head -20", "sed -n 1,5p cobol/PAYROLL.cbl", "find results -name '*.json'"]:
             self.assertIsNone(guard.check(c), c)
+
+    def test_tests_of_the_dotnet_bank_only_in_an_evaluation(self):
+        tests = ["uv run scripts/equivalence.py --impl web 03-business-day", "uv run scripts/equivalence.py --impl dotnet | tail -3", "uv run scripts/webtest.py pages"]
+        for c in tests:
+            self.assertIsNotNone(guard.check(c), c)
+        with mock.patch.object(guard, "IN_EVALUATION", True):
+            for c in tests:
+                self.assertIsNone(guard.check(c), c)
+            for c in ["uv run scripts/equivalence.py", "uv run scripts/equivalence.py --impl kicks", "uv run scripts/banktest.py", "rm x"]:
+                self.assertIsNotNone(guard.check(c), c)
 
     def test_allows_what_a_review_needs(self):
         for c in ["git -C /x/p12 log --oneline -3; git -C /x/p12 diff a b -- docs", "grep -rn 'FAIL\\|$x' results | sort | uniq -c | sort -rn | head -5", "sed -n '1,5p;9p' a",

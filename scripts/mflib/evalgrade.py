@@ -17,7 +17,8 @@ def final_report(stdout: str) -> str:
 
 
 def blind(names: list[str], target: Path = BLIND) -> Path:
-    """Copies what a grader needs of each run under a letter, in random order; key.json (beside the folders) says which is which."""
+    """Copies what a grader needs of each run under a letter, in random order. Which is which stands in a file outside the folder a
+    grader gets."""
     shutil.rmtree(target, ignore_errors=True)
     order = random.sample(names, len(names))
     for letter, name in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order, strict=False):
@@ -27,7 +28,7 @@ def blind(names: list[str], target: Path = BLIND) -> Path:
         shutil.copy(run / "diff.patch", folder)
         (folder / "report.md").write_text(final_report((run / "agent.stdout").read_text()) + "\n")
         (folder / "checks.json").write_text(json.dumps({"task": record["task"]["id"], "checks": record.get("checks")}, indent=1) + "\n")
-    (target / "key.json").write_text(json.dumps(dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order)), indent=1) + "\n")
+    target.with_name(target.name + "-key.json").write_text(json.dumps(dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", order)), indent=1) + "\n")
     return target
 
 

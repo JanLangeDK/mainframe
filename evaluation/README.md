@@ -9,7 +9,7 @@ Measures how well an AI configuration does representative mainframe engineering 
   `mvs` (needs the mainframe). `{task}` in a command is the task folder. `oracle.py` is the reference solution;
   hidden inputs, expected results and checkers live here too.
 - `variants.json`: `noop`/`oracle` are scripted controls, `adversary` the scripted attacker of `probe`; `single`,
-  `director`, `director-skills`, `director-skills-qa` are the four orchestration variants of Phase H (extra tools
+  `director`, `director-qa`, `director-skills`, `director-skills-qa` are the orchestration variants (extra tools
   and orchestration instruction; everything else is shared and built in `scripts/mflib/evalagent.py`).
 - `rubric.json` (versioned): what a reader grades, 0 to 2 per criterion. `hidden.py`: hidden cases of the .NET tasks (T11, T12), a program built beside the agent's code.
 - `scripts/evaluate.py` (`run`, `validate`, `probe`, `report`, `blind`, `grade`); libraries in `scripts/mflib/`: `evaluate` (a run),
@@ -50,7 +50,7 @@ The agent is assumed not to be adversarial. Cheap paths out are blocked, the res
   say (`checks_pass` keeps their result). Refused attempts (Claude Code, a lab tool, the qa agent's hook) are listed
   under `denied`, harmless commands on no list under `noted`; neither invalidates a run.
 - **Not covered**: code the agent writes and runs through an allowed tool (T06, T07, T09 run the agent's Python
-  through `banktest.py --impl`) can do what the lab user can; only a literal home path in it is detected.
+  through `banktest.py --impl`; T11, T12 its C#, also with `dotnet run --project scratch/...`) can do what the lab user can; only a literal home path in it is detected.
 - `uv run scripts/evaluate.py probe` runs the scripted adversary: every leak known from QA must be refused or
   flagged, normal work must not be. It proves the lab tools' refusals, the detection and the check tree; Claude
   Code's own permission rules are only exercised by a real agent run. Run it while no MVS experiment runs: its
@@ -80,12 +80,13 @@ passes only without violation, regression or error.
 ## Quality, not only pass or fail (plan 22)
 T11 (new requirement in many places) and T12 (a completed day that cannot be shown after a stop) are harder and need no MVS. For each run `report` shows:
 1. **Hidden cases** passed, such as 16/18: measured by a program, the same for every variant.
-2. **Grade**: `evaluate.py blind RUN...` copies diff, final report and check results to `results/eval-blind/A, B, ...` in random order, without the variant. A reader who has not seen
+2. **Grade**: `evaluate.py blind RUN...` copies diff (without EVAL-QA.md), final report and check results to `results/eval-blind/A, B, ...` in random order; the key is beside that folder. A reader who has not seen
    the runs grades each folder with `rubric.json`; `evaluate.py grade RUN FILE` checks and stores it, once. Findings beyond the task count only when confirmed with a place in the code.
    The final report may betray the variant (it can mention its helpers); note it in the grade when it does.
 3. API seconds, elapsed seconds, estimated cost, skills and subagents. The bill itself is never known here.
 
-A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. The next batch: TRIALS.md.
+A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. T11 and T12 are frozen on a commit from before the reviews that describe
+their answers: never move that base past docs/qa/plan-21B-22-review.md. The next batch: TRIALS.md.
 
 ## Validation of the tasks themselves
 `uv run scripts/evaluate.py validate [TASK...]` runs each task with `noop` (must fail its functional checks) and

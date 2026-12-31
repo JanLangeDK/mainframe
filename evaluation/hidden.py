@@ -42,7 +42,11 @@ def program_cases(task: Path) -> dict[str, bool]:
         print(errors)
         return dict.fromkeys(names, False)
     with tempfile.TemporaryDirectory(prefix="bank-") as folder:
-        done = subprocess.run(["dotnet", str(ONLINE / "artifacts/bin/Check/release/Check.dll"), folder, str(task)], capture_output=True, text=True, timeout=240)
+        try:
+            done = subprocess.run(["dotnet", str(ONLINE / "artifacts/bin/Check/release/Check.dll"), folder, str(task)], capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            print("the cases did not end in two minutes")
+            return dict.fromkeys(names, False)
     print(done.stdout + done.stderr)
     return {name: f"PASS {name}" in done.stdout.splitlines() for name in names}
 

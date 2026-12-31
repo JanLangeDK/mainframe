@@ -2,6 +2,7 @@
  "masters": ".",
  "steps": [
   {"job": "BKVAL", "date": "20270101", "files": {"TRANSACTIONS": "transactions.txt"}, "expect": "expected_bkval.txt"},
+  {"job": "BKBKUP", "date": "20270101"},
   {"job": "BKPOST", "date": "20270101"},
   {"job": "BKEXC", "date": "20270101", "expect": "expected_bkexc.txt"}
  ]}

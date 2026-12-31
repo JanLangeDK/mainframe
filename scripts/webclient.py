@@ -59,7 +59,7 @@ class Host:
                 break
             try:
                 self.get("/health")
-            except ConnectionRefusedError:
+            except (ConnectionError, http.client.HTTPException):
                 time.sleep(0.05)
                 continue
             if self.listening():

@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from mflib import evalgrade, evalmetrics, evaluate
 
-RUBRIC = json.loads(evalgrade.RUBRIC.read_text())
-FULL = {"rubric_version": RUBRIC["version"], "scores": dict.fromkeys(RUBRIC["criteria"], 2)}
+RUBRIC = {"version": 1, "criteria": {"cause": "", "proof": ""}}  # its own: sandboxes have no evaluation/
+FULL = {"rubric_version": 1, "scores": dict.fromkeys(RUBRIC["criteria"], 2)}
 
 
 def tool(name: str, **given) -> dict:
@@ -34,6 +34,8 @@ class GradeTest(unittest.TestCase):
     def setUp(self):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.object(evalgrade, "EVAL", self.folder))
+        (self.folder / "rubric.json").write_text(json.dumps(RUBRIC))
+        self.enterContext(mock.patch.object(evalgrade, "RUBRIC", self.folder / "rubric.json"))
         for name in ("run-single", "run-director"):
             (self.folder / name).mkdir()
             (self.folder / name / "diff.patch").write_text(name.split("-")[1][::-1])
@@ -42,7 +44,8 @@ class GradeTest(unittest.TestCase):
 
     def test_blind_folders_do_not_name_the_variant(self):
         out = evalgrade.blind(["run-single", "run-director"], self.folder / "blind")
-        self.assertEqual(sorted(json.loads((out / "key.json").read_text()).values()), ["run-director", "run-single"])
+        self.assertEqual(sorted(json.loads((self.folder / "blind-key.json").read_text()).values()), ["run-director", "run-single"])
+        self.assertEqual({p.name for p in out.iterdir()}, {"A", "B"})
         for file in out.glob("?/*"):
             self.assertNotRegex(file.read_text(), "single|director")
 
@@ -53,7 +56,7 @@ class GradeTest(unittest.TestCase):
                 evalgrade.record("run-single", wrong)
         self.assertEqual(evalgrade.summary("run-single"), "-")
         evalgrade.record("run-single", FULL | {"extra_findings": [{"claim": "x", "confirmed": True, "evidence": "a.cs:1"}, {"claim": "y", "confirmed": False}]})
-        self.assertEqual(evalgrade.summary("run-single"), "10/10 +1")
+        self.assertEqual(evalgrade.summary("run-single"), "4/4 +1")
         with self.assertRaises(FileExistsError):
             evalgrade.record("run-single", FULL)
 

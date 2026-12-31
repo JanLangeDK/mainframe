@@ -16,7 +16,7 @@ Numbers: [the contract](../../modernization/online/CONTRACT.md). Every row is im
 | C05, C06 | Status of a request, retry under its number | menu 3 | page of the request |
 | C07, C08 | Posting, funds, fee, interest | BKPOST, BKINT | the same rules in the batch library |
 | C09, C10 | History, statement | menu 7, lists H and S | pages History, Statement |
-| C11, C12 | Rejected requests, reconciliation | menu 7, lists E and R | Business days, two reports |
+| C11, C12 | Rejected requests, reconciliation | menu 7, lists X and R | Business days, two reports |
 | C13, C15 | Business day, restart | `obank.py day`, `--restart` | `Bank.Operator day`, `restart` |
 | C14 | Batch status | menu 8 | page Business days |
 | C16 | Publishing | job OBDONE | in the day, or `Bank.Operator publish` |
@@ -25,7 +25,7 @@ Numbers: [the contract](../../modernization/online/CONTRACT.md). Every row is im
 ## Intended differences
 | Difference | Why it is accepted |
 |---|---|
-| On MVS the old day may stay visible for a moment while publishing; .NET shows old or new, never a mixture | in the contract (`any_of`); .NET saves everything in one step |
+| While a day is published MVS shows no balances (`CLOSED: BALANCES ARE BEING UPDATED`); .NET shows the old day until the new one is there | in the contract, "Closed while publishing"; .NET saves everything in one step |
 | .NET keeps a request the moment it answers; on MVS a crash of the machine can lose the last seconds (D-032) | .NET is stricter |
 | No password in .NET (D-042); a TSO user can get around the roles on MVS (D-033) | synthetic data, one computer; both must change before real use |
 | Wording, layout, paging, numbers of requests | not part of the contract |
@@ -35,7 +35,7 @@ Numbers: [the contract](../../modernization/online/CONTRACT.md). Every row is im
 | | MVS | .NET |
 |---|---|---|
 | To run | Hercules, TK5, KICKS, a 3270 emulator | .NET 10, a browser |
-| Without the other | yes | yes: tested in a sandbox without network and without access to MVS |
+| Without the other | yes | yes: tested in a sandbox without access to MVS or any network beyond the program's own local port |
 | A business day of the demonstration | about 20 s, ten jobs | under a second, same jobs in one program |
 | Data | VSAM and sequential datasets, backup generations | one file `bank.json`; a copy of it is a backup |
 

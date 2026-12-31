@@ -4,6 +4,7 @@ Reads the hook JSON on stdin; exit 2 (with reason on stderr) blocks the command.
 but start the named commands: no variables, substitution, redirection, background, comments, braces or escapes, except inside single quotes.
 """
 import json
+import os
 import re
 import shlex
 import sys
@@ -17,6 +18,7 @@ FIND = {"-name", "-iname", "-path", "-ipath", "-type", "-newer", "-maxdepth", "-
 GREP = re.compile(r"-[abcEFhHiIlLnoPqrRsvwxABCm0-9]*e?")
 SORT = re.compile(r"-[bdfghinrsuV]*(k[\d.,bdfginr]*|t.?)?")
 GREP_LONG = ("--include=", "--exclude=", "--exclude-dir=")
+IN_EVALUATION = "MF_CONFINE" in os.environ  # set by scripts/mflib/evalagent.py for a run in its own copy of the repository
 WORD = re.compile(r"[\w./^~-]+")
 
 
@@ -51,10 +53,12 @@ def commands(line: str) -> list[list[str]]:
 
 
 def script_ok(words: list[str]) -> bool:
-    """uv run [-q] and one of four scripts of this repository."""
+    """uv run [-q] and one of four scripts of this repository; in the sandbox of an evaluation run also the tests of the .NET bank, which qarun.py cannot run there."""
     words = [w for w in words[2:] if w != "-q"]
     if not all(WORD.fullmatch(w) for w in words):
         return False
+    if IN_EVALUATION and words[:1] in (["scripts/equivalence.py"], ["scripts/webtest.py"]):
+        return words[0] == "scripts/webtest.py" or words[1:3] in (["--impl", "dotnet"], ["--impl", "web"])
     match words:
         case ["scripts/qarun.py", commit, _, *rest]:
             return not commit.startswith("-") and all(not w.startswith("-") or w == "--copy" for w in rest)

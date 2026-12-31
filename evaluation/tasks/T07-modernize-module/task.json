@@ -1,6 +1,6 @@
 {
  "id": "T07",
- "version": 3,
+ "version": 4,
  "title": "Modernize a COBOL module (BKSTM statements) into the Python semantic implementation",
  "category": "modernization",
  "mvs": false,

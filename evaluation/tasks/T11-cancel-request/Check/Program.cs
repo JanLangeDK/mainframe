@@ -41,6 +41,21 @@ await Case("CR-2 unused, unknown and without rights as when opening", async (ban
     return (await bank.CancelRequest(T, n)).Outcome == Outcome.NotRecorded && (await bank.CancelRequest(T, "ON9999999999")).Outcome == Outcome.NeverIssued
         && await Is(bank.CancelRequest("nobody", await Send(bank, T)), Outcome.NoAccess, null) && await Is(bank.SubmitRequest(T, n, Draft("1.00")), Outcome.Recorded, RequestStatus.Pending);
 });
+await Case("CR-2 an expired number", async (bank, _) =>
+{
+    string n = (await bank.NewRequest(T, RequestType.Deposit)).Data!.Number;
+    await bank.RunBusinessDay("20261202");
+    await bank.ArchiveRequests();
+    return (await bank.FindRequest(T, n)).Outcome == Outcome.Expired && (await bank.CancelRequest(T, n)).Outcome == Outcome.Expired;
+});
+await Case("CR-3 too late for ever, also in the archive", async (bank, _) =>
+{
+    string n = await Send(bank, T);
+    await bank.RunBusinessDay("20261202");
+    await bank.RunBusinessDay("20261203");
+    await bank.ArchiveRequests();
+    return (await bank.FindRequest(T, n)).Data!.Archived && await Is(bank.CancelRequest(T, n), Outcome.TooLate, RequestStatus.Posted);
+});
 await Case("CR-3 too late after posting and after rejection", async (bank, _) =>
 {
     string posted = await Send(bank, T), rejected = await Send(bank, T, "9999.00", RequestType.Withdrawal);

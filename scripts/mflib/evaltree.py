@@ -58,7 +58,7 @@ def changes(sandbox: Path, checks: Path) -> tuple[list[str], str]:
         return git(f"--git-dir={checks}/.git", f"--work-tree={sandbox}", *args, cwd=sandbox)
     outer("add", "-A")
     names = outer("diff", "--cached", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
-    diff = outer("diff", "--cached", "--no-renames", "HEAD", "--", ".", ":!results", ":!scratch")
+    diff = outer("diff", "--cached", "--no-renames", "HEAD", "--", ".", ":!results", ":!scratch", ":!EVAL-QA.md")
     git("reset", "-q", "--hard", cwd=checks)
     return [n for n in names if n and not matches(n, UNCHECKED)], diff
 

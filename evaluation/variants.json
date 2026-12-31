@@ -50,6 +50,14 @@
   ],
   "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, use the project skills where they fit, review the evidence and report."
  },
+ "director-qa": {
+  "kind": "claude",
+  "purpose": "director + agents + independent read-only QA, no skills",
+  "tools": [
+   "Agent"
+  ],
+  "instruction": "Act as the director: plan the work, delegate it to the specialist agents in .claude/agents, review their evidence. Do not use skills. Before finishing, have the qa agent verify the result independently (it may run the tests named in the task) and write its verdict and findings to EVAL-QA.md (this file is allowed too)."
+ },
  "director-skills-qa": {
   "kind": "claude",
   "purpose": "director + agents + skills + independent read-only QA",
