@@ -272,3 +272,7 @@
 ## 2026-12-31 Plan 27: planted faults
 - Both faults were noticed, and the case made for interest was not the one that noticed the rounding. A test finds what its data touches, not what its name says.
 - The task to find a fault gave itself away: the changed file was newer. Look at a riddle from outside before giving it to anybody.
+
+## 2027-01-01 Plan 28: contract and independent tests
+- Model and cases agreed at once, and still two rules were missing in both: they came from the same contract. Agreement shows equal reading, not a complete contract. Only somebody comparing with the old source found it.
+- "Technical detail" is a judgement too. Before filing an open point as one, ask what happens to the money.

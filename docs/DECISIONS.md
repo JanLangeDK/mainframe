@@ -238,3 +238,7 @@
 - **D-046 A discovery answer is scored against single statements, frozen before the answer is read (plan 26).** Two readers map independently, a third decides. The program only counts; judging meaning stays with readers who give a reason.
   - The list of statements stays private, because it would show which rule was varied. The rubric, the counts and the checksums are public.
   - The rubric is not changed for an answer already read. Its known gaps wait for version 2.
+
+- **D-047 The contract for running a day again (plan 28, approved by the user 2026-12-31 and 2027-01-01).** Seven decisions, OD-01 to OD-07 in evaluation/blind/roles/restart/CONTRACT.md, for a new experimental version only; the rules of the two banks do not change.
+  - Writer, author of the expected results and builder get separate folders. The approval is tied to a checksum of obligations and decisions.
+  - Rejected: letting a build choose where the contract is silent on confirmations and repeated interest. That was the first version; the review showed both are rules about money.

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2027-01-01 ([evidence](evidence/PLAN-28-acceptance.md)); nothing built from the contract yet |
 | Prerequisites | 27 accepted; owner available to resolve ambiguous rules |
 | Session budget target | 8–12k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-3, F24-5 |
@@ -24,9 +24,9 @@ Separate discovery, specification, test design, implementation and assurance for
 
 ## Plan-specific acceptance criteria
 
-- [ ] Each role's input manifest is verified; sealed oracle cannot be read in implementation context; QA tests blocked access including executable paths.
-- [ ] Contract traceability maps every agreed obligation in the slice to at least one deterministic expected result; unresolved material questions block implementation.
-- [ ] Control demonstrates that shared wrong interpretation can be caught by an independent oracle; approval of intentional divergences and human interventions recorded.
+- [x] Each role's input manifest is verified; sealed oracle cannot be read in implementation context; QA tests blocked access including executable paths.
+- [x] Contract traceability maps every agreed obligation in the slice to at least one deterministic expected result; unresolved material questions block implementation.
+- [x] Control demonstrates that shared wrong interpretation can be caught by an independent oracle; approval of intentional divergences and human interventions recorded.
 
 ## Demonstration checkpoint
 
