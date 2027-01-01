@@ -253,3 +253,10 @@
   - Measured on staging copy c with ten transfers and a killed Hercules: all ten kept, the last one confirmed 2.3 s before (D-032: those at 5.3 s and 2.3 s were lost). One measurement. Younger than 2.3 s was not tested.
   - Times of three batch cases as before (45, 34 and 111 s against 46, 35 and 111 s). A crash in the batch is recovered as before.
   - `fsync` asks macOS to write the file; whether the drive has it after a power failure was not tested. The pause of 15 s in the archive job stays.
+- **D-052 The online bank's files are closed to other users (RAKF; approved by the owner for staging copy b 2027-01-01).** Three rules in SYS1.SECURE.CNTL(PROFILES), in sort order after `DATASET *`:
+  `DATASET HERC02.OBANK.*`: everybody NONE, group ADMIN ALTER, group STCGROUP ALTER. Written and activated (program RAKFPROF) by a job as HERC01; the old member is kept as PROFOLD.
+  - Before: everybody could read the files (rule `DATASET *` READ), also a job without a user, which runs as PROD. Changing them needed ADMIN already.
+  - After, on copy b: a job without a user gets S913, or RC 12 from IDCAMS; HERC02 works as before. All online scenarios and one batch day pass.
+  - `datasets.py show` runs as HERC02 since then. The listing of names (`list`) still works without a user.
+  - **Limit:** this does not enforce D-033. KICKS runs in the TSO session with the rights of its user, so a teller needs the right to change the files and can use it outside the screens too. Separate teller users would not
+    change that, so they were not made.

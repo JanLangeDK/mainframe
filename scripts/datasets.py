@@ -21,7 +21,8 @@ def listcat_jcl(level: str) -> str:
 
 
 def show_jcl(dsn: str) -> str:
-    return "\n".join([HEAD.format(name="LABSHOW"), "//P EXEC PGM=IEBGENER", "//SYSPRINT DD SYSOUT=*",
+    """Runs as HERC02: the online bank's files are closed to jobs without a user (D-052)."""
+    return "\n".join([HEAD.format(name="LABSHOW") + ",", "//             USER=HERC02", "//P EXEC PGM=IEBGENER", "//SYSPRINT DD SYSOUT=*",
                       "//SYSIN DD DUMMY", f"//SYSUT1 DD DSN={dsn},DISP=SHR", "//SYSUT2 DD SYSOUT=Z"])
 
 
