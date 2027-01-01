@@ -32,7 +32,8 @@ Cost per passed run: T11 single 0.59, director 0.97; T12 single 0.79, director 0
 ## What the block shows
 - Every run passed all hidden cases, as in plan 23. **These tasks do not separate the two ways of working on correctness**; more blocks will probably not change that.
 - Each director used exactly one helper, for the implementation. It measures "one helper and a check by the director", not a team.
-- The grades point in opposite directions. T12 `director` lost one point for an addition nobody asked for (it said so itself) and one because it did not run the existing tests, which it believed it was not allowed to run. `single` ran them.
+- The grades point in opposite directions. T12 `director` lost one point for an addition nobody asked for (it said so itself) and one because it ran none of the existing tests. It took one for forbidden that was allowed, and another was refused because it was called in a form
+  that is not on the list. `single` ran two of the three.
 - In T11 `single` lost its point because the button was compiled and never tried; the director's run tried it in a running program.
 - Again long elapsed times in T12 come from a proof program that the agent wrote itself, in both variants.
 
@@ -41,6 +42,10 @@ Cost per passed run: T11 single 0.59, director 0.97; T12 single 0.79, director 0
 - **The grading of both director runs was not blind.** Names of helpers had been replaced, but sentences like "the implementation was done by the author; I reviewed the changes" remain. The grader noticed both, and neither single run. So the grades say little about
   the variants. The rule for replacing words stays as it is for this series, so that the blocks stay comparable.
 - The grader read all four pieces in one session and could compare them. It could not run anything, so most extra findings stay unconfirmed: "0" does not mean there were none.
+- One of the two points between the T12 runs may come from the task: its text does not name the allowed tests, as that of T11 does. The task stays as it is during the series.
+- The confirmed extra finding of T11 `director` is a remark that `single` did not make about its own, similar code. "+1" measures reporting, not better code.
+- Elapsed time in the T12 pair says little: `single` lost ten minutes when its first proof program reached the limit for one command.
+- The start folders of the two T12 runs are not identical: the setup makes the damaged bank anew for each run. Those of T11 are.
 - The model may know the public repository. Recovery of the working process and rule discovery are not measured.
 
 ## Open

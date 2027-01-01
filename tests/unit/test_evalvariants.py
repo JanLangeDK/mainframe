@@ -37,6 +37,13 @@ class Treatment(unittest.TestCase):
 
 @unittest.skipIf(os.environ.get("MF_QA") or not closedbox.CLAUDE.exists(), "needs Claude Code and a local port")
 class RealProgram(unittest.TestCase):
+    def test_the_grader_reads_its_batch_only(self):
+        self.assertEqual(evalvariants.grader_probe(), [])
+
+    def test_the_budget_reaches_claude(self):
+        command = evalagent.command(VARIANTS["single"], evaluate.load_task("T11")[1], "m", evaluate.SANDBOXES / "x", "text", "1.50")
+        self.assertEqual(command[command.index("--max-budget-usd") + 1], "1.50")
+
     def test_the_variants_differ_as_wanted(self):
         self.assertEqual({n: f["problems"] for n, f in evalvariants.probe().items() if f["problems"]}, {})
 

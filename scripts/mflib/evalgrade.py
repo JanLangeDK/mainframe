@@ -78,7 +78,10 @@ Answer with one JSON object and nothing else: {"<id>": {"rubric_version": <numbe
 
 
 def read_batch(target: Path, model: str, budget: str) -> dict:
-    """A paid session grades the whole batch; its answer is kept and every grade in it is recorded. Returns what the session cost and did."""
+    """A paid session grades the whole batch; its answer is kept and every grade in it is recorded. Returns what the session cost and did.
+    Once per batch: a second session would cost again and replace the first answer."""
+    if used := [n for n in ("grader.stdout", "grades", "opened") if (target / n).exists()]:
+        raise ValueError(f"this batch was graded already, or grading was started: {', '.join(used)}")
     folder = target / "runs"
     env = evalagent.base_env(config.REPO) | {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
     answer = proc.timed(evalagent.grader(model, folder, GRADER, budget), folder, env, timeout=evalagent.AGENT_SECONDS)
@@ -91,6 +94,8 @@ def read_batch(target: Path, model: str, budget: str) -> dict:
     text = final_report(answer["stdout"])
     for id, grade in json.loads(text[text.index("{"):text.rindex("}") + 1]).items():
         record(target, id, grade)
+    if missing := [i for i in json.loads((target / "batch.json").read_text())["runs"] if not (target / "grades" / f"{i}.json").exists()]:
+        raise ValueError(f"the grader left out {', '.join(missing)}")
     return measured
 
 

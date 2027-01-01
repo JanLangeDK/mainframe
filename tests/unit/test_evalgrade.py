@@ -98,8 +98,18 @@ class GradeTest(unittest.TestCase):
         answer = {"rc": 0, "seconds": 1, "stderr": "", "stdout": json.dumps({"type": "result", "subtype": "success", "total_cost_usd": 0.1, "result": f"```json\n{json.dumps(grades)}\n```"})}
         with mock.patch.object(evalgrade.proc, "timed", return_value=answer) as session:
             self.assertEqual(evalgrade.read_batch(out, "m", "2")["estimated_cost_usd"], 0.1)
-        self.assertEqual(session.call_args.args[1], out / "runs")
+            command, folder = session.call_args.args[:2]
+            self.assertEqual((command[command.index("--max-budget-usd") + 1], folder), ("2", out / "runs"))
+            self.assertRaises(ValueError, evalgrade.read_batch, out, "m", "2")  # a second paid session
+        self.assertEqual(session.call_count, 1)
         self.assertEqual(len(evalgrade.unblind(out)), 2)
+
+    def test_a_grade_that_is_missing_is_reported(self):
+        out = self.batch()
+        one = json.loads((out / "batch.json").read_text())["runs"][0]
+        answer = {"rc": 0, "seconds": 1, "stderr": "", "stdout": json.dumps({"type": "result", "subtype": "success", "result": json.dumps({one: FULL | {"recognised": None}})})}
+        with mock.patch.object(evalgrade.proc, "timed", return_value=answer):
+            self.assertRaisesRegex(ValueError, "left out", evalgrade.read_batch, out, "m", "2")
 
     def test_an_unfinished_grading_session_records_nothing(self):
         out = self.batch()
