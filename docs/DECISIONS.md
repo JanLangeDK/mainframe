@@ -242,3 +242,8 @@
 - **D-047 The contract for running a day again (plan 28, approved by the user 2026-12-31 and 2027-01-01).** Seven decisions, OD-01 to OD-07 in evaluation/blind/roles/restart/CONTRACT.md, for a new experimental version only; the rules of the two banks do not change.
   - Writer, author of the expected results and builder get separate folders. The approval is tied to a checksum of obligations and decisions.
   - Rejected: letting a build choose where the contract is silent on confirmations and repeated interest. That was the first version; the review showed both are rules about money.
+
+- **D-048 Evaluation runs with MVS only on staging copies (2027-01-01, plan 29).** `evaluate.py` refuses them on the normal MVS, and `bank.py` no longer lets an evaluation run delete data without `--confirm`.
+  - Why: the exception came from before the staging copies existed. A validation started by mistake used it: about ten minutes of test jobs on the normal MVS, batch test data (HERC02.BANK.*) deleted and loaded again, no other data touched.
+- **D-049 What counts in an evaluation (plan 29).** A run that did not end by itself fails, whatever code it left. Four variants differ in one thing each, proved with a scripted model. A grade is given for a random number, and the key opens after the last grade.
+  - T11 and T12 are version 2. Results of version 1 stay as they are and are not compared with new ones.
