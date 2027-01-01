@@ -40,6 +40,9 @@ No permanent MVS datasets are created.
 blanks not observable), and no compiler diagnostic outside `allowed_warnings`. `compare.py`: modern output vs expected
 and vs captured MVS report; volume run with CPU and elapsed reported separately for MVS GO step and Python.
 
+## Blind experiments
+Apart from both banks; picture, boxes and roles: [BLIND-MODERNIZATION.md](BLIND-MODERNIZATION.md), method: `evaluation/blind/README.md`.
+
 ## Modules
 `mflib/config` paths · `lock` flock · `reader` cards · `spool` correlation + printer capture · `parse` results ·
 `jobs` submit/wait/save · `cobol` JCL · `report` compare · `console` tmux+log · `terminal` s3270.

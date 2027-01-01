@@ -26,6 +26,16 @@ Synthetic data. The same steps run as an automatic test (`onlinetest.py demo`, v
 
 At the end: 1001 1,474.50, 1002 25,102.22, 2001 50.00, 3001 1,000.00. The next day must be in January 2027.
 
+## Three minutes more: the blind experiment
+The picture and the first table of [BLIND-MODERNIZATION.md](../BLIND-MODERNIZATION.md), then on the Mac:
+
+| Do | Show | Say |
+|---|---|---|
+| `uv run scripts/build.py show build-20270101-124740 EX-08` (only on the author's Mac; elsewhere `uv run scripts/build.py control`) | A posting stops in the middle, the day is restored and posted again: 80.00 and 60.00 | An AI built this from the contract alone; it never saw the COBOL |
+| The same with `EX-25a` | A restore without confirmation is refused | The old bank does not ask. The owner wanted it otherwise |
+
+Say also: one small part, one run, and the contract needed a second reader and a person.
+
 ## If it goes wrong
 The table at the end of [DEMO.md](DEMO.md) has every message. The three that matter in front of people:
 - Line lost after Enter: log on with `HERC02 RECONNECT`, option 3 with the request id. Never type the request again first.

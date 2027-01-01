@@ -161,7 +161,9 @@ def judge(source: Path, place: Path, rule: str = "") -> dict:
         return {"compiles": False, "errors": errors.splitlines()[:5]}
     (place / "cases").mkdir()
     public = json.loads(daycases.PUBLIC.read_text())["cases"]
-    sets = {"public": [c for c in public if rule in c["covers"]]} if rule else {"public": public, "private": json.loads(daycases.PRIVATE.read_text())["cases"]}
+    sets = {"public": [c for c in public if not rule or rule in c["covers"]]}
+    if not rule and daycases.PRIVATE.exists():  # a reader of this repository has none; `judge RUN` refuses then
+        sets["private"] = json.loads(daycases.PRIVATE.read_text())["cases"]
     verdict = {"compiles": True}
     for name, cases in sets.items():
         found, slow = buildbox.judged(program, cases, place / "cases")
@@ -173,11 +175,11 @@ def counts(verdict: dict) -> str:
     """Names of public cases, numbers of private ones."""
     if not verdict["compiles"]:
         return "it does not compile"
-    return ", ".join(f"{s} {verdict[s]['agree']} of {verdict[s]['cases']}" for s in ("public", "private")) + "".join(f"\n  differs: {i}" for i in sorted(verdict["public"]["differ"]))
+    return ", ".join(f"{s} {verdict[s]['agree']} of {verdict[s]['cases']}" for s in ("public", "private") if s in verdict) + "".join(f"\n  differs: {i}" for i in sorted(verdict["public"]["differ"]))
 
 
 def right(verdict: dict) -> bool:
-    return verdict["compiles"] and all(not v["differ"] for v in verdict.values() if isinstance(v, dict))
+    return verdict["compiles"] and all(v["cases"] and not v["differ"] for v in verdict.values() if isinstance(v, dict))
 
 
 def scripted(record: Path, turns: dict[int, list], limits: dict = {}, upstream=None) -> dict:

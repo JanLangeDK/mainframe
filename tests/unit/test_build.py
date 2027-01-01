@@ -41,10 +41,13 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(build.outside("\n".join(slips), work), ([], ["Edit CONTRACT.md", "Write src/Bank.cs", "Bash "]))
 
     def test_outcome_follows_the_written_rules(self):
-        good, bad = {"compiles": True, "public": {"differ": {}}, "private": {"differ": {}}}, {"compiles": True, "public": {"differ": {}}, "private": {"differ": {"x": ["y"]}}}
+        good, bad = ({"compiles": True, "public": {"cases": 2, "differ": {}}, "private": {"cases": 1, "differ": d}} for d in ({}, {"x": ["y"]}))
         for status, verdict, wanted in (("agreed", good, "passed"), ("agreed", bad, "failed"), ("agreed", {"compiles": False}, "failed"), ("not agreed", good, "failed"),
                                         ("not blind", good, "not blind"), ("broken off", good, "inconclusive"), ("started", good, "inconclusive")):
             self.assertEqual(build.outcome({"status": status}, verdict), wanted)
+
+    def test_no_cases_is_never_a_pass(self):
+        self.assertFalse(build.right({"compiles": True, "public": {"cases": 0, "differ": {}}}))
 
     def test_only_limits_count_as_limits(self):
         self.assertEqual([build.ending("success", ["money limit"]), build.ending("time limit", []), build.ending(build.TOO_LONG, []), build.ending("complete", ["tools"])], ["limit", "limit", "limit", "complete"])

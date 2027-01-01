@@ -38,6 +38,7 @@ uv run scripts/offline.py                           # unit tests, analysis, reco
 | **Online bank in .NET 10**: browser pages and an operator's command | [modernization/online/](modernization/online) |
 | **Legacy analysis**: rules, call graph and risks generated from the COBOL and JCL | [analysis/banking/](analysis/banking) |
 | **AI evaluation**: twelve tasks that compare one agent with a team of agents | [evaluation/](evaluation), [results](evaluation/RESULTS.md) |
+| **Blind experiment**: what an AI finds and builds when only the COBOL is left | [report](docs/BLIND-MODERNIZATION.md), [evaluation/blind/](evaluation/blind) |
 | **The factory**: scripts that submit jobs, drive screens and read the evidence; agents, skills and rules for Claude Code | [scripts/](scripts), [.claude/](.claude), [CLAUDE.md](CLAUDE.md) |
 | **Payroll**: the first program, on MVS and in Python | [cobol/](cobol), [modernization/payroll/](modernization/payroll) |
 
