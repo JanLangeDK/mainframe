@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2027-01-01 ([evidence](evidence/PLAN-32-acceptance.md)) |
 | Prerequisites | 31 accepted for declared slice; prior trial limitations documented |
 | Session budget target | 6–9k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-1 through F24-6 |
@@ -24,9 +24,9 @@ Make the new evidence understandable and reproducible without disclosing conceal
 
 ## Plan-specific acceptance criteria
 
-- [ ] Every quantitative claim traceable to a recorded run and denominator; unavailable/invalid noted. Independent QA checks figures, claims, redaction and links; no fabricated outcomes.
-- [ ] Reproducible public control demonstration and documented private-holdout procedure without disclosure; existing system remains demonstrable.
-- [ ] Owner receives one coherent evidence report, diagrams and handoff, with any next iteration separately approved.
+- [x] Every quantitative claim traceable to a recorded run and denominator; unavailable/invalid noted. Independent QA checks figures, claims, redaction and links; no fabricated outcomes.
+- [x] Reproducible public control demonstration and documented private-holdout procedure without disclosure; existing system remains demonstrable.
+- [x] Owner receives one coherent evidence report, diagrams and handoff, with any next iteration separately approved.
 
 ## Demonstration checkpoint
 

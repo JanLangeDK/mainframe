@@ -293,3 +293,8 @@
 - The reviewer's "not ready" before the run was worth more than the one after it: what counts as passed had not been decided for a run that is cut off.
 - Calling the compiler directly instead of a project build made the box simpler and the test faster: 0.4 seconds, and no script of the builder can run.
 - A test that waits three minutes for retries of the provider says nothing more than one that fails at once.
+
+## 2027-01-01 Plan 32: the report
+- "Anybody can repeat it" was not true until somebody without our files tried. A copy from GitHub with an empty home folder takes a minute.
+- A repair that makes a check pass has to be tried where it passed before, too: "0 of 0" looked like success.
+- The table nobody had reviewed was the one with the errors, and it had been pushed already. Review before the push, also what is only a summary.

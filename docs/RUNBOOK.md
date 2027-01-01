@@ -272,5 +272,8 @@ Discovery (plan 25, D-045): `uv run scripts/discover.py control` costs nothing. 
 After a run: `discover.py check RUN`, `discover.py record RUN` (for the reviewer) and `blind.py private`. The raw record stays in `~/mainframe/evaluator-private/runs/`; do not read the answer before the rubric of plan 26 is frozen.
 The key comes from the environment variable `ANTHROPIC_API_KEY`; only the relay outside the box uses it.
 
+Build from the contract (plan 31, D-050): `uv run scripts/build.py control` and `probe` cost nothing. `run` is paid: owner's approval, then the new number of `runs` in evaluation/blind/build/config.json, committed. On an idle Mac: `run`, then `judge RUN` once,
+then `record RUN`; a reviewer answers evaluation/blind/build/REVIEW.md. `show RUN CASE` shows a public case to people. What was built stays in the private folder.
+
 Scoring (plan 26, D-046): first freeze rubric and atoms by commit and `blind.py private --seal`, then two readers map the answer without seeing each other's map (`~/mainframe/evaluator-private/runs/maps-N/`, new number per run),
 then `score.py compare ONE TWO`; a third reader decides the differences; `score.py run MAP` gives the scorecard. Whoever has read atoms or answers takes no part in a later discovery session.
