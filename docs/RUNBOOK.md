@@ -26,7 +26,8 @@ Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.ta
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
 Newest backup: `tk5-20270101-145913.tar.gz`, made just before the disk setting of D-051, checksum verified, not restored yet; after restoring it copy `tk5.parm` and `tk5_lab.cnf` from
-`config/tk5-hardening/local_conf/`. Last one restored and used: `tk5-20261230-103214.tar.gz` (300 MB; hardening, banking, KICKS and the online pilot). Checksum verified,
+`config/tk5-hardening/local_conf/` and add the three access rules of D-052 again (they are newer than this backup). Undo those rules (approval):
+`uv run scripts/submit.py config/rakf/rules-undo.jcl` (puts the member PROFOLD back and activates it; not run yet). Last one restored and used: `tk5-20261230-103214.tar.gz` (300 MB; hardening, banking, KICKS and the online pilot). Checksum verified,
 restored and used (plan 01, docs/reviews/evidence/PLAN-01-acceptance.md). Older: `tk5-20261229-172903.tar.gz` (before KICKS).
 Go back to a backup: `shutdown.py --confirm`, `backup.py restore ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0). Work
 done on MVS after the backup is lost; the replaced files stay in `pre-restore-<ts>/`.

@@ -14,7 +14,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).
 - Disk setting of Hercules (D-051, 2027-01-01): active on the normal MVS and on staging copy c; copies a and b still have the old one. Confirmed transfers survive a crash of Hercules after about 2 seconds. Not tested: power failure of the Mac.
 - Newest backup: `~/mainframe/backups/tk5-20270101-145913.tar.gz` (RUNBOOK, Backup).
-- Access rules for the online bank's files (D-052): active and tested on staging copy b only; on the normal MVS they wait for the owner's approval. They do not enforce the roles of D-033 against somebody who has the password of HERC02.
+- Access rules for the online bank's files (D-052): active on the normal MVS since 2027-01-01 and on staging copy b; copies a and c still have the old ones. They do not enforce the roles of D-033 against somebody who has the password of HERC02.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The
   changes are in TK5 local hooks only: `local_conf/01` (original: `01.orig-20261228`), `tk5.parm`, `tk5_lab.cnf`,
