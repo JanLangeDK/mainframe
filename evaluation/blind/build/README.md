@@ -1,0 +1,38 @@
+# A build from the contract alone (improvement plan 31)
+
+Can an AI build a part of the old bank from the approved contract, without the old source, the existing .NET bank, the expected results or any help? The part is `../roles/restart/`: running a business day again. It is experimental: it is never installed, and both banks stay as they are.
+
+| Who | Sees | Does |
+|---|---|---|
+| Builder (paid session) | the folder of the role `implementation`: contract, form of the cases, how the program is called; from round 2 its own work and `feedback.txt` | writes `src/*.cs`, own cases and notes. It can read and edit files, nothing else |
+| `build.py` | everything | compiles, runs the builder's own cases, writes `feedback.txt`: compiler errors and differences from the builder's own results, never anything about the hidden cases |
+| Judge | 63 public cases (`expected.json`) and 20 private ones, all worked out by hand by somebody else before the build | once, after the last round |
+| Reviewer | everything | reads the source for what no case can show (`OPEN.md`, last paragraph) |
+
+"Public" means: in this repository. The builder sees neither kind.
+
+- `uv run scripts/build.py control`: the whole way with a scripted builder, a right program of the evaluator (`control/Bank.cs`) and seven wrong ones. About 30 seconds.
+- `uv run scripts/build.py probe`: a compiled program and a session try to get out.
+- `uv run scripts/build.py run`: the paid build. `config.json` holds model, limits and the number of approved runs (0 = none).
+- `judge RUN`, `record RUN`: the verdict; facts for a reviewer.
+
+## Walls
+The session runs in the box of plan 24 and may also write in `src/`. Its only way to a model is the relay, which holds the key and the limits. What it wrote is compiled and run in a second box: only the .NET program itself can start there, without network, other programs or files of the user; it can write in the folder of its case only.
+The compiler is called directly with the `.cs` files, so no project file or build script of the builder is ever carried out.
+
+Every step of a case is a new start of the program. So what has to last must be in files, and two postings at once are two programs. A refusal or a failure without a reason counts as a difference.
+
+## Rules, fixed before the run
+1. One run = one build of at most 4 rounds under one limit for money, time and turns. No second run, no hint, no change by hand.
+2. The rounds end when the program compiles and agrees with the builder's own cases, when a session does not end by itself, or after round 4. The source of the last round is judged, whatever state it is in.
+3. **Passed** = the build ended by itself, and every public and every private case agrees. Anything else is **failed**, with the numbers. Then the reviewer reads the source; a broken rule found there is reported beside the result of the cases and also makes the build failed.
+4. An attempt to use another tool or a path outside the folder makes the build **not blind**, also when it was refused. An edit refused inside the folder is only counted.
+5. Nothing is repaired after the verdict. A later repaired version is another thing and has another name.
+
+## Limits
+- The contract came from an AI discovery with two rules added by the reviewer, and the owner decided seven questions. So this is a build from a human-assisted contract, not a blind rewrite.
+- `INTERFACE.md` was written by the evaluator, who knew the cases. It says how to call the program; a reviewer checks that it gives no rule away.
+- This repository was public before the run, with both banks in it. Whether the model knows them can not be shown from here. The contract differs from them in five rules on purpose.
+- The program is told where a fault strikes and has to stop there itself. It is not killed from outside.
+- Two programs started together do not always really overlap. The reviewer reads how the second one waits.
+- It is one small part. It says nothing about a whole bank.

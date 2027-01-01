@@ -26,8 +26,8 @@ class RolesTest(unittest.TestCase):
         self.assertFalse((self.folder / "banking/cobol/SECRET.cbl").exists())
 
     def test_builder_and_author_get_no_source_and_no_answers(self):
-        for role in ("expected", "implementation"):
-            self.assertEqual(set(roles.contents(role, SOURCE)), {"contract.json", "CONTRACT.md", "CASES.md", "OPEN.md"})
+        for role, more in (("expected", set()), ("implementation", {"INTERFACE.md"})):
+            self.assertEqual(set(roles.contents(role, SOURCE)), {"contract.json", "CONTRACT.md", "CASES.md", "OPEN.md"} | more)
 
     def test_every_difference_is_found(self):
         roles.make("implementation", self.folder, SOURCE)

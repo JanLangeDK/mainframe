@@ -6,7 +6,7 @@ A discovered part of the bank is specified, tested and built by different sessio
 |---|---|---|
 | specification | the discovery and the source lines it cites | contract with open decisions; the owner decides and approves |
 | expected | the approved contract and the form of the cases | expected results by hand: public ones, and private ones that nobody else sees |
-| implementation | the approved contract and the form of the cases | the build |
+| implementation | the approved contract, the form of the cases and how the program is called (`../build/INTERFACE.md`) | the build ([build/README.md](../build/README.md)) |
 | assurance | contract, form, public expected results, cited source | the verdict |
 
 `roles.json` is the list. The part chosen here is `restart/`: what allows or prevents that a business day runs again.

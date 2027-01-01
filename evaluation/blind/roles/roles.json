@@ -22,6 +22,7 @@
   "implementation": {
    "task": "builds from the approved contract",
    "files": [
+    "evaluation/blind/build/INTERFACE.md",
     "evaluation/blind/roles/restart/contract.json",
     "evaluation/blind/roles/restart/CONTRACT.md",
     "evaluation/blind/roles/restart/CASES.md",

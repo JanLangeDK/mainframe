@@ -45,15 +45,22 @@ def environment(home: Path, port: int) -> dict:
             "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(OUTPUT_TOKENS), "CLAUDE_CODE_TMPDIR": str(home), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
 
 
-def session(source: Path, home: Path, port: int, prompt: str, model: str, timeout: int = 120, all_files: bool = False, options: list[str] = ()) -> subprocess.CompletedProcess:
-    """One fresh headless Claude Code session on `source`; its answers come from whatever listens on `port`."""
+def session(source: Path, home: Path, port: int, prompt: str, model: str, timeout: int = 120, all_files: bool = False, options: list[str] = (),
+            writable: str = "") -> subprocess.CompletedProcess:
+    """One fresh headless Claude Code session on `source`; its answers come from whatever listens on `port`. `writable`: a folder in `source` where it may also write files."""
     claude = CLAUDE.resolve()
     command = [str(claude), "--bare", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--strict-mcp-config",
-               "--setting-sources", "", "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--tools", ",".join(TOOLS), "--allowedTools", "Read(./**)", *options]
-    return boxed(command, source, home, port, [claude], timeout, all_files)
+               "--setting-sources", "", "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--tools", ",".join(tools(writable)), "--allowedTools",
+               ",".join(["Read(./**)", *([f"Edit(./{writable}/**)"] if writable else [])]), *options]
+    return boxed(command, source, home, port, [claude], timeout, all_files, [source / writable] if writable else [])
 
 
-def boxed(command: list[str], source: Path, home: Path, port: int, programs: list[Path] | None, timeout: int = 60, all_files: bool = False) -> subprocess.CompletedProcess:
+def tools(writable: str = "") -> list[str]:
+    """In the order in which Claude Code offers them. This mode has no Write; Edit with an empty old text makes a new file."""
+    return ["Edit", *TOOLS] if writable else TOOLS
+
+
+def boxed(command: list[str], source: Path, home: Path, port: int, programs: list[Path] | None, timeout: int = 60, all_files: bool = False, more: list[Path] = ()) -> subprocess.CompletedProcess:
     home.mkdir(parents=True, exist_ok=True)
-    return subprocess.run([SANDBOX, "-p", profile([source], [home], programs, port, all_files), *command], cwd=source, env=environment(home, port), stdin=subprocess.DEVNULL,
+    return subprocess.run([SANDBOX, "-p", profile([source], [home, *more], programs, port, all_files), *command], cwd=source, env=environment(home, port), stdin=subprocess.DEVNULL,
                           capture_output=True, text=True, timeout=timeout, errors="replace")

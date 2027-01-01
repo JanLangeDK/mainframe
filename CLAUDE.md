@@ -40,6 +40,7 @@ AI develops/explains/orchestrates; scripts execute and validate; the `qa` agent 
 | Blind discovery (plan 25) | `uv run scripts/discover.py control` (no model) / `run` (paid: only with the owner's approval of the number of runs in evaluation/blind/discovery/config.json) |
 | Score of a discovery answer (plan 26) | `uv run scripts/score.py control` / `compare ONE TWO` / `run MAP` (evaluation/blind/scoring/RUBRIC.md; prints counts and ids only) |
 | Roles kept apart (plan 28) | `uv run scripts/roles.py make/check ROLE FOLDER` / `probe ROLE`; `uv run scripts/daycases.py control` / `private` (evaluation/blind/roles/README.md) |
+| Build from the contract alone (plan 31) | `uv run scripts/build.py control` / `probe` (no model) / `run` (paid: only with the owner's approval) / `judge RUN` (evaluation/blind/build/README.md) |
 | Planted faults (plan 27) | `uv run scripts/mutate.py control` / `run` (private; prints counts) / `task FOLDER` (evaluation/blind/mutation/README.md) |
 | COBOL vs modern | `uv run scripts/compare.py payroll --volume 20000` |
 | Console query | `uv run scripts/console.py "/d a,l"` |
