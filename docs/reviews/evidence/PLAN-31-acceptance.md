@@ -26,7 +26,7 @@
 - Demonstrations: 3270 with a transfer on copy a, 27 screens (results/plan31/smoke.txt); .NET bank `webtest.py demo`, pass (results/plan31/web.txt). Normal MVS healthy, .NET bank of the owner answering (results/plan31/status.txt).
 
 ## Independent QA
-docs/qa/plan-31-review.md. First "not ready" with six medium points, all settled before the run; then "ready"; after the run "passed" with low remarks. Not reviewed independently: the comparison of the three banks in RESULTS.md, the `show` command and these closing documents.
+docs/qa/plan-31-review.md. First "not ready" with six medium points, all settled before the run; then "ready"; after the run "passed" with low remarks. Not reviewed independently: the comparison of the three banks in RESULTS.md, the `show` command and these closing documents. The review of plan 32 did that later and found two wrong cells in the comparison; they are corrected there.
 
 ## Limits
 See RESULTS.md. Also: the verdict file was first written readable for other users, inside a folder that is closed to them; repaired, and the tool now writes private files only.

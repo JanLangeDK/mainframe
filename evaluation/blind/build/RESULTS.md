@@ -36,13 +36,16 @@ In one run, one model turned an exact contract of 23 obligations into a small pr
 | Situation | Mainframe bank | .NET bank | Built program |
 |---|---|---|---|
 | A finished posting is started again | refused | no such action for an operator; a completed day is refused | refused (RS-01) |
-| Posting stops in the middle | posting again is refused; restore and run again gives the result of a day without a stop | `restart` goes on; same result as without a stop | posting again is refused; restore and post again gives the same result |
-| A finished posting is restored | done; the job does not ask | no such action | **only when confirmed** (RS-08) |
+| Posting stops in the middle | posting again is refused; restore and run again gives the result of a day without a stop | `restart` restores and does the day again; same result as without a stop | posting again is refused; restore and post again gives the same result |
+| A finished posting is restored | done; the job does not ask | `restart` does it for a day that stopped after posting, without asking; no separate restore | **only when confirmed** (RS-08) |
 | Start data loaded over a day in progress | **done** by the job, whatever state the day is in; the balance check finds it later (*) | only when the bank is first made | **refused** (RS-20) |
-| Closing stops halfway | day stays open, close again | day goes on with `restart` or `publish` | day stays open, close again |
+| Closing stops before it is recorded | day stays open, close again | `restart` restores and does the day again | day stays open, close again |
+| Closing stops just after it is recorded | by reading, not tested: **the day is closed and its history is lost** | not tested at exactly this point | **history and closing together or not at all** (RS-19) |
 
-Evidence, mainframe: cases `post_once`, `volume_restart`, `failures`, `restart`, `commit_restart` on staging copies (acceptance suite). .NET: `webtest.py stops` (results/plan31/web-stops.txt); that there is no such action, from the list of the operator's commands. Built program: EX-02, EX-08, EX-25a, EX-21c, EX-19. Bold marks what the contract wants otherwise than the old bank.
+Evidence, mainframe: cases `post_once`, `volume_restart`, `failures`, `restart`, `commit_gate`, `commit_restart` on staging copies (acceptance suite). .NET: case `07-stopped-day` and `webtest.py stops` (results/plan31/web-stops.txt, killed at any moment); what an operator can do, from the list of commands. Built program: EX-02, EX-08, EX-25a, EX-21c, EX-19, EX-30b. Bold marks what the contract wants otherwise than the old bank.
 (*) On the normal system the script that starts this job asks for `--confirm`, also when no day is in progress. That protects the data of the lab; it is no rule of the bank.
+
+**Corrected 2027-01-01** after the review of plan 32: the cells about restoring and closing for .NET and the mainframe were wrong in the first published version (a10f754).
 
 This compares behaviour, not amounts: the cases of the contract use their own simple numbers.
 

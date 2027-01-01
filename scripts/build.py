@@ -369,7 +369,7 @@ def main() -> int:
     if a.action == "show":
         return walk(last, next(c for c in json.loads(daycases.PUBLIC.read_text())["cases"] if c["id"] == a.case))
     report = json.loads((run / "report.json").read_text())
-    if reasons := [*evaluatorstore.problems(), *(["it was judged already"] if (run / "verdict.json").exists() else []),
+    if reasons := [*evaluatorstore.problems(), *([] if daycases.PRIVATE.exists() else ["there are no private cases"]), *(["it was judged already"] if (run / "verdict.json").exists() else []),
                    *(["the cases or their checker are not those of the run"] if legacyexport.git("diff", "--name-only", report["commit"], "--", *JUDGE) else [])]:
         print("refused: " + "; ".join(reasons), file=sys.stderr)
         return jobs.USAGE

@@ -1,6 +1,6 @@
 # Plan 31: independent reviews
 
-Two reviews before the paid build and one after it. Left out are paths, everything that describes the source of the build, which is not published, and the notes that were not meant for publication.
+Two reviews before the paid build and one after it. Left out are paths, the source of the build, which is not published, with the places in it, and the notes that were not meant for publication.
 All points of the first two were settled before the run (fedb6f4, 4387fbf); those after fedb6f4 were not reviewed again. The low points of the third were settled after it.
 
 ## Pre-run review of plan 31, commit 6c251da
