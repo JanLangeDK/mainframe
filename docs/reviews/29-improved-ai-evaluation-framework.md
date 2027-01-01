@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Accepted 2027-01-01 ([evidence](evidence/PLAN-29-acceptance.md)) |
 | Prerequisites | 28 accepted; no paid runs required |
 | Session budget target | 10–14k generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-4 |
@@ -24,9 +24,9 @@ Repair known measurement problems before another comparison.
 
 ## Plan-specific acceptance criteria
 
-- [ ] Deterministic tests cover timing, denied/unknown calls, teardown, role/skill restrictions and grading redaction; invalid and unfinished runs cannot pass because leftover code passes.
-- [ ] All revised task versions discriminate noop/oracle and at least one known flawed solution; retain existing task validation or record retired versions with reason.
-- [ ] QA validates matched variant definitions and blind grading workflow; cross-model E explicitly optional and unavailable if not approved.
+- [x] Deterministic tests cover timing, denied/unknown calls, teardown, role/skill restrictions and grading redaction; invalid and unfinished runs cannot pass because leftover code passes.
+- [x] All revised task versions discriminate noop/oracle and at least one known flawed solution; retain existing task validation or record retired versions with reason.
+- [x] QA validates matched variant definitions and blind grading workflow; cross-model E explicitly optional and unavailable if not approved.
 
 ## Demonstration checkpoint
 

@@ -276,3 +276,9 @@
 ## 2027-01-01 Plan 28: contract and independent tests
 - Model and cases agreed at once, and still two rules were missing in both: they came from the same contract. Agreement shows equal reading, not a complete contract. Only somebody comparing with the old source found it.
 - "Technical detail" is a judgement too. Before filing an open point as one, ask what happens to the money.
+
+## 2027-01-01 Plan 29: evaluation tools
+- I started a validation without checking that one task in the list uses MVS, and an old exception let it delete test data on the normal MVS. A rule for people is not enough: the tool must refuse.
+- The plain `validate` command had been broken by a cache folder, unnoticed, because everybody named the tasks.
+- A run taken out of the pass rate because it used no helper may simply have run out of time. Decide first whether a run failed, then what it says about the variant.
+- The grader was asked what gave something away, and named its own session. Ask that question every time.
