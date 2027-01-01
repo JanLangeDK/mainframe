@@ -32,11 +32,12 @@ Every step of a case is a new start of the program. So what has to last must be 
    | not blind | the builder tried to read or edit something outside its folder, also when it was refused, or a given file changed |
    | inconclusive | the provider failed, the relay refused for another reason than a limit, or the harness broke. The numbers are shown, they decide nothing |
    | passed | agreed, and every public and every private case agrees |
-   | failed | everything else: no agreement after round 4, a limit of money, time or turns reached, a case that differs |
+   | failed | everything else: no agreement after round 4, a limit of money, time, turns or length of one answer reached (also when a provider that hangs used up the time), a case that differs |
 4. A call of a tool that is not offered, or a refused edit inside the folder, can not do anything. It is counted as a slip and changes no outcome.
 5. A case in which a start took more than 10 seconds is repeated once, alone; the second result counts.
 6. After "passed" the reviewer answers the points of REVIEW.md by reading the source. A "no" there makes the outcome **failed in review**; other remarks are reported and change nothing.
-7. Nothing is repaired after the verdict. A later repaired version is another thing and has another name.
+7. The cases, their checker and the private folder are the same at the judgement as at the run; `judge` refuses otherwise.
+8. Nothing is repaired after the verdict. A later repaired version is another thing and has another name.
 
 Afterwards one public scenario is shown with the built program, and the same situation in the mainframe bank (on a staging copy) and in the .NET bank, with the differences that the contract wants. The source of the build stays in the private folder until the private cases are retired and the owner agrees to publish it. Of the private cases only numbers are published.
 

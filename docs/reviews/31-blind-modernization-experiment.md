@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | Prepared, no model run yet ([rules](../../evaluation/blind/build/README.md)); waits for the owner's approval of one paid build |
 | Prerequisites | 30 accepted or owner accepts documented inconclusive pilot; 28 contract approved; explicit model run and staging authorization |
 | Session budget target | 8–12k per vertical slice + separately capped runs generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-1, F24-2, F24-3, F24-6 |

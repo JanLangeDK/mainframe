@@ -47,7 +47,7 @@ class RulesTest(unittest.TestCase):
             self.assertEqual(build.outcome({"status": status}, verdict), wanted)
 
     def test_only_limits_count_as_limits(self):
-        self.assertEqual([build.ending("success", ["money limit"]), build.ending("time limit", []), build.ending("complete", ["tools"])], ["limit", "limit", "complete"])
+        self.assertEqual([build.ending("success", ["money limit"]), build.ending("time limit", []), build.ending(build.TOO_LONG, []), build.ending("complete", ["tools"])], ["limit", "limit", "limit", "complete"])
         self.assertEqual(build.ending("success", ["tools"]), "success; tools")
 
 

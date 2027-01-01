@@ -29,7 +29,9 @@ from mflib.scriptedmodel import tool
 
 HERE = config.REPO / "evaluation/blind/build"
 RUNS = evaluatorstore.PRIVATE / "runs"
+TOO_LONG = "answer too long"
 LIMITS = ("money limit", "time limit", "turn limit")
+JUDGE = ("evaluation/blind/roles/restart", "evaluation/blind/private.json", "scripts/mflib/buildbox.py", "scripts/mflib/closedbox.py", "scripts/mflib/dayreference.py")
 OWN = "src"  # the only folder a builder may write in
 WRONG = {  # the control program with one fault each: text, other text, the rule whose public cases must catch it
     "restores a finished day without asking": ('!Finished() || Yes(step, "confirmed")', "true", "RS-08"),
@@ -87,7 +89,7 @@ def one_round(number: int, work: Path, place: Path, wanted: dict, port: int, sec
     end = next((e for e in blindprobe.events(output) if e.get("type") == "result"), {})
     complete = end.get("subtype") == "success" and not end.get("is_error")
     forbidden, slips = outside(output, work)
-    return {"round": number, "ended": "complete" if complete else "time limit" if errors == "time limit" or time.monotonic() - began >= seconds else str(end.get("subtype", "no end")), "turns": end.get("num_turns"),
+    return {"round": number, "ended": "complete" if complete else TOO_LONG if "output token maximum" in str(end.get("result")) else "time limit" if errors == "time limit" or time.monotonic() - began >= seconds else str(end.get("subtype", "no end")), "turns": end.get("num_turns"),
             "seconds": round(time.monotonic() - began), "forbidden": forbidden, "slips": slips, "output": output, "errors": errors}
 
 
@@ -95,7 +97,7 @@ def ending(said: str, refused: list[str]) -> str:
     """complete, limit (money, time or turns: part of the experiment), or what else ended the session (provider or harness)."""
     if said == "complete":
         return said
-    return "limit" if said == "time limit" or said == "error_max_budget_usd" or refused and refused[-1] in LIMITS else f"{said}; {(refused or ['no refusal'])[-1]}"
+    return "limit" if said in ("time limit", TOO_LONG, "error_max_budget_usd") or refused and refused[-1] in LIMITS else f"{said}; {(refused or ['no refusal'])[-1]}"
 
 
 def outcome(report: dict, verdict: dict) -> str:
@@ -344,10 +346,12 @@ def main() -> int:
         target.write_text(json.dumps(facts(run), indent=1) + "\n")
         print(target)
         return jobs.OK
-    if reasons := [*evaluatorstore.problems(), *(["it was judged already"] if (run / "verdict.json").exists() else [])]:
+    report = json.loads((run / "report.json").read_text())
+    if reasons := [*evaluatorstore.problems(), *(["it was judged already"] if (run / "verdict.json").exists() else []),
+                   *(["the cases or their checker are not those of the run"] if legacyexport.git("diff", "--name-only", report["commit"], "--", *JUDGE) else [])]:
         print("refused: " + "; ".join(reasons), file=sys.stderr)
         return jobs.USAGE
-    report, last = json.loads((run / "report.json").read_text()), max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
+    last = max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
     with blind.workplace() as d:
         verdict = judge(last, Path(d).resolve())
     verdict |= {"outcome": outcome(report, verdict), "commit": legacyexport.git("rev-parse", "HEAD").decode().strip(), "source": last.name}
