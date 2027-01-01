@@ -8,11 +8,11 @@ import secrets
 import time
 from pathlib import Path
 
-from . import config, evalmetrics, evaluatorstore
+from . import config, evalmetrics, evaluate, evaluatorstore
 
 RUBRIC = config.REPO / "evaluation" / "rubric.json"
 EVAL = config.RESULTS / "eval"
-BLIND = config.RESULTS / "eval-blind"
+BLIND = config.REPO.parent / "eval-blind"  # outside the project: a grader started there gets no project notes
 
 
 def final_report(stdout: str) -> str:
@@ -36,15 +36,26 @@ def without_file(diff: str, name: str) -> str:
     return "".join(part for part in re.split(r"(?m)^(?=diff --git )", diff) if not part.startswith(f"diff --git a/{name} "))
 
 
+def neutral_documents(diff: str) -> str:
+    """The same for the lines a diff adds to documents (.md); code stays as it is."""
+    parts = re.split(r"(?m)^(?=diff --git )", diff)
+    return "".join(re.sub(r"(?m)^\+(?!\+\+ ).*", lambda m: neutral(m[0]), p) if p.split("\n")[0].endswith(".md") else p for p in parts)
+
+
 def note(target: Path, text: str) -> None:
     with open(target / "log.txt", "a") as out:
         out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
 
 
 def blind(names: list[str], target: Path = BLIND) -> Path:
-    """A new batch: per run a folder with a random name, holding only the diff and the neutral report. Which is which stands in the key, outside this
+    """A new batch: per run a folder with a random name, holding only the task, the diff and the neutral report. Which is which stands in the key, outside this
     repository; the batch keeps its checksum. Results of the automatic checks stay out: they are another measure."""
+    records = {name: json.loads((EVAL / name / "run.json").read_text()) for name in names}
+    if bad := [name for name, r in records.items() if "error" in r or r.get("agent", {}).get("finished") is False]:
+        raise ValueError(f"not finished, so nothing to grade: {', '.join(bad)}")
     target.mkdir(parents=True)
+    (target / "runs").mkdir()
+    (target / "runs" / "rubric.json").write_bytes(RUBRIC.read_bytes())
     ids = {secrets.token_hex(3): name for name in random.sample(names, len(names))}
     key = target_key(target)
     key.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -53,9 +64,9 @@ def blind(names: list[str], target: Path = BLIND) -> Path:
     for id, name in ids.items():
         run, folder = EVAL / name, target / "runs" / id
         folder.mkdir(parents=True)
-        (folder / "diff.patch").write_text(without_file((run / "diff.patch").read_text(), "EVAL-QA.md"))
+        (folder / "diff.patch").write_text(neutral_documents(without_file((run / "diff.patch").read_text(), "EVAL-QA.md")))
         (folder / "report.md").write_text(neutral(final_report((run / "agent.stdout").read_text())) + "\n")
-        (folder / "task.txt").write_text(json.loads((run / "run.json").read_text())["task"]["id"] + "\n")
+        (folder / "task.md").write_text(evaluate.task_text(records[name]["task"]["id"]))
     (target / "batch.json").write_text(json.dumps({"runs": sorted(ids), "key_sha256": digest(key), "rubric_sha256": digest(RUBRIC)}, indent=1) + "\n")
     note(target, f"batch of {len(ids)} runs made, key sealed")
     return target

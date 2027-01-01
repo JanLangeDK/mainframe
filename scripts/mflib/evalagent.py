@@ -77,7 +77,7 @@ def treatment(variant: dict, agents: dict, skills: dict) -> list[str]:
 def base_env(repo: Path) -> dict:
     """Allowlisted environment: no credentials, no session variables, no virtualenv of the main checkout."""
     path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not Path(p).is_relative_to(repo))
-    return {k: v for k, v in os.environ.items() if k in PASSED_ENV or k.startswith("MF_")} | {"PATH": path}
+    return {k: v for k, v in os.environ.items() if k in PASSED_ENV or k.startswith("MF_") and k != "MF_RESULTS"} | {"PATH": path}  # a sandbox keeps its own results
 
 
 def agent_env(env: dict, model: str, sandbox: Path, task: dict) -> dict:

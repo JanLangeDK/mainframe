@@ -40,6 +40,11 @@ def load_task(task_id: str) -> tuple[Path, dict]:
     return folder, json.loads((folder / "task.json").read_text())
 
 
+def task_text(task_id: str) -> str:
+    folder, task = load_task(task_id)
+    return (folder / task["prompt"]).read_text()
+
+
 def variants() -> dict:
     return json.loads(VARIANTS.read_text())
 
@@ -218,7 +223,7 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
         if failure := evalmetrics.agent_failure(agent):
             raise RuntimeError(failure)
         review = evalguard.review(evalmetrics.events(agent["stdout"]), tree, evalagent.commands(task),
-                                  evalagent.tools(variant), stopped=agent["rc"] == "timeout")
+                                  evalagent.tools(variant), stopped=not record["agent"]["finished"])
     other = build_check_tree(tree, tree_id, task["allowed_changes"], run_dir, record)
     record["violations"] = review["violations"] + [f"change outside allowed_changes: {f}" for f in other]
     record |= {"denied": review["denied"], "noted": review["noted"], "unanswered": review["unanswered"]}

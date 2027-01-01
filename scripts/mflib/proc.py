@@ -34,6 +34,8 @@ def kill_family(root: int) -> None:
 def kill_inside(folder: Path) -> int:
     """Ends every process that works inside the folder, also one that left its parents behind; returns how many there were."""
     listed = subprocess.run(["lsof", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"], capture_output=True, text=True).stdout
+    if not listed:
+        raise RuntimeError("lsof lists no process: cannot tell what is still running in " + str(folder))
     found, pid = set(), 0
     for line in listed.splitlines():
         if line[0] == "p":

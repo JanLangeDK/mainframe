@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
+import evaluate as evaluate_cli  # noqa: E402
 from mflib import evalgrade, evalmetrics, evaluate
 
 RUBRIC = {"version": 1, "criteria": {"cause": "", "proof": ""}}  # its own: sandboxes have no evaluation/
@@ -29,6 +30,12 @@ class MeasuredTest(unittest.TestCase):
         self.assertEqual(evaluate.score(checks), "7/18")
         self.assertEqual(evaluate.score([{"cases": [5, 5]}]), "-")
 
+    def test_the_table_keeps_runs_apart_that_did_not_use_their_variant(self):
+        run = {"task": {"id": "T11", "version": 2}, "variant": "director", "model_requested": "m", "repository": {"base_commit": "abcdefgh"}, "functional_pass": True,
+               "regressions": [], "agent": {"finished": True}}
+        rows = [run, run | {"treatment_problems": ["no helper"]}, run | {"functional_pass": False, "agent": {"finished": False}}]
+        self.assertEqual(evaluate_cli.cells(rows), ["| T11 v2 | director | m | abcdefg | 1/2 | 1 | 1 | 0 | 0 | 0 |"])
+
 
 class GradeTest(unittest.TestCase):
     def setUp(self):
@@ -36,6 +43,7 @@ class GradeTest(unittest.TestCase):
         self.enterContext(mock.patch.object(evalgrade, "EVAL", self.folder))
         (self.folder / "rubric.json").write_text(json.dumps(RUBRIC))
         self.enterContext(mock.patch.object(evalgrade, "RUBRIC", self.folder / "rubric.json"))
+        self.enterContext(mock.patch.object(evaluate, "task_text", return_value="the task"))
         for name in ("run-single", "run-director"):
             (self.folder / name).mkdir()
             (self.folder / name / "diff.patch").write_text(name.split("-")[1][::-1])
@@ -49,12 +57,20 @@ class GradeTest(unittest.TestCase):
     def test_blind_folders_do_not_name_the_variant(self):
         report = "An independent QA agent passed it. `qa` and the implementer ran 5 tests; opus wrote EVAL-QA.md. Used the `test` skill."
         (self.folder / "run-director/agent.stdout").write_text(json.dumps({"type": "result", "result": report}))
-        (self.folder / "run-director/diff.patch").write_text("diff --git a/x.cs b/x.cs\n+x\ndiff --git a/EVAL-QA.md b/EVAL-QA.md\n+secret\n")
+        (self.folder / "run-director/diff.patch").write_text("diff --git a/x.cs b/x.cs\n+x = agent;\ndiff --git a/N.md b/N.md\n+++ b/N.md\n+The qa agent saw it\ndiff --git a/EVAL-QA.md b/EVAL-QA.md\n+secret\n")
         out = self.batch()
-        self.assertEqual({len(p.name) for p in (out / "runs").iterdir()}, {6})
-        for file in out.glob("**/*.*"):
+        self.assertEqual({len(p.name) for p in (out / "runs").iterdir() if p.is_dir()}, {6})
+        for file in [*out.glob("*.*"), *out.glob("runs/*/*.md")]:
             self.assertNotRegex(file.read_text(), "(?i)single|director|QA|agent|implementer|independent|opus|skill|secret|passed\": ")
+        diffs = "".join(f.read_text() for f in out.glob("runs/*/diff.patch"))
+        self.assertNotRegex(diffs, "qa agent|secret")
+        self.assertIn("+x = agent;", diffs)  # code is not changed
         self.assertIn("ran 5 tests", "".join(f.read_text() for f in out.glob("runs/*/report.md")))
+
+    def test_an_unfinished_run_is_not_graded(self):
+        (self.folder / "run-single/run.json").write_text(json.dumps({"task": {"id": "T11"}, "agent": {"finished": False}}))
+        self.assertRaises(ValueError, self.batch)
+        self.assertFalse((self.folder / "blind").exists())
 
     def test_ordinary_words_stay(self):
         text = "The second day posted 3 requests; review the statement. A stop before the save, see State.cs:12."

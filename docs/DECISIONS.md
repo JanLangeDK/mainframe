@@ -245,5 +245,5 @@
 
 - **D-048 Evaluation runs with MVS only on staging copies (2027-01-01, plan 29).** `evaluate.py` refuses them on the normal MVS, and `bank.py` no longer lets an evaluation run delete data without `--confirm`.
   - Why: the exception came from before the staging copies existed. A validation started by mistake used it: about ten minutes of test jobs on the normal MVS, batch test data (HERC02.BANK.*) deleted and loaded again, no other data touched.
-- **D-049 What counts in an evaluation (plan 29).** A run that did not end by itself fails, whatever code it left. Four variants differ in one thing each, proved with a scripted model. A grade is given for a random number, and the key opens after the last grade.
+- **D-049 What counts in an evaluation (plan 29).** A run that did not end by itself fails, whatever code it left. Four variants differ in one thing each, proved with a scripted model. A grade is given for a random number, and the tool opens the key after the last grade. The grader works in a session outside this project.
   - T11 and T12 are version 2. Results of version 1 stay as they are and are not compared with new ones.

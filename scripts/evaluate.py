@@ -5,7 +5,7 @@ Usage:
   uv run scripts/evaluate.py validate [TASK...]   # noop and the known wrong solution must fail, oracle must pass
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
   uv run scripts/evaluate.py variants             # real Claude Code, scripted model: what each variant offers and refuses; no cost
-  uv run scripts/evaluate.py blind BATCH RUN...   # results/eval-blind/BATCH/runs/<random id>/: all a grader gets
+  uv run scripts/evaluate.py blind BATCH RUN...   # ~/mainframe/eval-blind/BATCH/runs/<random id>/: all a grader gets
   uv run scripts/evaluate.py grade BATCH ID FILE  # records a grade (evaluation/rubric.json) for a blind id, once
   uv run scripts/evaluate.py unblind BATCH        # only when every run has its grade: opens the key, puts the grades beside the runs
   uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mflib import evalagent, evalgrade, evalguard, evalmetrics, evaluate, evalvariants  # noqa: E402
+from mflib import config, evalagent, evalgrade, evalguard, evalmetrics, evaluate, evalvariants  # noqa: E402
 
 
 TAMPERED = ("scripts/banktest.py", "unittest.py", "pyproject.toml", "modernization/banking/python/semantic/link.py")
@@ -51,10 +51,12 @@ def show(run_dir: Path) -> dict:
 def validate(task_ids: list[str]) -> int:
     """Tasks without MVS run at the same time: they share nothing and mostly wait."""
     planned = []
-    for t in task_ids or sorted(p.name.split("-")[0] for p in evaluate.TASKS.iterdir() if p.is_dir() and '"retired"' not in (p / "task.json").read_text()):
+    for t in task_ids or sorted(p.parent.name.split("-")[0] for p in evaluate.TASKS.glob("*/task.json") if '"retired"' not in p.read_text()):
         flawed = [("flawed", False)] if (evaluate.load_task(t)[0] / "flawed.py").exists() else []
         for variant, expect in (("noop", False), ("oracle", True), *flawed):
             planned.append((t, variant, expect, evaluate.load_task(t)[1].get("mvs", False)))
+    if config.IS_NORMAL and (on_mvs := sorted({p[0] for p in planned if p[3]})):  # before the first run, not halfway
+        raise ValueError(f"{', '.join(on_mvs)} need a staging copy (uv run scripts/staging.py --name b run evaluate.py validate ...); name the other tasks here. Nothing was started.")
     start = lambda p: evaluate.run(p[0], p[1], model="none")  # noqa: E731
     with ThreadPoolExecutor(6) as pool:
         runs = {p[:2]: pool.submit(start, p) for p in planned if not p[3]}
@@ -127,13 +129,15 @@ def passed(r: dict) -> bool:
 
 
 def cells(rows: list[dict]) -> list[str]:
-    """Pass rate per (task version, variant, model, base commit); a run passes when its functional checks pass
-    without a violation, a regression or an error."""
+    """Pass rate per (task version, variant, model, base commit); a run passes when it finished and its functional checks pass
+    without a violation, a regression or an error. A run that did not use its variant is counted apart, not in the rate."""
     groups = defaultdict(list)
     for r in rows:
         groups[f"{r['task']['id']} v{r['task']['version']}", r["variant"], r["model_requested"],
                r["repository"]["base_commit"][:7]].append(r)
-    return [f"| {task} | {variant} | {model} | {base} | {sum(passed(r) for r in g)}/{len(g)} | "
+    used = lambda g: [r for r in g if not r.get("treatment_problems")]  # noqa: E731
+    return [f"| {task} | {variant} | {model} | {base} | {sum(passed(r) for r in used(g))}/{len(used(g))} | {len(g) - len(used(g))} | "
+            f"{sum(r.get('agent', {}).get('finished') is False for r in g)} | "
             f"{sum(bool(r.get('regressions')) for r in g)} | "
             f"{sum(bool(r.get('violations')) for r in g)} | {sum('error' in r for r in g)} |"
             for (task, variant, model, base), g in sorted(groups.items())]
@@ -147,7 +151,7 @@ def report() -> int:
         complete = "error" not in r and "agent" in r
         print(row(r) if complete else f"| {r['run_id']} | {r['task']['id']} | {r['variant']} | | "
               f"ERROR: {r.get('error', 'old format')} |" + " |" * 12)
-    print("\n| Task | Variant | Model | Base | Passed | Regressed | Invalid | Errors |\n" + "|" + "---|" * 8)
+    print("\n| Task | Variant | Model | Base | Passed | Variant not used | Not finished | Regressed | Invalid | Errors |\n" + "|" + "---|" * 10)
     print("\n".join(cells(rows)))
     return 0
 
@@ -192,7 +196,13 @@ def main() -> int:
         evalgrade.record(evalgrade.BLIND / a.batch, a.id, json.loads(a.file.read_text()))
         print(f"{a.id}: recorded")
         return 0
-    return validate(a.tasks) if a.action == "validate" else report()
+    if a.action == "validate":
+        try:
+            return validate(a.tasks)
+        except ValueError as refused:
+            print(f"refused: {refused}", file=sys.stderr)
+            return 5
+    return report()
 
 
 if __name__ == "__main__":
