@@ -33,7 +33,7 @@ class MeasuredTest(unittest.TestCase):
     def test_the_table_keeps_runs_apart_that_did_not_use_their_variant(self):
         run = {"task": {"id": "T11", "version": 2}, "variant": "director", "model_requested": "m", "repository": {"base_commit": "abcdefgh"}, "functional_pass": True,
                "regressions": [], "agent": {"finished": True}}
-        rows = [run, run | {"treatment_problems": ["no helper"]}, run | {"functional_pass": False, "agent": {"finished": False}}]
+        rows = [run, run | {"treatment_problems": ["no helper"]}, run | {"functional_pass": False, "agent": {"finished": False}, "treatment_problems": ["no helper"]}]
         self.assertEqual(evaluate_cli.cells(rows), ["| T11 v2 | director | m | abcdefg | 1/2 | 1 | 1 | 0 | 0 | 0 |"])
 
 

@@ -56,7 +56,7 @@ def validate(task_ids: list[str]) -> int:
         for variant, expect in (("noop", False), ("oracle", True), *flawed):
             planned.append((t, variant, expect, evaluate.load_task(t)[1].get("mvs", False)))
     if config.IS_NORMAL and (on_mvs := sorted({p[0] for p in planned if p[3]})):  # before the first run, not halfway
-        raise ValueError(f"{', '.join(on_mvs)} need a staging copy (uv run scripts/staging.py --name b run evaluate.py validate ...); name the other tasks here. Nothing was started.")
+        raise evaluate.Refused(f"{', '.join(on_mvs)} need a staging copy (uv run scripts/staging.py --name b run evaluate.py validate ...); name the other tasks here. Nothing was started.")
     start = lambda p: evaluate.run(p[0], p[1], model="none")  # noqa: E731
     with ThreadPoolExecutor(6) as pool:
         runs = {p[:2]: pool.submit(start, p) for p in planned if not p[3]}
@@ -130,12 +130,13 @@ def passed(r: dict) -> bool:
 
 def cells(rows: list[dict]) -> list[str]:
     """Pass rate per (task version, variant, model, base commit); a run passes when it finished and its functional checks pass
-    without a violation, a regression or an error. A run that did not use its variant is counted apart, not in the rate."""
+    without a violation, a regression or an error. A finished run that did not use its variant is
+    counted apart, not in the rate; an unfinished one stays in the rate as a failure."""
     groups = defaultdict(list)
     for r in rows:
         groups[f"{r['task']['id']} v{r['task']['version']}", r["variant"], r["model_requested"],
                r["repository"]["base_commit"][:7]].append(r)
-    used = lambda g: [r for r in g if not r.get("treatment_problems")]  # noqa: E731
+    used = lambda g: [r for r in g if not r.get("treatment_problems") or r["agent"].get("finished") is False]  # noqa: E731
     return [f"| {task} | {variant} | {model} | {base} | {sum(passed(r) for r in used(g))}/{len(used(g))} | {len(g) - len(used(g))} | "
             f"{sum(r.get('agent', {}).get('finished') is False for r in g)} | "
             f"{sum(bool(r.get('regressions')) for r in g)} | "
@@ -199,7 +200,7 @@ def main() -> int:
     if a.action == "validate":
         try:
             return validate(a.tasks)
-        except ValueError as refused:
+        except evaluate.Refused as refused:
             print(f"refused: {refused}", file=sys.stderr)
             return 5
     return report()

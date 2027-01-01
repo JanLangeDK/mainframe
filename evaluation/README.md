@@ -19,7 +19,7 @@ Measures how well an AI configuration does representative mainframe engineering 
   | D | `director-qa` | C + the qa agent | a helper and qa |
   | E | `director-qa-other-model` | unavailable: needs approval of a second model | |
 
-  Differences that cannot be avoided: the instruction, and for B the text of the skill, which is knowledge of the program. The proof uses a scripted model: it shows what each variant can do, not what a real model does with it. A run that did not use what its variant is about says so in `treatment_problems`: `report` keeps it out of the pass rate and counts it apart. B is refused for a task without a fitting skill. `director-skills` and `director-skills-qa` are from Phase H and not matched.
+  Differences that cannot be avoided: the instruction, and for B the text of the skill, which is knowledge of the program. The proof uses a scripted model: it shows what each variant can do, not what a real model does with it. A run that did not use what its variant is about says so in `treatment_problems`: `report` keeps it out of the pass rate and counts it apart; an unfinished run stays in the rate, as a failure. B is refused for a task without a fitting skill. `director-skills` and `director-skills-qa` are from Phase H and not matched.
 - `rubric.json` (versioned): what a reader grades, 0 to 2 per criterion. `hidden.py`: hidden cases of the .NET tasks (T11, T12), a program built beside the agent's code.
 - `scripts/evaluate.py` (`run`, `validate`, `probe`, `variants`, `report`, `blind`, `grade`, `unblind`); libraries in `scripts/mflib/`: `evaluate` (a run),
   `evaltree` (sandbox and check tree), `evalagent` (permissions, environment), `evalguard` (detection),
@@ -105,7 +105,7 @@ their answers: never move that base past docs/qa/plan-21B-22-review.md. The last
 ## Limits of a run
 The agent is told its limits: 60 minutes for everything (`agent_timeout`), 10 minutes for one command (50 with MVS). A run that is stopped, runs out of budget or ends with an error is **not finished and fails**, whatever its code does
 (`agent.finished`; `checks_pass` keeps what the code does). Calls without an answer in a stopped run are listed as `unanswered`: nobody knows whether they ran, so they are neither violations nor refusals.
-When the agent has ended, every process still working in the sandbox is ended too (`processes_left`), before the checks.
+The limit per command is enforced by Claude Code, not by the harness. When the agent has ended, every process still working in the sandbox is ended too (`processes_left`), before the checks.
 
 ## Validation of the tasks themselves
 T10 is retired: `task.json` says why. MVS tasks can be validated on a staging copy: `uv run scripts/staging.py --name b run evaluate.py validate T02`.

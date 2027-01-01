@@ -40,6 +40,10 @@ def load_task(task_id: str) -> tuple[Path, dict]:
     return folder, json.loads((folder / "task.json").read_text())
 
 
+class Refused(ValueError):
+    """The run is not started, for a reason the person can act on."""
+
+
 def task_text(task_id: str) -> str:
     folder, task = load_task(task_id)
     return (folder / task["prompt"]).read_text()
@@ -137,7 +141,7 @@ def build_programs(tree: Path, env: dict, log: Path) -> dict:
     cobol = tree / "banking" / "cobol"
     names = sorted(p.stem for p in cobol.glob("*.cbl"))
     subs = [n for n in names if "PROCEDURE DIVISION USING" in (cobol / f"{n}.cbl").read_text()]
-    timed(["uv", "run", str(config.REPO / "scripts/bank.py"), "compress"], tree, env, timeout=BUILD_TIMEOUT)  # several full builds in a row fill the library
+    timed(["uv", "run", str(config.REPO / "scripts/bank.py"), "compress"], tree, env | {"MF_RESULTS": str(config.RESULTS)}, timeout=BUILD_TIMEOUT)  # several full builds in a row fill the library
     r = timed(["uv", "run", "scripts/bank.py", "build", *subs, *[n for n in names if n not in subs]], tree, env,
               timeout=BUILD_TIMEOUT)
     log.write_text(r["stdout"] + r["stderr"])
@@ -215,10 +219,12 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     after, t1 = evalmetrics.log_offsets(), time.time()
     (run_dir / "agent.stdout").write_text(agent["stdout"])
     (run_dir / "agent.stderr").write_text(agent["stderr"])
-    record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"], "finished": evalmetrics.finished(agent), "processes_left": kill_inside(tree)}
-    review = {"violations": [], "denied": [], "noted": [], "unanswered": []}
+    record["agent"] = {"rc": agent["rc"], "seconds": agent["seconds"], "finished": evalmetrics.finished(agent)}
     if kind != "control":
         record["agent"] |= evalmetrics.claude_metrics(agent["stdout"])  # kept for failed runs too: they cost money
+    record["agent"]["processes_left"] = kill_inside(tree)
+    review = {"violations": [], "denied": [], "noted": [], "unanswered": []}
+    if kind != "control":
         record["treatment_problems"] = evalagent.treatment(variant, *evalguard.carried_out(evalmetrics.events(agent["stdout"])))
         if failure := evalmetrics.agent_failure(agent):
             raise RuntimeError(failure)
@@ -253,15 +259,15 @@ def collect(tree: Path, run_dir: Path, keep: bool) -> None:
 def run(task_id: str, variant_name: str, model: str, base: str | None = None, keep: bool = False) -> Path:
     folder, task = load_task(task_id)
     if "retired" in task:
-        raise ValueError(f"{task_id} is retired: {task['retired']}")
+        raise Refused(f"{task_id} is retired: {task['retired']}")
     variant = variants()[variant_name]
     if "unavailable" in variant:
-        raise ValueError(f"{variant_name} is unavailable: {variant['unavailable']}")
+        raise Refused(f"{variant_name} is unavailable: {variant['unavailable']}")
     if "skill" in variant.get("must_use", []) and not task.get("skills"):
-        raise ValueError(f"{task_id} names no skill that fits it, so {variant_name} would be the same as single")
+        raise Refused(f"{task_id} names no skill that fits it, so {variant_name} would be the same as single")
     mvs = bool(task.get("mvs"))
     if mvs and config.IS_NORMAL:
-        raise ValueError(f"{task_id} builds programs and deletes test data: only on a staging copy (uv run scripts/staging.py --name b run evaluate.py ...). Nothing was changed.")
+        raise Refused(f"{task_id} builds programs and deletes test data: only on a staging copy (uv run scripts/staging.py --name b run evaluate.py ...). Nothing was changed.")
     base = git("rev-parse", base or task.get("base", "HEAD"))
     require_guards(base)
     run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{task['id']}-{variant_name}-{uuid.uuid4().hex[:6]}"
