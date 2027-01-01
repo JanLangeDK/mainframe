@@ -25,7 +25,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
   reset and test commands refuse there without `--confirm`.
 
 ## Where things are
-- Commit ids cited in documents from before 2026-12-31 are the old ones: docs/COMMIT-IDS.md gives the new ones.
+- Commit ids cited in documents up to plan 32 are old ones (history rewritten on 2026-12-31 and 2027-01-01): docs/COMMIT-IDS.md gives the new ones.
 - Banking batch: docs/banking/ (requirements, architecture), `scripts/bank.py`; restart and guards D-016, D-017.
 - Tests: `scripts/banktest.py` (MVS), `--impl NAME` (local); golden masters D-018, procedure in RUNBOOK.
 - Legacy analysis: `scripts/analyse.py --check`; interpretations must point at generated facts.

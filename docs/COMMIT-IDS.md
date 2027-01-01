@@ -142,3 +142,61 @@ Release manifests and the bases of evaluation tasks use the new ones.
 | 65f21fde63 | 30cf05df1d | 2026-12-31 Plan 22 evidence: runs of the MVS evaluation tasks, T05 included |
 | eaf0d30bcf | d24ad0fd25 | 2026-12-31 Plan 23: results of the six paid trials |
 | 6e9d167862 | 2cf5516321 | 2026-12-31 Plan 23 accepted: results corrected after the independent review, both reviews stored |
+
+## Second change, 2027-01-01
+The history of plans 24 to 32 was rewritten once more; only author data changed. Documents, reviews and run records of these plans cite the old ids.
+
+| Old | New | Commit |
+|---|---|---|
+| a557d361fa | 913c00f741 | 2026-12-31 Plan 24: the bank as an undocumented export, a closed box to read it in, and a probe of both walls |
+| 5d045bc464 | 04e2c2b6b1 | 2026-12-31 Plan 24: review findings: everything closed except named parts of macOS, both walls tested apart, no name of this repository's tools in the export |
+| 65c380c48e | 91c2a44018 | 2026-12-31 Plan 24: probe records what it tested, network counter-tests, a failed evaluation cleanup is announced |
+| 466d9f9879 | 4d30d720ba | 2026-12-31 Plan 24 accepted: evidence, independent review, handoff |
+| 718929e5bb | fd1a8b1eff | 2026-12-31 Plan 25: frozen scope, prompt and limits of one discovery run, relay with its own limits, checks of the answer |
+| 552f5638b9 | 0924b55513 | 2026-12-31 Plan 25: a request that the provider rejects does not count against the money limit |
+| 5817030d91 | b162d6898b | 2026-12-31 Plan 25: record of a run for the reviewer, independent review, decision and runbook |
+| 845924bc4f | e407052a94 | 2026-12-31 Plan 25 accepted: evidence, handoff, journal |
+| bd8bea5bc1 | 7777645e04 | 2026-12-31 Plan 26: rubric, scoring and the checksum of the list of atoms, frozen before the answer is read |
+| ea90773a3b | eabe05de0e | 2026-12-31 Plan 26: controls written from the rubric by an independent reader, scoring tested against them |
+| 748f04756c | 4040610b02 | 2026-12-31 Plan 26 accepted: score of the discovery run, independent review, evidence |
+| da0f23e9b6 | 840209af2e | 2026-12-31 Plan 27: planted faults in throwaway copies, targeted checks written without knowledge of them, task to find a fault |
+| ca2672ba81 | 67dc73ed9b | 2026-12-31 Plan 27: a crashed program does not count as noticed by a targeted check |
+| 194cb6918f | 02e3714d69 | 2026-12-31 Plan 27: review findings: a task gives nothing away by dates, everything is stopped at the limit, recipes stay in the copy, predictions tied to their check |
+| 652cd2ef65 | e0cdfd0ee9 | 2026-12-31 Plan 27: independent review, last three points |
+| dd120d9ddb | 83a69b5021 | 2026-12-31 Plan 27 accepted: evidence, handoff, journal |
+| 27f740f385 | 8d5c07f036 | 2026-12-31 Plan 28: folders per role, draft contract for running a day again, written from the discovery alone; waits for the owner's decisions |
+| 0c13a54d28 | c962160230 | 2026-12-31 Plan 28: contract for running a day again, approved by the owner; form of expected results; box tested from the folder of any role |
+| aa51d9d83d | a9171a2f99 | 2026-12-31 Plan 28: how the roles are kept apart, tests of the role folders |
+| 88b34a5347 | 54392f58b3 | 2027-01-01 Plan 28: reference model of the contract and seven wrong readings, written before the expected results were seen |
+| 0073552f1d | 8a6784e912 | 2027-01-01 Plan 28: expected results worked out by hand by a separate author, open points, no building from an undecided contract |
+| 6014888f9c | 23aeb8aff0 | 2027-01-01 Plan 28: contract version 2, approved by the owner; review findings on the folder check and the gate; model and wrong readings for the new rules, before their cases |
+| 47c0f589b3 | b7521a56ef | 2027-01-01 Plan 28: cases for version 2 by the same separate author, readings of the contract, control results |
+| 959b2687ec | 607ea88640 | 2027-01-01 Plan 28: second review: the approval is tied to the text, a fault between history and closing, before its case |
+| 16ff975518 | 337d40dd46 | 2027-01-01 Plan 28: last cases, by the same separate author |
+| c8939502a6 | 7b058faebc | 2027-01-01 Plan 28 accepted: evidence, review, decision, handoff, journal |
+| 3d6229644f | fc7e28276d | 2027-01-01 Plan 29: a stopped run never passes; limits told to the agent; calls without an answer kept apart; leftover processes ended |
+| 4d49bd4dcb | 7f8e2451e8 | 2027-01-01 Plan 29: T11 and T12 version 2, layer test allowed, T12 says what happens to a late request, a known wrong solution must fail |
+| 5d56a9bec6 | 53b97ea226 | 2027-01-01 Plan 29: matched variants A to D, E unavailable; proof with the real Claude Code and a scripted model; a run that did not use its variant is named |
+| 73813a772c | 37f7a5a60c | 2027-01-01 Plan 29: blind grading with random ids, neutral reports and a sealed key that opens after the last grade; documentation |
+| 1dd17e8013 | 616562b003 | 2027-01-01 Evaluation runs with MVS only on staging copies (D-048): an unplanned run had reset the batch test data of the normal MVS; tests about the evaluation stay out of sandboxes |
+| 552a8637d8 | 6f7e23e146 | 2027-01-01 Test of the guard works without evaluation/ too |
+| a2876250b2 | f3a545be47 | 2027-01-01 Plan 29: decisions D-048 and D-049, state of the normal MVS |
+| 3606df9d08 | 212a1e5901 | 2027-01-01 Plan 29: findings of the review: documents in a diff are neutral too, unfinished runs are not graded, graders work outside the project, the table keeps runs apart that did not use their variant |
+| d36e3058d1 | e884682029 | 2027-01-01 Plan 29: an unfinished run stays in the pass rate; figures are kept when the process check fails; clear refusals |
+| a47c9d68c1 | dbda66e8a3 | 2027-01-01 Plan 29 accepted |
+| 7848bf4efb | 0594978d79 | 2027-01-01 Plan 30: rules of the repeated trials, budget per run, grading session that only reads its batch |
+| 757287cfd6 | a2113c27e9 | 2027-01-01 Plan 30: results of block 1 |
+| 837ce17bb6 | 55aa818ace | 2027-01-01 Plan 30: right number of unit tests |
+| 0ce9712a53 | b5ef7869c4 | 2027-01-01 Plan 30: findings of the review: a batch is graded once, missing grades are reported, reasons and evidence corrected |
+| 062b19fd99 | 8272ad6784 | 2027-01-01 Plan 30: block 1 closed, acceptance suite 53 of 53 |
+| 4b4434b738 | e77137160f | 2027-01-01 Plan 30 closed as inconclusive by the owner |
+| 6c251dafbe | 8e34969292 | 2027-01-01 Plan 31: a builder that knows only the contract, its two boxes, free controls and the rules of the run |
+| fedb6f43c2 | 88160f04f9 | 2027-01-01 Plan 31: every ending has an outcome, paid source is kept first, a fixed review list, clearer interface |
+| 4387fbfb23 | fec987d546 | 2027-01-01 Plan 31: last remarks of the pre-run review, state of the preparation |
+| 998ed753ba | 2293dd61fc | 2027-01-01 Plan 31: one paid build approved by the owner |
+| 22dae45bbe | 14f8a8e696 | 2027-01-01 Plan 31: show a case on a built program, private files for every action |
+| a10f754ef5 | 25e329c1c6 | 2027-01-01 Plan 31 accepted: a program built from the contract alone passes all cases and the review |
+| 90d0e639df | 4e2129a6d3 | 2027-01-01 Plan 32: one report on the blind experiment; the build control works without private files |
+| 8b7d1b4ada | 1604265eeb | 2027-01-01 Plan 32: two wrong cells of the comparison corrected, clearer limits, no verdict without private cases |
+| 3098fae28d | fcc51071b5 | 2027-01-01 Plan 32 accepted: one report on the blind experiments, reviewed twice |
+| 033bed0e5f | b0c022dc98 | 2027-01-01 Handoff: the batch test data on the normal MVS is fresh again |
