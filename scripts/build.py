@@ -4,6 +4,7 @@ Usage: uv run scripts/build.py control        the whole way with a scripted buil
        uv run scripts/build.py probe          a program that tries to leave its box, and a session that tries to write where it may not. No model, no cost
        uv run scripts/build.py run            the approved paid build (evaluation/blind/build/config.json); refused when its number of runs is used up
        uv run scripts/build.py judge RUN      the build of a run against the public and the private cases; numbers of cases only
+       uv run scripts/build.py show RUN CASE  one public case step by step, as the built program answers it (for people)
        uv run scripts/build.py record RUN     facts of a run for a reviewer: no source, no answer
 Runs are kept in ~/mainframe/evaluator-private/runs/build-<time>/. Nothing built here is installed anywhere.
 Exit: 0 ok | 2 a failed build, a case that differs or an open way | 5 refused
@@ -316,11 +317,25 @@ def paid() -> int:
     if reasons:
         print("refused: " + "; ".join(reasons), file=sys.stderr)
         return jobs.USAGE
-    os.umask(0o077)
     record = RUNS / f"build-{time.strftime('%Y%m%d-%H%M%S')}"
     record.mkdir(mode=0o700, parents=True)
     print(record.name)
     return show(build(record, key, relay.anthropic, wanted))
+
+
+def walk(source: Path, case: dict) -> int:
+    """What a person sees at a demonstration: every step is a new start of the program."""
+    with blind.workplace() as d:
+        place = Path(d).resolve()
+        buildbox.compile(source, place / "program")
+        bank = buildbox.Built(place / "program", place, case["start"])
+        print(f"{case['id']}  {case['why']}\n")
+        for step in case["steps"]:
+            answer = bank.ask({k: v for k, v in step.items() if k != "expect"})
+            seen = bank.look()
+            given = " ".join(str(step[k]) for k in ("date", "what") if k in step) + (f" (fault: {step['fault']})" if "fault" in step else "")
+            print(f"{step['do']:9} {given:32} {answer.get('result', '')}: {answer.get('reason', '')}\n{'':10}{seen['progress']}, {', '.join(f'{a} {b}' for a, b in seen['balances'].items())}")
+    return jobs.OK
 
 
 def facts(run: Path) -> dict:
@@ -332,9 +347,11 @@ def facts(run: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["control", "probe", "run", "judge", "record"])
+    ap.add_argument("action", choices=["control", "probe", "run", "judge", "show", "record"])
     ap.add_argument("run", nargs="?")
+    ap.add_argument("case", nargs="?")
     a = ap.parse_args()
+    os.umask(0o077)  # runs are private
     if a.action in ("control", "probe", "run"):
         return {"control": control, "probe": probe, "run": paid}[a.action]()
     run = RUNS / Path(a.run or "-").name
@@ -346,12 +363,14 @@ def main() -> int:
         target.write_text(json.dumps(facts(run), indent=1) + "\n")
         print(target)
         return jobs.OK
+    last = max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
+    if a.action == "show":
+        return walk(last, next(c for c in json.loads(daycases.PUBLIC.read_text())["cases"] if c["id"] == a.case))
     report = json.loads((run / "report.json").read_text())
     if reasons := [*evaluatorstore.problems(), *(["it was judged already"] if (run / "verdict.json").exists() else []),
                    *(["the cases or their checker are not those of the run"] if legacyexport.git("diff", "--name-only", report["commit"], "--", *JUDGE) else [])]:
         print("refused: " + "; ".join(reasons), file=sys.stderr)
         return jobs.USAGE
-    last = max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
     with blind.workplace() as d:
         verdict = judge(last, Path(d).resolve())
     verdict |= {"outcome": outcome(report, verdict), "commit": legacyexport.git("rev-parse", "HEAD").decode().strip(), "source": last.name}
