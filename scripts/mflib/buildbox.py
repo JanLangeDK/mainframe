@@ -61,8 +61,8 @@ def compile(source: Path, program: Path) -> str:
     command = [newest(DOTNET / "sdk") / "Roslyn/bincore/csc.dll", "-nologo", "-noconfig", "-nostdlib", "-nullable:enable", "-deterministic", f"-out:{program / 'Bank.dll'}",
                *(f"-r:{r}" for r in sorted(references)), *sorted((program / "in").glob("*.cs"))]
     code, out, err = finish(start(command, [], program), 120)
-    lines = [line.replace(f"{program / 'in'}/", "") for line in (out + err).splitlines() if "error" in line or code != 0]
-    return "" if code == 0 else "\n".join(lines[:40]) or f"the compiler ended with {code}"
+    lines = [line.replace(f"{program / 'in'}/", "") for line in (out + err).splitlines()]
+    return "" if code == 0 else "\n".join(([line for line in lines if "error" in line] or lines)[:40]) or f"the compiler ended with {code}"
 
 
 class Built:
@@ -124,11 +124,22 @@ def differences(program: Path, cases: list[dict], place: Path) -> dict[str, list
     return {str(c.get("id", n)) if isinstance(c, dict) else str(n): f for n, (c, f) in enumerate(zip(cases, found, strict=True), 1)}
 
 
+def judged(program: Path, cases: list[dict], place: Path) -> tuple[dict[str, list[str]], list[str]]:
+    """(differences, cases that were repeated alone because a start took too long)."""
+    found = differences(program, cases, place)
+    slow = [i for i, d in found.items() if any("exit time limit" in x for x in d)]
+    for case in (c for c in cases if c["id"] in slow):
+        found |= differences(program, [case], place)
+    return found, slow
+
+
 def own_cases(source: Path) -> tuple[list, str]:
     """The builder's own cases, or why there are none."""
     try:
         cases = json.loads((source / "cases.json").read_text())["cases"]
-        return (cases, "") if isinstance(cases, list) and cases else ([], "src/cases.json holds no cases")
+        if not isinstance(cases, list) or not cases:
+            return [], "src/cases.json holds no cases"
+        return (cases, "") if len({c["id"] for c in cases}) == len(cases) else ([], "src/cases.json has two cases with the same id")
     except (OSError, ValueError, KeyError, TypeError) as e:
         return [], f"src/cases.json can not be used: {type(e).__name__}"
 

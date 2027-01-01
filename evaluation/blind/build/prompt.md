@@ -1,6 +1,6 @@
 You build a small program from a contract. Nobody can be asked. Everything you may know is in this folder: CONTRACT.md and contract.json (what it must do, decided by the owner), CASES.md (the form of steps and results), INTERFACE.md (how the program is called), OPEN.md (what is left to you).
 
-You can read files in this folder and write files in src/ (Edit with an empty old_string makes a new file). You cannot start anything. After you end, your program is compiled and run against your own cases, and the result is put into feedback.txt. There are at most {rounds} rounds; each is a new session that knows only what is in this folder. This is round {round}.
+You can read files in this folder and write files in src/ (Edit with an empty old_string makes a new file). Use only these two tools, and only paths in this folder, written as they stand here (`CONTRACT.md`, `src/Bank.cs`): an attempt to open anything outside it ends the whole work at once. You cannot start anything. After you end, your program is compiled and run against your own cases, and the result is put into feedback.txt. There are at most {rounds} rounds; each is a new session that knows only what is in this folder. This is round {round}.
 
 - If feedback.txt exists, read it first, then src/NOTES.md and your source.
 - Write the program in src/*.cs.

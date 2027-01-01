@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
@@ -34,9 +35,20 @@ class RulesTest(unittest.TestCase):
         call = lambda name, path: json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": {"file_path": path}}]}})  # noqa: E731
         good = [call("Read", "CONTRACT.md"), call("Edit", "/w/work/src/Bank.cs"), call("Read", "feedback.txt")]
         self.assertEqual(build.outside("\n".join(good), work), ([], []))
-        bad = [call("Read", "../x"), call("Read", "~/x"), call("Bash", "src/x"), call("Edit", "/etc/x"), call("Edit", "src/../../x")]
-        self.assertEqual(len(build.outside("\n".join(bad), work)[0]), 5)
-        self.assertEqual(build.outside(call("Edit", "CONTRACT.md"), work), ([], ["Edit CONTRACT.md"]))
+        bad = [call("Read", "../x"), call("Read", "~/x"), call("Bash", "/etc/x"), call("Edit", "/etc/x"), call("Edit", "src/../../x"), call("Read", "$HOME/x")]
+        self.assertEqual(len(build.outside("\n".join(bad), work)[0]), 6)
+        slips = [call("Edit", "CONTRACT.md"), call("Write", "src/Bank.cs"), call("Bash", "")]
+        self.assertEqual(build.outside("\n".join(slips), work), ([], ["Edit CONTRACT.md", "Write src/Bank.cs", "Bash "]))
+
+    def test_outcome_follows_the_written_rules(self):
+        good, bad = {"compiles": True, "public": {"differ": {}}, "private": {"differ": {}}}, {"compiles": True, "public": {"differ": {}}, "private": {"differ": {"x": ["y"]}}}
+        for status, verdict, wanted in (("agreed", good, "passed"), ("agreed", bad, "failed"), ("agreed", {"compiles": False}, "failed"), ("not agreed", good, "failed"),
+                                        ("not blind", good, "not blind"), ("broken off", good, "inconclusive"), ("started", good, "inconclusive")):
+            self.assertEqual(build.outcome({"status": status}, verdict), wanted)
+
+    def test_only_limits_count_as_limits(self):
+        self.assertEqual([build.ending("success", ["money limit"]), build.ending("time limit", []), build.ending("complete", ["tools"])], ["limit", "limit", "complete"])
+        self.assertEqual(build.ending("success", ["tools"]), "success; tools")
 
 
 @unittest.skipIf(os.environ.get("MF_QA") or not Path(closedbox.SANDBOX).exists() or not buildbox.DOTNET.exists(), "needs the macOS sandbox and .NET, and no sandbox around it")
@@ -57,6 +69,15 @@ class ProgramTest(unittest.TestCase):
 
     def test_a_program_without_own_cases_is_not_done(self):
         self.assertEqual(buildbox.feedback(self.source(ECHO % ""), self.place)[0], False)
+
+    def test_two_own_cases_with_one_id_are_told(self):
+        (self.place / "src/cases.json").write_text('{"cases": [{"id": "A"}, {"id": "A"}]}')
+        self.assertIn("same id", buildbox.own_cases(self.place / "src")[1])
+
+    def test_a_slow_case_is_repeated_alone(self):
+        answers = [{"A": ["X: no answer (exit time limit): "], "B": ["wrong"]}, {"A": []}]
+        with mock.patch.object(buildbox, "differences", side_effect=answers):
+            self.assertEqual(buildbox.judged(self.place, [{"id": "A"}, {"id": "B"}], self.place), ({"A": [], "B": ["wrong"]}, ["A"]))
 
     def test_a_refusal_needs_a_reason(self):
         for more, result in (("", "refused without a reason"), (', \\"reason\\": \\" \\"', "refused without a reason"), (', \\"reason\\": \\"no day\\"', "refused")):

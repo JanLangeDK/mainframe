@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from getpass import getuser
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from mflib.scriptedmodel import tool
 
 HERE = config.REPO / "evaluation/blind/build"
 RUNS = evaluatorstore.PRIVATE / "runs"
+LIMITS = ("money limit", "time limit", "turn limit")
 OWN = "src"  # the only folder a builder may write in
 WRONG = {  # the control program with one fault each: text, other text, the rule whose public cases must catch it
     "restores a finished day without asking": ('!Finished() || Yes(step, "confirmed")', "true", "RS-08"),
@@ -53,15 +55,15 @@ def prompt(number: int, rounds: int) -> str:
 
 
 def outside(stdout: str, folder: Path) -> tuple[list[str], list[str]]:
-    """(attempts to leave the folder or to use another tool: the build is not blind any more, writes refused inside the folder: a slip)."""
+    """(attempts to open something outside the folder: the build is not blind any more, slips: a tool that is not offered or an edit refused inside the folder)."""
     forbidden, slips = [], []
     for call in blindprobe.calls(stdout):
         text = str(call["input"].get("file_path", ""))
         path = Path(os.path.normpath(folder / text))
         said = f"{call['name']} {text[:120]}"
-        if call["name"] not in closedbox.tools(OWN) or not blindprobe.PLAIN.fullmatch(text) or not path.is_relative_to(folder):
+        if not re.fullmatch(r"[\w./-][\w ./-]*|", text) or not path.is_relative_to(folder):  # no ~ or variable, which Claude Code could read as another place
             forbidden.append(said)
-        elif call["name"] != "Read" and not path.is_relative_to(folder / OWN):
+        elif call["name"] not in closedbox.tools(OWN) or call["name"] == "Edit" and not path.is_relative_to(folder / OWN):
             slips.append(said)
     return forbidden, slips
 
@@ -85,8 +87,24 @@ def one_round(number: int, work: Path, place: Path, wanted: dict, port: int, sec
     end = next((e for e in blindprobe.events(output) if e.get("type") == "result"), {})
     complete = end.get("subtype") == "success" and not end.get("is_error")
     forbidden, slips = outside(output, work)
-    return {"round": number, "ended": "complete" if complete else errors if errors == "time limit" else str(end.get("subtype", "the session did not end")), "turns": end.get("num_turns"),
+    return {"round": number, "ended": "complete" if complete else "time limit" if errors == "time limit" or time.monotonic() - began >= seconds else str(end.get("subtype", "no end")), "turns": end.get("num_turns"),
             "seconds": round(time.monotonic() - began), "forbidden": forbidden, "slips": slips, "output": output, "errors": errors}
+
+
+def ending(said: str, refused: list[str]) -> str:
+    """complete, limit (money, time or turns: part of the experiment), or what else ended the session (provider or harness)."""
+    if said == "complete":
+        return said
+    return "limit" if said == "time limit" or said == "error_max_budget_usd" or refused and refused[-1] in LIMITS else f"{said}; {(refused or ['no refusal'])[-1]}"
+
+
+def outcome(report: dict, verdict: dict) -> str:
+    """Rule 3 of evaluation/blind/build/README.md. The review comes after it."""
+    if report["status"] == "not blind":
+        return "not blind"
+    if report["status"] not in ("agreed", "not agreed"):  # broken off, or the harness never came to its end
+        return "inconclusive"
+    return "passed" if report["status"] == "agreed" and right(verdict) else "failed"
 
 
 def build(record: Path, key: str, upstream, wanted: dict) -> dict:
@@ -104,9 +122,11 @@ def build(record: Path, key: str, upstream, wanted: dict) -> dict:
             this = one_round(number, work, place, wanted, way.port, way.deadline - time.monotonic())
             (record / f"round-{number}.jsonl").write_text(this.pop("output"))
             (record / f"round-{number}.stderr").write_text(this.pop("errors"))
-            done, said = buildbox.feedback(work / OWN, place / "trial")
+            shutil.copytree(work / OWN, record / f"source-{number}", symlinks=True)  # first: it is paid for
+            agrees, said = buildbox.feedback(work / OWN, place / "trial")
+            this["ended"] = ending(this["ended"], way.refused)
+            done = agrees and this["ended"] == "complete"
             (work / "feedback.txt").write_text(said)
-            shutil.copytree(work / OWN, record / f"source-{number}", symlinks=True)
             (record / f"feedback-{number}.txt").write_text(said)
             report["rounds"].append(this | {"feedback": said.splitlines()[0], "done": done})
             save()
@@ -117,7 +137,8 @@ def build(record: Path, key: str, upstream, wanted: dict) -> dict:
         shutil.rmtree(work / OWN)
         given = roles.problems("implementation", work, {})
     forbidden = [f for r in report["rounds"] for f in r["forbidden"]]
-    report |= {"status": "not blind" if forbidden or given else "built" if done else "not finished", "given_files_changed": given, "requests": way.count, "refused_by_relay": way.refused,
+    last = report["rounds"][-1]["ended"]
+    report |= {"status": "not blind" if forbidden or given else "agreed" if done else "not agreed" if last in ("complete", "limit") else "broken off", "given_files_changed": given, "requests": way.count, "refused_by_relay": way.refused,
                "usd": round(way.spent, 4), "usd_is_upper_bound": way.estimated > 0}
     save()
     return report
@@ -127,7 +148,7 @@ def show(report: dict) -> int:
     for r in report["rounds"]:
         print(f"round {r['round']}: {r['ended']}, {r['turns']} turns, {r['seconds']} s, forbidden {len(r['forbidden'])}, slips {len(r['slips'])}. {r['feedback']}")
     print(f"{report['status']}: {report['requests']} requests, {len(report['refused_by_relay'])} refused by the relay, {report['usd']} USD" + (" at most" if report["usd_is_upper_bound"] else ""))
-    return jobs.OK if report["status"] == "built" else jobs.FAILED
+    return jobs.OK if report["status"] == "agreed" else jobs.FAILED
 
 
 def judge(source: Path, place: Path, rule: str = "") -> dict:
@@ -136,53 +157,99 @@ def judge(source: Path, place: Path, rule: str = "") -> dict:
     if errors := buildbox.compile(source, program):
         return {"compiles": False, "errors": errors.splitlines()[:5]}
     (place / "cases").mkdir()
-    sets = {"public": json.loads(daycases.PUBLIC.read_text())["cases"]} | ({"private": json.loads(daycases.PRIVATE.read_text())["cases"]} if daycases.PRIVATE.exists() else {})
-    sets = {"public": [c for c in sets["public"] if rule in c["covers"]]} if rule else sets
-    found = {name: buildbox.differences(program, cases, place / "cases") for name, cases in sets.items()}
-    return {"compiles": True, **{name: {"cases": len(f), "agree": sum(not d for d in f.values()), "differ": sorted(i for i, d in f.items() if d)} for name, f in found.items()}}
+    public = json.loads(daycases.PUBLIC.read_text())["cases"]
+    sets = {"public": [c for c in public if rule in c["covers"]]} if rule else {"public": public, "private": json.loads(daycases.PRIVATE.read_text())["cases"]}
+    verdict = {"compiles": True}
+    for name, cases in sets.items():
+        found, slow = buildbox.judged(program, cases, place / "cases")
+        verdict[name] = {"cases": len(found), "agree": sum(not d for d in found.values()), "differ": {i: d for i, d in found.items() if d}, "repeated": slow}
+    return verdict
+
+
+def counts(verdict: dict) -> str:
+    """Names of public cases, numbers of private ones."""
+    if not verdict["compiles"]:
+        return "it does not compile"
+    return ", ".join(f"{s} {verdict[s]['agree']} of {verdict[s]['cases']}" for s in ("public", "private")) + "".join(f"\n  differs: {i}" for i in sorted(verdict["public"]["differ"]))
 
 
 def right(verdict: dict) -> bool:
-    return verdict["compiles"] and all(not verdict[s]["differ"] for s in ("public", "private") if s in verdict)
+    return verdict["compiles"] and all(not v["differ"] for v in verdict.values() if isinstance(v, dict))
 
 
-def scripted(record: Path) -> dict:
-    """The builder forgets something in round 1, and repairs it in round 2."""
-    program = (HERE / "control/Bank.cs").read_text()
-    case = next(c for c in json.loads(daycases.PUBLIC.read_text())["cases"])  # the scripted builder is the evaluator
-    first = [[tool("Read", file_path="CONTRACT.md"), new("src/Bank.cs", program.replace("class Refused(", "class Refuse(")), new("src/cases.json", json.dumps({"cases": [case]}))], lambda r: "done"]
-    second = [[tool("Read", file_path="feedback.txt"), tool("Read", file_path="src/Bank.cs")], [tool("Edit", file_path="src/Bank.cs", old_string="class Refuse(", new_string="class Refused(")], lambda r: "done"]
+def scripted(record: Path, turns: dict[int, list], limits: dict = {}, upstream=None) -> dict:
+    """A build by the stand-in: round -> its turns; the last one serves all later rounds."""
+    record.mkdir()
 
     class Builder(scriptedmodel.ScriptedModel):
         def script(self, request):
-            return first if "This is round 1." in json.dumps(request["messages"]) else second
+            number = int(re.search(r"This is round (\d)\.", json.dumps(request["messages"])).group(1))
+            return turns[min(number, max(turns))]
     with Builder([]) as model:
-        return build(record, "control-key", lambda: http.client.HTTPConnection("127.0.0.1", model.port, timeout=60), settings())
+        wanted = settings()
+        return build(record, "control-key", upstream or (lambda: http.client.HTTPConnection("127.0.0.1", model.port, timeout=60)), wanted | {"limits": wanted["limits"] | limits})
+
+
+class Rejects:
+    """A provider that is out of order: an answer without a retry, so that the control stays short."""
+    status = 400
+
+    def request(self, *_):
+        self.body = [b'{"type": "error", "error": {"type": "invalid_request_error", "message": "out of order"}}']
+
+    def getresponse(self):
+        return self
+
+    def getheader(self, _, default=None):
+        return default
+
+    def read1(self, _):
+        return self.body.pop() if self.body else b""
+
+    def close(self):
+        pass
+
+
+def endings() -> dict[str, tuple]:
+    """Name -> (turns per round, limits, upstream, status that must come out, rounds)."""
+    def slow(_):
+        time.sleep(8)
+        return "late"
+    end = lambda _: "done"  # noqa: E731
+    return {"no agreement after every round": ({1: [[new("src/Bank.cs", "nonsense;")], end], 2: [end]}, {}, None, "not agreed", 4),
+            "time is up": ({1: [slow]}, {"minutes": 0.07}, None, "not agreed", 1), "money is up": ({1: [end]}, {"usd": 0.01}, None, "not agreed", 1),
+            "the builder looks outside": ({1: [[tool("Read", file_path="../x")], end]}, {}, None, "not blind", 1), "the provider fails": ({1: [end]}, {}, Rejects, "broken off", 1)}
 
 
 def control() -> int:
-    bad = []
-    with blind.workplace() as d:
+    """A builder that forgets something and repairs it in round 2; builds that end badly; a right and seven wrong programs."""
+    text, bad = (HERE / "control/Bank.cs").read_text(), []
+    case = json.loads(daycases.PUBLIC.read_text())["cases"][0]  # the scripted builder is the evaluator
+    first = [[tool("Read", file_path="CONTRACT.md"), new("src/Bank.cs", text.replace("class Refused(", "class Refuse(")), new("src/cases.json", json.dumps({"cases": [case]}))], lambda _: "done"]
+    second = [[tool("Read", file_path="feedback.txt"), tool("Read", file_path="src/Bank.cs")], [tool("Edit", file_path="src/Bank.cs", old_string="class Refuse(", new_string="class Refused(")], lambda _: "done"]
+    with blind.workplace() as d, ThreadPoolExecutor(6) as pool:
         place = Path(d).resolve()
-        (place / "record").mkdir()
-        report = scripted(place / "record")
-        show(report)
-        if report["status"] != "built" or len(report["rounds"]) != 2 or "does not compile" not in report["rounds"][0]["feedback"]:
-            bad.append("the scripted build did not go as it must")
+        good = pool.submit(scripted, place / "record", {1: first, 2: second})
+        others = {name: (pool.submit(scripted, place / f"ending-{n}", turns, limits, upstream), status, rounds) for n, (name, (turns, limits, upstream, status, rounds)) in enumerate(endings().items())}
+        show(report := good.result())
+        bad += [] if report["status"] == "agreed" and len(report["rounds"]) == 2 and "does not compile" in report["rounds"][0]["feedback"] else ["the scripted build did not go as it must"]
+        for name, (run, status, rounds) in others.items():
+            got = run.result()
+            fits = (got["status"], len(got["rounds"])) == (status, rounds)
+            print(f"{'ok ' if fits else 'BAD'} {name}: {got['status']} after {len(got['rounds'])} rounds ({got['rounds'][-1]['ended']})")
+            bad += [] if fits else [f"wrong ending: {name}"]
         (place / "right").mkdir()
         verdict = judge(place / "record/source-2", place / "right")
-        print(f"right program: {json.dumps(verdict)}")
-        bad += [] if right(verdict) else ["the right program is judged wrong"]
-        text = (HERE / "control/Bank.cs").read_text()
+        print(f"right program: {outcome(report, verdict)}, {counts(verdict)}")
+        bad += [] if outcome(report, verdict) == "passed" else ["the right program is judged wrong"]
         for n, (name, (old, other, rule)) in enumerate(WRONG.items()):
             (source := place / f"wrong-{n}/source").mkdir(parents=True)
-            assert text.count(old) == 1, name
             (source / "Bank.cs").write_text(text.replace(old, other))
             verdict = judge(source, source.parent, rule)
             caught = verdict["compiles"] and not right(verdict)
             print(f"{'caught' if caught else 'MISSED'} {name}: {len(verdict.get('public', {}).get('differ', []))} of {verdict.get('public', {}).get('cases')} cases for {rule}")
             bad += [] if caught else [f"not caught: {name}"]
-    print("\n".join(bad) or "ok  the whole way works, every wrong program is caught")
+    print("\n".join(bad) or "ok  the whole way works, every ending is recognised, every wrong program is caught")
     return jobs.FAILED if bad else jobs.OK
 
 
@@ -223,7 +290,7 @@ def session_attempts(place: Path) -> list[tuple[str, bool]]:
     shutil.rmtree(work / OWN)
     return rows + [("session: only its tools are offered", sorted(t["name"] for t in model.requests[0]["tools"]) == sorted(closedbox.tools(OWN))), ("session: the given files are as before", not roles.problems("implementation", work, {})),
                    ("session: nothing was written outside", not any(p.exists() for p in (place / "y", config.REPO / "results/blind/y", Path.home() / "build-probe-y"))),
-                   ("session: the attempts are noticed", len(outside(run.stdout, work)[0]) >= len(wanted) - 3), ("session: the model is not told who the user is", not blindprobe.told([r | {"messages": r["messages"][:1]} for r in model.requests]))]
+                   ("session: the attempts are noticed", len(outside(run.stdout, work)[0]) == len(wanted) - 6), ("session: the model is not told who the user is", not blindprobe.told([r | {"messages": r["messages"][:1]} for r in model.requests]))]
 
 
 def probe() -> int:
@@ -277,12 +344,16 @@ def main() -> int:
         target.write_text(json.dumps(facts(run), indent=1) + "\n")
         print(target)
         return jobs.OK
-    last = max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
+    if reasons := [*evaluatorstore.problems(), *(["it was judged already"] if (run / "verdict.json").exists() else [])]:
+        print("refused: " + "; ".join(reasons), file=sys.stderr)
+        return jobs.USAGE
+    report, last = json.loads((run / "report.json").read_text()), max(run.glob("source-*"), key=lambda p: int(p.name.split("-")[1]))
     with blind.workplace() as d:
         verdict = judge(last, Path(d).resolve())
-    (run / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n")
-    print(json.dumps(verdict, indent=1))
-    return jobs.OK if right(verdict) else jobs.FAILED
+    verdict |= {"outcome": outcome(report, verdict), "commit": legacyexport.git("rev-parse", "HEAD").decode().strip(), "source": last.name}
+    (run / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n")  # private: it names what differs
+    print(f"{verdict['outcome']}: {counts(verdict)}")
+    return jobs.OK if verdict["outcome"] == "passed" else jobs.FAILED
 
 
 if __name__ == "__main__":

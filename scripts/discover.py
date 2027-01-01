@@ -143,7 +143,7 @@ def new_folder() -> Path:
 
 
 def paid() -> int:
-    used = [p for p in RUNS.glob("*/report.json")] if RUNS.exists() else []
+    used = [p for p in RUNS.glob("[0-9]*/report.json")] if RUNS.exists() else []
     reasons = [*evaluatorstore.problems(), *(["every approved run is used"] if len(used) >= settings()["runs"] else []),
                *(["there are changes that are not committed"] if legacyexport.git("status", "--porcelain") else [])]
     key = os.environ.get("ANTHROPIC_API_KEY", "")
