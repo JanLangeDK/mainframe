@@ -8,7 +8,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Paid trials: plan 23 (six runs) and plan 30 block 1 (four runs and a grader, 3.50 USD; approval used up), results in evaluation/RESULTS.md, rules of the series in evaluation/TRIALS-PLAN-30.md.
 - Blind experiments: `scripts/blind.py`, method and limits in evaluation/blind/README.md. One paid discovery run was made and scored (evaluation/blind/RESULTS.md); its approval is used up. Private folder `~/mainframe/evaluator-private`: never show or publish its content.
 - Normal MVS: the batch test data (HERC02.BANK.*) was reset on 2027-01-01 with the owner's approval after the incident of D-048: start data loaded, no day completed or in progress. The online bank (HERC02.OBANK.*) was not touched.
-- Last complete acceptance suite: 90d0e63, 53 of 53 (results/acceptance/20270101-132839). The evaluation tasks were validated on 2027-01-01 (T10 is retired).
+- Last complete acceptance suite: ed57267, 53 of 53 (results/acceptance/20270101-164816). Copy c had the disk setting (D-051), copy b the access rules (D-052); the two together were not tested by a suite, only by read-only checks on the normal MVS. The evaluation tasks were validated on 2027-01-01 (T10 is retired).
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
 - The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
 - Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).
