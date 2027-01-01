@@ -24,9 +24,11 @@ Collect matched repeated measurements without overclaiming general superiority.
 
 ## Plan-specific acceptance criteria
 
-- [ ] At least one explicitly approved balanced batch is completed or honestly marked inconclusive; all initiated runs accounted for and cost/time caps enforced. Further repeats require new approval and acceptance checkpoints.
-- [ ] Unblind only after recorded scoring; fidelity and confounds reported, no unsupported aggregate claims, no silent removal of failed runs.
-- [ ] Both apps verified after each batch, evidence/teardown reviewed independently; if no model runs approved, plan remains proposed/blocked.
+Ticked for block 1 only; the series of at least three blocks is incomplete.
+
+- [x] At least one explicitly approved balanced batch is completed or honestly marked inconclusive; all initiated runs accounted for and cost/time caps enforced. Further repeats require new approval and acceptance checkpoints.
+- [x] Unblind only after recorded scoring; fidelity and confounds reported, no unsupported aggregate claims, no silent removal of failed runs.
+- [x] Both apps verified after each batch, evidence/teardown reviewed independently; if no model runs approved, plan remains proposed/blocked.
 
 ## Demonstration checkpoint
 

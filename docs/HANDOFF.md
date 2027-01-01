@@ -8,7 +8,7 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Paid trials: plan 23 (six runs) and plan 30 block 1 (four runs and a grader, 3.50 USD; approval used up), results in evaluation/RESULTS.md, rules of the series in evaluation/TRIALS-PLAN-30.md.
 - Blind experiments: `scripts/blind.py`, method and limits in evaluation/blind/README.md. One paid discovery run was made and scored (evaluation/blind/RESULTS.md); its approval is used up. Private folder `~/mainframe/evaluator-private`: never show or publish its content.
 - Normal MVS: the batch test data (HERC02.BANK.*) is that of a test stopped in the middle on 2027-01-01 (D-048), with a day in progress. Before using the batch bank there: `bank.py reset --confirm` and load start data (RUNBOOK, Banking batch). The online bank (HERC02.OBANK.*) was not touched; its programs are the same.
-- Last complete acceptance suite: a287625, 53 of 53 (results/acceptance/20270101-010704). The evaluation tasks were validated on 2027-01-01 (T10 is retired).
+- Last complete acceptance suite: 7848bf4, 53 of 53 (results/acceptance/20270101-111925). The evaluation tasks were validated on 2027-01-01 (T10 is retired).
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
 - The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
 - Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).

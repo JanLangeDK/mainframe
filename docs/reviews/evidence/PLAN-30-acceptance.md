@@ -21,7 +21,7 @@
 
 ## Checks
 - Before the runs: T11 and T12 tell the reference from nothing and from a known wrong solution; variants A to D differ as wanted; the grading session reads its batch and nothing else; 265 unit tests and the offline check. The output of the variants check from before the runs was not saved; results/plan30/variants.txt is a repetition after them with the same code.
-- Acceptance suite at 7848bf4: SUITE
+- Acceptance suite at 7848bf4: **53 of 53** (results/acceptance/20270101-111925). Afterwards only the guard of the grading command and its unit tests changed (0ce9712); unit tests and offline check pass there.
 
 ## Independent QA
 docs/qa/plan-30-review.md: PASS WITH FINDINGS. All figures were recomputed and right; no unreported run was found. M1 to M3 and the low points were corrected afterwards and not reviewed again.
