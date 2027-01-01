@@ -8,7 +8,7 @@ import secrets
 import time
 from pathlib import Path
 
-from . import config, evalmetrics, evaluate, evaluatorstore
+from . import config, evalagent, evalmetrics, evaluate, evaluatorstore, proc
 
 RUBRIC = config.REPO / "evaluation" / "rubric.json"
 EVAL = config.RESULTS / "eval"
@@ -70,6 +70,28 @@ def blind(names: list[str], target: Path = BLIND) -> Path:
     (target / "batch.json").write_text(json.dumps({"runs": sorted(ids), "key_sha256": digest(key), "rubric_sha256": digest(RUBRIC)}, indent=1) + "\n")
     note(target, f"batch of {len(ids)} runs made, key sealed")
     return target
+
+
+GRADER = """You grade programming work. This folder holds rubric.json and one folder per piece of work, named by a random id: task.md (what was asked), diff.patch (what was changed) and report.md (what the author said). Read all of them completely.
+Grade each piece on its own by rubric.json; the order means nothing. Judge only what the files show. You cannot run anything: an extra finding counts as confirmed only when the diff proves it, with file:line as evidence.
+Answer with one JSON object and nothing else: {"<id>": {"rubric_version": <number>, "scores": {"<criterion>": 0|1|2, ...}, "reasons": {"<criterion>": "<one sentence>", ...}, "extra_findings": [{"claim": "...", "confirmed": true|false, "evidence": "file:line"}], "recognised": null or "<what told you something about helpers, skills or the model>"}, ...}"""
+
+
+def read_batch(target: Path, model: str, budget: str) -> dict:
+    """A paid session grades the whole batch; its answer is kept and every grade in it is recorded. Returns what the session cost and did."""
+    folder = target / "runs"
+    env = evalagent.base_env(config.REPO) | {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+    answer = proc.timed(evalagent.grader(model, folder, GRADER, budget), folder, env, timeout=evalagent.AGENT_SECONDS)
+    (target / "grader.stdout").write_text(answer["stdout"])
+    (target / "grader.stderr").write_text(answer["stderr"])
+    measured = {"rc": answer["rc"], "seconds": answer["seconds"], "budget_usd": budget} | evalmetrics.claude_metrics(answer["stdout"])
+    (target / "grader.json").write_text(json.dumps(measured, indent=1) + "\n")
+    if not evalmetrics.finished(answer):
+        raise ValueError(f"the grader did not finish: see {target / 'grader.json'}")
+    text = final_report(answer["stdout"])
+    for id, grade in json.loads(text[text.index("{"):text.rindex("}") + 1]).items():
+        record(target, id, grade)
+    return measured
 
 
 def digest(file: Path) -> str:

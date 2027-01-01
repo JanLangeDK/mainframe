@@ -92,6 +92,21 @@ class GradeTest(unittest.TestCase):
         self.assertIn(f"{two} graded, NOT BLIND: it names a reviewer", (out / "log.txt").read_text())
         self.assertRaises(ValueError, evalgrade.unblind, out)
 
+    def test_the_answer_of_the_grading_session_is_recorded(self):
+        out = self.batch()
+        grades = {id: FULL | {"recognised": None} for id in json.loads((out / "batch.json").read_text())["runs"]}
+        answer = {"rc": 0, "seconds": 1, "stderr": "", "stdout": json.dumps({"type": "result", "subtype": "success", "total_cost_usd": 0.1, "result": f"```json\n{json.dumps(grades)}\n```"})}
+        with mock.patch.object(evalgrade.proc, "timed", return_value=answer) as session:
+            self.assertEqual(evalgrade.read_batch(out, "m", "2")["estimated_cost_usd"], 0.1)
+        self.assertEqual(session.call_args.args[1], out / "runs")
+        self.assertEqual(len(evalgrade.unblind(out)), 2)
+
+    def test_an_unfinished_grading_session_records_nothing(self):
+        out = self.batch()
+        with mock.patch.object(evalgrade.proc, "timed", return_value={"rc": "timeout", "seconds": 1, "stdout": "", "stderr": ""}):
+            self.assertRaises(ValueError, evalgrade.read_batch, out, "m", "2")
+        self.assertFalse((out / "grades").exists())
+
     def test_nobody_grades_after_the_key_or_with_another_key(self):
         out = self.batch()
         for id in json.loads((out / "batch.json").read_text())["runs"]:

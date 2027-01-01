@@ -1,11 +1,12 @@
 """Evaluation framework (Phase G): run a task with an orchestration variant in an isolated sandbox, report results.
 
 Usage:
-  uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--base COMMIT] [--keep]
+  uv run scripts/evaluate.py run TASK --variant NAME [--model ID] [--budget USD] [--base COMMIT] [--keep]
   uv run scripts/evaluate.py validate [TASK...]   # noop and the known wrong solution must fail, oracle must pass
   uv run scripts/evaluate.py probe                # scripted adversary: every known leak refused or flagged
   uv run scripts/evaluate.py variants             # real Claude Code, scripted model: what each variant offers and refuses; no cost
   uv run scripts/evaluate.py blind BATCH RUN...   # ~/mainframe/eval-blind/BATCH/runs/<random id>/: all a grader gets
+  uv run scripts/evaluate.py read BATCH --model ID [--budget USD]   # paid: a session that sees only the batch grades all of it
   uv run scripts/evaluate.py grade BATCH ID FILE  # records a grade (evaluation/rubric.json) for a blind id, once
   uv run scripts/evaluate.py unblind BATCH        # only when every run has its grade: opens the key, puts the grades beside the runs
   uv run scripts/evaluate.py report               # all recorded runs, pass rate per task/variant/model
@@ -108,7 +109,9 @@ def variants() -> int:
         for p in found["problems"]:
             print(f"     {p}")
         bad += bool(found["problems"])
-    return 2 if bad else 0
+    wrong = evalvariants.grader_probe()
+    print(f"{'BAD ' if wrong else 'ok  '} grader: {'; '.join(wrong) or 'reads its batch, nothing else'}")
+    return 2 if bad or wrong else 0
 
 
 def api_seconds(agent: dict) -> float | str:
@@ -166,6 +169,11 @@ def main() -> int:
     r.add_argument("--model", default="none")
     r.add_argument("--base", help="default: the base the task is frozen on, else HEAD")
     r.add_argument("--keep", action="store_true")
+    r.add_argument("--budget", default=evalagent.BUDGET_USD, help="USD at which Claude Code stops the run")
+    d = sub.add_parser("read")
+    d.add_argument("batch")
+    d.add_argument("--model", required=True)
+    d.add_argument("--budget", default=evalagent.BUDGET_USD)
     v = sub.add_parser("validate")
     v.add_argument("tasks", nargs="*")
     sub.add_parser("probe")
@@ -181,7 +189,7 @@ def main() -> int:
     g.add_argument("file", type=Path)
     a = ap.parse_args()
     if a.action == "run":
-        return 2 if "error" in show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep)) else 0
+        return 2 if "error" in show(evaluate.run(a.task, a.variant, a.model, a.base, a.keep, a.budget)) else 0
     if a.action == "variants":
         return variants()
     if a.action == "probe":
@@ -192,6 +200,10 @@ def main() -> int:
         return 0
     if a.action == "blind":
         print(evalgrade.blind(a.runs, evalgrade.BLIND / a.batch) / "runs")
+        return 0
+    if a.action == "read":
+        done = evalgrade.read_batch(evalgrade.BLIND / a.batch, a.model, a.budget)
+        print(f"graded in {done['seconds']}s, {done['estimated_cost_usd']} USD (estimate)")
         return 0
     if a.action == "grade":
         evalgrade.record(evalgrade.BLIND / a.batch, a.id, json.loads(a.file.read_text()))

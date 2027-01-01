@@ -94,13 +94,14 @@ T11 (new requirement in many places) and T12 (a completed day that cannot be sho
 2. **Grade**: `evaluate.py blind BATCH RUN...` makes `~/mainframe/eval-blind/BATCH/runs/` with the rubric and, per run, a folder with a random name: task, diff (without EVAL-QA.md) and final report. In the report, and in what the
    diff adds to documents, words for helpers, reviewers, skills and models become "the author"; code is not changed. Unfinished runs are refused: there is nothing to grade. The results of the checks are not in it: they are another measure.
    - **The grader** is a new session started in that folder, outside this project, with reading allowed there only. A helper of a session in this project is not blind: it gets the project notes and commit titles (seen in the trial of 2027-01-01).
+   - `evaluate.py read BATCH --model ID --budget USD` starts that session (paid), keeps its answer and records its grades. `evaluate.py variants` proves without cost that it can read its batch and nothing else.
    - `evaluate.py grade BATCH ID FILE` stores each grade once. It must say what gave something away (`recognised`, or null); that is logged and shown as "not blind". `evaluate.py unblind BATCH` works only when every run has its grade.
    - **Limits.** The tools enforce the order; they cannot stop somebody who reads the run folders. Changing words does not hide everything: a report that says "I" and "the author" can still tell, and code comments stay.
    - Findings beyond the task count only when confirmed with a place in the code.
 3. API seconds, elapsed seconds, estimated cost, skills and subagents. The bill itself is never known here.
 
 A comparison uses one base commit: give `--base COMMIT` for every run of a batch, or `"base"` in `task.json`. T11 and T12 are frozen on a commit from before the reviews that describe
-their answers: never move that base past docs/qa/plan-21B-22-review.md. The last batch: TRIALS.md, what to change before another: RESULTS.md.
+their answers: never move that base past docs/qa/plan-21B-22-review.md. The last batch: TRIALS.md, the running series: TRIALS-PLAN-30.md, what to change before another: RESULTS.md.
 
 ## Limits of a run
 The agent is told its limits: 60 minutes for everything (`agent_timeout`), 10 minutes for one command (50 with MVS). A run that is stopped, runs out of budget or ends with an error is **not finished and fails**, whatever its code does

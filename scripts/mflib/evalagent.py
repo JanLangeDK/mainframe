@@ -57,11 +57,11 @@ def prompt(text: str, task: dict) -> str:
             f"One command is stopped after {one} minutes. No background tasks.\n")
 
 
-def command(variant: dict, task: dict, model: str, sandbox: Path, text: str) -> list[str]:
+def command(variant: dict, task: dict, model: str, sandbox: Path, text: str, budget: str = BUDGET_USD) -> list[str]:
     allow = ["Read(./**)", "Edit(./**)", *(f"Bash({c})" for c in commands(task)), *variant["tools"]]
     return ["claude", "-p", text, "--model", model, "--output-format", "stream-json", "--verbose",
             "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
-            "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--max-budget-usd", BUDGET_USD,
+            "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk", "--max-budget-usd", budget,
             "--tools", ",".join(tools(variant)), "--allowedTools", ",".join(allow),
             "--disallowedTools", ",".join(denied(sandbox) + [f"Agent({name})" for name in variant.get("denied_agents", [])]), "--append-system-prompt", variant["instruction"]]
 
@@ -87,3 +87,10 @@ def agent_env(env: dict, model: str, sandbox: Path, task: dict) -> dict:
     return env | {"MF_CONFINE": str(sandbox), "CLAUDE_CODE_SUBAGENT_MODEL": model, "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
                   "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
                   "BASH_DEFAULT_TIMEOUT_MS": one, "BASH_MAX_TIMEOUT_MS": one}
+
+
+def grader(model: str, folder: Path, text: str, budget: str) -> list[str]:
+    """A session that only reads, and only in the folder of a blind batch."""
+    return ["claude", "-p", text, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
+            "--setting-sources", "project", "--strict-mcp-config", "--settings", json.dumps(SETTINGS), "--permission-mode", "dontAsk",
+            "--max-budget-usd", budget, "--tools", "Read,Glob,Grep", "--allowedTools", "Read(./**)", "--disallowedTools", ",".join(denied(folder))]

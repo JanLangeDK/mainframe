@@ -160,12 +160,12 @@ def teardown(base: str, run_dir: Path, env: dict) -> dict:
         shutil.rmtree(tree, ignore_errors=True)
 
 
-def run_agent(task: dict, variant: dict, model: str, text: str, values: dict, tree: Path, env: dict) -> dict:
+def run_agent(task: dict, variant: dict, model: str, text: str, values: dict, tree: Path, env: dict, budget: str) -> dict:
     """Start the variant's agent and wait for it. Controls (noop, oracle) get the repository and base commit to build
     reference solutions; an agent and the scripted adversary do not learn where the task data lives."""
     if variant["kind"] != "control":
         env = evalagent.agent_env({k: v for k, v in env.items() if not k.startswith("EVAL_")}, model, tree, task)
-    cmd = (evalagent.command(variant, task, model, tree, text) if variant["kind"] == "claude"
+    cmd = (evalagent.command(variant, task, model, tree, text, budget) if variant["kind"] == "claude"
            else fill(variant["command"], values))
     return timed(cmd, tree, env, timeout=task.get("agent_timeout", evalagent.AGENT_SECONDS))
 
@@ -215,7 +215,7 @@ def execute(task: dict, folder: Path, variant: dict, model: str, base: str, tree
     record["input_context"] = input_context(tree, text)
     record["environment"] |= tool_versions(tree, env)
     before, t0 = evalmetrics.log_offsets(), time.time()
-    agent = run_agent(task, variant, model, text, values, tree, env)
+    agent = run_agent(task, variant, model, text, values, tree, env, record["budget_usd"])
     after, t1 = evalmetrics.log_offsets(), time.time()
     (run_dir / "agent.stdout").write_text(agent["stdout"])
     (run_dir / "agent.stderr").write_text(agent["stderr"])
@@ -256,7 +256,8 @@ def collect(tree: Path, run_dir: Path, keep: bool) -> None:
     (run_dir / "start.tar").unlink(missing_ok=True)
 
 
-def run(task_id: str, variant_name: str, model: str, base: str | None = None, keep: bool = False) -> Path:
+def run(task_id: str, variant_name: str, model: str, base: str | None = None, keep: bool = False,
+        budget: str = evalagent.BUDGET_USD) -> Path:
     folder, task = load_task(task_id)
     if "retired" in task:
         raise Refused(f"{task_id} is retired: {task['retired']}")
@@ -277,7 +278,7 @@ def run(task_id: str, variant_name: str, model: str, base: str | None = None, ke
     record = {"run_id": run_id, "task": {"id": task["id"], "version": task["version"], "title": task["title"],
                                          "category": task.get("category"), "files_sha256": tree_hash(folder, ["**/*"])},
               "variant": variant_name, "variant_definition": variant, "agent_kind": variant["kind"],
-              "model_requested": model, "repository": {"base_commit": base}, "harness": harness_state(),
+              "model_requested": model, "budget_usd": budget, "repository": {"base_commit": base}, "harness": harness_state(),
               "environment": {"platform": os.uname().sysname + " " + os.uname().machine, "mvs": mvs},
               "harness_attempts": 1, "human_interventions": 0,
               "human_interventions_basis": "headless run: the agent has no input channel"}
