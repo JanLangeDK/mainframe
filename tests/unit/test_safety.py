@@ -10,14 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import bank  # noqa: E402
 import obank  # noqa: E402
 import status  # noqa: E402
-from mflib import config, credentials, jobs, spool  # noqa: E402
+from mflib import config, credentials, evaluate, jobs, spool  # noqa: E402
 
 
 class ResetConfirmation(unittest.TestCase):
     def setUp(self):
         self.enterContext(mock.patch.object(config, "IS_NORMAL", True))
-        self.enterContext(mock.patch.dict("os.environ"))
-        bank.os.environ.pop("MF_EXPERIMENT", None)
         self.submit = self.enterContext(mock.patch.object(jobs, "submit_and_wait", side_effect=AssertionError("job sent")))
         self.enterContext(mock.patch("sys.stderr"))
 
@@ -35,10 +33,15 @@ class ResetConfirmation(unittest.TestCase):
                 self.assertEqual(tool.main(), jobs.USAGE)
         self.submit.assert_not_called()
 
-    def test_experiment_may_not_touch_the_demonstration_data(self):
-        bank.os.environ["MF_EXPERIMENT"] = "1"
-        self.assertTrue(bank.may_reset(bank.PREFIX, False))
-        self.assertFalse(bank.may_reset(obank.PREFIX, False))
+    def test_an_evaluation_run_is_no_exception(self):
+        with mock.patch.dict("os.environ", {"MF_EXPERIMENT": "1"}):
+            self.assertFalse(bank.may_reset(bank.PREFIX, False))
+            self.assertFalse(bank.may_reset(obank.PREFIX, False))
+
+    def test_an_evaluation_with_mvs_is_refused_on_the_normal_mvs(self):
+        with mock.patch.object(evaluate, "load_task", return_value=(None, {"id": "T0", "mvs": True})), mock.patch.object(evaluate, "execute", side_effect=AssertionError("started")):
+            with self.assertRaisesRegex(ValueError, "only on a staging copy"):
+                evaluate.run("T0", "noop", "none")
 
     def test_confirmed_reset_goes_on(self):
         with self.assertRaisesRegex(AssertionError, "job sent"):

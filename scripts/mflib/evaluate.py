@@ -254,9 +254,11 @@ def run(task_id: str, variant_name: str, model: str, base: str | None = None, ke
         raise ValueError(f"{variant_name} is unavailable: {variant['unavailable']}")
     if "skill" in variant.get("must_use", []) and not task.get("skills"):
         raise ValueError(f"{task_id} names no skill that fits it, so {variant_name} would be the same as single")
+    mvs = bool(task.get("mvs"))
+    if mvs and config.IS_NORMAL:
+        raise ValueError(f"{task_id} builds programs and deletes test data: only on a staging copy (uv run scripts/staging.py --name b run evaluate.py ...). Nothing was changed.")
     base = git("rev-parse", base or task.get("base", "HEAD"))
     require_guards(base)
-    mvs = bool(task.get("mvs"))
     run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{task['id']}-{variant_name}-{uuid.uuid4().hex[:6]}"
     tree, run_dir = SANDBOXES / run_id, OUT / run_id
     env = evalagent.base_env(config.REPO) | {"EVAL_REPO": str(config.REPO), "EVAL_BASE": base,

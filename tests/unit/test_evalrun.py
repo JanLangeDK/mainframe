@@ -130,7 +130,7 @@ class Tools(TempDir):
 class Failures(TempDir):
     def run_failing(self, error):
         """A run whose execution and teardown both fail: run.json must still tell."""
-        with mock.patch.object(evaluate, "OUT", self.dir), mock.patch.object(evaluate, "SANDBOXES", self.dir / "s"), \
+        with mock.patch.object(evaluate, "OUT", self.dir), mock.patch.object(config, "IS_NORMAL", False), mock.patch.object(evaluate, "SANDBOXES", self.dir / "s"), \
                 mock.patch.object(config, "EXPERIMENT_LOCK", self.dir / "e.lock"), \
                 mock.patch.object(inflight, "FILE", self.dir / "inflight.json"), \
                 mock.patch.object(evaluate, "require_guards"), mock.patch.object(evaluate, "export", side_effect=error), \

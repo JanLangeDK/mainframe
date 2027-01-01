@@ -15,7 +15,6 @@ Usage: uv run scripts/bank.py setup                   allocate HERC02.BANK.LOADL
 Exit:  as all scripts (0 ok, 1 RC>4, 2 failure, 3 timeout, 4 unreachable, 5 usage)
 """
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -64,9 +63,8 @@ def reset_jcl(entries: list[tuple[str, str]], prefix: str = PREFIX, keep: tuple[
 
 
 def may_reset(prefix: str, confirm: bool) -> bool:
-    """Data may be deleted on a staging copy or when the operator confirms; an evaluation experiment may delete the batch
-    test data (HERC02.BANK.*), never the online demonstration data."""
-    if confirm or not config.IS_NORMAL or (os.environ.get("MF_EXPERIMENT") and prefix == PREFIX):
+    """Data may be deleted on a staging copy or when the operator confirms. An evaluation run has no exception (D-048)."""
+    if confirm or not config.IS_NORMAL:
         return True
     print(f"refused: this deletes every {prefix}* dataset on the normal MVS (accounts, history, pending requests), "
           "keeping only programs.\nTests belong on a staging copy (scripts/staging.py run ...). To do it here, add --confirm. "

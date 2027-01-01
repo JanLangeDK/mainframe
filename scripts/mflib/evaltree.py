@@ -13,6 +13,7 @@ from . import config
 
 ABOUT_EVALUATION = re.compile(r"^##+ [^\n]*Phase [GH].*?(?=^##|\Z)|^- (Phase [GH]|\*\*D-02[01]).*?(?=^- |^#|\Z)", re.S | re.M)
 EXCLUDED = ["evaluation"]  # task data, reference solutions and checkers stay outside the agent's tree
+EVALUATION_TESTS = ["blind", "discover", "mutants", "score", "roles", "evalvariants"]
 UNCHECKED = ["results/", "scratch/", "EVAL-QA.md"]  # evidence, the agent's working files, the QA variant's report
 GIT_ID = ["-c", "user.name=evaluate", "-c", "user.email=evaluate@localhost"]
 
@@ -27,6 +28,8 @@ def export(base: str, tree: Path) -> None:
     subprocess.run(["tar", "-x", "-C", str(tree)], input=archive, check=True)
     for p in EXCLUDED:
         shutil.rmtree(tree / p, ignore_errors=True)
+    for name in EVALUATION_TESTS:  # they need evaluation/, and describe its experiments
+        (tree / "tests/unit" / f"test_{name}.py").unlink(missing_ok=True)
     for doc in (tree / "docs").glob("*.md"):  # sections about the evaluation itself: tasks, checks, open work
         doc.write_text(ABOUT_EVALUATION.sub("", doc.read_text()))
 
