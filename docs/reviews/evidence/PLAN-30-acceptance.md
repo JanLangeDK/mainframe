@@ -20,7 +20,7 @@
 | Repeats need a new approval | blocks 2 and 3 are open |
 
 ## Checks
-- Before the runs: T11 and T12 tell the reference from nothing and from a known wrong solution; variants A to D differ as wanted; the grading session reads its batch and nothing else (results/plan30/variants.txt); 267 unit tests and the offline check.
+- Before the runs: T11 and T12 tell the reference from nothing and from a known wrong solution; variants A to D differ as wanted; the grading session reads its batch and nothing else (results/plan30/variants.txt); 265 unit tests and the offline check.
 - Acceptance suite at 7848bf4: SUITE
 
 ## Independent QA
