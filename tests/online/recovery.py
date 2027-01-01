@@ -117,11 +117,12 @@ def crash_online() -> None:
     day_posts(DAY, {number: t.row("A", A, B, "10.00", DAY)}, "1490.00")
 
 
-HARDENED = 15  # seconds: Hercules writes changed disk tracks to the Mac's disk every 10 s (cckd dhint=10), plus a margin
+HARDENED = 15  # seconds: the pause of the archive job (OBWAIT), made for cckd dhint=10 plus a margin
+KEPT = 5  # seconds: a confirmed request survives a crash of Hercules (cckd dhint=1 since D-051), plus a margin
 
 
 def crash_confirmed() -> None:
-    """Which transfers that the teller saw as RECORDED survive a crash? Guarantee: all older than HARDENED seconds."""
+    """Which transfers that the teller saw as RECORDED survive a crash? Guarantee: all older than KEPT seconds."""
     s = t.session()
     s.__enter__()
     t.start(s)
@@ -139,8 +140,8 @@ def crash_confirmed() -> None:
     kept = t.requests()
     for number, at in confirmed.items():
         print(f"  {number} confirmed {crashed - at:4.1f} s before the crash: {'kept' if number in kept else 'LOST'}")
-    old = {number for number, at in confirmed.items() if crashed - at > HARDENED}
-    t.check("F05", f"{len(old)} transfers older than {HARDENED} s are kept", old and old <= set(kept), True)
+    old = {number for number, at in confirmed.items() if crashed - at > KEPT}
+    t.check("F05", f"{len(old)} transfers older than {KEPT} s are kept", old and old <= set(kept), True)
     lost = [i for i, number in enumerate(confirmed, 1) if number not in kept]
     t.check("F05", "no gap: only the latest are lost", lost, list(range(11 - len(lost), 11)))
     for i in lost:  # RUNBOOK: the teller asks for every number that is missing or has status I, and finishes or enters it again

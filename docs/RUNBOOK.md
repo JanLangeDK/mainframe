@@ -18,13 +18,15 @@ console channel: status/shutdown report "console unavailable".
 ## Graceful shutdown  (approval)  — verified twice (103 s via HTTP before hardening, 133 s via tmux after)
 `uv run scripts/shutdown.py --confirm` (refuses while TSO users are logged on unless `--allow-tso-users`) types
 `script scripts/shutdown` into the panel: `F BSPPILOT,SHUTNOW` → `$PJES2` → `Z EOD` → `QUIESCE` → stopall/sysclear/quit.
-Waits for the process to exit; never kills it. Manual: TSO `SHUTDOWN` as HERC01/HERC02.
+Waits for the process to exit; never kills it. **Stuck for minutes after `BSPPILOT - ENDED`:** `/d a,l` shows `NET` still there after `IST133I VTAM TERMINATION IN PROGRESS` (seen twice on 2027-01-01, cause unknown). With the owner's approval
+`console.py --force "/Z NET,CANCEL"`; the rest then runs by itself. Manual: TSO `SHUTDOWN` as HERC01/HERC02.
 
 ## Backup / recovery  (approval for restore)  — verified
 Cold only (Hercules stopped). `uv run scripts/backup.py create` → `tk5-<ts>.tar.gz` + `.sha256` (282 MB, ~4 s);
 `verify ARCHIVE`; `restore ARCHIVE --confirm` checks the checksum, moves current dasd/conf/... to
 `pre-restore-<ts>/`, extracts. Restore was tested against a scratch `MF_HOME` copy: restored DASD byte-identical.
-Current backup: `tk5-20261230-103214.tar.gz` (300 MB; hardening, banking, KICKS and the online pilot). Checksum verified,
+Newest backup: `tk5-20270101-145913.tar.gz`, made just before the disk setting of D-051, checksum verified, not restored yet; after restoring it copy `tk5.parm` and `tk5_lab.cnf` from
+`config/tk5-hardening/local_conf/`. Last one restored and used: `tk5-20261230-103214.tar.gz` (300 MB; hardening, banking, KICKS and the online pilot). Checksum verified,
 restored and used (plan 01, docs/reviews/evidence/PLAN-01-acceptance.md). Older: `tk5-20261229-172903.tar.gz` (before KICKS).
 Go back to a backup: `shutdown.py --confirm`, `backup.py restore ARCHIVE --confirm`, `ipl.py`, `status.py` (exit 0). Work
 done on MVS after the backup is lost; the replaced files stay in `pre-restore-<ts>/`.
@@ -65,7 +67,7 @@ Do the steps in this order (tested: `tests/online/recovery.py`, D-032).
    - RC 0, and `datasets.py show 'HERC02.OBANK.HIST(0)'` shows records of DATE (none if nothing was posted): complete. Run `obank.py run OBDONE --date DATE`; it must end with max RC 0.
    - Any other result of BKREC, history of an earlier day, or RC 4 of OBDONE (requests of the day without a result): records of the day are missing. Do not go on. Restore the
      last cold backup (approval); everything after it must be entered again.
-5. **Requests of the last minute may be missing although the teller saw RECORDED** (Hercules writes to disk every 10 seconds;
+5. **Requests of the last minute may be missing although the teller saw RECORDED** (Hercules writes to disk every second since D-051, every 10 seconds before;
    after a power failure of the Mac it can be more). Before anyone enters
    a new transfer, each teller compares the numbers written down with the list of step 3. Status `I` means that only the number is there: the
    transfer was lost, finish it with menu option 3. A number that is not in the list may be in the

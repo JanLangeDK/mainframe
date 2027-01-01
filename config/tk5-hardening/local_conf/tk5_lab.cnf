@@ -60,3 +60,7 @@
 068D 2703 dial=in lport=${T68DPORT:=27416} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
 068E 2703 dial=in lport=${T68EPORT:=27417} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
 068F 2703 dial=in lport=${T68FPORT:=27418} lhost=127.0.0.1 lnctl=ibm1 term=2741 skip=5EDE code=ebcd
+#
+# mainframe-lab (D-051): changed disk tracks are written every second, not every 10 (D-032). Waiting for the disk: FSYNC in tk5.parm
+#
+cckd dhint=1

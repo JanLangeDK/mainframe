@@ -5,3 +5,5 @@ export RDRPORT=127.0.0.1:3505
 export CNF101A=local_conf
 export REP101A=lab
 export SCR101A=local_scripts
+# D-051: Hercules waits until the Mac says that a track is on the disk (TK5 default 0)
+export FSYNC=1

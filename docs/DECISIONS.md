@@ -249,3 +249,7 @@
   - T11 and T12 are version 2. Results of version 1 stay as they are and are not compared with new ones.
 - **D-050 The build from the contract alone stays apart (plan 31).** What the experiment built is not installed, not maintained and not published; the source stays in the private folder until the private cases are retired and the owner agrees. Totals of a posting (RS-02, RS-12) were left out of the build, because the form of the cases can not show them.
   - The builder could read and edit files only; compiling and running happened in a second box without network, with the compiler called directly, so that no build script of the builder was ever carried out.
+- **D-051 Changed disk tracks are written every second (approved by the owner 2027-01-01).** `cckd dhint=1` in local_conf/tk5_lab.cnf and `FSYNC=1` in local_conf/tk5.parm (TK5's own parameter; set elsewhere, TK5 overwrites it). Originals beside them: `*.orig-20270101`.
+  - Measured on staging copy c with ten transfers and a killed Hercules: all ten kept, the last one confirmed 2.3 s before (D-032: those at 5.3 s and 2.3 s were lost). One measurement. Younger than 2.3 s was not tested.
+  - Times of three batch cases as before (45, 34 and 111 s against 46, 35 and 111 s). A crash in the batch is recovered as before.
+  - `fsync` asks macOS to write the file; whether the drive has it after a power failure was not tested. The pause of 15 s in the archive job stays.

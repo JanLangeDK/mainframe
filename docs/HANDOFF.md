@@ -12,7 +12,8 @@ Current state only; history is in JOURNAL.md and git. Prerequisites and quick st
 - Release manifest: docs/releases/2026-12-31-dotnet-bank.json; `uv run scripts/offline.py` checks all manifests without MVS.
 - The .NET online bank: modernization/online (README.md, DEMO.md, CONTRACT.md); compared with MVS: docs/online/COMPARISON.md. Its data: `~/Library/Application Support/mainframe-lab-bank`, made at the first start.
 - Not built, the owner's decision: a button in the browser that starts a business day (a new right, D-038).
-- Open for the user (D-032): transfers confirmed in the last 10 seconds before a crash can be lost; a shorter disk interval is a Hercules configuration change.
+- Disk setting of Hercules (D-051, 2027-01-01): active on the normal MVS and on staging copy c; copies a and b still have the old one. Confirmed transfers survive a crash of Hercules after about 2 seconds. Not tested: power failure of the Mac.
+- Newest backup: `~/mainframe/backups/tk5-20270101-145913.tar.gz` (RUNBOOK, Backup).
 - Open for the user (D-033): the roles keep users of the screens apart, but a TSO user can get around them; real protection is a RAKF configuration change.
 - MVS runs in tmux session `mvs` (started by scripts/ipl.py; panel: `tmux attach -t mvs`, detach Ctrl-b d).
 - Security: every Hercules listener on 127.0.0.1 (`status.py` audits it); HTTP console and Hercules TCP/IP off. The

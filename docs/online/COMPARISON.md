@@ -26,7 +26,7 @@ Numbers: [the contract](../../modernization/online/CONTRACT.md). Every row is im
 | Difference | Why it is accepted |
 |---|---|
 | While a day is published MVS shows no balances (`CLOSED: BALANCES ARE BEING UPDATED`); .NET shows the old day until the new one is there | in the contract, "Closed while publishing"; .NET saves everything in one step |
-| .NET keeps a request the moment it answers; on MVS a crash of the machine can lose the last seconds (D-032) | .NET is stricter |
+| .NET keeps a request the moment it answers; on MVS a crash of the machine can lose about the last two seconds (D-032, D-051) | .NET is stricter |
 | No password in .NET (D-042); a TSO user can get around the roles on MVS (D-033) | synthetic data, one computer; both must change before real use |
 | Wording, layout, paging, numbers of requests | not part of the contract |
 | Starting a business day is a command in both, never a button | a button would be a new right (D-038) |
