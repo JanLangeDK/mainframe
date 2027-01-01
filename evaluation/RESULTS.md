@@ -49,7 +49,7 @@ Cost per passed run: T11 single 0.59, director 0.97; T12 single 0.79, director 0
 - The model may know the public repository. Recovery of the working process and rule discovery are not measured.
 
 ## Open
-Blocks 2 and 3, on other days, each only after a new approval by the owner. Until then the result of plan 30 is: incomplete.
+Blocks 2 and 3, on other days, each only after a new approval by the owner. The owner closed the series as **inconclusive** on 2027-01-01: both tasks are passed by every finished run, so more blocks would mostly measure cost.
 
 # Plan 23: harder tasks, with score and blind grade (2026-12-31)
 
