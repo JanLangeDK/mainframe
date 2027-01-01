@@ -282,3 +282,8 @@
 - The plain `validate` command had been broken by a cache folder, unnoticed, because everybody named the tasks.
 - A run taken out of the pass rate because it used no helper may simply have run out of time. Decide first whether a run failed, then what it says about the variant.
 - The grader was asked what gave something away, and named its own session. Ask that question every time.
+
+## 2027-01-01 Plan 30: block 1 of the comparison
+- Every run passed everything again. Tasks that everybody passes measure cost, not quality; that was known from plan 23 and still cost a block to confirm.
+- Replacing the names of helpers does not hide them: "the author did it, I reviewed it" tells enough. Blinding a report means looking at who speaks, not only at names.
+- The money limit per run was never near: 0.97 of 2.80 USD.

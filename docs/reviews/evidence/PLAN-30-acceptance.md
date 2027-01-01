@@ -1,0 +1,36 @@
+# Plan 30: repeated AI comparison trials — block 1 done, series incomplete (2027-01-01)
+
+**Result: four approved runs and a blind grading session were made inside the limits. Every run passed; working with a helper cost more in both tasks. One block cannot say which way is better.**
+
+| Item | Value |
+|---|---|
+| Approval | owner, 2027-01-01: five Sonnet 5.6 runs, at most 15 USD. Used: all five runs, 3.50 USD (estimate of Claude Code) |
+| Rules before the first run | evaluation/TRIALS-PLAN-30.md, commit 7848bf4, also the harness of every run (clean checkout) |
+| Tasks | T11, T12, version 2, base 1b34b56 |
+| New | `--budget` of a run, `evaluate.py read` (grading session outside the project), its free proof in `evaluate.py variants` |
+| Results | evaluation/RESULTS.md |
+| MVS | not used by the runs. No configuration change |
+
+## Criteria
+| Criterion | Result |
+|---|---|
+| One approved balanced block completed, every started run accounted for, limits enforced | 4 of 4 runs finished, none repeated or left out; highest run 0.97 of 2.80 USD and 18 of 60 minutes |
+| Key opened only after recorded grading; fidelity and confounds reported | log.txt: four grades, then the key. Both director runs were **not graded blind**; each used one helper. Listed in RESULTS.md |
+| Both programs verified after the block | 3270 with a transfer, 27 screens (results/staging-a/smoke/20270101-111719.txt); .NET bank `webtest.py demo`, pass; normal MVS healthy, the owner's .NET bank answering |
+| Repeats need a new approval | blocks 2 and 3 are open |
+
+## Checks
+- Before the runs: T11 and T12 tell the reference from nothing and from a known wrong solution; variants A to D differ as wanted; the grading session reads its batch and nothing else (results/plan30/variants.txt); 267 unit tests and the offline check.
+- Acceptance suite at 7848bf4: SUITE
+
+## Independent QA
+REVIEW
+
+## Limits
+- One run per cell. No claim about one way being better.
+- Both tasks are passed by every finished run so far (plan 23 and here), so more blocks will mostly measure cost and grade.
+- A report can show that somebody else did the work even when all names are replaced.
+- Cost is the estimate of Claude Code, never the bill.
+
+## Show it
+`uv run scripts/evaluate.py report` (last rows), and the table in evaluation/RESULTS.md.

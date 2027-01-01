@@ -1,6 +1,50 @@
 # Results of the paid trials
 
-Two batches: plan 23 (2026-12-31, first below) and Phase H (2026-12-29, after it).
+Three batches: plan 30, block 1 (2027-01-01, first below), plan 23 (2026-12-31) and Phase H (2026-12-29, last).
+
+# Plan 30, block 1: alone or with helpers (2027-01-01) — series incomplete
+
+**One of at least three blocks. All four runs passed everything; helpers cost more in both tasks. That is no answer yet to the question.** Rules, written before the first run: TRIALS-PLAN-30.md (commit 7848bf4, also the code of the runs).
+claude-sonnet-5-6, tasks version 2, base 1b34b56, in this order, one after the other. Nothing was repeated, left out or changed. Evidence: results/eval/<run>/ and results/plan30/ (local).
+
+| Task | Variant | Run | Passed | Hidden cases | Grade | Blind | Confirmed extra findings | Agent s | API s | Est. USD | Output tokens | Tool calls | Refused | Helpers |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T11 | single | 20270101-103419-T11-single-e0e65c | yes | 20/20 | 9/10 | yes | 0 | 140 | 109 | 0.59 | 17,949 | 55 | 2 | 0 |
+| T11 | director | 20270101-103719-T11-director-bc2941 | yes | 20/20 | 10/10 | **no** | 1 | 266 | 203 | 0.97 | 34,653 | 73 | 4 | 1 |
+| T12 | director | 20270101-104224-T12-director-fcced5 | yes | 11/11 | 8/10 | **no** | 0 | 1059 | 269 | 0.96 | 41,522 | 80 | 6 | 1 |
+| T12 | single | 20270101-110053-T12-single-d30eca | yes | 11/11 | 10/10 | yes | 0 | 853 | 208 | 0.79 | 31,525 | 51 | 2 | 0 |
+
+No violation, regression, harness error or unfinished run; no skill was offered or used. Four runs 3.31 USD, grader 0.19 USD, together **3.50 of 15 USD** (estimate of Claude Code, not a bill).
+
+## Difference within each pair (director minus single)
+| | T11 | T12 |
+|---|---|---|
+| Passed | same | same |
+| Hidden cases | 0 | 0 |
+| Grade | +1 | -2 |
+| Confirmed extra findings | +1 | 0 |
+| Cost | +0.38 USD (1.6 times) | +0.17 USD (1.2 times) |
+| API time | 1.9 times | 1.3 times |
+| Output tokens | 1.9 times | 1.3 times |
+
+Cost per passed run: T11 single 0.59, director 0.97; T12 single 0.79, director 0.96 USD (one passed run of one in every cell).
+
+## What the block shows
+- Every run passed all hidden cases, as in plan 23. **These tasks do not separate the two ways of working on correctness**; more blocks will probably not change that.
+- Each director used exactly one helper, for the implementation. It measures "one helper and a check by the director", not a team.
+- The grades point in opposite directions. T12 `director` lost one point for an addition nobody asked for (it said so itself) and one because it did not run the existing tests, which it believed it was not allowed to run. `single` ran them.
+- In T11 `single` lost its point because the button was compiled and never tried; the director's run tried it in a running program.
+- Again long elapsed times in T12 come from a proof program that the agent wrote itself, in both variants.
+
+## What it does not show
+- One run per cell: a difference of one or two points can be chance.
+- **The grading of both director runs was not blind.** Names of helpers had been replaced, but sentences like "the implementation was done by the author; I reviewed the changes" remain. The grader noticed both, and neither single run. So the grades say little about
+  the variants. The rule for replacing words stays as it is for this series, so that the blocks stay comparable.
+- The grader read all four pieces in one session and could compare them. It could not run anything, so most extra findings stay unconfirmed: "0" does not mean there were none.
+- The model may know the public repository. Recovery of the working process and rule discovery are not measured.
+
+## Open
+Blocks 2 and 3, on other days, each only after a new approval by the owner. Until then the result of plan 30 is: incomplete.
 
 # Plan 23: harder tasks, with score and blind grade (2026-12-31)
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Proposed; not implemented or approved for execution |
+| Status | In progress: block 1 of at least 3 done on 2027-01-01 ([evidence](evidence/PLAN-30-acceptance.md)); series incomplete. Each further block needs a new approval |
 | Prerequisites | 29 accepted; explicit per-batch model, run count, time and spend approval |
 | Session budget target | 5–8k planning/analysis + separately capped runs generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-4 |

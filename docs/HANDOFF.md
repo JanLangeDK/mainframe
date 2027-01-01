@@ -1,11 +1,11 @@
-# Handoff — 2026-12-31
+# Handoff — 2027-01-01
 
 Current state only; history is in JOURNAL.md and git. Prerequisites and quick start: README.md. Evidence paths under
 `results/` exist only on this Mac.
 
 ## State
-- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. All 26 original packages are accepted. Phase O: plans 24 to 29 are accepted (evidence/PLAN-29-acceptance.md), 30–32 are proposed: [follow-up findings](reviews/2026-12-31-follow-up-findings-blind-legacy-modernization.md), [roadmap](reviews/00-improvement-plan-index.md). Next: 30 (comparison trials; every batch is paid and needs the owner's approval); new approvals needed for implementation/disruptive actions/paid experiments. No change to either accepted bank.
-- Paid trials of plan 23: six runs, results and what to change before another batch in evaluation/RESULTS.md. A new batch needs the owner's approval.
+- All phases A-I are done (PLAN.md). Improvement plans 01-23 are accepted; 01-18 are installed on the normal MVS, 19 to 23 change nothing there. All 26 original packages are accepted. Phase O: plans 24 to 29 are accepted (evidence/PLAN-29-acceptance.md), 30 has block 1 of at least 3 done (evidence/PLAN-30-acceptance.md), 31 and 32 are proposed: [follow-up findings](reviews/2026-12-31-follow-up-findings-blind-legacy-modernization.md), [roadmap](reviews/00-improvement-plan-index.md). Next: block 2 of plan 30 on another day, or the owner accepts the incomplete series and plan 31 starts; both are paid and need approval; new approvals needed for implementation/disruptive actions/paid experiments. No change to either accepted bank.
+- Paid trials: plan 23 (six runs) and plan 30 block 1 (four runs and a grader, 3.50 USD; approval used up), results in evaluation/RESULTS.md, rules of the series in evaluation/TRIALS-PLAN-30.md.
 - Blind experiments: `scripts/blind.py`, method and limits in evaluation/blind/README.md. One paid discovery run was made and scored (evaluation/blind/RESULTS.md); its approval is used up. Private folder `~/mainframe/evaluator-private`: never show or publish its content.
 - Normal MVS: the batch test data (HERC02.BANK.*) is that of a test stopped in the middle on 2027-01-01 (D-048), with a day in progress. Before using the batch bank there: `bank.py reset --confirm` and load start data (RUNBOOK, Banking batch). The online bank (HERC02.OBANK.*) was not touched; its programs are the same.
 - Last complete acceptance suite: a287625, 53 of 53 (results/acceptance/20270101-010704). The evaluation tasks were validated on 2027-01-01 (T10 is retired).
