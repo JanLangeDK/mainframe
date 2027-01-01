@@ -3,7 +3,7 @@
 **Created:** 2026-12-30  
 **Repository:** JanLangeDK/mainframe  
 **Baseline review:** [2026-12-30 independent architecture and implementation review](2026-12-30-independent-architecture-review.md) (reviewed commit b8331037bf8f4e10473ee2a1bc016be8ea0d1359).  
-**Plan status (2027-01-01):** All 26 original packages (01–23 plus 19A, 21A, 21B) are recorded accepted. Phase O: 24 to 29 are accepted; 30 was closed as inconclusive after one of at least three blocks; 31 is being prepared, 32 is proposed, and every paid run needs its own approval. See [follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md) and current handoff.
+**Plan status (2027-01-01):** All 26 original packages (01–23 plus 19A, 21A, 21B) are recorded accepted. Phase O: 24 to 29 are accepted; 30 was closed as inconclusive after one of at least three blocks; 31 is accepted (one part, one run), 32 is proposed, and every paid run needs its own approval. See [follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md) and current handoff.
 
 ## Purpose
 
@@ -60,7 +60,7 @@ The original scope covered the independent review's recommended phases J–N. Ph
 - **Phase L — Demonstration and independent verification** (16, 17, 18).
 - **Phase M — Complete .NET banking application — after all mainframe improvements, approval-gated** (19, 19A, 20, 21, 21A, 21B).
 - **Phase N — AI engineering evaluation** (22, 23; accepted).
-- **Phase O — Blind legacy discovery, controlled experiments and scoped independent modernization** (24 to 29 accepted; 30 closed as inconclusive; 31 in preparation, 32 proposed, approval-gated).
+- **Phase O — Blind legacy discovery, controlled experiments and scoped independent modernization** (24 to 29 accepted; 30 closed as inconclusive; 31 accepted, 32 proposed, approval-gated).
 
 The original roadmap began at 01. With the original packages accepted, start the next phase with **24**, not the whole backlog in one prompt. Complete and accept each predecessor before proceeding. The order is deliberately conservative; the operator may approve a revised order only if dependencies and the working demonstration are preserved. In particular, the gate after 18 is mandatory before 19/19A or any new .NET online application work.
 

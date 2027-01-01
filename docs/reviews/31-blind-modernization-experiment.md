@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase | O — blind legacy modernization and empirical AI evaluation |
-| Status | Prepared, no model run yet ([rules](../../evaluation/blind/build/README.md)); waits for the owner's approval of one paid build |
+| Status | Accepted 2027-01-01 ([evidence](evidence/PLAN-31-acceptance.md)): one part, one run, passed |
 | Prerequisites | 30 accepted or owner accepts documented inconclusive pilot; 28 contract approved; explicit model run and staging authorization |
 | Session budget target | 8–12k per vertical slice + separately capped runs generated tokens, subject to actual available usage |
 | Review traceability | [Follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md): F24-1, F24-2, F24-3, F24-6 |
@@ -24,9 +24,9 @@ Port an unfamiliar source-only capability into a standalone .NET experimental im
 
 ## Plan-specific acceptance criteria
 
-- [ ] One complete scoped capability runs independently with isolated synthetic state, passes its declared holdout or is reported as failed/blocked; successful acceptance requires passing scope-specific functional and regression checks.
-- [ ] Independent QA verifies no access to reference solutions, frozen oracle, result identity, intentional differences and actual run conditions; public-source/model exposure caveat remains.
-- [ ] Original two products and six batch implementations unchanged and demonstrable. No promotion of experimental code to production/demo baseline.
+- [x] One complete scoped capability runs independently with isolated synthetic state, passes its declared holdout or is reported as failed/blocked; successful acceptance requires passing scope-specific functional and regression checks.
+- [x] Independent QA verifies no access to reference solutions, frozen oracle, result identity, intentional differences and actual run conditions; public-source/model exposure caveat remains.
+- [x] Original two products and six batch implementations unchanged and demonstrable. No promotion of experimental code to production/demo baseline.
 
 ## Demonstration checkpoint
 

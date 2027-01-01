@@ -287,3 +287,9 @@
 - Every run passed everything again. Tasks that everybody passes measure cost, not quality; that was known from plan 23 and still cost a block to confirm.
 - Replacing the names of helpers does not hide them: "the author did it, I reviewed it" tells enough. Blinding a report means looking at who speaks, not only at names.
 - The money limit per run was never near: 0.97 of 2.80 USD.
+
+## 2027-01-01 Plan 31: a build from the contract
+- Passed at the first try, in two minutes and for 0.33 USD. The contract, the cases and the boxes took the hours before. An exact contract is the expensive part, not the code.
+- The reviewer's "not ready" before the run was worth more than the one after it: what counts as passed had not been decided for a run that is cut off.
+- Calling the compiler directly instead of a project build made the box simpler and the test faster: 0.4 seconds, and no script of the builder can run.
+- A test that waits three minutes for retries of the provider says nothing more than one that fails at once.
