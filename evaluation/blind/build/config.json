@@ -2,7 +2,7 @@
  "version": 1,
  "model": "claude-sonnet-5-6",
  "effort": "medium",
- "runs": 0,
+ "runs": 1,
  "rounds": 4,
  "limits": {"usd": 5.0, "minutes": 60, "turns": 120, "output_tokens_per_answer": 32000},
  "price_per_million": {"input": 2.0, "output": 10.0, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 4.0}

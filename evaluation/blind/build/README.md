@@ -52,3 +52,8 @@ Afterwards one public scenario is shown with the built program, and the same sit
 - What a program tries in its box is refused, but not reported; the reviewer looks for it in the source. Its output and its use of the disk are limited only by the 10 seconds.
 - `control/Bank.cs` is a full solution. Once published, it spoils later blind builds of this part.
 - It is one small part. It says nothing about a whole bank.
+
+## Approvals
+| Date | Approved by the owner |
+|---|---|
+| 2027-01-01 | one build with claude-sonnet-5-6, at most 5 USD and 60 minutes in total |
