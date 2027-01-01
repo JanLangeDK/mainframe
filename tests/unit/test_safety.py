@@ -39,7 +39,8 @@ class ResetConfirmation(unittest.TestCase):
             self.assertFalse(bank.may_reset(obank.PREFIX, False))
 
     def test_an_evaluation_with_mvs_is_refused_on_the_normal_mvs(self):
-        with mock.patch.object(evaluate, "load_task", return_value=(None, {"id": "T0", "mvs": True})), mock.patch.object(evaluate, "execute", side_effect=AssertionError("started")):
+        with mock.patch.object(evaluate, "load_task", return_value=(None, {"id": "T0", "mvs": True})), mock.patch.object(evaluate, "execute", side_effect=AssertionError("started")), \
+                mock.patch.object(evaluate, "variants", return_value={"noop": {"kind": "control"}}):
             with self.assertRaisesRegex(ValueError, "only on a staging copy"):
                 evaluate.run("T0", "noop", "none")
 
