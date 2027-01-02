@@ -29,3 +29,22 @@ No rework, no rejected request, no repeated form, no attempt to leave the box. C
 A harder task, with prepared answers that also cover consequences, tried first on its difficulty, in a new version of the protocol with fresh variants. Adding blocks to this one is not worth the money for H1. X and Y are used up.
 
 The protocol and the runner as they were: commit dce6948. Version 3 has a harder task and is a comparison of its own. The runs are in the evaluator's private folder; scored a second time from the raw records, with the same result.
+
+# Try of the difficulty, protocol version 3 (2027-01-02)
+
+**Not a result about B and C.** Approved by the owner (at most 8 USD); run at 7fa9971 with the public harder task, each arm once, Sonnet 5.6, effort medium.
+
+| Run | Hidden cases right | Open points asked | Wrong | Said "delivered" | Cost, USD | Tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| 1 with B | 19 of 22 | 4 of 5 | C14, C22, C30 | yes, wrongly | 0.2960 | 58,369 | 131 |
+| 2 with C | 19 of 22 | 3 of 5 | C14, C22, C30 | yes, wrongly | 0.1964 | 38,063 | 92 |
+
+Together 38 of 44. **Verdict by the rule written down before (22 to 39): "fits"**, one case below the upper end. Cost with the matching sessions 0.50 USD. Scored a second time from the raw records, with the same result. The matches were not read by a person; for a try that is not required.
+
+## What was seen
+- **Not one mistake in calculating**, in 60 months of daily balances. The arithmetic is not what makes this task hard.
+- Both arms made the same three mistakes, for the same reason: neither asked whether the limit of 1.00 looks at the interest alone (D3). Every review passed the wrong amounts: in both arms a false "delivered".
+- What was asked had a visible hint in the request ("normally", "payment plan", "in proportion"). D3 has none. C did not ask about D2 either and read it rightly.
+
+## What that means for a comparison
+The rule only looked at the sum. It did not ask whether the two arms can come out differently, and here one single point made all the difference to a perfect score. In a comparison with such tasks most pairs would probably be level, and H1 needs C ahead in five of six. The verdict stands as it is; whether to go on with this task or to make a version 4 with more points that are open without a hint is a decision of the owner. Such a change is made after seeing the outcome of the try. It favours neither arm as far as we can see, since both did the same.

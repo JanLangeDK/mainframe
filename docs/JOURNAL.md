@@ -317,3 +317,9 @@
 - The estimate was 10 USD and two hours; it took 0.31 USD and two minutes. Small tasks are small: try the difficulty and the cost with one run before planning a block.
 - All four runs were right. A test that everybody passes compares nothing.
 - A unit test that calls the real start of something paid must bring its own settings; "nothing is approved" is a state that changes.
+
+## 2027-01-02 Plan 33: the harder task is tried
+- We made the arithmetic hard, and the model made no mistake in it. What it missed was the one open point without a hint in the text.
+- A rule for "hard enough" must also ask whether the things compared can come out differently. Ours looked at the sum only.
+- Three reviews in two arms passed the same wrong amounts: a reviewer who reads the same text misses the same gap.
+- Deliberate faults in an incomplete copy are all "found". Always run the unchanged copy too.
