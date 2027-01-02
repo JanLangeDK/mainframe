@@ -35,3 +35,6 @@ Round 2: all eight changed cases worked out by hand before looking, all right; 4
 | open | low | How the real client reports a cut-off answer was not seen; rehearsed with a stand-in only | |
 
 Ten deliberate faults in complete copies, checksums renewed first, at 22974d2 (an approval ignored, used twice or passed on; used variants; a stopped or empty run judged; freezing after a try; an old answer blamed; a wrong rate): each found by the test that is meant for it; an unchanged copy passes. A first attempt used incomplete copies, in which the unchanged one failed too; it proved nothing and was repeated.
+
+## Version 4 (same day)
+Three more open points and ten changed cases. The same second author worked out all 30 results again from the texts, six by hand before running its calculation; `harder.py` agrees on 30 of 30. Two wordings (when a student's interest is rounded and compared) were sharpened after its remarks, with no change of a result. To save cost there was **no further round of the reviewer**: refusals and limits are the code that was reviewed, with lower limits; new are the rule for "hangs on too few points" and the three rules in `harder.py`, both covered by tests and controls.

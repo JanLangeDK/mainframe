@@ -11,7 +11,7 @@ from . import config
 HOME = config.REPO / "evaluation" / "process"
 FROZEN = HOME / "frozen.json"
 STATED, OPEN = ("S1", "S2", "S3", "S4"), ("D1", "D2", "D3")
-SHAPES = {"rehearsal": (4, 3, 20, 14), "harder": (8, 5, 30, 22)}  # stated rules, open points, cases, hidden cases
+SHAPES = {"rehearsal": (4, 3, 20, 14), "harder": (8, 8, 30, 22)}  # stated rules, open points, cases, hidden cases
 MEASURED, SIMULATED, MISSING = "measured", "simulated", "unavailable"
 
 

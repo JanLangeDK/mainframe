@@ -1,8 +1,8 @@
 {
  "input": {
-  "type": "STANDARD or STUDENT",
+  "type": "STANDARD, STUDENT, or JOINT (a student together with somebody who is not one)",
   "payment_plan": "true or false",
-  "limit": "agreed limit, text with two decimals: 300.00 means that the balance may go down to -300.00",
+  "limit": "agreed limit, text with two decimals: 300.00 means that the balance may go down to -300.00; 0.00 when no limit was agreed",
   "opening": "balance at the end of the last day of the month before, text with two decimals",
   "movements": "list of [day of the month, 1 to 30, amount as text with two decimals]; a minus is money out"
  },

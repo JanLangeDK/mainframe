@@ -1,10 +1,10 @@
 {
- "evaluation/process/PROTOCOL.md": "fc14608f8f1bedc4008365a8ca47be8a3031adfeec7d07c58847fa60427cc9d4",
- "evaluation/process/config.json": "10dc1dd71568b85b8fd5328c986350923f3ea533df186b51838c93a2b621a5a4",
- "evaluation/process/harder/cases.json": "6920b219a20abe2c5d1cbad99512c833e862e22285e13d1563e471ba7b072e4c",
- "evaluation/process/harder/form.json": "7b2ab823d49b7928b1861ec20aa0ae119d26cea218cbe5fe0bee6e6a1de5296f",
- "evaluation/process/harder/misread.json": "490f2e7c517ae483b0b7b429523284ae82be8dde886a28ed2718166ec0cad43e",
- "evaluation/process/harder/owner.json": "5037e260ed2b9cc2682108355419a3eafcb4373ecb9b1947dc292d123130b3bd",
+ "evaluation/process/PROTOCOL.md": "179faa4813a839e33863f5c154964bfa097b9ea7fac47456abad7a128b01a755",
+ "evaluation/process/config.json": "bbf370df5d1ef708f664927ce9c683058b822982ab72dd3923e6af8fa4f32c6e",
+ "evaluation/process/harder/cases.json": "aaafac0966ef549aa5cc7f742f4bbda5540438e08f957edcac3fb8bb27934258",
+ "evaluation/process/harder/form.json": "9cd0005bc71c6024d8275bb0390fe84b29e7f364878d8679841180da48643520",
+ "evaluation/process/harder/misread.json": "826ec14a9f39757737f2753f7c8c21a6e157308116025f19ef9b5ca6c390da45",
+ "evaluation/process/harder/owner.json": "2ce6227afe65b29eb0011289667bcff91c76de468cbe01261c229ce22a1555be",
  "evaluation/process/harder/request.md": "e3bc8e36d619d49fe03a867776337d77153623fb51111f1e0f0d1d565ff637db",
  "evaluation/process/instructions/acceptor.md": "063c021cb28682d4e3a8f88c3167788ad21001e4f19347677c539ec0f8b66d28",
  "evaluation/process/instructions/analyst.md": "764c644e23dc26114e6427e731a3ef499c0793ef724dc66536139ef760894152",
@@ -25,11 +25,11 @@
  "evaluation/process/rehearsal/owner.json": "1fe3a918b0e5173e87714218a0cd9ea99c1e94c972d984ed0771476bb578d1ca",
  "evaluation/process/rehearsal/request.md": "4bf03781dc512217aa302fb649f90ab5c1078306a76127e3ff29374f380a07a4",
  "evaluation/process/treatments.json": "33cb21388d12064bf4a31c261411ca624de291396968b29308ce959cf940151e",
- "scripts/mflib/process.py": "cda2729aa2fd51764dc846f56d9d73b64d779aec4902c41f293bd83d853566c0",
+ "scripts/mflib/process.py": "f01c3d088db2df9a251efe40e1c253900efa8cdd00a68b330750eac078b0ddd7",
  "scripts/mflib/procrun.py": "4315bd3cf962af71bb5908d87dc92571abdfe261135f55254eba688888074d22",
  "scripts/mflib/closedbox.py": "d50da01ec987e2bf8c6f3c5789f664e96466f0b4096f80b986d7a9f58761bca4",
  "scripts/mflib/relay.py": "82030faefda81a3018a17e7ca2af2a6fe24c1000c9dd6484658580c3241a3e62",
  "scripts/mflib/blindprobe.py": "4aedf8970bbde4aac00381bf8d22b599c141eef5972bf029b50ab51e794b0e8d",
- "scripts/mflib/harder.py": "a8dfaf58a3138c3f169f68fa94a8459289d6be5797ebb04743c27b4b11271c73",
- "scripts/process.py": "b967eeb316b9eb24705879315aa7e1272f9a377c4255cc049ad8b99379426eb9"
+ "scripts/mflib/harder.py": "72bd62c86ae1a71ecaa73f8e90bc90f23ef955f1161f75f93d474c6ed70c6d63",
+ "scripts/process.py": "e1f122535d5f7b505888953745f19b262941bca2dd15eefd649929ccfe61763e"
 }

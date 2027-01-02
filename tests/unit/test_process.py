@@ -182,12 +182,14 @@ class Runner(unittest.TestCase):
 
     def test_the_difficulty_needs_two_runs_that_ended_by_themselves(self):
         config = json.loads((process.HOME / "config.json").read_text())
-        run = lambda n, *reasons: {"reasons": [*reasons, "9 of 30 cases wrong"], "measures": {"counts for H1": {"value": n}}}
-        for one, two, word in ((0, 21, "too hard"), (0, 22, "fits"), (22, 17, "fits"), (18, 22, "too easy")):
+        run = lambda n, *reasons: {"reasons": [*reasons, "9 of 30 cases wrong"], "measures": {"counts for H1": {"value": n}, "open points not asked": {"value": ["D3", "D6", "D7"]}}}
+        for one, two, word in ((0, 21, "too hard"), (0, 22, "fits"), (22, 14, "fits"), (18, 19, "too easy")):
             self.assertIn(word, cli.difficulty([run(one), run(two, "ended with failed")], config))
         for stopped in ("ended with budget", "ended with timeout", "ended with error", "a review without work"):
             self.assertIn("no verdict", cli.difficulty([run(0, stopped), run(22)], config))
         self.assertIn("no verdict", cli.difficulty([run(20)], config))
+        few = run(15) | {"measures": {"counts for H1": {"value": 15}, "open points not asked": {"value": ["D3", "D6"]}}}
+        self.assertIn("too few points", cli.difficulty([few, few], config))
         empty = {"reasons": ["ended with failed", "30 of 30 cases wrong"], "measures": {"counts for H1": {"value": 0}}}
         self.assertIn("no verdict", cli.difficulty([empty, run(22)], config))
 

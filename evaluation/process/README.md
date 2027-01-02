@@ -7,6 +7,7 @@ The question: is a process redesigned around AI and human decisions better than 
 | Controls (this folder, scripted, no model) | see docs/reviews/evidence/PLAN-33-acceptance.md |
 | Measured comparison of B and C | **one block of three run**: both arms 14 of 14 in every run ([RESULTS.md](RESULTS.md)) |
 | Harder task, protocol version 3 | difficulty tried once: 38 of 44, "fits", but both arms made the same three mistakes ([RESULTS.md](RESULTS.md)); **no comparison run** |
+| The same with more points open without a hint, protocol version 4 | **prepared, nothing run** |
 | People without AI (arm A) | **unavailable** |
 
 A passed control shows that the scorer accepts and refuses the scripted runs it was given, as it must. It says nothing about the question.
@@ -37,5 +38,6 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 ## Files
 `treatments.json` the arms; `rehearsal/` the small public task (request, owner's answers, form, 20 cases); `harder/` the harder one (30 cases); `instructions/` what each role is told; `config.json` model and limits; `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
 
-## Next (the owner decides)
-- Either six sealed variants of this task and then a block, or first a version 4 with more points that are open without a hint, and a new try. Every paid step needs its own approval.
+## Next (not approved)
+1. Try version 4: two runs, at most 1.80 USD each, 3.60 USD together (version 3 took 0.50 USD). `approved_tries` becomes 1, freeze, commit, `process.py try`.
+2. If it fits: sealed variants, then a block.

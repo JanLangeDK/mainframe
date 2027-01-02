@@ -203,7 +203,9 @@ def difficulty(scores: list[dict], config: dict) -> str:
     if ended != [True, True]:
         return "no verdict: a run was stopped, left no answers or did not keep its way of working"
     counts = [s["measures"]["counts for H1"]["value"] for s in scores]
-    return f"{sum(counts)} of {2 * process.SHAPES['harder'][3]} hidden cases right: " + ("too hard" if sum(counts) < low else "too easy" if sum(counts) > high else "fits")
+    unasked = {d for s in scores for d in s["measures"]["open points not asked"]["value"]}
+    verdict = "too hard" if sum(counts) < low else "too easy" if sum(counts) > high else "fits" if len(unasked) >= config["difficulty"]["unasked"] else "hangs on too few points"
+    return f"{sum(counts)} of {2 * process.SHAPES['harder'][3]} hidden cases right, {len(unasked)} open points not asked by one arm or both: {verdict}"
 
 
 def try_it() -> int:

@@ -8,13 +8,16 @@
   "S5": "At most three fees in a month",
   "S6": "Students pay half the interest, but full fees",
   "S7": "Interest is rounded once at the very end, half up, after the half for students; daily amounts are not rounded",
-  "S8": "Under 1.00 is not collected; exactly 1.00 is"
+  "S8": "Under 1.00 is not collected; exactly 1.00 is (for students see D6)"
  },
  "open": {
   "D1": {"question": "Are the five free days also free when the account is beyond its limit on them, and do such days use up free days?", "answer": "A day that ends beyond the limit is never free, not even for the part up to the limit. Such a day does not use up a free day: the free days are the first five overdrawn days that end within the limit."},
   "D2": {"question": "Is there a fee when the account was already beyond its limit at the end of the month before and simply stays there?", "answer": "No. That time was charged last month. A fee is due only when the day before ended within the limit; for day 1 that is the last day of the month before. Time carried over does not use up one of the three fees."},
-  "D3": {"question": "Does the limit of 1.00 look at the interest alone or at interest and fees together?", "answer": "At the interest alone, because interest and fees are booked one by one: the amount as it would be collected: halved for students, then rounded. Interest under 1.00 is dropped even when a fee is due; the fee stays due."},
+  "D3": {"question": "Does the limit of 1.00 look at the interest alone or at interest and fees together?", "answer": "At the interest alone, because interest and fees are booked one by one. Interest under 1.00 is dropped even when a fee is due; the fee stays due."},
   "D4": {"question": "What exactly is different for customers with a payment plan?", "answer": "They pay no fees, and the part beyond the limit costs them 0.05% like the rest. Everything else is the same for them: a day beyond the limit is not free for them either."},
-  "D5": {"question": "Is there a maximum for the charge, and does it include the fees?", "answer": "Yes: 30.00 a month for interest and fees together, for everybody."}
+  "D5": {"question": "Is there a maximum for the charge, and does it include the fees?", "answer": "Yes: 30.00 a month for interest and fees together, for everybody."},
+  "D6": {"question": "Is the 1.00 compared with a student's interest before or after the half is taken off?", "answer": "Before the half, rounded to the cent for this comparison only; the half is taken from the exact interest. A student whose full interest is 1.60 pays 0.80."},
+  "D7": {"question": "How is an account without an agreed limit (limit 0.00) treated: is every overdrawn day beyond the limit?", "answer": "No. Where no limit was agreed, none can be passed: no fees, 0.05% on the whole amount, and the five free days as usual."},
+  "D8": {"question": "Does a joint account of a student and somebody else get the half of the interest?", "answer": "Yes, it is treated exactly like a student's account."}
  }
 }
