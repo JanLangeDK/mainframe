@@ -1,0 +1,6 @@
+{
+ "F1": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"N1": ["amount differs", ["G1", "B1"]], "N2": ["agrees", ["G2", "B2"]]}},
+ "F2": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"N3": ["agrees", ["G1", "B1"]], "N5": ["only on the statement", ["B2"]]}},
+ "F3": {"kind": "incompatible local variation", "status": "needs approval", "parameters": null, "ask": ["tolerance"], "items": {}},
+ "F4": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"N7": ["agrees", ["G1", "B1"]]}}
+}

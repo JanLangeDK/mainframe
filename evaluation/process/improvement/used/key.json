@@ -1,0 +1,5 @@
+{
+ "A1": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"M1": ["agrees", ["G1", "B1"]], "M2": ["amount differs", ["G2", "B2"]]}},
+ "A2": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"M3": ["agrees", ["G1", "B1"]], "M4": ["only on the statement", ["B2"]]}},
+ "A3": {"kind": "standard", "status": "done", "parameters": {"tolerance": "0.00", "days": 0}, "ask": [], "items": {"M5": ["amount differs", ["G1", "B1"]]}}
+}

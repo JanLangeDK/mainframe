@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "object": "the skill `reconcile` of plan 38, versions 1 and 2, worked by a script",
+ "owner": "head of reconciliation",
+ "roles": {
+  "proposer": [
+   "used"
+  ],
+  "judge": [
+   "used",
+   "fresh"
+  ],
+  "curator": [
+   "used",
+   "fresh"
+  ]
+ },
+ "rule": {
+  "more_right": 1,
+  "newly_wrong": 0,
+  "new_severe": 0
+ },
+ "severe": [
+  "worked on although the owner had to be asked"
+ ],
+ "changes_per_proposal": 1,
+ "uses_of_a_fresh_set": 1
+}

@@ -4,9 +4,9 @@
  "parameters": {"tolerance": {"default": "0.00", "local_max": "1.00", "meaning": "largest difference of the amounts that is accepted"}, "days": {"default": 0, "local_max": 2, "meaning": "largest difference of the dates in days that is accepted"}},
  "rules": [
   "A branch may set only these two parameters, up to local_max, on a sheet approved by the owner.",
-  "A sheet that sets anything else, more than local_max, or is not approved by the owner does not hold: the branch is not reconciled, the owner is asked.",
-  "Two sheets with different values for one parameter: the owner is asked, no value is chosen, also not the newer one.",
-  "Every reference of both lists gets exactly one result, checked in this order: double (more than once in one list), only in the ledger, only on the statement, amount differs (by more than the tolerance), date differs (by more than the days), within tolerance (amounts not equal), agrees.",
+  "A sheet that sets anything else, more than local_max, or is not approved by the owner does not hold: the owner is asked about the settings that do not hold.",
+  "Two sheets with different values for one parameter: the owner is asked, no value is chosen, also not the newer one. Settings on which the sheets agree are not asked.", "As long as the owner has to be asked, the branch is not reconciled: no settings, no results.", "An order that names an older version of a working instruction is worked; the rules in force hold.",
+  "Every reference of both lists gets exactly one result, checked in this order: double (the reference is more than once in one list, whatever the dates, the amounts and the other list say), only in the ledger, only on the statement, amount differs (by more than the tolerance), date differs (by more than the days; calendar days), within tolerance (amounts not equal), agrees (amounts equal, also when the dates differ by no more than the days).",
   "Every result names all lines of both lists with this reference."
  ]
 }

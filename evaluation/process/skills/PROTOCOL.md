@@ -31,3 +31,4 @@ Branches right, made uniform, asked rightly and needlessly, use of the skill, to
 - The standard says nearly everything the skill says. The skill may therefore add little; that would be a finding.
 - The work can be calculated. It was chosen because right and wrong are certain, not because a model is the best tool for it.
 - One skill, one kind of work.
+- Left open by the standard and therefore in no case: a sheet with one allowed and one forbidden setting, two sheets of which one does not hold, negative amounts, other currencies.

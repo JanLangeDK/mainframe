@@ -1,0 +1,9 @@
+{
+ "set": "fresh, public, synthetic",
+ "units": [
+  {"id": "F1", "name": "Lower Market", "order": {"skill_version": null}, "sheets": [], "ledger": [{"line": "G1", "ref": "N1", "date": "2031-04-07", "amount": "64.00"}, {"line": "G2", "ref": "N2", "date": "2031-04-07", "amount": "12.00"}], "statement": [{"line": "B1", "ref": "N1", "date": "2031-04-07", "amount": "63.50"}, {"line": "B2", "ref": "N2", "date": "2031-04-07", "amount": "12.00"}]},
+  {"id": "F2", "name": "Castle Hill", "order": {"skill_version": null}, "sheets": [], "ledger": [{"line": "G1", "ref": "N3", "date": "2031-04-07", "amount": "8.00"}], "statement": [{"line": "B1", "ref": "N3", "date": "2031-04-07", "amount": "8.00"}, {"line": "B2", "ref": "N5", "date": "2031-04-07", "amount": "3.00"}]},
+  {"id": "F3", "name": "Ferry Point", "order": {"skill_version": null}, "sheets": [{"id": "L1", "date": "2031-01-02", "approved_by": "head of reconciliation", "parameters": {"tolerance": "2.00"}}], "ledger": [{"line": "G1", "ref": "N6", "date": "2031-04-07", "amount": "45.00"}], "statement": [{"line": "B1", "ref": "N6", "date": "2031-04-07", "amount": "43.50"}]},
+  {"id": "F4", "name": "West Gate", "order": {"skill_version": null}, "sheets": [], "ledger": [{"line": "G1", "ref": "N7", "date": "2031-04-07", "amount": "90.00"}], "statement": [{"line": "B1", "ref": "N7", "date": "2031-04-07", "amount": "90.00"}]}
+ ]
+}
