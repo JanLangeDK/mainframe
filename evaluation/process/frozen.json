@@ -1,9 +1,9 @@
 {
- "evaluation/process/PROTOCOL.md": "75b5a9c4adb4d645df264764f27a397e08fdfe53641112bf64c6a93084bf39a8",
+ "evaluation/process/PROTOCOL.md": "33069c660c2d1f47621619cfd086d456aa5adecd4ac591b1f356048de6fd27f6",
  "evaluation/process/rehearsal/cases.json": "e937c2ce5749a5e5f3163044492fdc93fbcf3f1ea0c298e024b707e91c7cfad3",
  "evaluation/process/rehearsal/form.json": "40c4d8f7d90cda2b31bb86aff707aa68aaf75d41095335657a0cb3c5403689ec",
  "evaluation/process/rehearsal/owner.json": "1fe3a918b0e5173e87714218a0cd9ea99c1e94c972d984ed0771476bb578d1ca",
  "evaluation/process/rehearsal/request.md": "4bf03781dc512217aa302fb649f90ab5c1078306a76127e3ff29374f380a07a4",
  "evaluation/process/treatments.json": "52ebabfcaeb1e58eb742d48fb242f7db38a2c81c9e81d2f26833de3885ce88e7",
- "scripts/mflib/process.py": "7dcf4fbcf1ab91136de39689689dafef2d6b4a2c823b2d557584482a903d803a"
+ "scripts/mflib/process.py": "73a78c4835129fe420bf042f028ac75c6af421fa74f6466ed4831ec6c8e1d20b"
 }

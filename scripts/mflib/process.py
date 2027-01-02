@@ -219,16 +219,16 @@ def score(record: dict, v: dict, arm: dict) -> dict:
     broken = schema_problems(record, [s["stage"] for s in arm["stages"]])
     if broken:
         ended = (record.get("events") or [{}])[-1].get("outcome")
-        return {**result, "status": "invalid" if ended == "error" else "not accepted", "reasons": broken}
+        return {**result, "status": "invalid" if ended == "error" else "not accepted", "reasons": broken, "measures": {"counts for H1": value(0, MEASURED if record.get("clock") == "measured" else SIMULATED)}}
     outcome, wrong = record["events"][-1].get("outcome"), wrong_cases(record["answers"], v["cases"])
     reasons = frame_problems(record) + event_problems(record, arm["stages"])
     if record.get("variant") != v["name"]:
         reasons.append("the record belongs to another variant")
     if set(record["answers"]) - {c["id"] for c in v["cases"]}:
         reasons.append("answers to cases that do not exist")
+    kept = not reasons and outcome in ("delivered", "failed")
     if outcome != "delivered":
         reasons.append(f"ended with {outcome}")
-    kept = not reasons
     if wrong:
         reasons.append(f"{len(wrong)} of {len(v['cases'])} cases wrong" + (": FALSE COMPLETION" if outcome == "delivered" else ""))
     status = "invalid" if outcome == "error" else "not accepted" if reasons else "accepted"

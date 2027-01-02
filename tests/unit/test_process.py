@@ -93,7 +93,11 @@ class Scores(unittest.TestCase):
         late = copy.deepcopy(self.record)
         late["events"][-1]["outcome"] = "timeout"
         wrong = rehearsal.good("C", ARMS["C"]["stages"], V["cases"], broken="D3")
-        self.assertEqual([scored(r)["measures"]["counts for H1"]["value"] for r in (self.record, late, wrong)], [14, 0, 11])
+        honest = copy.deepcopy(wrong)
+        honest["events"][-1]["outcome"] = "failed"
+        unreadable = {**self.record, "events": []}
+        counts = [scored(r)["measures"]["counts for H1"]["value"] for r in (self.record, late, wrong, honest, unreadable)]
+        self.assertEqual(counts, [14, 0, 11, 11, 0])
 
     def test_a_malformed_record_of_a_harness_error_is_invalid(self):
         self.record["events"][-1]["outcome"] = "error"

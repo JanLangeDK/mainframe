@@ -24,8 +24,8 @@ The request, the form of input and output, and six example cases that show state
 3. It ended by itself within the limits.
 
 ## What a run counts in the decision
-- A complete run that ended by itself counts with its hidden cases right, also when some are wrong.
-- A run that is not accepted for any other reason (time, budget, a broken way of working) counts 0, whatever answers it left.
+- A run with a correct event record that ended by itself counts with its hidden cases right, whether it says "delivered" or "failed". Saying honestly that it failed costs nothing; a false "delivered" is reported as such.
+- A run that is not accepted for any other reason (time, budget, a broken way of working, a record that can not be read) counts 0, whatever answers it left.
 - A pair with an invalid run stays one of the six and supports nothing. Its cost is reported.
 
 ## Measures
