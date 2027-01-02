@@ -2,7 +2,7 @@
 
 ## The expected results
 A second author (an agent in a folder with the request, the form, the owner's answers and the inputs only; kept apart by instruction, not by a wall) worked out all 30 results from the texts, with a calculation of its own and eight accounts by hand before running it. `scripts/mflib/harder.py`, written by the implementer, agrees on 30 of 30. The author is a model of the same family.
-The second author named four wordings of the first draft that allowed two readings. They were sharpened; no result changed by that. Nine accounts were changed afterwards for finding 3 below, and all 30 were worked out again.
+The second author named four wordings of the first draft that allowed two readings. They were sharpened; no result changed by that. Eight accounts were changed afterwards for finding 3 below, and all 30 were worked out again.
 
 ## The review
 Reviewer: the `qa` agent, read-only, no MVS, no sealed content, no paid command. It could run `qarun.py COMMIT offline` only; the rest was read and traced.
@@ -10,8 +10,9 @@ Reviewer: the `qa` agent, read-only, no MVS, no sealed content, no paid command.
 | Round | Commit | Verdict |
 |---|---|---|
 | 1 | 99761c0 | PASS WITH FINDINGS, three medium: repair before a try |
+| 2 | f85ffef | PASS WITH FINDINGS, two medium, **repaired after this last review** |
 
-The reviewer worked out eight cases by hand before looking at the results, and seven after: all right. It found no way to spend money without an approval.
+The reviewer worked out eight cases by hand before looking at the results, and eight after: all right. It found no way to spend money without an approval.
 
 | No | Severity | Finding | Repair |
 |---|---|---|---|
@@ -22,5 +23,15 @@ The reviewer worked out eight cases by hand before looking at the results, and s
 | 5 | low | A used approval was known from the folder of version 2 only | approvals count per version and are 0; a block also needs sealed variants of the harder task |
 | 6 | low | The range could be changed after a try | `freeze` refuses after any paid run of the version |
 | 7 | low | Missing tests, a broken message, wording, documents behind | repaired |
+
+Round 2: all eight changed cases worked out by hand before looking, all right; 4 USD per run and 8 USD for a try confirmed as upper bounds at list prices.
+
+| No | Severity | Finding | Repair |
+|---|---|---|---|
+| 1 | medium | A run that left no answers at all could still give "fits" | no verdict |
+| 2 | medium | A second block could have used the same two sealed variants again | refused |
+| 3 | low | An approval would have passed to the next version | tied to its version |
+| 4 | low | An earlier cut-off answer could explain a later fault of the harness | only answers of the same session count |
+| open | low | How the real client reports a cut-off answer was not seen; rehearsed with a stand-in only | |
 
 Six deliberate faults in copies, checksums renewed first (approval ignored for try and block, a used approval counted as unused, a stopped run judged, freezing after a try, a wrong rate): each found by the test that is meant for it; an unchanged copy passes. (A first attempt used incomplete copies, in which the unchanged one failed too; it proved nothing and was repeated at 1366a74.)

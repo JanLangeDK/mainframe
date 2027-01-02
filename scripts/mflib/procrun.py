@@ -77,9 +77,9 @@ def usage(folder: Path) -> dict:
     return total
 
 
-def cut_off(folder: Path) -> bool:
-    """Did the last answer end at the limit for one answer? That is a limit of the arm, no fault of the harness."""
-    answers = sorted(folder.glob("*-answer.txt"))
+def cut_off(folder: Path, before: int) -> bool:
+    """Did the last answer of this session (after the first `before` ones) end at the limit for one answer? That is a limit of the arm, no fault of the harness."""
+    answers = sorted(folder.glob("*-answer.txt"))[before:]
     return bool(answers) and re.search(r'"stop_reason": ?"max_tokens"', answers[-1].read_text(errors="replace")) is not None
 
 
@@ -108,7 +108,7 @@ class Run:
         """The final text of one fresh session, or Ended."""
         self.sessions += 1
         limits, source = way.config["limits"], self.place / "empty"
-        stopped, options = False, ["--effort", self.config["effort"], "--max-budget-usd", str(limits["usd"])]
+        stopped, before, options = False, way.count, ["--effort", self.config["effort"], "--max-budget-usd", str(limits["usd"])]
         try:
             output = closedbox.session(source, self.place / f"home-{self.sessions}", way.port, message, self.config["model"], max(1, int(way.deadline - time.monotonic())), options=options).stdout
         except subprocess.TimeoutExpired as e:
@@ -122,7 +122,7 @@ class Run:
         end = next((e for e in blindprobe.events(output) if e.get("type") == "result"), {})
         if end.get("subtype") == "success" and not end.get("is_error"):
             return end["result"]
-        raise Ended("budget" if end.get("subtype") == "error_max_budget_usd" or cut_off(way.record) else ENDINGS.get((way.refused or [""])[-1], "error"))
+        raise Ended("budget" if end.get("subtype") == "error_max_budget_usd" or cut_off(way.record, before) else ENDINGS.get((way.refused or [""])[-1], "error"))
 
     def say(self, by: str, message: str, stage: dict) -> str:
         """One more message in a context; its earlier exchange goes with it."""

@@ -148,12 +148,29 @@ class Runner(unittest.TestCase):
 
     def test_nothing_paid_starts_without_an_approval_or_twice_for_one(self):
         for start, kind in ((cli.block, "block"), (cli.try_it, "try")):
-            for approved in (0, 1):
+            for approved in (0, 1):  # with 1, one is used
                 with self.subTest(kind=kind, approved=approved), self.settings(approved_blocks=approved, approved_tries=approved) as err:
                     if approved:
                         cli.new_folder(kind, []).mkdir(parents=True)
                     self.assertEqual(start(), 5)
                     self.assertIn("everything that was approved is used", err.getvalue())
+
+    def test_a_second_block_needs_variants_of_its_own(self):
+        with self.settings(approved_blocks=2) as err:
+            cli.new_folder("block", []).mkdir(parents=True)
+            self.assertEqual(cli.block(), 5)
+        self.assertIn("variants and an order of its own", err.getvalue())
+
+    def test_an_approval_does_not_pass_to_the_next_version(self):
+        for start in (cli.block, cli.try_it):
+            with self.settings(version=99, approved_blocks=1, approved_tries=1) as err:
+                self.assertEqual(start(), 5)
+            self.assertIn("the approval is for another version", err.getvalue())
+
+    def test_an_earlier_answer_that_was_cut_off_does_not_explain_a_later_fault(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "001-answer.txt").write_text('data: {"delta": {"stop_reason": "max_tokens"}}')
+            self.assertEqual([procrun.cut_off(Path(folder), n) for n in (0, 1)], [True, False])
 
     def test_nothing_is_frozen_again_after_a_paid_run(self):
         before = process.FROZEN.read_bytes()
@@ -171,6 +188,8 @@ class Runner(unittest.TestCase):
         for stopped in ("ended with budget", "ended with timeout", "ended with error", "a review without work"):
             self.assertIn("no verdict", cli.difficulty([run(0, stopped), run(22)], config))
         self.assertIn("no verdict", cli.difficulty([run(20)], config))
+        empty = {"reasons": ["ended with failed", "30 of 30 cases wrong"], "measures": {"counts for H1": {"value": 0}}}
+        self.assertIn("no verdict", cli.difficulty([empty, run(22)], config))
 
     def test_a_misread_rule_is_named_exactly(self):
         for rule in process.STATED + process.OPEN:

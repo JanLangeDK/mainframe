@@ -148,6 +148,7 @@ def new_folder(kind: str, used: list[Path]) -> Path:
 def refusals(config: dict, used: bool) -> list[str]:
     """Why nothing paid may start. The provider is asked last; that costs nothing."""
     reasons = [*evaluatorstore.problems(), *(["everything that was approved is used"] if used else []),
+               *(["the approval is for another version"] if config["approved_for_version"] != config["version"] else []),
                *(["the frozen files were changed"] if json.loads(process.FROZEN.read_text()) != process.checksums() else []),
                *(["there are changes that are not committed"] if legacyexport.git("status", "--porcelain") else [])]
     key = os.environ.get("ANTHROPIC_API_KEY", "")
@@ -184,7 +185,7 @@ def block() -> int:
     """One block in the fixed order."""
     config, used = json.loads(CONFIG.read_text()), runs_of("block")
     order = json.loads((process.HOME / "treatments.json").read_text())["block_order"]
-    reasons = refusals(config, len(used) >= config["approved_blocks"])
+    reasons = refusals(config, len(used) >= config["approved_blocks"]) + (["a further block needs variants and an order of its own"] if used else [])
     if not reasons and any(process.profile_problems(process.variant(PRIVATE / name), "harder") for name, _ in order):
         reasons = ["there are no fresh sealed variants of the harder task"]
     if reasons:
@@ -197,9 +198,10 @@ def block() -> int:
 def difficulty(scores: list[dict], config: dict) -> str:
     """Judged on both arms together, so that the choice of the task favours neither."""
     low, high = config["difficulty"]["from"], config["difficulty"]["to"]
-    ended = [all(r == "ended with failed" or "cases wrong" in r for r in s["reasons"]) for s in scores]
+    nothing_right = f"{process.SHAPES['harder'][2]} of {process.SHAPES['harder'][2]} cases wrong"  # no answers at all: the form failed, not the task
+    ended = [all(r == "ended with failed" or ("cases wrong" in r and nothing_right not in r) for r in s["reasons"]) for s in scores]
     if ended != [True, True]:
-        return "no verdict: a run was stopped or did not keep its way of working"
+        return "no verdict: a run was stopped, left no answers or did not keep its way of working"
     counts = [s["measures"]["counts for H1"]["value"] for s in scores]
     return f"{sum(counts)} of {2 * process.SHAPES['harder'][3]} hidden cases right: " + ("too hard" if sum(counts) < low else "too easy" if sum(counts) > high else "fits")
 

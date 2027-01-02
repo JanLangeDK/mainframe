@@ -1,6 +1,6 @@
 {
- "evaluation/process/PROTOCOL.md": "91eb47108e602245848f62ba5ac24cc0bb61cf2661ddc6177554e9fbe9d74ce8",
- "evaluation/process/config.json": "c006dad936213480bd3367d87d1bb3927186240c24b4844cc698c4a86f2fed15",
+ "evaluation/process/PROTOCOL.md": "0af49c98ac00a07e44a1e0e97d3bfaa4bc82ca7dff3a8cfa99a47234974bbf43",
+ "evaluation/process/config.json": "86d8ed0be0c80810e9c0a135d3943247fd2ca98b9dfdf5669aac21a2307adbbd",
  "evaluation/process/harder/cases.json": "6920b219a20abe2c5d1cbad99512c833e862e22285e13d1563e471ba7b072e4c",
  "evaluation/process/harder/form.json": "7b2ab823d49b7928b1861ec20aa0ae119d26cea218cbe5fe0bee6e6a1de5296f",
  "evaluation/process/harder/misread.json": "490f2e7c517ae483b0b7b429523284ae82be8dde886a28ed2718166ec0cad43e",
@@ -26,10 +26,10 @@
  "evaluation/process/rehearsal/request.md": "4bf03781dc512217aa302fb649f90ab5c1078306a76127e3ff29374f380a07a4",
  "evaluation/process/treatments.json": "33cb21388d12064bf4a31c261411ca624de291396968b29308ce959cf940151e",
  "scripts/mflib/process.py": "cda2729aa2fd51764dc846f56d9d73b64d779aec4902c41f293bd83d853566c0",
- "scripts/mflib/procrun.py": "c7c6c6ff116e22fa5f5fc03953c56d44c059304df88a8cbe125f2abc08e69941",
+ "scripts/mflib/procrun.py": "4315bd3cf962af71bb5908d87dc92571abdfe261135f55254eba688888074d22",
  "scripts/mflib/closedbox.py": "d50da01ec987e2bf8c6f3c5789f664e96466f0b4096f80b986d7a9f58761bca4",
  "scripts/mflib/relay.py": "82030faefda81a3018a17e7ca2af2a6fe24c1000c9dd6484658580c3241a3e62",
  "scripts/mflib/blindprobe.py": "4aedf8970bbde4aac00381bf8d22b599c141eef5972bf029b50ab51e794b0e8d",
  "scripts/mflib/harder.py": "a8dfaf58a3138c3f169f68fa94a8459289d6be5797ebb04743c27b4b11271c73",
- "scripts/process.py": "a79760e50ea741a8a3c242c99425b9f7f26075a1694bb8b7498ebc33e97debd8"
+ "scripts/process.py": "b967eeb316b9eb24705879315aa7e1272f9a377c4255cc049ad8b99379426eb9"
 }

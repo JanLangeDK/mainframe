@@ -1,5 +1,6 @@
 {
  "version": 3,
+ "approved_for_version": 3,
  "approved_blocks": 0,
  "approved_tries": 0,
  "difficulty": {"from": 22, "to": 39},
