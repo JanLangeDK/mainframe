@@ -1,0 +1,12 @@
+{
+ "evaluation/process/skills/PROTOCOL.md": "70516970d8be03816ccea07c394a9e771503317860826dd1c069aa4fbd17d2f3",
+ "evaluation/process/skills/reconcile/1.md": "24a1eab317a6b3667332f72b5eed61b1250c3fbbebface549752dfa6da5ca949",
+ "evaluation/process/skills/reconcile/2.md": "4e6b91d4bb99e7f20a7a6ff68d63926bf07e052e0071e62c00e203d408209353",
+ "evaluation/process/skills/reconcile/versions.json": "6c1202704002b487f95b1242568b3026d6aa9f1080eb3399e9eb0abe8af716f6",
+ "evaluation/process/skills/rehearsal/key.json": "c6fefcf7d8843c76e9d397f218a5bdf2353e33c52beda2d7225ea9527323c2bd",
+ "evaluation/process/skills/rehearsal/units.json": "c2d11e79ebcc64a7c1e10fc131ea5720f262e93842302f021020101715409236",
+ "evaluation/process/skills/standard.json": "b440e9bd2110af73b4a5cbb13aab8b53440ff232074cf287c07efbfebaaaa2cd",
+ "scripts/skills.py": "f7e07c97546c18905167a9ca0bae284da55e3c4d9d4d2e90cdfaf606eb4cf2b2",
+ "scripts/mflib/skills.py": "3bd461f89bffd211457e0cca7061fb5f504663d4109e6032c45304a025a13a72",
+ "scripts/mflib/skillscript.py": "f15cb4dcce170d66a3d201e2132ee9c56b4866615d4b2b9d3ca670eb4a6eaf56"
+}

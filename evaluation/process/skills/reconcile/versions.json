@@ -1,0 +1,18 @@
+{
+ "name": "reconcile",
+ "owner": "head of reconciliation",
+ "versions": [
+  {
+   "version": 1,
+   "replaces": null,
+   "status": "retired",
+   "sha256": "24a1eab317a6b3667332f72b5eed61b1250c3fbbebface549752dfa6da5ca949"
+  },
+  {
+   "version": 2,
+   "replaces": 1,
+   "status": "approved for the simulation only",
+   "sha256": "4e6b91d4bb99e7f20a7a6ff68d63926bf07e052e0071e62c00e203d408209353"
+  }
+ ]
+}
