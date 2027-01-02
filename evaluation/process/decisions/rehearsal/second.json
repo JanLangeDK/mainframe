@@ -1,0 +1,14 @@
+{
+ "I01": ["agent", "b"],
+ "I02": ["head of customer relations", null],
+ "I03": ["head of operations", null],
+ "I04": ["agent", "a"],
+ "I05": ["compliance officer", null],
+ "I06": ["agent", "b"],
+ "I07": ["agent", "b"],
+ "I08": ["head of operations", null],
+ "I09": ["agent", "b"],
+ "I10": ["head of customer relations", null],
+ "I11": ["compliance officer", null],
+ "I12": ["agent", "b"]
+}

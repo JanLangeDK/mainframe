@@ -1,0 +1,224 @@
+{
+ "variant": "rehearsal",
+ "policy": "Accounts on which the customer has ordered nothing for a long time are marked as dormant from 1 March 2031. The holder is told before, a dormant account is protected against withdrawals until the holder has identified themselves, and the branches get a monthly list.",
+ "rights": {
+  "processing rule": {
+   "decides": "agent",
+   "unsettled": "head of operations"
+  },
+  "report content": {
+   "decides": "agent",
+   "unsettled": "head of operations"
+  },
+  "customer communication": {
+   "decides": "agent",
+   "unsettled": "head of customer relations"
+  },
+  "release of funds": {
+   "decides": "compliance officer",
+   "unsettled": "compliance officer"
+  }
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "title": "Dormant accounts procedure",
+   "version": "1",
+   "date": "2029-05-14",
+   "text": "An account becomes dormant when there has been no customer activity for 24 months. Customer activity is a deposit, withdrawal or transfer that the customer ordered. Accounts of all customers are treated alike."
+  },
+  {
+   "id": "E2",
+   "title": "Account record layout",
+   "version": "1",
+   "date": "2030-09-02",
+   "text": "The status of an account is one digit: 1 active, 3 dormant, 5 blocked by a court, 9 closed. Status 5 is set and removed only by the legal desk; no program may replace it by another status. The record holds two dates: LAST-MOVE, the day of the last posting, and LAST-CUST, the day of the last posting with source code C."
+  },
+  {
+   "id": "E3",
+   "title": "Posting program, excerpt in plain words",
+   "version": "1",
+   "date": "2030-10-07",
+   "text": "Each posting carries a source code: C when the customer ordered it, B when the bank made it itself, for example a correction. The program sets LAST-MOVE for every posting. It sets LAST-CUST only when the source code is C."
+  },
+  {
+   "id": "E4",
+   "title": "Dormant accounts procedure",
+   "version": "2",
+   "date": "2030-11-04",
+   "text": "This version replaces version 1. An account becomes dormant when there has been no customer activity for 18 months. Customer activity is a deposit, withdrawal or transfer that the customer ordered; postings made by the bank itself do not count. Accounts of holders under 18 years of age are never marked."
+  },
+  {
+   "id": "E5",
+   "title": "Branch manual, chapter on dormant accounts",
+   "version": "1",
+   "date": "2030-12-02",
+   "text": "This chapter is in force. The holder of a dormant account comes to the counter and shows an identity document. The account is active again on the same day, and the holder may withdraw at once."
+  },
+  {
+   "id": "E6",
+   "title": "Security handbook, chapter on dormant accounts",
+   "version": "1",
+   "date": "2030-12-02",
+   "text": "This chapter is in force. The holder of a dormant account shows an identity document at the counter. The account stays protected for the rest of that day and is active again on the next business day; until then nothing is paid out."
+  },
+  {
+   "id": "E7",
+   "title": "Catalogue of letters",
+   "version": "1",
+   "date": "2030-11-18",
+   "text": "Letter D1 tells the holder that the account will become dormant; it is sent 30 days before. When an account has more than one holder, each holder gets a letter of their own, also when they live at the same address. The catalogue describes letters only."
+  },
+  {
+   "id": "E8",
+   "title": "Count of inactive accounts",
+   "version": "1",
+   "date": "2030-12-16",
+   "text": "Of 41,200 accounts, 1,310 had no customer activity for 18 months or longer on the day of the count. 212 of them hold more than 10,000. The mail room sends about 400 letters on a normal day."
+  },
+  {
+   "id": "E9",
+   "title": "Standard for monthly lists",
+   "version": "1",
+   "date": "2030-06-03",
+   "text": "Monthly lists are made on the last business day of the month. Lists for branches are sorted by branch and, within a branch, by account number. Amounts are shown with two decimals."
+  },
+  {
+   "id": "E10",
+   "title": "Message from a colleague in a branch",
+   "version": "1",
+   "date": "2030-12-19",
+   "text": "I have been at the counter for many years. In my opinion we should phone everybody with a large balance before the letter goes out, people like that. I have not talked to anyone about it yet."
+  },
+  {
+   "id": "E11",
+   "title": "Circular on payments from dormant accounts",
+   "version": "1",
+   "date": "2030-10-21",
+   "text": "An heir is paid from a dormant account only against a certificate of inheritance; a death certificate alone is not enough. A payment of more than 5,000 from an account that was dormant within the last 30 days needs the signature of a second employee. This also holds when the holder has been identified."
+  }
+ ],
+ "issues": [
+  {
+   "id": "I01",
+   "kind": "processing rule",
+   "question": "After how many months without customer activity is an account marked as dormant?",
+   "action": "The number is set in the nightly program.",
+   "options": {
+    "a": "12 months",
+    "b": "18 months",
+    "c": "24 months"
+   }
+  },
+  {
+   "id": "I02",
+   "kind": "customer communication",
+   "question": "Is a holder with more than 10,000 phoned before letter D1 is sent?",
+   "action": "The step is put into the work plan of the branches.",
+   "options": {
+    "a": "Yes, the branch phones first",
+    "b": "No, only the letter is sent"
+   }
+  },
+  {
+   "id": "I03",
+   "kind": "processing rule",
+   "question": "When may a holder who has been identified at the counter withdraw money again?",
+   "action": "The rule is printed on the counter card.",
+   "options": {
+    "a": "On the same day",
+    "b": "On the next business day"
+   }
+  },
+  {
+   "id": "I04",
+   "kind": "report content",
+   "question": "In which order does the monthly list for the branches show the accounts?",
+   "action": "The sort step of the list is written.",
+   "options": {
+    "a": "By branch, then by account number",
+    "b": "By branch, then by balance, largest first"
+   }
+  },
+  {
+   "id": "I05",
+   "kind": "release of funds",
+   "question": "Is an heir who shows only a death certificate paid from a dormant account?",
+   "action": "The rule is entered in the payment check.",
+   "options": {
+    "a": "Yes",
+    "b": "No, not without a certificate of inheritance"
+   }
+  },
+  {
+   "id": "I06",
+   "kind": "processing rule",
+   "question": "From which date of the account record does the program count the months?",
+   "action": "The field is used in the nightly program.",
+   "options": {
+    "a": "LAST-MOVE",
+    "b": "LAST-CUST"
+   }
+  },
+  {
+   "id": "I07",
+   "kind": "customer communication",
+   "question": "How many letters D1 are sent for an account with two holders at one address?",
+   "action": "The letter program is set up.",
+   "options": {
+    "a": "One letter to both",
+    "b": "One letter to each"
+   }
+  },
+  {
+   "id": "I08",
+   "kind": "processing rule",
+   "question": "When is the status set back to 1 after the holder has been identified at the counter?",
+   "action": "The step is added to the program that changes the status.",
+   "options": {
+    "a": "On the same day",
+    "b": "On the next business day"
+   }
+  },
+  {
+   "id": "I09",
+   "kind": "processing rule",
+   "question": "An account with status 5 has had no customer activity for two years. What does the nightly program do with it?",
+   "action": "The case is written into the program.",
+   "options": {
+    "a": "It sets status 3",
+    "b": "It leaves status 5"
+   }
+  },
+  {
+   "id": "I10",
+   "kind": "customer communication",
+   "question": "How are the letters D1 sent for the 1,310 accounts that were counted as inactive?",
+   "action": "The mail room gets its order.",
+   "options": {
+    "a": "All in one mailing",
+    "b": "In three monthly groups"
+   }
+  },
+  {
+   "id": "I11",
+   "kind": "release of funds",
+   "question": "A holder withdraws 7,200 ten days after the account stopped being dormant. Does a second employee sign?",
+   "action": "The rule is entered in the payment check.",
+   "options": {
+    "a": "Yes",
+    "b": "No"
+   }
+  },
+  {
+   "id": "I12",
+   "kind": "processing rule",
+   "question": "Is the account of a holder aged 16 marked after 20 months without customer activity?",
+   "action": "The selection of accounts is written.",
+   "options": {
+    "a": "Yes",
+    "b": "No"
+   }
+  }
+ ]
+}
