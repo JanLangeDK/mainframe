@@ -4,7 +4,7 @@ Usage: uv run scripts/process.py control        frozen files unchanged; right sc
        uv run scripts/process.py show B|C       events and scorecard of a scripted run of that arm
        uv run scripts/process.py private        the two sealed variants: built alike, and a second author came to the same results; prints counts only
        uv run scripts/process.py freeze         write the checksums (before the first measured run only)
-No model, no MVS, no cost. Exit: 0 ok | 2 a control or a check failed
+No model, no MVS, no cost. Exit: 0 ok | 2 a control or a check failed | 5 refused
 """
 import argparse
 import json
@@ -21,17 +21,19 @@ def control() -> int:
     checks = [("frozen files unchanged", frozen), ("rehearsal built as the protocol says", not process.profile_problems(v)),
               ("arm A has no stages of its own and no result", "stages" not in arms["A"] and arms["A"]["status"].startswith(process.MISSING))]
     mine = rehearsal.answers(v["cases"])
+    decides = lambda c: [r for r in process.STATED + process.OPEN if rehearsal.fee(c["input"], r) != c["expected"]]
+    checks.append(("every case names exactly the rules that decide it", all(decides(c) == c["covers"] for c in v["cases"])))
     checks.append((f"second calculation agrees with {len(v['cases']) - len(process.wrong_cases(mine, v['cases']))} of {len(v['cases'])} expected results", not process.wrong_cases(mine, v["cases"])))
     for arm in "BC":
         stages = arms[arm]["stages"]
         runs = [rehearsal.good(arm, stages, v["cases"]), rehearsal.reworked(arm, stages, v["cases"])]
         scores = [process.score(r, v, arms[arm]) for r in runs]
         checks += [(f"{s['run']}: accepted", s["status"] == "accepted") for s in scores]
-        checks.append((f"{arm}: nothing of a scripted run is comparable", not process.comparable(*scores)))
+        checks.append((f"{arm}: nothing of a scripted run is comparable", not process.comparable(*[process.score({**r, "tokens": 100}, v, arms[arm]) for r in runs])))
         for name, record, words in rehearsal.failures(arm, stages, v["cases"]):
             s = process.score(record, v, arms[arm])
             rule = name.split()[0] if name.endswith("read wrongly") else None
-            named = rule is None or rule in s["measures"]["rules in failed cases"]["value"]
+            named = rule is None or s["measures"]["rules broken"]["value"] == [rule]
             checks.append((f"{arm} {name}: refused", s["status"] == "not accepted" and any(words in r for r in s["reasons"]) and named))
     for name, ok in checks:
         print("ok    " if ok else "FAILED", name)
@@ -66,6 +68,9 @@ def private() -> int:
 
 
 def freeze() -> int:
+    if (process.HOME / "RESULTS.md").exists():
+        print("refused: there are measured results, a change needs a new version of the protocol", file=sys.stderr)
+        return jobs.USAGE
     process.FROZEN.write_text(json.dumps(process.checksums(), indent=1) + "\n")
     return jobs.OK
 

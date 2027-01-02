@@ -10,20 +10,20 @@
    "name": "AI inside the conventional gates",
    "status": "prepared, not run",
    "stages": [
-    {"stage": "requirements", "role": "analyst", "may_ask": true, "makes": "requirements"},
-    {"stage": "design", "role": "designer", "may_ask": false, "makes": "design"},
-    {"stage": "implementation", "role": "implementer", "may_ask": false, "makes": "answers"},
-    {"stage": "test", "role": "tester", "may_ask": false, "makes": "verdict", "review": true},
-    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "makes": "verdict", "review": true}
+    {"stage": "requirements", "role": "analyst", "may_ask": true, "gets": ["request", "form", "examples", "owner answers it asks for"], "makes": "requirements"},
+    {"stage": "design", "role": "designer", "may_ask": false, "gets": ["requirements", "form"], "makes": "design"},
+    {"stage": "implementation", "role": "implementer", "may_ask": false, "gets": ["requirements", "design", "form", "examples"], "makes": "answers"},
+    {"stage": "test", "role": "tester", "may_ask": false, "gets": ["requirements", "form", "examples", "answers"], "makes": "verdict", "review": true},
+    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers given", "answers"], "makes": "verdict", "review": true}
    ]
   },
   "C": {
    "name": "AI-native: outcome, discovery, decisions, implementation, independent acceptance",
    "status": "prepared, not run",
    "stages": [
-    {"stage": "discovery", "role": "builder", "may_ask": true, "makes": "outcome and open points"},
-    {"stage": "implementation", "role": "builder", "may_ask": true, "makes": "answers"},
-    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "makes": "verdict", "review": true}
+    {"stage": "discovery", "role": "builder", "may_ask": true, "gets": ["request", "form", "examples", "owner answers it asks for"], "makes": "outcome and open points"},
+    {"stage": "implementation", "role": "builder", "may_ask": true, "gets": ["everything of discovery (same context)", "owner answers it asks for"], "makes": "answers"},
+    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers given", "answers"], "makes": "verdict", "review": true}
    ]
   }
  },

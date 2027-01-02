@@ -61,8 +61,33 @@ class Scores(unittest.TestCase):
 
     def test_the_same_wrong_answers_fail_in_both_arms_alike(self):
         wrong = [scored(rehearsal.good(a, ARMS[a]["stages"], V["cases"], broken="D2"), a)["measures"] for a in "BC"]
-        for m in ("hidden cases right", "rules in failed cases", "open points not asked"):
+        for m in ("hidden cases right", "rules broken", "failed cases", "open points not asked"):
             self.assertEqual(wrong[0][m], wrong[1][m])
+
+    def test_the_same_question_twice_is_allowed_and_needless(self):
+        script = rehearsal.Script("C", ARMS["C"]["stages"])
+        script.steps("discovery", ["D1", "D1", "D2", "D3"])
+        s = scored(script.record("twice", rehearsal.answers(V["cases"])))
+        self.assertEqual((s["status"], s["measures"]["needless questions"]["value"]), ("accepted", 1), s["reasons"])
+
+    def test_two_returns_are_allowed_and_three_are_not(self):
+        for returns, status in ((2, "accepted"), (3, "not accepted")):
+            script = rehearsal.Script("C", ARMS["C"]["stages"])
+            script.steps("discovery", ["D1", "D2", "D3"], fail_at="acceptance")
+            for left in range(returns, 0, -1):
+                script.add("rework", "acceptance", to="implementation")
+                script.steps("implementation", fail_at="acceptance" if left > 1 else "")
+            self.assertEqual(scored(script.record("returns", rehearsal.answers(V["cases"])))["status"], status)
+
+    def test_time_of_a_person_counts_only_when_every_answer_was_timed(self):
+        self.record["clock"] = "measured"
+        answers = [e for e in self.record["events"] if e["kind"] == "answer"]
+        answers[0]["person_seconds"] = 20
+        self.assertEqual(scored(self.record)["measures"]["person seconds"], {"value": None, "kind": process.MISSING})
+        for e in answers:
+            e["person_seconds"] = 20
+        s = scored(self.record)
+        self.assertEqual((s["status"], s["measures"]["person seconds"]), ("accepted", {"value": 60, "kind": process.MEASURED}))
 
     def test_an_example_that_shows_an_open_point_is_refused(self):
         v = copy.deepcopy(V)

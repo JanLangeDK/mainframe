@@ -4,30 +4,33 @@ Improvement plan 33, first control slice. Written before any measured run. `froz
 
 | Item | Value |
 |---|---|
-| Hypothesis (H1) | With the same task, model, limits and owner answers, arm C has a larger share of correct hidden cases than arm B, or the same share with fewer tokens |
+| Main hypothesis (H1) | With the same task, model, limits and owner answers, arm C gets more hidden cases right than arm B |
+| Second hypothesis (H2) | C costs less than B, as reported by the client. Looked at only if C is not worse in H1 |
 | Null hypothesis (H0) | No such difference. This is assumed until fresh repetitions say otherwise |
+| Decision rule | After at least three blocks (six pairs). H1 is supported if C has more hidden cases right in at least five of the six pairs; H2 if C costs less in at least five of six and at least 20% less in total. "Not worse" = not fewer right in more than one pair. With more blocks: the same shares, rounded up. Everything else: "no difference shown". Both results are always reported, also when they disagree |
 | Arms | `treatments.json`. A: conventional, people. B: the same gates, AI does the work. C: outcome, discovery, owner decisions, implementation, independent acceptance |
 | Human baseline (A) | **Unavailable.** Nobody has done the task under these conditions. An AI that follows the conventional steps is arm B, never A |
 | Task family | One small change request for a synthetic bank: a charge or credit decided per account. Four rules stated, three points left open, 20 cases |
 | Variants | `rehearsal` is public and used for scripted controls only, never for a measurement. Two sealed variants for measurement are outside the repository |
-| One block | four runs, each variant once with each arm, each in a new context: X with B, X with C, Y with C, Y with B. A second block starts with Y and C |
+| One block | four runs, each variant once with each arm, each in a new context: X with B, X with C, Y with C, Y with B. Each further block uses two new variants and swaps the arms in this order |
 | Model, limits | the same for both arms, set when the owner approves a block. Proposal in README.md; nothing is approved |
 
 ## What both arms get
-The request, the form of input and output, and six example cases that show stated rules only. The open points are not marked. An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
+The request, the form of input and output, and six example cases that show stated rules only. Nothing says that points are open or how many. The request and the names of the input fields do hint at some of them, for both arms alike. What each role receives is in `treatments.json` (`gets`). An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
 
 ## Same definition of done for every arm
 1. The answers to all 20 cases are right, the 14 hidden ones too. One oracle, the same for all arms.
-2. The event record is complete: every handover of the arm once, every question answered once, accepted by a role that did not implement.
+2. The event record is complete: work in every stage, every handover in order, every question answered, a passed acceptance by a context that did not implement. At most two returns after failed reviews.
 3. It ended by itself within the limits.
 
 ## Measures
 | Measure | Kind | Rule |
 |---|---|---|
 | Hidden cases right (main) | measured | n of 14 |
-| Stated rules broken, open points guessed wrongly | measured | by the rule ids of the failed cases |
+| Rules broken | measured | a rule counts when every case that depends on it failed; the failed cases are listed too |
 | Open points asked, guessed, needless questions | measured | counts against the owner's sheet |
-| Tokens, cost | as reported by the client | otherwise "unavailable" |
+| Cost (decides H2) | as reported by the client, an estimate and no bill | all sessions of the arm with its reviews, failed runs too; otherwise "unavailable" |
+| Tokens | as reported by the client | input, output, cache written and cache read, added up and also listed apart; they decide nothing |
 | Cycle time, waiting time | measured with a real clock only | a scripted clock gives "simulated"; such times are never compared |
 | Active minutes of a person | measured only if a person was timed | otherwise "unavailable". Prepared answers cost no minutes and say nothing about them |
 | Rework | measured | returns after a failed review |
@@ -38,14 +41,19 @@ The request, the form of input and output, and six example cases that show state
 |---|---|
 | Stopped by time or budget | failure, stays in the count |
 | "Delivered" although the oracle says no | failure, reported as false completion |
-| Handover missing or double, answer without question, acceptance by the implementer | the run is not accepted, whatever the answers |
+| Handover missing or double, answer without question, work left out, going on after a failed review, acceptance by the implementer | the run is not accepted, whatever the answers |
 | Login, service or harness error | invalid, reported apart, its cost counts |
 | Any of these | no repeat and no substitute in the same block |
 
 ## Stopping, and what may be said
 A block ends early when its approved money or time would be exceeded, when an arm leaves its box, or when a sealed file was seen. One block shows whether the experiment can be run, nothing more. A statement about B and C needs at least three blocks with fresh variants; then counts and differences per variant, no "better in general". Never: savings, productivity of people, other organisations.
 
+## To be frozen before the owner is asked for a block
+This version can not be used for a measured run. A new version must add: the exact instruction of every role, model id and effort, limits per run and block, permissions, the runner that writes the events, who matches questions to the sheet and by what rule, and a check that the rule labels of the sealed variants name exactly the rules that decide each case (they are judged by hand so far). Nothing above may be loosened in it.
+
 ## Known weaknesses before the start
+- B and C differ in more than the number of handovers: C may ask also while implementing, B only at the start; B has two reviews, C one; in C the same context discovers and implements. That is the treatment as a whole. A result could not be credited to one of these.
+- The record shows which context acted. A runner that gives one context two names would not be noticed.
 - The tasks are small. A good model may get everything right in both arms; then only tokens can differ.
 - Request, answers, tools and cases come from models of one family.
 - The public rehearsal shows the shape of the task. A model with access to the repository would know that three points are open; the box must prevent that.

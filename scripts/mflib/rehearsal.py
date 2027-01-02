@@ -117,6 +117,41 @@ def failures(arm: str, stages: list[dict], cases: list[dict]):
     yield "answer nobody asked for", changed("no question", lambda r: r["events"].pop(index(r, "question"))), "without a question"
     yield "rework without a failed review", changed("rework", lambda r: r["events"].insert(-1, {**r["events"][-2], "kind": "rework", "to": "implementation"})), "rework without"
     yield "stopped by time", changed("timeout", timeout), "ended with timeout"
+    def after_fail(r, *more):
+        at = next(i for i, e in enumerate(r["events"]) if e["kind"] == "review")
+        r["events"].insert(at, {**r["events"][at], "result": "fail"})
+        r["events"][at + 1:at + 1] = [{**r["events"][at], "kind": "rework", "to": to} for to in more]
+
+    def edit(**more):
+        return lambda r: r["events"][1].update(more)
+
+    def drop_work(r):
+        r["events"] = [e for e in r["events"] if (e["kind"], e["stage"]) != ("work", stages[1]["stage"])]
+
+    def late_work(r):
+        r["events"].insert(-1, {**r["events"][1], **{k: r["events"][-1][k] for k in ("t", "stage", "role", "by")}, "seconds": 0})
+
+    def owner_is_builder(r):
+        r["events"][index(r, "answer")]["by"] = r["events"][1]["by"]
+
+    def shift(r):
+        for e in r["events"]:
+            e["t"] += 500
+
+    review = next(s["stage"] for s in stages if s.get("review"))
+    yield "pass straight after a fail", changed("fail pass", after_fail), "goes on after a failed review"
+    yield "rework by another review", changed("rework in review", lambda r: after_fail(r, review)), "changes nothing"
+    yield "rework without new work", changed("empty rework", lambda r: after_fail(r, "implementation")), "without a handover"
+    yield "a stage without work", changed("no work", drop_work), "without work"
+    yield "work after the acceptance", changed("late work", late_work), "after the passed review"
+    yield "owner's answer from the builder", changed("own answer", owner_is_builder), "somebody who works on the task"
+    yield "clock that starts late", changed("late start", shift), "the clock does not fit"
+    yield "unknown kind of event", changed("kind", edit(kind="magic")), "unknown kind"
+    yield "unknown stage", changed("stage", edit(stage="lunch")), "unknown stage"
+    yield "work without a time", changed("no time", lambda r: r["events"][1].pop("seconds")), "missing or of the wrong type"
+    yield "no events", changed("empty", lambda r: r["events"].clear()), "no clock, answers or events"
+    yield "tokens of a scripted run", changed("tokens", lambda r: r.update(tokens=100)), "claims tokens"
+    yield "zero tokens", changed("zero", lambda r: r.update(tokens=0)), "not a positive number"
     yield "one answer missing", changed("gap", lambda r: r["answers"].popitem()), "FALSE COMPLETION"
     yield "invented time of a person", changed("person", lambda r: r["events"][1].update(person_seconds=600)), "working time of a person"
     for rule in ("S1", "S2", "S3", "S4", "D1", "D2", "D3"):
