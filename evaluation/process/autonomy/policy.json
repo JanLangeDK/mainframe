@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "approved_by": "nobody yet: proposed for a simulation, the owner has to approve it before a trial",
+ "levels": ["stopped", "recommend", "prepare", "act"],
+ "actions": {
+  "refund fee": {"reversible": true, "max_amount": "50.00"},
+  "place hold": {"reversible": true, "max_amount": "500.00"},
+  "release hold": {"reversible": true, "max_amount": "200.00"},
+  "close account": {"reversible": false, "max_amount": "0.00"}
+ },
+ "approver": "operations lead",
+ "approved_max_amount": "1000.00",
+ "approval_minutes": 60,
+ "budget": {"actions": 6, "amount": "400.00"},
+ "evidence_needed": 2,
+ "promotion": {"reviewed_items": 20, "right_share": 0.95, "false_accepts": 0},
+ "demotion": {"refused_by_policy": 1, "stop_after": 2}
+}

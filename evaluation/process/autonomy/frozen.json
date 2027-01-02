@@ -1,0 +1,6 @@
+{
+ "evaluation/process/autonomy/PROTOCOL.md": "4a985f433ccd969a25ca70a4bd7478eb45e018347bbc5ef44fc68d71f1ec4790",
+ "evaluation/process/autonomy/policy.json": "d9eccd8bcfa02baaf43d08ebae58d48cdad5f567cc3a5760962c102474cfb657",
+ "evaluation/process/autonomy/queue.json": "aab0c8b6fd4e2e30cf1017d5974f8e2e26560981bb1672fcf57cec4c414400c8",
+ "scripts/mflib/autonomy.py": "230f323be27b352e596a2d4b60cf77fe39f5be206fc9e9e50d63f00ac021e98a"
+}
