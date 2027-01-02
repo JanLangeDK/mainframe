@@ -5,7 +5,7 @@ The question: is a process redesigned around AI and human decisions better than 
 | Part | Status |
 |---|---|
 | Controls (this folder, scripted, no model) | see docs/reviews/evidence/PLAN-33-acceptance.md |
-| Measured comparison of B and C | **one block of three run, provisional**: both arms 14 of 14 in every run ([RESULTS.md](RESULTS.md)) |
+| Measured comparison of B and C | **one block of three run**: both arms 14 of 14 in every run ([RESULTS.md](RESULTS.md)) |
 | People without AI (arm A) | **unavailable** |
 
 A passed control shows that the scorer accepts and refuses the scripted runs it was given, as it must. It says nothing about the question.

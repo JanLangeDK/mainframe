@@ -1,6 +1,6 @@
 # 33 — AI-native process redesign
 
-**Status (2027-01-02):** both control slices accepted ([evidence](evidence/PLAN-33-acceptance.md)); empirical trial: one block of three, provisional ([results](../../evaluation/process/RESULTS.md)).  
+**Status (2027-01-02):** both control slices accepted ([evidence](evidence/PLAN-33-acceptance.md)); empirical trial: one block of three ([results](../../evaluation/process/RESULTS.md)).  
 **Phase:** P — [research protocol](phase-p-ai-native-process-research.md).  
 **Dependencies:** 32 accepted; common Phase P gate; fresh task pack and owner-approved scope.  
 **Session estimate:** 7–10k combined generated tokens including independent QA and handoff (not a guaranteed quota); separately capped paid runs, only with new approval.

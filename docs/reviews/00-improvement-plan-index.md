@@ -5,7 +5,7 @@
 **Baseline review:** [2026-12-30 independent architecture and implementation review](2026-12-30-independent-architecture-review.md) (reviewed commit b8331037bf8f4e10473ee2a1bc016be8ea0d1359).  
 **Plan status (2027-01-01):** All 26 original packages (01–23 plus 19A, 21A, 21B) are recorded accepted. Phase O: 24 to 29 are accepted; 30 was closed as inconclusive after one of at least three blocks; 31 is accepted (one part, one run), 32 is accepted ([report](../BLIND-MODERNIZATION.md)), and every paid run needs its own approval. See [follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md) and current handoff.
 
-**Phase P update (2027-01-02):** The control slices of plans 33 (both slices) to 40 are accepted: evidence/PLAN-33 to PLAN-40-acceptance.md, [common acceptance](evidence/PHASE-P-common-acceptance.md). **One block of plan 33 was measured (no difference in right answers, provisional), nothing else; none of the eight questions is answered** ([state of the research](../AI-NATIVE-PROCESS-RESEARCH.md)). No approval for paid runs or application changes. See the [Phase P research protocol](phase-p-ai-native-process-research.md).
+**Phase P update (2027-01-02):** The control slices of plans 33 (both slices) to 40 are accepted: evidence/PLAN-33 to PLAN-40-acceptance.md, [common acceptance](evidence/PHASE-P-common-acceptance.md). **One block of plan 33 was measured (no difference in right answers), nothing else; none of the eight questions is answered** ([state of the research](../AI-NATIVE-PROCESS-RESEARCH.md)). No approval for paid runs or application changes. See the [Phase P research protocol](phase-p-ai-native-process-research.md).
 
 ## Purpose
 
@@ -72,7 +72,7 @@ The original scope covered the independent review's recommended phases J–N. Ph
 - **Phase N — AI engineering evaluation** (22, 23; accepted).
 - **Phase O — Blind legacy discovery, controlled experiments and scoped independent modernization** (24 to 29 accepted; 30 closed as inconclusive; 31 and 32 accepted).
 
-- **Phase P — AI-native process transformation research** (33–40: control slices accepted; 33: one block measured, provisional).
+- **Phase P — AI-native process transformation research** (33–40: control slices accepted; 33: one block measured).
 
 The original roadmap began at 01. Phase O is now concluded as recorded above; start Phase P with **33**, not the whole backlog in one prompt. Complete and accept each predecessor before proceeding. The order is deliberately conservative; the operator may approve a revised order only if dependencies and the working demonstration are preserved. In particular, the gate after 18 is mandatory before 19/19A or any new .NET online application work.
 
