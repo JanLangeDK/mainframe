@@ -1,0 +1,9 @@
+{
+ "evaluation/process/PROTOCOL.md": "fadc1fb2b0d42b21917e50c46c5681b4f93f8e46fa9daef893fb0ac3de33d264",
+ "evaluation/process/rehearsal/cases.json": "cd530b360f8e4becd485bd88cff27e928d8548e1ddeed4025731b5a8546fd3d6",
+ "evaluation/process/rehearsal/form.json": "40c4d8f7d90cda2b31bb86aff707aa68aaf75d41095335657a0cb3c5403689ec",
+ "evaluation/process/rehearsal/owner.json": "1fe3a918b0e5173e87714218a0cd9ea99c1e94c972d984ed0771476bb578d1ca",
+ "evaluation/process/rehearsal/request.md": "4bf03781dc512217aa302fb649f90ab5c1078306a76127e3ff29374f380a07a4",
+ "evaluation/process/treatments.json": "a7e176de414044e5a0f2ecad4f378d4511e8ae70bcb331239552ebb3d7d26317",
+ "scripts/mflib/process.py": "c282f7ece535f3dbd85c527ecbbca9f629ce6d4b5c4180ce9d36db81afd6fb4c"
+}

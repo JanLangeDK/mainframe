@@ -1,0 +1,39 @@
+# Ways of working compared (improvement plan 33)
+
+The question: is a process redesigned around AI and human decisions better than the old process with AI added? Protocol, measures and what may be said: [PROTOCOL.md](PROTOCOL.md).
+
+| Part | Status |
+|---|---|
+| Controls (this folder, scripted, no model) | see docs/reviews/evidence/PLAN-33-acceptance.md |
+| Measured comparison of B and C | **not run**; needs a runner and a new approval of the owner |
+| People without AI (arm A) | **unavailable** |
+
+A passed control shows that the measuring works. It says nothing about the question.
+
+## The arms
+```mermaid
+flowchart LR
+    subgraph B [B: AI inside the conventional gates]
+        R[requirements<br>analyst] --> D[design<br>designer] --> I[implementation<br>implementer] --> T[test<br>tester] --> AC[acceptance<br>acceptor]
+    end
+    subgraph C [C: AI-native]
+        DI[discovery<br>builder] --> CI[implementation<br>builder] --> CA[acceptance<br>acceptor]
+    end
+    O((owner<br>prepared answers)) -. only when asked .-> R
+    O -. only when asked .-> DI
+    O -. only when asked .-> CI
+```
+The arrows are handovers: four in B, two in C. That is how they are built, not a result. Task, examples, owner answers, oracle, definition of done, model and limits are the same. A failed review goes back to implementation.
+
+## Commands
+- `uv run scripts/process.py control`: right scripted runs are accepted in both arms, and each way to fail is refused for its own reason.
+- `uv run scripts/process.py show B` or `show C`: the events and the scorecard of one scripted run, with what is simulated or unavailable.
+- `uv run scripts/process.py private`: the two sealed tasks are built like the public one, and a second author who did not see the results came to the same. Counts only.
+
+## Files
+`treatments.json` the arms; `rehearsal/` the public task (request, owner's answers, form, 20 cases); `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
+
+## Before a measured block (not built, not approved)
+1. A runner that starts each role of an arm in the closed box of plan 24, in a new context, and writes the events with a real clock. Code of a model runs in the second box of plan 31 only.
+2. Somebody who matches free questions to the owner's sheet without knowing the result.
+3. An approval. Proposal: one block, four runs, Sonnet 5.6, at most 2 USD and 30 minutes per run, 8 USD together, no repeats.

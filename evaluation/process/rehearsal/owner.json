@@ -1,0 +1,14 @@
+{
+ "variant": "rehearsal",
+ "stated": {
+  "S1": "Only current accounts pay; savings accounts never",
+  "S2": "Due under 500.00; exactly 500.00 is not under",
+  "S3": "Deposits of 1,000.00 or more in total in the month: no fee; exactly 1,000.00 is enough",
+  "S4": "Staff pay half of 15.25, rounded half up to the cent: 7.63"
+ },
+ "open": {
+  "D1": {"question": "Which balance counts: the lowest of the month or the closing balance?", "answer": "The closing balance. The lowest balance does not matter."},
+  "D2": {"question": "What if the account holds less than the fee?", "answer": "Take what is there, after all reductions. The fee never makes a balance negative; at zero or below nothing is charged."},
+  "D3": {"question": "Do accounts opened during the month pay?", "answer": "No, not in the month of opening."}
+ }
+}

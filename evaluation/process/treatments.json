@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "arms": {
+  "A": {
+   "name": "conventional, done by people",
+   "status": "unavailable: no person has done the task under comparable conditions",
+   "same_stages_as": "B"
+  },
+  "B": {
+   "name": "AI inside the conventional gates",
+   "status": "prepared, not run",
+   "stages": [
+    {"stage": "requirements", "role": "analyst", "may_ask": true, "makes": "requirements"},
+    {"stage": "design", "role": "designer", "may_ask": false, "makes": "design"},
+    {"stage": "implementation", "role": "implementer", "may_ask": false, "makes": "answers"},
+    {"stage": "test", "role": "tester", "may_ask": false, "makes": "verdict", "review": true},
+    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "makes": "verdict", "review": true}
+   ]
+  },
+  "C": {
+   "name": "AI-native: outcome, discovery, decisions, implementation, independent acceptance",
+   "status": "prepared, not run",
+   "stages": [
+    {"stage": "discovery", "role": "builder", "may_ask": true, "makes": "outcome and open points"},
+    {"stage": "implementation", "role": "builder", "may_ask": true, "makes": "answers"},
+    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "makes": "verdict", "review": true}
+   ]
+  }
+ },
+ "same_for_all": ["request", "form", "example cases", "owner answers", "oracle", "definition of done", "model", "limits", "permissions"],
+ "block_order": [["X", "B"], ["X", "C"], ["Y", "C"], ["Y", "B"]]
+}

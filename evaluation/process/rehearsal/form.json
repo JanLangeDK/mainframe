@@ -1,0 +1,11 @@
+{
+ "input": {
+  "type": "CUR or SAV",
+  "staff": "true or false",
+  "opened_this_month": "true or false",
+  "deposits": "total paid in during the month, text with two decimals",
+  "lowest": "lowest balance of the month, text with two decimals",
+  "closing": "balance at the end of the month, text with two decimals"
+ },
+ "output": "the amount, text with two decimals, no thousands separator, 0.00 if nothing"
+}
