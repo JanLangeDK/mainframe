@@ -29,7 +29,7 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 ## Commands
 - `uv run scripts/process.py control`: right scripted runs are accepted in both arms, and each way to fail is refused for its own reason.
 - `uv run scripts/process.py show B` or `show C`: the events and the scorecard of one scripted run, with what is simulated or unavailable. The run fails its first review and returns once.
-- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 44 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
+- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 46 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
 - `uv run scripts/process.py try`: how hard is the harder task? One run with B, one with C, paid, never a result; refused until the owner approves it.
 - `uv run scripts/process.py run`: an approved block; refused now, there are no fresh variants.
 - `uv run scripts/process.py private`: the two sealed tasks are built like the public one, and a second author, told to work without the results, came to the same. Counts only. The two were agents of this session: kept apart by instruction and folder, not by a wall.
@@ -38,5 +38,5 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 `treatments.json` the arms; `rehearsal/` the small public task (request, owner's answers, form, 20 cases); `harder/` the harder one (30 cases); `instructions/` what each role is told; `config.json` model and limits; `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
 
 ## Next (not approved)
-1. Try the difficulty: two runs, Sonnet 5.6, at most 2.50 USD each. The owner approves it, `approved_tries` becomes 1, freeze, commit, `process.py try`.
-2. If it fits: six sealed variants by a curator and a second author, then a block. If not: change the task first.
+1. Try the difficulty: two runs, Sonnet 5.6, at most 4.00 USD each, 8 USD together. The owner approves it, `approved_tries` becomes 1, freeze, commit, `process.py try`.
+2. If it fits: six sealed variants by a curator and a second author, then a block. If not: change the task first, in a new version.

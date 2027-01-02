@@ -136,6 +136,15 @@ def rehearse() -> int:
     return jobs.OK if all(ok for _, ok in rows) else jobs.FAILED
 
 
+def runs_of(kind: str) -> list[Path]:
+    """What was already run in this version of the protocol. Approvals count per version."""
+    return list(RUNS.glob(f"{kind}-v{json.loads(CONFIG.read_text())['version']}-*"))
+
+
+def new_folder(kind: str, used: list[Path]) -> Path:
+    return RUNS / f"{kind}-v{json.loads(CONFIG.read_text())['version']}-{len(used) + 1}"
+
+
 def refusals(config: dict, used: bool) -> list[str]:
     """Why nothing paid may start. The provider is asked last; that costs nothing."""
     reasons = [*evaluatorstore.problems(), *(["everything that was approved is used"] if used else []),
@@ -147,8 +156,8 @@ def refusals(config: dict, used: bool) -> list[str]:
     return reasons
 
 
-def carry_out(folder: Path, order: list, source: Path, config: dict) -> list[dict]:
-    """The paid runs in their order, with their scores. It ends early when an arm left its box."""
+def carry_out(folder: Path, order: list, source: Path, config: dict) -> tuple[list[dict], bool]:
+    """The paid runs in their order: their scores, and whether every arm stayed in its box. It ends when one did not."""
     os.umask(0o077)
     folder.mkdir(parents=True)  # fails when another start was faster
     scores = []
@@ -162,8 +171,8 @@ def carry_out(folder: Path, order: list, source: Path, config: dict) -> list[dic
         print(f"{record.name}: {s['status']}, hidden right {s['measures'].get('hidden cases right', {}).get('value')}, at most {run.way.spent + run.side.spent:.2f} USD", flush=True)
         if run.outside:
             print("stopped: a role tried to leave its box")
-            break
-    return scores
+            return scores, False
+    return scores, True
 
 
 def refused(reasons: list[str]) -> int:
@@ -173,37 +182,41 @@ def refused(reasons: list[str]) -> int:
 
 def block() -> int:
     """One block in the fixed order."""
-    config, used = json.loads(CONFIG.read_text()), list(RUNS.glob("process-*"))
-    if reasons := refusals(config, len(used) >= config["approved_blocks"]) + (["X and Y are used, a further block needs fresh variants"] if used else []):
-        return refused(reasons)
+    config, used = json.loads(CONFIG.read_text()), runs_of("block")
     order = json.loads((process.HOME / "treatments.json").read_text())["block_order"]
-    scores = carry_out(RUNS / f"process-{len(used) + 1}", order, PRIVATE, config)
+    reasons = refusals(config, len(used) >= config["approved_blocks"])
+    if not reasons and any(process.profile_problems(process.variant(PRIVATE / name), "harder") for name, _ in order):
+        reasons = ["there are no fresh sealed variants of the harder task"]
+    if reasons:
+        return refused(reasons)
+    _, inside = carry_out(new_folder("block", used), order, PRIVATE, config)
     print("provisional: a person must read every match (beside.json) before these numbers are used")
-    return jobs.OK if len(scores) == len(order) else jobs.FAILED
+    return jobs.OK if inside else jobs.FAILED
 
 
 def difficulty(scores: list[dict], config: dict) -> str:
     """Judged on both arms together, so that the choice of the task favours neither."""
     low, high = config["difficulty"]["from"], config["difficulty"]["to"]
-    counts = [s["measures"].get("counts for H1", {}).get("value") for s in scores]
-    if len(scores) != 2 or any(s["status"] == "invalid" for s in scores):
-        return "no verdict: a run was invalid"
+    ended = [all(r == "ended with failed" or "cases wrong" in r for r in s["reasons"]) for s in scores]
+    if ended != [True, True]:
+        return "no verdict: a run was stopped or did not keep its way of working"
+    counts = [s["measures"]["counts for H1"]["value"] for s in scores]
     return f"{sum(counts)} of {2 * process.SHAPES['harder'][3]} hidden cases right: " + ("too hard" if sum(counts) < low else "too easy" if sum(counts) > high else "fits")
 
 
 def try_it() -> int:
-    config, used = json.loads(CONFIG.read_text()), list(RUNS.glob("try-*"))
+    config, used = json.loads(CONFIG.read_text()), runs_of("try")
     if reasons := refusals(config, len(used) >= config["approved_tries"]):
         return refused(reasons)
-    scores = carry_out(RUNS / f"try-{len(used) + 1}", [["harder", "B"], ["harder", "C"]], process.HOME, config)
+    scores, inside = carry_out(new_folder("try", used), [["harder", "B"], ["harder", "C"]], process.HOME, config)
     print(difficulty(scores, config) + ". A try never counts as a result about B and C")
-    return jobs.OK if len(scores) == 2 else jobs.FAILED
+    return jobs.OK if inside else jobs.FAILED
 
 
 def freeze() -> int:
-    results = process.HOME / "RESULTS.md"
-    if results.exists() and f"Protocol version {json.loads(CONFIG.read_text())['version']}" in results.read_text():
-        print("refused: there are measured results, a change needs a new version of the protocol", file=sys.stderr)
+    """Not after a paid run of this version, a try included: whatever changes then is a new version."""
+    if runs_of("try") or runs_of("block"):
+        print("refused: this version was run, a change needs a new version of the protocol", file=sys.stderr)
         return jobs.USAGE
     process.FROZEN.write_text(json.dumps(process.checksums(), indent=1) + "\n")
     return jobs.OK

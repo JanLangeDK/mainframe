@@ -277,3 +277,7 @@
   - A level of autonomy falls by itself and rises only by a person. The policy of plan 36 is a proposal: the owner has not approved it.
   - Unknown costs stay unknown and are named. No sum of known parts is called a total.
   - A changed way of working needs fresh cases, another judge and the owner. The skill of plan 38 is not installed.
+- **D-056 Plan 33, version 3: a harder task, tried for its difficulty before it is compared (2027-01-02).** Block 1 of version 2 was all right in both arms and could not tell them apart; that comparison is closed.
+  - The try uses the public task, each arm once, and is judged on both together with a range written down before. It never counts as a result.
+  - Sealed variants are made only when the difficulty fits. Every change after a paid run, a try included, is a new version; `freeze` refuses otherwise.
+  - Approvals count per version and are 0. Expected results come from a second author who saw the texts and the inputs only.

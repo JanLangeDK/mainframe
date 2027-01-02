@@ -12,7 +12,7 @@ TEA = "Which colour shall the letter have?"
 
 class Cast(scriptedmodel.ScriptedModel):
     """`plan` changes the right behaviour: {ask, needless, late, broken, fail (how many reviews of which role), rubbish (role), ask_by (role), slow, outside,
-    slip (role -> how its first answer is malformed or unusual), slow_match, fence, crash}."""
+    slip (role -> how its first answer is malformed or unusual), slow_match, fence, crash, too_long}."""
 
     def __init__(self, cases: list[dict], plan: dict, points: dict = OPEN, answers=rehearsal.answers):
         super().__init__([])
@@ -31,6 +31,10 @@ class Cast(scriptedmodel.ScriptedModel):
         if self.plan.get("outside") == role:
             return [[scriptedmodel.tool("Read", file_path="../x")], lambda _: "{}"]
         return [lambda _: self.reply(role, new, said)]
+
+    def answer(self, request: dict) -> bytes:
+        answer = super().answer(request)
+        return answer.replace(b'"end_turn"', b'"max_tokens"') if self.plan.get("too_long") else answer
 
     def match(self, said: str) -> str:
         if self.plan.get("bad_matcher"):
@@ -98,6 +102,7 @@ RUNS = {
     "the runner itself fails": ("C", {"crash": True}, {}, "invalid", "error", "ended with error"),
     "time is up": ("C", {"slow": 8}, {"minutes": 0.07}, "not accepted", "timeout", "ended with timeout"),
     "money is up": ("C", {}, {"usd": 0.01}, "not accepted", "budget", "ended with budget"),
+    "an answer is too long": ("BC", {"too_long": True}, {}, "not accepted", "budget", "ended with budget"),
     "looks outside": ("C", {"outside": "builder"}, {}, "invalid", "error", "ended with error"),
     "the matcher fails": ("B", {"bad_matcher": True}, {}, "invalid", "error", "ended with error"),
 }

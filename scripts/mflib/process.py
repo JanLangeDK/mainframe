@@ -52,7 +52,7 @@ def profile_problems(v: dict, shape: str = "rehearsal") -> list[str]:
     if any(c["covers"] != [r for r in stated_rules + open_points if v["misread"][r][c["id"]] != c["expected"]] for c in cases):
         found.append("a case does not name exactly the rules that decide it")
     if any(rules != [r] for r in stated_rules + open_points for rules in [broken_rules(v["misread"][r], v)]):
-        found.append("two misread rules can not be stated_rules apart")
+        found.append("two misread rules can not be told apart")
     if len({json.dumps(c["input"], sort_keys=True) for c in cases}) != len(cases):
         found.append("the same input twice")
     return found

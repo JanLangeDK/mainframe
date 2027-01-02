@@ -1,0 +1,26 @@
+# Independent review of plan 33, protocol version 3: the harder task (2027-01-02)
+
+## The expected results
+A second author (an agent in a folder with the request, the form, the owner's answers and the inputs only; kept apart by instruction, not by a wall) worked out all 30 results from the texts, with a calculation of its own and eight accounts by hand before running it. `scripts/mflib/harder.py`, written by the implementer, agrees on 30 of 30. The author is a model of the same family.
+The second author named four wordings of the first draft that allowed two readings. They were sharpened; no result changed by that. Nine accounts were changed afterwards for finding 3 below, and all 30 were worked out again.
+
+## The review
+Reviewer: the `qa` agent, read-only, no MVS, no sealed content, no paid command. It could run `qarun.py COMMIT offline` only; the rest was read and traced.
+
+| Round | Commit | Verdict |
+|---|---|---|
+| 1 | 99761c0 | PASS WITH FINDINGS, three medium: repair before a try |
+
+The reviewer worked out eight cases by hand before looking at the results, and seven after: all right. It found no way to spend money without an approval.
+
+| No | Severity | Finding | Repair |
+|---|---|---|---|
+| 1 | medium | A try in which one arm was stopped by a limit could say "fits" | no verdict unless both ended by themselves |
+| 2 | medium | The money limit was tight and would hit B first; an answer that is too long counted as a fault of the harness | 3.20 instead of 1.70 USD and 45 instead of 30 minutes, for both; a cut-off answer ends the run as "budget" (rehearsed) |
+| 3 | medium | One open point decided 15 of 22 hidden cases, and its answer contradicted the request | the request says "normally"; the point decides 7 cases, all open points together 14 |
+| 4 | low | An arm that left its box in the last run no longer gave a failure code | repaired |
+| 5 | low | A used approval was known from the folder of version 2 only | approvals count per version and are 0; a block also needs sealed variants of the harder task |
+| 6 | low | The range could be changed after a try | `freeze` refuses after any paid run of the version |
+| 7 | low | Missing tests, a broken message, wording, documents behind | repaired |
+
+Six deliberate faults in copies, checksums renewed first (approval ignored for try and block, a used approval counted as unused, a stopped run judged, freezing after a try, a wrong rate): each found; an unchanged copy passes.

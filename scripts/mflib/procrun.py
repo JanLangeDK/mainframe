@@ -4,6 +4,7 @@ What a role may know is in its message, put together from the `gets` of its stag
 arm C, a maker after a failed review) gets its whole earlier exchange again, word by word. Nothing that a model writes is executed.
 """
 import json
+import re
 import subprocess
 import time
 from contextlib import ExitStack
@@ -76,6 +77,12 @@ def usage(folder: Path) -> dict:
     return total
 
 
+def cut_off(folder: Path) -> bool:
+    """Did the last answer end at the limit for one answer? That is a limit of the arm, no fault of the harness."""
+    answers = sorted(folder.glob("*-answer.txt"))
+    return bool(answers) and re.search(r'"stop_reason": ?"max_tokens"', answers[-1].read_text(errors="replace")) is not None
+
+
 class Run:
     def __init__(self, arm: str, folder: Path, config: dict, place: Path, record: Path, key: str, upstream, clock: str):
         self.arm, self.stages, self.config, self.place, self.record_folder, self.clock = arm, process.arms()[arm]["stages"], config, place, record, clock
@@ -115,7 +122,7 @@ class Run:
         end = next((e for e in blindprobe.events(output) if e.get("type") == "result"), {})
         if end.get("subtype") == "success" and not end.get("is_error"):
             return end["result"]
-        raise Ended("budget" if end.get("subtype") == "error_max_budget_usd" else ENDINGS.get((way.refused or [""])[-1], "error"))
+        raise Ended("budget" if end.get("subtype") == "error_max_budget_usd" or cut_off(way.record) else ENDINGS.get((way.refused or [""])[-1], "error"))
 
     def say(self, by: str, message: str, stage: dict) -> str:
         """One more message in a context; its earlier exchange goes with it."""

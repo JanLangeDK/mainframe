@@ -3,7 +3,7 @@
  "stated": {
   "S1": "The balance at the end of a day counts, after the movements of that day",
   "S2": "Only the part beyond the limit costs 0.12%; the part up to the limit costs 0.05%",
-  "S3": "The first five overdrawn days are free of interest",
+  "S3": "The first five overdrawn days are normally free of interest (exception: D1)",
   "S4": "Exactly at the limit is within it",
   "S5": "At most three fees in a month",
   "S6": "Students pay half the interest, but full fees",
@@ -13,7 +13,7 @@
  "open": {
   "D1": {"question": "Are the five free days also free when the account is beyond its limit on them, and do such days use up free days?", "answer": "A day that ends beyond the limit is never free, not even for the part up to the limit. Such a day does not use up a free day: the free days are the first five overdrawn days that end within the limit."},
   "D2": {"question": "Is there a fee when the account was already beyond its limit at the end of the month before and simply stays there?", "answer": "No. That time was charged last month. A fee is due only when the day before ended within the limit; for day 1 that is the last day of the month before. Time carried over does not use up one of the three fees."},
-  "D3": {"question": "Does the limit of 1.00 look at the interest alone or at interest and fees together?", "answer": "At the interest alone, the amount as it would be collected: halved for students, then rounded. Interest under 1.00 is dropped even when a fee is due; the fee stays due."},
+  "D3": {"question": "Does the limit of 1.00 look at the interest alone or at interest and fees together?", "answer": "At the interest alone, because interest and fees are booked one by one: the amount as it would be collected: halved for students, then rounded. Interest under 1.00 is dropped even when a fee is due; the fee stays due."},
   "D4": {"question": "What exactly is different for customers with a payment plan?", "answer": "They pay no fees, and the part beyond the limit costs them 0.05% like the rest. Everything else is the same for them: a day beyond the limit is not free for them either."},
   "D5": {"question": "Is there a maximum for the charge, and does it include the fees?", "answer": "Yes: 30.00 a month for interest and fees together, for everybody."}
  }
