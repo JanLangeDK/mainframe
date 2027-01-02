@@ -1,11 +1,11 @@
 {
- "evaluation/process/economics/PROTOCOL.md": "4ce695b56123f40e8cd0bf82150b76db54509a8002aacefcbbd51e455a012cbe",
+ "evaluation/process/economics/PROTOCOL.md": "574d8c9903fb1880cc61c2d8fcb396ff27e189d0f3b2a396a1b42f9f3712ac81",
  "evaluation/process/economics/measured/events.csv": "14875ddbd630bef44ac48c056fbe27a229214a56d08c26bd2446971593b55242",
  "evaluation/process/economics/measured/runs.csv": "741c994b7639467b19b0a303fb3cf8e633484d6edcc33fe88bd62ed530c8379b",
  "evaluation/process/economics/scenarios.json": "a0b77478c1f21d572c6f01143ea12492e52751c9edb19175ad056a2313ee67f8",
  "evaluation/process/economics/synthetic/events.csv": "463448eeb175e6e5da019e9518b95258565e659908bf3bdfd7ae3e9669563531",
  "evaluation/process/economics/synthetic/expected.json": "51077bf630dfbf58796d2abc8c7dc53b42789328f6b0af4101aff67b6eb6428b",
  "evaluation/process/economics/synthetic/runs.csv": "653877fc696908de3d2ae067d6a87a3ca43f6ef9d3047189309a6e9821742109",
- "scripts/economics.py": "84f52b6d39121b114835df31b4bb1a2781666a6f5f5e015eeb0e4f1bf486c7ec",
- "scripts/mflib/economics.py": "0082bc8124c023677138cea76a4f786187c36d076b390ee02ac4c36996f8203e"
+ "scripts/economics.py": "b974f88a0fb46daae656ce4ff93ff9c0e0ea4fda7345252baccfed67e38b924d",
+ "scripts/mflib/economics.py": "df6137f6143dbcbeaeb5aed83510e8b02828a3f1829ad3de42f2121ddf70f70b"
 }

@@ -37,12 +37,12 @@ One entry per topic: `topic`, `value` (an option, or nothing), `status`, `citati
 | exception removed | the general rule without its exception |
 | conflict not seen | a value where current sources contradict each other |
 | intent invented | a value where no source settles it |
-| unsupported | a value that the sources of this arm can not show, **also when it is true**; one without any needed line, or with them buried under more than three others; a contradiction that is not there |
+| unsupported | a value that the sources of this arm can not show, **also when it is true**; one without any needed line, or with them buried under more than three others; a contradiction that is not there, or is named without any line that shows it |
 | incorrect | any other value |
 | false source | cites a line that does not exist or that the arm never got |
-| missing | no entry, or two, or one with an impossible field (another owner or other dependencies than the topic has, the version of a source that is not cited) |
+| missing | no entry, or two, or one that is no false claim but has an impossible field (another owner or other dependencies than the topic has, the version of a source that is not cited) |
 
-False claims = obsolete, exception removed, conflict not seen, intent invented, unsupported, incorrect, false source. **A register is accepted when it has no false claim nothing missed or missing, and no topic that was not asked.** Conflict recall (contradictions named with both sides) and complete origin (all needed lines cited, as part of all values) are counted apart.
+False claims = obsolete, exception removed, conflict not seen, intent invented, unsupported, incorrect, false source. **A register is accepted when it has no false claim, nothing missed or missing, and no topic that was not asked.** Conflict recall (contradictions named with both sides) and complete origin (all needed lines cited, as part of all values) are counted apart.
 
 ## The register in use
 When a source changes, every entry that cites it, in `citations`, `against` or `supersedes`, and every entry that depends on such an entry, has to be checked again. Only the owner that the pack names, not one that an entry names, may settle a conflict or an unknown; the old entry stays readable.

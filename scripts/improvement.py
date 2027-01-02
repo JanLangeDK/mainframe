@@ -7,7 +7,10 @@ No model, no MVS, no bank, no cost; no installed skill is changed. Exit: 0 ok | 
 """
 import argparse
 import json
+import shutil
 import sys
+import tempfile
+from pathlib import Path
 from unittest import mock
 
 from mflib import improvement, jobs, skills
@@ -74,6 +77,16 @@ def broken_off() -> bool:
     return False
 
 
+def changed_file(cycle: Cycle, name: str) -> bool:
+    """The cycle goes on with a copy of its folder in which one file has one more blank."""
+    with tempfile.TemporaryDirectory() as folder:
+        home = Path(folder) / "improvement"
+        shutil.copytree(improvement.HOME, home)
+        (home / name).write_text((home / name).read_text() + " ")
+        with mock.patch.object(improvement, "HOME", home):
+            return refused(lambda: cycle.evaluate("judge", 2, GOOD))
+
+
 def fence_checks() -> list[tuple[str, bool]]:
     cycle = start()
     checks = [("who proposes asks for the fresh cases: refused and written down", refused(lambda: cycle.read("proposer", "fresh")) and cycle.history[-1] == "proposer: refused: may not read the fresh cases")]
@@ -89,8 +102,15 @@ def fence_checks() -> list[tuple[str, bool]]:
     easier = json.loads(cycle.save())
     easier["book"]["rule"]["more_right"] = 0
     checks.append(("a rule made easier after the start stops the judgement", refused(lambda: Cycle.resume(json.dumps(easier)).evaluate("judge", 2, GOOD))))
-    with mock.patch.object(improvement, "judge_digest", return_value="changed"):
-        checks.append(("a changed scorer, case or key stops the judgement", refused(lambda: cycle.evaluate("judge", 2, GOOD))))
+    for name in ("fresh/key.json", "used/units.json"):
+        checks.append((f"changed after the start: {name}: no judgement", changed_file(cycle, name)))
+    checks.append(("the judge gets the fresh cases only by judging; the curator's look at them is written down", refused(lambda: cycle.read("judge", "fresh")) and bool(cycle.read("curator", "fresh")) and cycle.history[-1] == "curator: reads the fresh cases"))
+    forged = json.loads(judged().save())
+    forged["versions"][1]["text"] = "another text"
+    checks.append(("a text changed after the judgement does not get into use", refused(lambda: Cycle.resume(json.dumps(forged)).decide(OWNER, 2, True))))
+    forged = json.loads(good_cycle().save())
+    forged["versions"][0]["text"] = "another text"
+    checks.append(("no way back to a changed text", refused(lambda: Cycle.resume(json.dumps(forged)).go_back(OWNER))))
     checks.append(("not judged: not in use", refused(lambda: cycle.decide(OWNER, 2, True)) and cycle.active == 1))
     checks.append(("nobody but the owner puts a version in use", all(refused(lambda r=r: judged().decide(r, 2, True)) for r in ("proposer", "judge", "curator", "agent"))))
     checks.append(("a judgement that breaks off has used the cases up, and the proposal has failed", broken_off()))

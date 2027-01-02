@@ -83,9 +83,11 @@ class Cycle:
         return list(self.state["history"])
 
     def read(self, role: str, name: str) -> tuple[list[dict], dict]:
-        """Cases by role. The fresh ones are for judge and curator, until the curator has released them as used."""
+        """Cases by role. The fresh ones are for the curator alone, and every look at them is written down; the judge gets them only inside `evaluate`."""
         status = self.state["sets"].get(name)
         self.need(name in self.state["book"]["roles"].get(role, []) or status == "used" and role in self.state["book"]["roles"], role, f"may not read the {name} cases")
+        if status != "used":
+            self.note(role, f"reads the {name} cases")
         return skills.load(HOME / name)
 
     def propose(self, role: str, version: int, text: str, changes: list[str], evidence: list[str]) -> None:
@@ -106,7 +108,7 @@ class Cycle:
         self.need(new["status"] == OPEN and sha(new["text"]) == new["sha256"], role, "not the text that was proposed")
         self.need(judge_digest(self.state["book"]) == self.state["judge"], role, "the scorer, the cases or the rules were changed after the start")
         self.need(self.state["sets"]["fresh"] == "fresh", role, "no fresh cases are left")
-        units, key = self.read(role, "fresh")
+        units, key = skills.load(HOME / "fresh")
         self.state["sets"]["fresh"], new["status"] = "used up", JUDGED
         new["result"] = {"old": None, "new": None, "newly wrong": [], "new severe": [], "met": False}
         old = self._find(new["replaces"])
@@ -130,6 +132,7 @@ class Cycle:
         new = self._find(version)
         self.need(role == self.state["book"]["owner"], role, "only the owner decides")
         self.need(new["status"] == JUDGED and new["result"]["met"] if yes else new["status"] in (OPEN, JUDGED), role, "not judged, or the rule is not met" if yes else "nothing to reject")
+        self.need(not yes or sha(new["text"]) == new["sha256"], role, "not the text that was judged")
         if yes:
             self._active()["status"] = ENDED
         new["status"] = ACTIVE if yes else REJECTED
@@ -139,6 +142,8 @@ class Cycle:
         """The version before is in use again; nothing is deleted."""
         now = self._active()
         self.need(role == self.state["book"]["owner"] and now["replaces"] is not None, role, "only the owner goes back, and only to a version before")
+        before = self._find(now["replaces"])
+        self.need(sha(before["text"]) == before["sha256"], role, "the text of the version before was changed")
         now["status"], self._find(now["replaces"])["status"] = ENDED, ACTIVE
         self.note(role, f"back from version {now['version']} to version {now['replaces']}")
 

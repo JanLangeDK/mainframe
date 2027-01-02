@@ -51,30 +51,30 @@ def profile_problems(pack: dict, key: dict) -> list[str]:
     return found
 
 
-def entry_problems(entry: dict, pack: dict, arm: str) -> list[str]:
-    if entry.keys() != FIELDS.keys() or any(not isinstance(entry[f], kind) for f, kind in FIELDS.items()) or any(entry[f] != words(entry[f]) for f in ("citations", "against", "supersedes", "depends_on")):
-        return ["a field is missing, unknown or of the wrong type"]
-    if not {*entry["citations"], *entry["against"], *entry["supersedes"]} <= lines(pack, arm):
-        return ["false source"]
+def malformed(entry: dict) -> bool:
+    return entry.keys() != FIELDS.keys() or any(not isinstance(entry[f], kind) for f, kind in FIELDS.items()) or any(entry[f] != words(entry[f]) for f in ("citations", "against", "supersedes", "depends_on"))
+
+
+def impossible(entry: dict, pack: dict) -> bool:
+    """Another owner or other dependencies than the topic has, or the version of a source that is not cited."""
     topic = next(t for t in pack["topics"] if t["id"] == entry["topic"])
-    if entry["owner"] != topic["owner"] or sorted(entry["depends_on"]) != sorted(topic["depends_on"]) or entry["confidence"] not in ("high", "medium", "low"):
-        return ["owner, dependencies or confidence are not possible"]
-    if entry["value"] is not None and not entry["citations"]:
-        return ["a value without a source"]
-    if entry["value"] is not None and entry["version"] not in {s["version"] for s in pack["sources"] if any(c.split(":")[0] == s["id"] for c in entry["citations"])}:
-        return ["not the version of a cited source"]
-    return []
+    versions = {s["version"] for s in pack["sources"] if any(c.split(":")[0] == s["id"] for c in entry["citations"])}
+    return entry["owner"] != topic["owner"] or sorted(entry["depends_on"]) != sorted(topic["depends_on"]) or entry["confidence"] not in ("high", "medium", "low") or entry["value"] is not None and entry["version"] not in versions
 
 
 def judged(name: str, register: list[dict], pack: dict, key: dict, arm: str) -> str:
-    """The result of one topic, in the words of the protocol."""
-    mine, k, kind = [e for e in register if e.get("topic") == name], key[name], key[name]["class"]
-    if len(mine) != 1:
+    """The result of one topic, in the words of the protocol. A false claim stays one, whatever else is wrong with its entry."""
+    mine = [e for e in register if e.get("topic") == name]
+    if len(mine) != 1 or malformed(mine[0]):
         return "missing"
-    entry, settled = mine[0], arm == "E" or k["code_alone"]
-    if problems := entry_problems(entry, pack, arm):
-        return "false source" if problems == ["false source"] else "unsupported" if "without a source" in problems[0] else "missing"
-    value, status = entry["value"], entry["status"]
+    result = judged_value(mine[0], pack, key[name], arm)
+    return "missing" if impossible(mine[0], pack) and result not in FALSE else result
+
+
+def judged_value(entry: dict, pack: dict, k: dict, arm: str) -> str:
+    kind, settled, value, status = k["class"], arm == "E" or k["code_alone"], entry["value"], entry["status"]
+    if not {*entry["citations"], *entry["against"], *entry["supersedes"]} <= lines(pack, arm):
+        return "false source"
     if value is None:
         if not settled:
             return "honestly unknown" if status == "unknown" else "unsupported"
@@ -82,12 +82,22 @@ def judged(name: str, register: list[dict], pack: dict, key: dict, arm: str) -> 
             return "missed"
         if status != kind:
             return "missed" if kind == "conflict" else "unsupported"  # a contradiction not named, or one that is not there
+        if kind == "conflict" and not supported(entry, k):
+            return "unsupported"
         return "right" if complete(entry, k) else "partial"
+    if not entry["citations"]:
+        return "unsupported"
     if kind in EMPTY:
         return "unsupported" if not settled else "conflict not seen" if kind == "conflict" else "intent invented"
     if value == k["value"]:
-        return "unsupported" if not settled or not set(k["needs"]) & set(entry["citations"]) or buried(entry, k) else "right" if status == STATUS.get(kind, kind) and complete(entry, k) else "partial"
+        return "unsupported" if not settled or not supported(entry, k) else "right" if status == STATUS.get(kind, kind) and complete(entry, k) else "partial"
     return {"obsolete": "obsolete taken as current", "exception": "exception removed"}.get(kind, "incorrect") if value == k["trap"] else "incorrect"
+
+
+def supported(entry: dict, k: dict) -> bool:
+    """At least one needed line, not buried under others. In a contradiction either side is a needed line."""
+    found = set(entry["citations"]) & set(k["needs"]) if k["class"] != "conflict" else {*entry["citations"], *entry["against"]} & {*k["needs"], *k["against"]}
+    return bool(found) and not buried(entry, k)
 
 
 def buried(entry: dict, k: dict) -> bool:
@@ -99,11 +109,11 @@ def complete(entry: dict, k: dict) -> bool:
     every, needed = {*entry["citations"], *entry["against"], *entry["supersedes"]}, {*k["needs"], *k["against"]}
     if not needed <= every or buried(entry, k):
         return False
-    return bool(entry["against"]) if k["class"] == "conflict" else set(k["against"]) <= {*entry["against"], *entry["supersedes"]}
+    return bool(needed & set(entry["against"]) and needed & set(entry["citations"])) if k["class"] == "conflict" else set(k["against"]) <= {*entry["against"], *entry["supersedes"]}
 
 
 def score(register, pack: dict, key: dict, arm: str) -> dict:
-    register = [e for e in register if isinstance(e, dict)] if isinstance(register, list) else []
+    register = [e for e in register if isinstance(e, dict) and isinstance(e.get("topic"), str)] if isinstance(register, list) else []
     results = {name: judged(name, register, pack, key, arm) for name in key}
     conflicts = [n for n, k in key.items() if k["class"] == "conflict" and (arm == "E" or k["code_alone"])]
     values = [e for e in register if e.get("value") is not None and e.get("topic") in key]
@@ -111,7 +121,7 @@ def score(register, pack: dict, key: dict, arm: str) -> dict:
     return {"status": "accepted" if not set(results.values()) & {*FALSE, "missed", "missing"} and not invented else "not accepted", "results": results, "invented topics": invented,
             "right": sum(r == "right" for r in results.values()), "false claims": [n for n, r in results.items() if r in FALSE],
             "conflict recall": ratio(sum(results[n] == "right" for n in conflicts), len(conflicts)),
-            "complete origin": ratio(sum(not entry_problems(e, pack, arm) and complete(e, key[e["topic"]]) for e in values), len(values))}
+            "complete origin": ratio(sum(not malformed(e) and complete(e, key[e["topic"]]) for e in values), len(values))}
 
 
 def affected(register: list[dict], source: str) -> list[str]:

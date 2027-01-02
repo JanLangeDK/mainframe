@@ -1,10 +1,10 @@
 {
- "evaluation/process/knowledge/PROTOCOL.md": "a9bad8c652e7c6643cab13b67bf97cb15de19bc61d51824ed209c6791fa42c31",
+ "evaluation/process/knowledge/PROTOCOL.md": "5ec2697d65194fb7c8d1785d579d1395c382ed44a82cd37aeab5b339ecd93389",
  "evaluation/process/knowledge/rehearsal/key.json": "2ee4ff4544232599cf02e526bd14c09e107d2ce13e3b4c76666f89738cdfadd1",
  "evaluation/process/knowledge/rehearsal/pack.json": "49bc452352605a3861ea80bb0267afeb2f29aad8da3c7ab4df62adba5cef7439",
  "evaluation/process/knowledge/rehearsal/second.json": "0b05bb25ebc8c79c06cda9eb74e3044b0290109730e3d88c58773496e38de822",
  "scripts/knowledge.py": "f2847af7c20ac96a967147864c24727d9c5714f8c9ac40450b5dfb0a2ef50fe4",
- "scripts/mflib/knowledge.py": "902e3e620bd6ff9e7231e2f0f49da049bd04373ad587a3e6d675c4fcf93c897d",
- "scripts/mflib/knowledgescript.py": "f5c1f0d98205853ac8d0bbc2d763886694c7853ec8ba44c1fe2c4197d42e7edd",
+ "scripts/mflib/knowledge.py": "fbfb3aca26bfbf41ffce82c291f63dcb087f9c86368214f038787592a8d780bd",
+ "scripts/mflib/knowledgescript.py": "3f427cfabe01cd91beb71e8483e541ba269a7b6df0441d7e526231c75ae8f0eb",
  "scripts/mflib/decisions.py": "60ecd1d3cdede2740a57aa3c104d71a273ae96553eb6847f469cc7458ba289e0"
 }

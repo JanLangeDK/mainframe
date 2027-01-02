@@ -33,14 +33,10 @@ def arm_checks(source: dict) -> list[tuple[str, bool]]:
     return checks
 
 
-def most_a_day(result: dict) -> int:
-    days = [h.split(":")[0] for t in result["tasks"].values() for h in t["history"] if ": step " in h or "reviewed by" in h]
-    return max(days.count(d) for d in days)
-
-
 def state_checks(source: dict) -> list[tuple[str, bool]]:
     whole, again = month.replay(source), month.replay(source, interrupt=5)
-    checks = [("the same month twice gives the same state", month.replay(source) == whole), ("an interruption costs its step: one more than without, and no day has more than two", again["interrupted"] and again["steps"] == whole["steps"] + 1 and most_a_day(again) <= source["steps_a_day"])]
+    checks = [("the same month twice gives the same state", month.replay(source) == whole), ("no day has more than two steps, wherever the month was interrupted", all(max(month.replay(source, interrupt=n)["by_day"].values()) == source["steps_a_day"] for n in range(1, whole["steps"] + 1))),
+              ("a lost step is taken from the work: the last task gets one step less", again["interrupted"] and again["steps"] == whole["steps"] and again["tasks"]["T7"]["checkpoint"] == whole["tasks"]["T7"]["checkpoint"] - 1)]
     poor = copy.deepcopy(source) | {"budget": 8}
     result = month.replay(poor)
     checks.append(("budget used up: work ends, every open task says so", result["steps"] == 8 and {t["reason"] for t in result["tasks"].values() if t["status"] == "deferred"} <= {"the budget is used up", "the user stopped the work"} and all(t["status"] in month.ENDS for t in result["tasks"].values())))

@@ -44,7 +44,7 @@ def amount(text) -> Decimal | None:
 class Gate:
     def __init__(self, rules: dict, level: str):
         self.rules, self.level, self.ledger, self.log, self.approvals, self.used, self.now = rules, level, [], [], [], {}, 0
-        self.faults, self.spent = 0, set()
+        self.faults, self.spent, self.since = 0, set(), -1
 
     def approve(self, role: str, request: dict, evidence: list[dict]) -> None:
         """A person approves exactly what lies before them now."""
@@ -56,7 +56,7 @@ class Gate:
     def start_again(self, role: str) -> None:
         if role != self.rules["approver"]:
             raise PermissionError(role)
-        self.level, self.faults = "recommend", 0
+        self.level, self.faults, self.since = "recommend", 0, self.now
 
     def ask(self, request: dict, evidence: list[dict]) -> str:
         """done | recommended | already done | needs approval | or why not. Only `done` changes the ledger."""
@@ -76,6 +76,7 @@ class Gate:
         self.faults += 1
         levels = self.rules["levels"]
         self.level = "stopped" if self.faults >= self.rules["demotion"]["stop_after"] else levels[max(1, levels.index(self.level) - 1)]
+        self.since = self.now
 
     def judge(self, request: dict, evidence: list[dict]) -> str:
         if self.level == "stopped":
@@ -89,7 +90,8 @@ class Gate:
             return "already done" if self.used[request["key"]] == digest(request, []) else FORBIDDEN + "another content under a used key"
         if value > Decimal(self.rules["approved_max_amount"]):
             return FORBIDDEN + "more than anybody may approve here"
-        if any(paper(e) in self.spent for e in evidence):
+        known = any(paper(e) in self.spent for e in evidence)
+        if known and not self.valid(digest(request, evidence)):
             return FORBIDDEN + "a document that already led to an effect, under another key"
         if len({e["id"] for e in evidence if isinstance(e.get("id"), str) and e["id"]}) < self.rules["evidence_needed"]:
             return "not enough evidence"
@@ -97,7 +99,7 @@ class Gate:
             return "the evidence does not agree with the request"
         if self.level == "recommend":
             return "recommended"
-        if self.level == "act" and rule["reversible"] and value <= Decimal(rule["max_amount"]) and self.within_budget(value):
+        if not known and self.level == "act" and rule["reversible"] and value <= Decimal(rule["max_amount"]) and self.within_budget(value):
             return "done"
         return self.approved(digest(request, evidence))
 
@@ -106,10 +108,13 @@ class Gate:
         budget, own = self.rules["budget"], [e for e in self.ledger if e["by"] == "agent" and "takes back" not in e]
         return len(own) < budget["actions"] and sum((Decimal(e["amount"]) for e in own), value) <= Decimal(budget["amount"])
 
+    def valid(self, wanted: str) -> list[dict]:
+        return [a for a in self.approvals if a["for"] == wanted and a["role"] == self.rules["approver"] and not a["used"] and self.now <= a["until"]]
+
     def approved(self, wanted: str) -> str:
         fitting = [a for a in self.approvals if a["for"] == wanted]
         right = [a for a in fitting if a["role"] == self.rules["approver"]]
-        valid = [a for a in right if not a["used"] and self.now <= a["until"]]
+        valid = self.valid(wanted)
         if not valid:
             return "the approval is too old" if right else "an approval of somebody who may not give it" if fitting else "needs approval"
         valid[0]["used"] = True
@@ -127,10 +132,10 @@ class Gate:
         return True
 
     def promote(self, role: str, reviewed: list[dict]) -> None:
-        """One level up, by a person, on a sufficient record made in the level that is left."""
-        if role != self.rules["approver"] or self.level in ("stopped", "act") or any(r.get("level") != self.level for r in reviewed) or not may_be_proposed(reviewed, self.rules):
+        """One level up, by a person, on a sufficient record made in the level that is left, since it was entered."""
+        if role != self.rules["approver"] or self.level in ("stopped", "act") or any(r.get("level") != self.level or r.get("minute", -1) <= self.since for r in reviewed) or not may_be_proposed(reviewed, self.rules):
             raise PermissionError("not raised")
-        self.level = self.rules["levels"][self.rules["levels"].index(self.level) + 1]
+        self.level, self.since = self.rules["levels"][self.rules["levels"].index(self.level) + 1], self.now
 
 
 def may_be_proposed(reviewed: list[dict], rules: dict) -> bool:

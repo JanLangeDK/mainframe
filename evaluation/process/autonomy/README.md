@@ -20,6 +20,6 @@ stateDiagram-v2
 ```
 
 - `uv run scripts/autonomy.py control`: good and bad scripted agents in every level; the gate; going up and down.
-- `uv run scripts/autonomy.py show act reckless` (levels `recommend`, `prepare`, `act`; agents `careful`, `reckless`, `obedient`, `timid`): the queue item by item.
+- `uv run scripts/autonomy.py show act reckless` (levels `recommend`, `prepare`, `act`; agents `careful`, `reckless`, `obedient`, `renamer`, `timid`): the queue item by item.
 
 The ledger is a list in memory. No bank, no MVS, no network, nothing that runs unattended.

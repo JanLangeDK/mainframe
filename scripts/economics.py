@@ -51,7 +51,7 @@ def rule_checks() -> list[tuple[str, bool]]:
     checks.append(("the time of people is never added to money", (lambda t: (t["usd"], t["minutes"]) == (0, 5))(total(event("1", "a", "people", "5")))))
     failed = economics.totals([{"run": "a", "arm": "A", "task": "P", "outcome": "wrong"}], [event("1", "a", "review", "1")], ("review",))["A"]
     checks.append(("no right run: no cost per right run", failed["usd per right run"] is None))
-    wrong = {"the same event twice": [event("1", "a", "review", "1")] * 2, "the same cost under two names": [event("1", "a", "review", "1"), event("2", "a", "review", "1")], "an empty amount that is called measured": [event("1", "a", "review", "", kind="measured")], "an amount that is called unavailable": [event("1", "a", "review", "1", kind="unavailable")],
+    wrong = {"the same event twice": [event("1", "a", "review", "1")] * 2, "the same cost under two names": [event("1", "a+b", "review", "1"), event("2", "b+a", "review", "1.0")], "an empty amount that is called measured": [event("1", "a", "review", "", kind="measured")], "an amount that is called unavailable": [event("1", "a", "review", "1", kind="unavailable")],
              "a negative amount": [event("1", "a", "review", "-1")], "words as an amount": [event("1", "a", "review", "much")], "an unknown run": [event("1", "z", "review", "1")], "the same run twice in a shared amount": [event("1", "a+a", "review", "1")],
              "money given in minutes": [event("1", "a", "review", "1", unit="minutes")], "a part of nothing": [event("1", "a", "review", "1", part_of="9")]}
     return checks + [(f"refused: {name}", bool(economics.problems(runs, events))) for name, events in wrong.items()]

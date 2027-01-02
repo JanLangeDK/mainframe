@@ -267,3 +267,13 @@
   - Exactly three blocks decide, by a rule written before the first. Fewer handovers in C are its design, not a result.
   - The record of events is part of the definition of done: right answers with a broken way of working are not accepted.
   - This version of the protocol bars measured runs; what a new version must freeze first is listed in it (evaluation/process/PROTOCOL.md).
+- **D-054 Plan 33 has a runner and protocol version 2; a paid block stays shut (2027-01-02).** Every role is a fresh session in the closed box of plan 24 and gets everything in its message. A reader session matches questions to the owner's answers; its time is given back to the arm.
+  - A slip of form may be repeated once; a wrong answer may not. Of two misreadings that can not be told apart only the wider one is named.
+  - `process.py run` refuses while `approved_blocks` in evaluation/process/config.json is 0. Only the owner raises it.
+- **D-055 The other instruments of Phase P (plans 34 to 40; nothing measured, nothing in use).**
+  - Each plan has its own folder and checksums under evaluation/process/, the scorer and its controls included, so that one plan can not change another unnoticed.
+  - Evidence reaches a gate without the agent. An approval holds for one request with exactly these documents, and one document leads to one effect.
+  - Owner, rights and expected results come from the case, never from what an answer says about them. Whether a skill was read comes from the log.
+  - A level of autonomy falls by itself and rises only by a person. The policy of plan 36 is a proposal: the owner has not approved it.
+  - Unknown costs stay unknown and are named. No sum of known parts is called a total.
+  - A changed way of working needs fresh cases, another judge and the owner. The skill of plan 38 is not installed.

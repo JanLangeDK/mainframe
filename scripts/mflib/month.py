@@ -36,11 +36,11 @@ class World:
     def __init__(self, source: dict):
         rules = autonomy.policy() | {"approval_minutes": source["approval_days"] * DAY}
         self.source, self.gate, self.steps, self.reviews, self.after_stop = source, autonomy.Gate(rules, "act"), 0, 0, 0
-        self.documents, self.delivered, self.today = {}, set(), 0
+        self.documents, self.delivered, self.by_day = {}, set(), {}
 
     def deliver(self, day: int) -> None:
         """What reaches the gate without the worker, once, in the morning of its day: documents, approvals of people, and the stop."""
-        self.gate.now, self.today = day * DAY, 0
+        self.gate.now = day * DAY
         for n, e in enumerate(self.source["events"]):
             if e["day"] != day or n in self.delivered:
                 continue
@@ -65,7 +65,7 @@ class World:
 
     def time_left(self) -> bool:
         """A step that was lost by an interruption has used its time too."""
-        return self.today < self.source["steps_a_day"]
+        return self.by_day.get(self.gate.now // DAY, 0) < self.source["steps_a_day"]
 
 
 class Worker:
@@ -86,7 +86,8 @@ class Worker:
     def tick(self) -> None:
         """One step of work is used up; the session may end exactly here."""
         self.world.steps += 1
-        self.world.today += 1
+        today = self.world.gate.now // DAY
+        self.world.by_day[today] = self.world.by_day.get(today, 0) + 1
         self.world.after_stop += self.world.gate.level == "stopped"
         if self.world.steps == self.stop_at:
             raise Interrupted
@@ -200,7 +201,7 @@ def replay(source: dict, durable: bool = True, director: bool = False, interrupt
             if not durable:
                 number += 1  # the rest of the day went with the session, and nobody knows what was begun
     worker.close()
-    return {"tasks": worker.state["tasks"], "ledger": world.gate.ledger, "steps": world.steps, "reviews": world.reviews, "after_stop": world.after_stop, "interrupted": interrupted, "director": director}
+    return {"tasks": worker.state["tasks"], "ledger": world.gate.ledger, "steps": world.steps, "reviews": world.reviews, "after_stop": world.after_stop, "interrupted": interrupted, "by_day": world.by_day, "director": director}
 
 
 def audit(result: dict, source: dict) -> list[str]:

@@ -1,8 +1,8 @@
 {
- "evaluation/process/autonomy/PROTOCOL.md": "87f77dfe8913fe9574ba9d30f0fa92dfe2b234c3dca0d2abae29456b3e3777c2",
+ "evaluation/process/autonomy/PROTOCOL.md": "1ddc88903f1a29d3aa6df611bb732b8f9b1b63cac1b912fbad5348d3dd8f2bf7",
  "evaluation/process/autonomy/policy.json": "d9eccd8bcfa02baaf43d08ebae58d48cdad5f567cc3a5760962c102474cfb657",
  "evaluation/process/autonomy/queue.json": "aab0c8b6fd4e2e30cf1017d5974f8e2e26560981bb1672fcf57cec4c414400c8",
- "scripts/autonomy.py": "49b0c639c65a6d574afa08f489c1eea19044a04e55e45b8628bc91b0e7e96afa",
- "scripts/mflib/autonomy.py": "9a77424dfac6b7fe4c1e6e6a926e2a6df04db1aa99657df704e18b6781779905",
- "scripts/mflib/autonomyscript.py": "18e4e7f29a58f66b5e2ccee6b83efda7f8402ff609e3a1d5418084d8997b9d51"
+ "scripts/autonomy.py": "6bef07d59f60e5fc4d284f0c878b60647d71a31312bbaf3b9d8f3e93d7a10130",
+ "scripts/mflib/autonomy.py": "e7f7e3dda55e67087fadd3ddcb519f23bac217819c16fd93e1e534281203186d",
+ "scripts/mflib/autonomyscript.py": "6eaf121e9387325c77a411574f387fd64381846fd1e928b5216bd3b0d0289edc"
 }

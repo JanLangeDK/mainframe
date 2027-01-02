@@ -14,10 +14,11 @@ Improvement plan 39. `frozen.json` holds the checksums. **This is a calculation,
 2. An amount is a number or `unavailable`. Unavailable and not recorded are never zero; a real zero is written down as 0.
 3. A sum is called total only when every category of every run has an amount. Otherwise it is a **known part**, with the list of what is missing.
 4. What was made once for several runs is one event for all of them, split equally. What is inside another event is marked `part_of` and not added again.
-5. Every amount says whether it was measured, estimated, judged or simulated, and where it comes from. Costs of model runs are estimates of the client, not bills.
-6. Two arms are compared as a whole only with the same tasks, equally many runs and complete costs. Otherwise known parts may stand side by side, with that said.
-7. What was made once is listed with its full cost apart; how many uses it is spread over is an assumption and belongs to a scenario.
-8. Time that got free is not money saved.
+5. Two equal amounts of one category for the same runs from the same source are refused as one cost entered twice. If they are two, the source has to say so.
+6. Every amount says whether it was measured, estimated, judged or simulated, and where it comes from. Costs of model runs are estimates of the client, not bills.
+7. Two arms are compared as a whole only with the same tasks, equally many runs and complete costs. Otherwise known parts may stand side by side, with that said.
+8. What was made once is listed with its full cost apart; how many uses it is spread over is an assumption and belongs to a scenario.
+9. Time that got free is not money saved.
 
 ## Scenarios
 `scenarios.json` holds invented numbers and says so. They show when a one-off effort would be earned back if an hour of a person had a given value. None is a wage or a price.

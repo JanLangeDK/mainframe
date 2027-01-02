@@ -30,6 +30,7 @@ Tasks that ended right, lost or doubled work, effects twice or without permissio
 - The scripted session-only worker loses its state by construction. That it does worse here says nothing about a real agent, which may find its way from what is left.
 - The scripted reviewer finds nothing: the controls show its cost (2 steps), not its use.
 - Approvals hold 3 simulated days here instead of 60 minutes, so that the month is readable. The gate is otherwise that of plan 36, with the same limits.
+- The result of a task is a checksum of what was asked, not of work: it shows that the right task was closed, not that it was done well.
 - One short stream by one author.
 - "Saved" means a text that the next session object starts from, in the same program. Nothing is written to disk and no process is restarted.
 - The session ends only at a step of work, a review or an effect, not while events are being received.

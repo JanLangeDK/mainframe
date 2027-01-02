@@ -17,11 +17,11 @@ Phase P, plans 33 to 40, 2027-01-02. **The instruments exist. The questions are 
 ## Figures, and what kind they are
 | Figure | Kind | Scope | Source |
 |---|---|---|---|
-| Ten earlier programming runs: alone 4 of 4 right, known part of the cost 2.73 USD; with a helper 4 of 4, 4.58 USD; with helper and tester 1 of 2, 1.24 USD and one unknown | recorded; cost estimated by the client | two tasks, each in two versions that are not comparable with each other; one model; plans 23 and 30 | `economics.py report measured`; [RESULTS](../evaluation/RESULTS.md) |
+| Ten earlier programming runs: alone 4 of 4 right, known part of the cost 2.73 USD; with a helper 4 of 4, 4.58 USD; with helper and tester 1 of 2, 1.24 USD and one unknown | recorded; cost estimated by the client, for plan 30 with a share of the grading, for plan 23 without (not published) | two tasks, each in two versions that are not comparable with each other; one model; plans 23 and 30 | `economics.py report measured`; [RESULTS](../evaluation/RESULTS.md) |
 | The same runs: time of people, preparation, discovery, infrastructure | **unavailable** | never recorded | same |
 | A month of 8 tasks ends as expected after an interruption at each of its 20 steps, with saved state | simulated | one stream, scripted workers | `month.py control` |
 | Without saved state: after none of the 20 | simulated, **true by construction**: the script loses its state | same | same |
-| Second authors agree with the keys of plans 33 to 35 | judged | sealed: 40 of 40, 24 of 24, 24 of 24; authors are models of one family | `process.py`, `decisions.py`, `knowledge.py` with `private` (only on the Mac with the private folder) |
+| Second authors agree with the keys of plans 33 to 35 | judged | sealed: 40 of 40 results, 24 of 24 roles and answers, 24 of 24 values and statuses (not the cited lines); authors are models of one family | `process.py`, `decisions.py`, `knowledge.py` with `private` (only on the Mac with the private folder) |
 | Paid model runs in phase P | recorded | 0 runs, 0 USD | acceptance records |
 | Tokens of the working session | **unavailable** | | |
 
@@ -29,15 +29,15 @@ No figure compares AI with people. No figure is a saving.
 
 ## What building the instruments taught
 These are observations from the work, each from one case. They are not results about the questions.
-1. **A score is only as good as the mistakes its author thought of.** Every first version passed its own controls and was then deceived by a reviewer or a mutant: citing every document counted as proof; the worker could hand the gate an outdated copy of a document; a second refund went through under a new key; an audit of the end state did not see work done in the wrong order; somebody who had seen the test cases could propose the change.
-2. **Evidence has to reach the gate without the agent.** An approval bound to a document is worth nothing if the agent chooses which copy of the document the gate sees.
+1. **A score is only as good as the mistakes its author thought of.** Several first versions passed their own controls and were deceived afterwards: citing every document counted as proof (34); an agent could write itself in as the owner (35); a second refund went through under a new key (36); a step lost to an interruption cost no time, and a control expected exactly that (37); somebody who had seen the test cases could propose the change (40). Found by reviewers: docs/qa/.
+2. **Evidence has to reach the gate without the agent.** An approval bound to a document is worth nothing if the agent chooses which copy of the document the gate sees; the first draft of plan 37 had that gap.
 3. **Offered, claimed and used are three things.** What an answer says about its own working must not be counted.
 4. **A hypothesis can be true by construction.** That happened in plan 34 (one arm asks everything), in 35 (one arm gets more sources) and in 37 (one arm forgets). It is written in the protocols, because a later result would otherwise look like a finding.
-5. **Rules that seem complete are not.** A curator who had to derive results from the one-page standard of plan 38 listed thirteen places where it was open.
-6. **Most of the known cost is missing.** In the ten recorded runs, everything but the model is unknown. A comparison of ways of working that records only the model would repeat that.
+5. **Rules that seem complete are not.** A curator who had to derive results from the one-page standard of plan 38 listed thirteen places where it was open or easy to misread (docs/qa/plan-38-review.md).
+6. **Most categories of cost were never recorded.** In the ten recorded runs only the cost of the model and the elapsed time are known. A comparison of ways of working that records only the model would repeat that.
 
 ## Ways this could fail in a trial
-- All tasks are passed by both arms, as in plans 23 and 30: then only cost is measured.
+- Every finished run passes, as in plans 23 and 30: then only cost is measured.
 - The model knows this public repository.
 - Author, second author, curator, reviewer and worker are models of one family and may share their mistakes.
 - Few cases: one pilot block shows that the method works, not which way is better.
@@ -55,7 +55,7 @@ Hypotheses, not recommendations: bind approvals to request *and* evidence; let a
 | Plan 39 | follows the others |
 | One task done and timed by a person | would be the only human baseline |
 
-**Recommended order:** plan 33 first. If both arms pass everything, as in the earlier trials, make the task harder before spending on the others.
+**Recommended order:** plan 33 first. If every finished run passes again, as in the earlier trials, make the task harder before spending on the others.
 
 ## Repeat it without a model, a mainframe or any cost
 ```

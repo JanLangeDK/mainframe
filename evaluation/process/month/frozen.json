@@ -1,9 +1,9 @@
 {
- "evaluation/process/month/PROTOCOL.md": "6035f1b9238a779f07b211bb001e9e3608eea55eabd42e482d23bcc6c3109fae",
+ "evaluation/process/month/PROTOCOL.md": "a47ae180f38128795532bbbd244abecc2af651bedc03c23f9d9be14ff093609d",
  "evaluation/process/month/stream.json": "d985afefe903848950896396aa97713989846cb91a243ca3a5dfe0f6528c9194",
  "evaluation/process/autonomy/policy.json": "d9eccd8bcfa02baaf43d08ebae58d48cdad5f567cc3a5760962c102474cfb657",
- "scripts/month.py": "7e55236bcc8785dc382b367a313e7b25c3ddf8124dab780120b405d9d85c1005",
- "scripts/mflib/month.py": "e0c271910fffe2f937b90e98fab82652ccc3e63c5dc50830ff683a235dae1035",
+ "scripts/month.py": "719d8cefb2d86acb760434aa2b86eed902eedf410cb98f01ca3ad0f8f766d3be",
+ "scripts/mflib/month.py": "aeee1990dd196470f76debecf9fa56cb5bbfc9a7e8972e7cfa1990d67ab57e16",
  "scripts/mflib/monthscript.py": "2b901f5a45dd8691d6fd16d9e2ecb035ba775d26e75363d6898cd0dc3b82fce4",
- "scripts/mflib/autonomy.py": "9a77424dfac6b7fe4c1e6e6a926e2a6df04db1aa99657df704e18b6781779905"
+ "scripts/mflib/autonomy.py": "e7f7e3dda55e67087fadd3ddcb519f23bac217819c16fd93e1e534281203186d"
 }

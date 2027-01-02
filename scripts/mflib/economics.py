@@ -38,8 +38,8 @@ def problems(runs: list[dict], events: list[dict]) -> list[str]:
     found = ["the same run twice"] if len(set(names)) != len(names) else []
     found += ["the same event twice"] if len(set(ids)) != len(ids) else []
     found += [f"{r['run']}: unknown outcome" for r in runs if r["outcome"] not in OUTCOMES]
-    costs = Counter((e["runs"], e["category"], e["amount"], e["source"]) for e in events if e["amount"] and not e["part_of"])
-    found += [f"{runs}: {category} {amount} twice from the same source" for (runs, category, amount, _), n in costs.items() if n > 1]
+    costs = Counter(("+".join(sorted(e["runs"].split("+"))), e["category"], Fraction(e["amount"]), e["source"]) for e in events if valid_amount(e["amount"]) and not e["part_of"])
+    found += [f"{runs}: {category} {float(amount)} twice from the same source" for (runs, category, amount, _), n in costs.items() if n > 1]
     by = {e["id"]: e for e in events}
     for e in events:
         covered = e["runs"].split("+")
@@ -59,7 +59,7 @@ def problems(runs: list[dict], events: list[dict]) -> list[str]:
 
 def valid_amount(text: str) -> bool:
     try:
-        return Fraction(text) >= 0 and "/" not in text
+        return "/" not in text and Fraction(text) >= 0
     except ValueError:
         return False
 
