@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import process as cli
-from mflib import process, rehearsal
+from mflib import process, procrun, rehearsal
 
 V = process.variant(process.HOME / "rehearsal")
 ARMS = process.arms()
@@ -115,6 +115,30 @@ class Scores(unittest.TestCase):
         v = copy.deepcopy(V)
         next(c for c in v["cases"] if c["given"])["covers"].append("D1")
         self.assertIn("an example shows an open point", process.profile_problems(v))
+
+
+class Runner(unittest.TestCase):
+    """The whole way with the real box is `process.py rehearse`; here only what needs no session."""
+
+    def test_only_the_expected_entry_is_taken(self):
+        self.assertEqual(procrun.parsed('Well:\n{"verdict": "pass", "why": "x"}', "verdict")["verdict"], "pass")
+        for answer in ("no", '{"verdict": "pass", "answers": {}}', '{"document": "x"}', "[]", '{"verdict": "pass", "answers": {}, "x": 1}'):
+            with self.assertRaises(procrun.Ended, msg=answer):
+                procrun.parsed(answer, "verdict", "answers")
+
+    def test_expected_results_are_given_for_examples_only(self):
+        given = procrun.material(process.HOME / "rehearsal", V)
+        self.assertEqual(given["examples"].count('"result"'), 6)
+        self.assertNotIn("expected", "".join(given.values()))
+
+    def test_a_block_is_refused_without_approval(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(cli.block(), 5)
+        self.assertIn("every approved block is used", err.getvalue())
+
+    def test_a_misread_rule_is_named_exactly(self):
+        for rule in process.STATED + process.OPEN:
+            self.assertEqual(process.broken_rules(V["misread"][rule], V), [rule])
 
 
 if __name__ == "__main__":

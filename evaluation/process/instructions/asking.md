@@ -1,0 +1,1 @@
+You may ask the owner of the request. Ask only what the request does not settle and what changes an amount. To ask, answer {"questions": ["...", "..."]}, one matter per question. You can do this {rounds} more time(s) in this step; the answers come in the next message.

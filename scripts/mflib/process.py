@@ -19,13 +19,13 @@ def arms() -> dict:
 
 
 def variant(folder) -> dict:
-    owner, cases = (json.loads((folder / f"{n}.json").read_text()) for n in ("owner", "cases"))
-    return {"name": owner["variant"], "open": owner["open"], "stated": owner["stated"], "cases": cases["cases"]}
+    owner, cases, misread = (json.loads((folder / f"{n}.json").read_text()) for n in ("owner", "cases", "misread"))
+    return {"name": owner["variant"], "open": owner["open"], "stated": owner["stated"], "cases": cases["cases"], "misread": misread}
 
 
 def checksums() -> dict:
     files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
-    files.append(config.REPO / "scripts/mflib/process.py")  # the scoring rules
+    files += [config.REPO / f"scripts/mflib/{n}.py" for n in ("process", "procrun", "closedbox", "relay")]  # scoring, runner and its walls
     return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
@@ -41,6 +41,10 @@ def profile_problems(v: dict) -> list[str]:
         found.append("an example shows an open point")
     found += [f"{r}: fewer than 2 cases" for r in STATED if sum(r in c["covers"] for c in cases) < 2]
     found += [f"{d}: fewer than 3 hidden cases" for d in OPEN if sum(d in c["covers"] for c in hidden) < 3]
+    if any(c["covers"] != [r for r in STATED + OPEN if v["misread"][r][c["id"]] != c["expected"]] for c in cases):
+        found.append("a case does not name exactly the rules that decide it")
+    if any(rules != [r] for r in STATED + OPEN for rules in [broken_rules(v["misread"][r], v)]):
+        found.append("two misread rules can not be told apart")
     if len({json.dumps(c["input"], sort_keys=True) for c in cases}) != len(cases):
         found.append("the same input twice")
     return found
@@ -171,10 +175,10 @@ def value(v, kind: str) -> dict:
     return {"value": None if kind == MISSING else v, "kind": kind}
 
 
-def broken_rules(wrong: list[dict], cases: list[dict]) -> list[str]:
-    """Rules of which every case failed. A rule that only shares a case with a broken one is not blamed."""
-    failed = {c["id"] for c in wrong}
-    return [r for r in STATED + OPEN if {c["id"] for c in cases if r in c["covers"]} <= failed]
+def broken_rules(answers: dict, v: dict) -> list[str]:
+    """Rules read wrongly in the one way that `misread` foresees: every case that depends on the rule has exactly that result.
+    Two rules broken together can hide each other; the failed cases are always listed too."""
+    return [r for r in STATED + OPEN if all(answers.get(c["id"]) == v["misread"][r][c["id"]] for c in v["cases"] if r in c["covers"])]
 
 
 def person_time(events: list[dict]) -> dict:
@@ -204,7 +208,7 @@ def measures(record: dict, v: dict, wrong: list[dict], kept: bool) -> dict:
     return {
         "hidden cases right": seen(f"{len(hidden) - sum(not c['given'] for c in wrong)} of {len(hidden)}"),
         "counts for H1": seen(len(hidden) - sum(not c["given"] for c in wrong) if kept else 0),
-        "failed cases": seen([c["id"] for c in wrong]), "rules broken": seen(broken_rules(wrong, v["cases"])),
+        "failed cases": seen([c["id"] for c in wrong]), "rules broken": seen(broken_rules(record["answers"], v)),
         "open points asked": seen(sorted(asked)), "open points not asked": seen(sorted(set(OPEN) - asked)),
         "needless questions": seen(len(topics) - len(asked)),
         "handovers": count("handover"), "reviews": count("review"), "rework": count("rework"),

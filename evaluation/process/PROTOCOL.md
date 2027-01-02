@@ -1,6 +1,6 @@
 # Protocol: does a process redesigned around AI deliver better than AI added to the old one?
 
-Improvement plan 33, first control slice. Written before any measured run. `frozen.json` holds the checksums of this file, the treatments, the rehearsal task and the scorer; `process.py control` fails when one of them changes. **No measured run exists. Nothing here says that either way of working is better.**
+Improvement plan 33. Version 2 (2027-01-02): version 1 with the points that it said must be frozen before a measured run. Written before any measured run. `frozen.json` holds the checksums of this file, the treatments, the instructions, the limits, the rehearsal task, the runner and the scorer; `process.py control` fails when one of them changes. **No measured run exists. Nothing here says that either way of working is better.**
 
 | Item | Value |
 |---|---|
@@ -13,7 +13,7 @@ Improvement plan 33, first control slice. Written before any measured run. `froz
 | Task family | One small change request for a synthetic bank: a charge or credit decided per account. Four rules stated, three points left open, 20 cases |
 | Variants | `rehearsal` is public and used for scripted controls only, never for a measurement. Two sealed variants for measurement are outside the repository |
 | One block | four runs, each variant once with each arm, each in a new context: X with B, X with C, Y with C, Y with B. Each further block uses two new variants and swaps the arms in this order |
-| Model, limits | the same for both arms, set when the owner approves a block. Proposal in README.md; nothing is approved |
+| Model, limits | the same for both arms, in `config.json`: Sonnet 5.6, effort medium, per run 1.50 USD for the arm and 0.50 USD for the matcher, 30 minutes, 40 requests. `approved_blocks` is 0: nothing is approved |
 
 ## What both arms get
 The request, the form of input and output, and six example cases that show stated rules only. Nothing says that points are open or how many. The request and the names of the input fields do hint at some of them, for both arms alike. What each role receives is in `treatments.json` (`gets`). An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
@@ -32,10 +32,10 @@ The request, the form of input and output, and six example cases that show state
 | Measure | Kind | Rule |
 |---|---|---|
 | Hidden cases right (main) | measured | n of 14 |
-| Rules broken | measured | a rule counts when every case that depends on it failed; the failed cases are listed too |
+| Rules broken | measured | a rule counts when every case that depends on it has exactly the result of the one wrong reading that the curator wrote down beforehand (`misread.json`); the failed cases are listed too. Explains a result, decides nothing |
 | Open points asked, guessed, needless questions | measured | counts against the owner's sheet |
-| Cost (decides H2) | as reported by the client, an estimate and no bill | all sessions of the arm with its reviews, failed runs too; otherwise "unavailable" |
-| Tokens | as reported by the client | input, output, cache written and cache read, added up and also listed apart; they decide nothing |
+| Cost (decides H2) | computed from the usage that the provider reports and the list prices in `config.json`, no bill | all sessions of the arm with its reviews, failed runs too; the matcher is reported apart; "unavailable" when one answer has no complete usage |
+| Tokens | as reported by the provider | input, output, cache written and cache read, added up and also listed apart; they decide nothing |
 | Cycle time, waiting time | measured with a real clock only | a scripted clock gives "simulated"; such times are never compared |
 | Active minutes of a person | measured only if a person was timed | otherwise "unavailable". Prepared answers cost no minutes and say nothing about them |
 | Rework | measured | returns after a failed review |
@@ -53,8 +53,20 @@ The request, the form of input and output, and six example cases that show state
 ## Stopping, and what may be said
 A block ends early when its approved money or time would be exceeded, when an arm leaves its box, or when a sealed file was seen. One block shows whether the experiment can be run, nothing more. A statement about B and C needs at least three blocks with fresh variants; then counts and differences per variant, no "better in general". Never: savings, productivity of people, other organisations.
 
-## To be frozen before the owner is asked for a block
-This version can not be used for a measured run. A new version must add: the exact instruction of every role, model id and effort, limits per run and block, permissions, the runner that writes the events, who matches questions to the sheet and by what rule, and a check that the rule labels of the sealed variants name exactly the rules that decide each case (they are judged by hand so far). Nothing above may be loosened in it.
+## Frozen in version 2
+| Point of version 1 | Where |
+|---|---|
+| Instruction of every role | `instructions/`; put together by the `gets` of each stage in `treatments.json`, which now names exactly what is given |
+| Model, effort, limits | `config.json` |
+| Permissions | every role: a fresh session in the closed box of plan 24 on an empty folder. All it may know is in its message. Nothing a model writes is executed |
+| Runner | `scripts/mflib/procrun.py`. It writes the events with a real clock |
+| A context that goes on (the builder of C; a maker after a failed review) | gets its earlier messages and answers again, word by word. Its unwritten thoughts are lost, for both arms alike |
+| Reviewers | a new context for every review. A failed review goes back to the implementation with the reviewer's reason |
+| Questions | at most two rounds per step in which asking is allowed; anything else than the JSON that was asked for ends the run as "failed" |
+| Who matches questions to the sheet | a session of the same model that sees the owner's points and the questions, not the arm, the work or the owner's answers. Every match is kept and read by a person before the result is used; a wrong match makes the run invalid |
+| Rule labels of the sealed tasks | derived from `misread.json`, checked by `process.py private` |
+
+Later versions may not loosen anything once a result exists.
 
 ## Known weaknesses before the start
 - B and C differ in more than the number of handovers: C may ask also while implementing, B only at the start; B has two reviews, C one; in C the same context discovers and implements. That is the treatment as a whole. A result could not be credited to one of these.

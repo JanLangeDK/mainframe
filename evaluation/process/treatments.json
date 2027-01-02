@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "arms": {
   "A": {
    "name": "conventional, done by people",
@@ -10,23 +10,23 @@
    "name": "AI inside the conventional gates",
    "status": "prepared, not run",
    "stages": [
-    {"stage": "requirements", "role": "analyst", "may_ask": true, "gets": ["request", "form", "examples", "owner answers it asks for"], "makes": "requirements"},
-    {"stage": "design", "role": "designer", "may_ask": false, "gets": ["requirements", "form"], "makes": "design"},
-    {"stage": "implementation", "role": "implementer", "may_ask": false, "gets": ["requirements", "design", "form", "examples"], "makes": "answers"},
-    {"stage": "test", "role": "tester", "may_ask": false, "gets": ["requirements", "form", "examples", "answers"], "makes": "verdict", "review": true},
-    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers given", "answers"], "makes": "verdict", "review": true}
+    {"stage": "requirements", "role": "analyst", "instruction": "analyst", "may_ask": true, "gets": ["request", "form", "examples"], "makes": "requirements"},
+    {"stage": "design", "role": "designer", "instruction": "designer", "may_ask": false, "gets": ["requirements", "form"], "makes": "design"},
+    {"stage": "implementation", "role": "implementer", "instruction": "implementer", "may_ask": false, "gets": ["requirements", "design", "form", "examples", "inputs"], "makes": "answers"},
+    {"stage": "test", "role": "tester", "instruction": "tester", "may_ask": false, "gets": ["requirements", "form", "examples", "inputs", "answers"], "makes": "verdict", "review": true},
+    {"stage": "acceptance", "role": "acceptor", "instruction": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers", "inputs", "answers"], "makes": "verdict", "review": true}
    ]
   },
   "C": {
    "name": "AI-native: outcome, discovery, decisions, implementation, independent acceptance",
    "status": "prepared, not run",
    "stages": [
-    {"stage": "discovery", "role": "builder", "may_ask": true, "gets": ["request", "form", "examples", "owner answers it asks for"], "makes": "outcome and open points"},
-    {"stage": "implementation", "role": "builder", "may_ask": true, "gets": ["everything of discovery (same context)", "owner answers it asks for"], "makes": "answers"},
-    {"stage": "acceptance", "role": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers given", "answers"], "makes": "verdict", "review": true}
+    {"stage": "discovery", "role": "builder", "instruction": "discovery", "may_ask": true, "gets": ["request", "form", "examples"], "makes": "outcome"},
+    {"stage": "implementation", "role": "builder", "instruction": "implementation", "may_ask": true, "continues": "discovery", "gets": ["inputs"], "makes": "answers"},
+    {"stage": "acceptance", "role": "acceptor", "instruction": "acceptor", "may_ask": false, "gets": ["request", "form", "examples", "owner answers", "inputs", "answers"], "makes": "verdict", "review": true}
    ]
   }
  },
- "same_for_all": ["request", "form", "example cases", "owner answers", "oracle", "definition of done", "model", "limits", "permissions"],
+ "same_for_all": ["request", "form", "example cases", "case inputs", "owner answers", "oracle", "definition of done", "model", "limits", "permissions"],
  "block_order": [["X", "B"], ["X", "C"], ["Y", "C"], ["Y", "B"]]
 }
