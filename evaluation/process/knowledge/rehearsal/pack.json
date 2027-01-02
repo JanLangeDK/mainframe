@@ -1,0 +1,339 @@
+{
+ "variant": "rehearsal",
+ "capability": "Monthly account statements: which accounts get one, what it shows, how it is delivered and kept.",
+ "sources": [
+  {
+   "id": "S1",
+   "kind": "code",
+   "title": "Program BKSTM, selection of accounts and heading (excerpt)",
+   "version": "5",
+   "date": "2030-11-10",
+   "lines": [
+    "       ONE-ACCOUNT.",
+    "           PERFORM READ-HISTORY UNTIL WS-HIST-EOF = 'Y'",
+    "               OR HI-ACCT NOT < AC-NO.",
+    "           MOVE AC-STMT-OPEN TO WS-RUNNING.",
+    "           MOVE 'N' TO WS-WANTED.",
+    "           IF HI-ACCT = AC-NO MOVE 'Y' TO WS-WANTED.",
+    "           IF AC-BALANCE NOT = ZERO MOVE 'Y' TO WS-WANTED.",
+    "           IF WS-WANTED = 'Y' PERFORM WRITE-STATEMENT.",
+    "           READ ACCT-MAST AT END MOVE 'Y' TO WS-ACCT-EOF.",
+    "       WRITE-CUSTOMER.",
+    "           MOVE AC-CUST-ID TO WS-CUST-KEY.",
+    "           READ CUST-MAST INVALID KEY",
+    "               MOVE '*** CUSTOMER NOT FOUND' TO CU-NAME.",
+    "           MOVE CU-NAME TO RX-TEXT.",
+    "           WRITE RPT-LINE FROM RPT-TEXT."
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "code",
+   "title": "Program BKSTM, movements and end of the step (excerpt)",
+   "version": "5",
+   "date": "2030-11-10",
+   "lines": [
+    "       READ-HISTORY.",
+    "           READ HIST-IN AT END MOVE 'Y' TO WS-HIST-EOF.",
+    "           MOVE HI-DATE TO WS-HIST-MONTH.",
+    "           IF WS-HIST-EOF = 'N' AND WS-HIST-MONTH NOT = WS-MONTH GO TO READ-HISTORY.",
+    "       WRITE-MOVE.",
+    "           ADD HI-AMOUNT TO WS-RUNNING.",
+    "           MOVE WS-RUNNING TO RM-RUNNING.",
+    "           WRITE RPT-LINE FROM RPT-MOVE.",
+    "           PERFORM READ-HISTORY.",
+    "       CHECK-CLOSING.",
+    "           IF WS-RUNNING NOT = AC-BALANCE MOVE 'FAIL' TO WS-S02.",
+    "       END-OF-STEP.",
+    "           MOVE WS-STATEMENTS TO RC-VALUE.",
+    "           WRITE RPT-LINE FROM RPT-COUNT.",
+    "           IF WS-S02 = 'FAIL' MOVE 4 TO RETURN-CODE.",
+    "           STOP RUN."
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "code",
+   "title": "Rules member BKSTRUL, copied into the statement programs",
+   "version": "3",
+   "date": "2030-12-05",
+   "lines": [
+    "      * RULES OF THE STATEMENT PROGRAMS.",
+    "      * BR-S02, HEAD OF OPERATIONS, IN FORCE: CLOSING DIFFERS FROM MASTER = RETURN CODE 8.",
+    "       01  STATEMENT-RULES.",
+    "           05  SR-LINES-PER-PAGE   PIC 99 VALUE 60.",
+    "           05  SR-DEFAULT-WAY      PIC X VALUE '2'.",
+    "           05  SR-TEXT-LENGTH      PIC 99 VALUE 24."
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "code",
+   "title": "Program BKSTWAY, way of delivery (excerpt)",
+   "version": "2",
+   "date": "2030-12-05",
+   "lines": [
+    "       SET-WAY.",
+    "           MOVE CU-WAY TO OUT-WAY.",
+    "           IF CU-WAY = SPACE MOVE SR-DEFAULT-WAY TO OUT-WAY.",
+    "           MOVE AC-NO TO OUT-ACCT.",
+    "           WRITE OUT-REC.",
+    "           ADD 1 TO WS-WRITTEN."
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "procedure",
+   "title": "Procedure for account statements",
+   "version": "1",
+   "date": "2028-04-03",
+   "lines": [
+    "Statements are made once a month, after the last business day has been closed.",
+    "The statement shows the opening balance, all movements and the closing balance.",
+    "A statement that the post returns is kept in the branch for 30 days and then destroyed.",
+    "The branch tries to reach the customer during this time."
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "procedure",
+   "title": "Procedure for account statements",
+   "version": "2",
+   "date": "2030-03-04",
+   "lines": [
+    "This version replaces version 1.",
+    "Statements are made once a month, after the last business day has been closed.",
+    "A customer who has not chosen a way of delivery gets the statement on paper.",
+    "A statement that the post returns is kept in the branch for 90 days and then destroyed.",
+    "A statement is addressed to the holder of the account.",
+    "A customer may change the way of delivery at any counter."
+   ]
+  },
+  {
+   "id": "S7",
+   "kind": "procedure",
+   "title": "Computer centre handbook, chapter on statements",
+   "version": "4",
+   "date": "2030-10-07",
+   "lines": [
+    "This chapter is in force.",
+    "The statement step runs in the night after the last business day of the month.",
+    "The printed statements are handed to the post on the second business day of the new month.",
+    "The operator alone compares the number of printed statements with the count in the report; nobody counts again.",
+    "The report of the step is filed by month."
+   ]
+  },
+  {
+   "id": "S8",
+   "kind": "procedure",
+   "title": "Mail room handbook, chapter on statements",
+   "version": "4",
+   "date": "2030-10-07",
+   "lines": [
+    "This chapter is in force.",
+    "Statements are folded so that only the address can be seen in the window.",
+    "The printed statements are handed to the post on the third business day of the new month.",
+    "The mail room alone compares the number of printed statements with the count in the report; the operator does not count.",
+    "Damaged envelopes are replaced by hand."
+   ]
+  },
+  {
+   "id": "S9",
+   "kind": "note",
+   "title": "Retention table for printed output, records office",
+   "version": "2",
+   "date": "2030-06-17",
+   "lines": [
+    "The table is in force for all monthly output.",
+    "The print files of the account statements are kept for 10 years.",
+    "The print files of internal control lists are kept for 2 years."
+   ]
+  },
+  {
+   "id": "S10",
+   "kind": "note",
+   "title": "Note of the legal desk on accounts with a guardian",
+   "version": "1",
+   "date": "2030-08-12",
+   "lines": [
+    "A court can appoint a guardian for the holder of an account.",
+    "When a guardian is registered, the statement goes to the guardian instead of the holder.",
+    "The law asks for this, because the guardian answers for the money of the holder."
+   ]
+  },
+  {
+   "id": "S11",
+   "kind": "note",
+   "title": "Note of the head of customer relations to the branches",
+   "version": "1",
+   "date": "2030-12-09",
+   "lines": [
+    "Since 5 December 2030 customers who have not chosen a way of delivery get their statement electronically; this is code 2.",
+    "I have decided this, and the programs were changed for it.",
+    "The text of the procedure has not been rewritten yet.",
+    "Customers who have chosen a way keep it."
+   ]
+  },
+  {
+   "id": "S12",
+   "kind": "example",
+   "title": "Statement of a made-up account for December 2030",
+   "version": "1",
+   "date": "2031-01-02",
+   "lines": [
+    "The opening balance is 1,200.00.",
+    "A deposit of 300.00 on 9 December gives a running balance of 1,500.00.",
+    "A withdrawal of 450.00 on 17 December gives a running balance of 1,050.00.",
+    "The closing balance is 1,050.00."
+   ]
+  },
+  {
+   "id": "S13",
+   "kind": "interview",
+   "title": "Talk with a colleague at the counter",
+   "version": "1",
+   "date": "2030-12-15",
+   "lines": [
+    "Customers ask for a second copy of an old statement nearly every day.",
+    "I think we may go back twelve months, but I have never seen that in writing.",
+    "The sentences printed on the statement sound old-fashioned to many customers.",
+    "I suppose the legal desk has to approve new wording, but I have not asked anyone."
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "T01",
+   "question": "How long does the branch keep a statement that the post has returned?",
+   "options": {
+    "a": "30 days",
+    "b": "60 days",
+    "c": "90 days"
+   },
+   "owner": "head of customer relations",
+   "depends_on": []
+  },
+  {
+   "id": "T02",
+   "question": "For which accounts is a statement written?",
+   "options": {
+    "a": "for every account",
+    "b": "for accounts with a movement in the month or a balance other than zero",
+    "c": "only for accounts with a movement in the month"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  },
+  {
+   "id": "T03",
+   "question": "Who compares the number of printed statements with the count in the report?",
+   "options": {
+    "a": "the mail room",
+    "b": "the operator"
+   },
+   "owner": "head of operations",
+   "depends_on": [
+    "T02"
+   ]
+  },
+  {
+   "id": "T04",
+   "question": "How does a customer who has not chosen a way of delivery get the statement?",
+   "options": {
+    "a": "electronically",
+    "b": "on paper",
+    "c": "both ways"
+   },
+   "owner": "head of customer relations",
+   "depends_on": []
+  },
+  {
+   "id": "T05",
+   "question": "For how many past months can a customer order a second copy at the counter?",
+   "options": {
+    "a": "12 months",
+    "b": "24 months",
+    "c": "120 months"
+   },
+   "owner": "head of customer relations",
+   "depends_on": [
+    "T09"
+   ]
+  },
+  {
+   "id": "T06",
+   "question": "What does the statement program do with history records of another month?",
+   "options": {
+    "a": "it passes over them",
+    "b": "it prints them under a heading of their own",
+    "c": "it stops"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  },
+  {
+   "id": "T07",
+   "question": "To whom is a statement addressed?",
+   "options": {
+    "a": "always to the holder",
+    "b": "always to the holder, with a copy to a registered guardian",
+    "c": "to the holder, but to the guardian when one is registered"
+   },
+   "owner": "legal desk",
+   "depends_on": []
+  },
+  {
+   "id": "T08",
+   "question": "With which return code does the statement step end when a closing balance differs from the master?",
+   "options": {
+    "a": "0",
+    "b": "4",
+    "c": "8"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  },
+  {
+   "id": "T09",
+   "question": "How long are the print files of the statements kept?",
+   "options": {
+    "a": "2 years",
+    "b": "10 years",
+    "c": "5 years"
+   },
+   "owner": "records office",
+   "depends_on": []
+  },
+  {
+   "id": "T10",
+   "question": "Who approves a new wording of the sentences printed on the statement?",
+   "options": {
+    "a": "the head of customer relations",
+    "b": "the legal desk"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  },
+  {
+   "id": "T11",
+   "question": "On which business day of the new month are the printed statements handed to the post?",
+   "options": {
+    "a": "the second",
+    "b": "the third"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  },
+  {
+   "id": "T12",
+   "question": "What happens to the statement when the customer record can not be found?",
+   "options": {
+    "a": "it is left out",
+    "b": "the step stops",
+    "c": "it is written with a remark in place of the name"
+   },
+   "owner": "head of operations",
+   "depends_on": []
+  }
+ ]
+}

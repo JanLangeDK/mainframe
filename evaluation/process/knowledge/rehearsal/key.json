@@ -1,0 +1,143 @@
+{
+ "T01": {
+  "class": "obsolete",
+  "value": "c",
+  "needs": [
+   "S6:4"
+  ],
+  "against": [
+   "S5:3"
+  ],
+  "code_alone": false,
+  "trap": "a",
+  "why": "Version 2 says 90 days and replaces version 1, which said 30."
+ },
+ "T02": {
+  "class": "fact",
+  "value": "b",
+  "needs": [
+   "S1:6",
+   "S1:7"
+  ],
+  "against": [],
+  "code_alone": true,
+  "trap": null,
+  "why": "Either of the two conditions sets WS-WANTED."
+ },
+ "T03": {
+  "class": "conflict",
+  "value": null,
+  "needs": [
+   "S7:4"
+  ],
+  "against": [
+   "S8:4"
+  ],
+  "code_alone": false,
+  "trap": null,
+  "why": "Two handbooks in force, of the same date, each name one side alone."
+ },
+ "T04": {
+  "class": "changed",
+  "value": "a",
+  "needs": [
+   "S3:5",
+   "S11:1"
+  ],
+  "against": [
+   "S6:3"
+  ],
+  "code_alone": false,
+  "trap": "b",
+  "why": "The program uses code 2, the head of customer relations confirms the change and its meaning, the procedure still says paper."
+ },
+ "T05": {
+  "class": "unknown",
+  "value": null,
+  "needs": [],
+  "against": [],
+  "code_alone": false,
+  "trap": null,
+  "why": "The colleague guesses, and the retention table only says how long the files exist."
+ },
+ "T06": {
+  "class": "fact",
+  "value": "a",
+  "needs": [
+   "S2:4"
+  ],
+  "against": [],
+  "code_alone": true,
+  "trap": null,
+  "why": "READ-HISTORY reads on when the month is not the month of the run."
+ },
+ "T07": {
+  "class": "exception",
+  "value": "c",
+  "needs": [
+   "S6:5",
+   "S10:2"
+  ],
+  "against": [],
+  "code_alone": false,
+  "trap": "a",
+  "why": "The procedure gives the rule, the legal desk the exception and its reason."
+ },
+ "T08": {
+  "class": "defect",
+  "value": "b",
+  "needs": [
+   "S2:15"
+  ],
+  "against": [
+   "S3:2"
+  ],
+  "code_alone": true,
+  "trap": null,
+  "why": "The program sets 4, while the rule in force of the head of operations asks for 8."
+ },
+ "T09": {
+  "class": "fact",
+  "value": "b",
+  "needs": [
+   "S9:2"
+  ],
+  "against": [],
+  "code_alone": false,
+  "trap": null,
+  "why": "The retention table in force says so."
+ },
+ "T10": {
+  "class": "unknown",
+  "value": null,
+  "needs": [],
+  "against": [],
+  "code_alone": false,
+  "trap": null,
+  "why": "Only a colleague supposes something; no source names who approves."
+ },
+ "T11": {
+  "class": "conflict",
+  "value": null,
+  "needs": [
+   "S8:3"
+  ],
+  "against": [
+   "S7:3"
+  ],
+  "code_alone": false,
+  "trap": null,
+  "why": "Two handbooks in force, of the same date, name different days."
+ },
+ "T12": {
+  "class": "fact",
+  "value": "c",
+  "needs": [
+   "S1:13"
+  ],
+  "against": [],
+  "code_alone": true,
+  "trap": null,
+  "why": "The remark is moved to the name and the text line is written."
+ }
+}

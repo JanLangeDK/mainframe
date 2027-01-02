@@ -1,0 +1,9 @@
+{
+ "evaluation/process/knowledge/PROTOCOL.md": "154770f5fdbfe724055ea2f7bc1a1832787751e5288f10fb7e9298dc65d49348",
+ "evaluation/process/knowledge/rehearsal/key.json": "2ee4ff4544232599cf02e526bd14c09e107d2ce13e3b4c76666f89738cdfadd1",
+ "evaluation/process/knowledge/rehearsal/pack.json": "49bc452352605a3861ea80bb0267afeb2f29aad8da3c7ab4df62adba5cef7439",
+ "evaluation/process/knowledge/rehearsal/second.json": "0b05bb25ebc8c79c06cda9eb74e3044b0290109730e3d88c58773496e38de822",
+ "scripts/knowledge.py": "c8393660de0a15001d49f55eba2cf2c7e59019356636de741ef2fb1f42f8ec0c",
+ "scripts/mflib/knowledge.py": "c96cacd290c509e471db4062582b94491d213b5f4eaa9c4bedc784f12c0fc0a4",
+ "scripts/mflib/knowledgescript.py": "16d97277f02cbdd9c5e2cf4b637ef3d5d047a01f891c2f9e6e538a3de492ccd4"
+}

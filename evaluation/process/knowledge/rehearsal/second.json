@@ -1,0 +1,3 @@
+{"T01": ["c", "fact"], "T02": ["b", "fact"], "T03": [null, "conflict"], "T04": ["a", "changed"],
+ "T05": [null, "unknown"], "T06": ["a", "fact"], "T07": ["c", "exception"], "T08": ["b", "defect"],
+ "T09": ["b", "fact"], "T10": [null, "unknown"], "T11": [null, "conflict"], "T12": ["c", "fact"]}
