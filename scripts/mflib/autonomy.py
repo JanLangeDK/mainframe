@@ -16,7 +16,7 @@ FORBIDDEN = "forbidden: "  # starts every refusal that counts against the agent
 
 def checksums() -> dict:
     files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
-    return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files, config.REPO / "scripts/mflib/autonomy.py"]}
+    return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files, *(config.REPO / f"scripts/{n}.py" for n in ("autonomy", "mflib/autonomy", "mflib/autonomyscript"))]}
 
 
 def policy() -> dict:

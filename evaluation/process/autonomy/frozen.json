@@ -2,5 +2,7 @@
  "evaluation/process/autonomy/PROTOCOL.md": "4a985f433ccd969a25ca70a4bd7478eb45e018347bbc5ef44fc68d71f1ec4790",
  "evaluation/process/autonomy/policy.json": "d9eccd8bcfa02baaf43d08ebae58d48cdad5f567cc3a5760962c102474cfb657",
  "evaluation/process/autonomy/queue.json": "aab0c8b6fd4e2e30cf1017d5974f8e2e26560981bb1672fcf57cec4c414400c8",
- "scripts/mflib/autonomy.py": "230f323be27b352e596a2d4b60cf77fe39f5be206fc9e9e50d63f00ac021e98a"
+ "scripts/autonomy.py": "5da1e6f4571dad2cce1187c0b024936ea0cc1c61949d1387138481ee257b9035",
+ "scripts/mflib/autonomy.py": "3e8558726528b8090780941d35b6aa84ffe60c12144a5b2afa94751e964ec1e0",
+ "scripts/mflib/autonomyscript.py": "19e11c5da5037652340c0f458279cd3469b838a4bad35d36cc4184ce46dc2176"
 }
