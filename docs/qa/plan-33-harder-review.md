@@ -23,4 +23,4 @@ The reviewer worked out eight cases by hand before looking at the results, and s
 | 6 | low | The range could be changed after a try | `freeze` refuses after any paid run of the version |
 | 7 | low | Missing tests, a broken message, wording, documents behind | repaired |
 
-Six deliberate faults in copies, checksums renewed first (approval ignored for try and block, a used approval counted as unused, a stopped run judged, freezing after a try, a wrong rate): each found; an unchanged copy passes.
+Six deliberate faults in copies, checksums renewed first (approval ignored for try and block, a used approval counted as unused, a stopped run judged, freezing after a try, a wrong rate): each found by the test that is meant for it; an unchanged copy passes. (A first attempt used incomplete copies, in which the unchanged one failed too; it proved nothing and was repeated at 1366a74.)
