@@ -34,4 +34,4 @@ Round 2: all eight changed cases worked out by hand before looking, all right; 4
 | 4 | low | An earlier cut-off answer could explain a later fault of the harness | only answers of the same session count |
 | open | low | How the real client reports a cut-off answer was not seen; rehearsed with a stand-in only | |
 
-Six deliberate faults in copies, checksums renewed first (approval ignored for try and block, a used approval counted as unused, a stopped run judged, freezing after a try, a wrong rate): each found by the test that is meant for it; an unchanged copy passes. (A first attempt used incomplete copies, in which the unchanged one failed too; it proved nothing and was repeated at 1366a74.)
+Ten deliberate faults in complete copies, checksums renewed first, at 22974d2 (an approval ignored, used twice or passed on; used variants; a stopped or empty run judged; freezing after a try; an old answer blamed; a wrong rate): each found by the test that is meant for it; an unchanged copy passes. A first attempt used incomplete copies, in which the unchanged one failed too; it proved nothing and was repeated.
