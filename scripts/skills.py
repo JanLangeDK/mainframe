@@ -34,9 +34,12 @@ def score_checks(units: list[dict], key: dict, rules: dict) -> list[tuple[str, b
 def use_checks(units: list[dict], key: dict, rules: dict) -> list[tuple[str, bool]]:
     answer, plain = skillscript.work(units[0], rules, ARMS[1]), skillscript.work(units[0], rules, ARMS[0])
     good, none, old = skillscript.log(ARMS[1]), skillscript.log(ARMS[0]), skillscript.log(ARMS[1], 1)
-    cases = (("read and named", ARMS[1], answer, good, "used"), ("offered and left alone", ARMS[1], plain, none, "offered, not used"), ("named, but never read", ARMS[1], answer, none, "claimed, not read"),
-             ("an old version read", ARMS[1], answer, old, "another version"), ("read, but another version named", ARMS[1], answer | {"skill": {"name": "reconcile", "version": 1}}, good, "another version"))
-    checks = [(f"use: {name}: {want}", skills.use(arm, a, log) == want) for name, arm, a, log, want in cases]
+    other = answer | {"skill": {"name": "reconcile", "version": 1}}
+    cases = (("read and named", answer, good, "read", "agrees with the log"), ("offered and left alone", plain, none, "offered, not read", "nothing said"), ("named, but never read", answer, none, "offered, not read", "named, but never read"),
+             ("an old version read", answer, old, "another version", "named, but never read"), ("read, but another version named", other, good, "read", "names another version"), ("read, but not named", plain, good, "read", "read, but not named"))
+    checks = [(f"use: {name}: {want}; {said}", skills.use(ARMS[1], log) == want and skills.claim(a, want) == said) for name, a, log, want, said in cases]
+    same = {"tolerance": "0", "days": "0"}
+    checks.append(("settings written in another way are the same settings", not skills.judge(answer | {"parameters": same}, units[0], key[units[0]["id"]], rules)))
     answers, logs = whole(units, rules, ARMS[0])
     checks.append(("use: the skill in the arm without it makes the run invalid", skills.score(ARMS[0], answers, logs | {units[0]["id"]: good}, units, key)["status"] == "invalid"))
     answers, logs = whole(units, rules, ARMS[1])

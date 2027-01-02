@@ -1,6 +1,6 @@
 {
  "version": 1,
- "object": "the skill `reconcile` of plan 38, versions 1 and 2, worked by a script",
+ "object": "the skill `reconcile` of plan 38, version 1, and a successor that differs in one point; worked by a script",
  "owner": "head of reconciliation",
  "roles": {
   "proposer": [
@@ -23,6 +23,5 @@
  "severe": [
   "worked on although the owner had to be asked"
  ],
- "changes_per_proposal": 1,
- "uses_of_a_fresh_set": 1
+ "changes_per_proposal": 1
 }

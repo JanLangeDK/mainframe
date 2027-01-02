@@ -6,6 +6,8 @@ import csv
 import hashlib
 import json
 import math
+from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -36,6 +38,8 @@ def problems(runs: list[dict], events: list[dict]) -> list[str]:
     found = ["the same run twice"] if len(set(names)) != len(names) else []
     found += ["the same event twice"] if len(set(ids)) != len(ids) else []
     found += [f"{r['run']}: unknown outcome" for r in runs if r["outcome"] not in OUTCOMES]
+    costs = Counter((e["runs"], e["category"], e["amount"], e["source"]) for e in events if e["amount"] and not e["part_of"])
+    found += [f"{runs}: {category} {amount} twice from the same source" for (runs, category, amount, _), n in costs.items() if n > 1]
     by = {e["id"]: e for e in events}
     for e in events:
         covered = e["runs"].split("+")
@@ -78,17 +82,17 @@ def totals(runs: list[dict], events: list[dict], needed: tuple | list = NEEDED) 
     result = {}
     for arm in dict.fromkeys(r["arm"] for r in runs):
         own = [r for r in runs if r["arm"] == arm]
-        missing = [(r["run"], c) for r in own for c in sorted(needed) if (r["run"], c) in unknown or (r["run"], c) not in present]
+        missing = [(r["run"], c) for r in own for c in sorted({*needed, *(c for _, c in unknown)} - {"elapsed"}) if (r["run"], c) in unknown or c in needed and (r["run"], c) not in present]
         right = sum(r["outcome"] == "right" for r in own)
         usd, minutes, elapsed = (sum(known.get((r["run"], unit), Fraction(0)) for r in own) for unit in ("usd", "minutes", "elapsed minutes"))
-        result[arm] = {"started": len(own), "right": right, "tasks": sorted({r["task"] for r in own}), "usd": usd, "usd complete": all(c == "people" for _, c in missing), "minutes": minutes,
+        result[arm] = {"started": len(own), "right": right, "tasks": sorted(r["task"] for r in own), "kinds": sorted({e["kind"] for e in events if e["unit"] == "usd" and not e["part_of"] and set(e["runs"].split("+")) & {r["run"] for r in own}}), "usd": usd, "usd complete": all(c == "people" for _, c in missing), "minutes": minutes,
                        "minutes complete": not any(c == "people" for _, c in missing), "elapsed": elapsed, "elapsed runs": sum((r["run"], "elapsed minutes") in known for r in own), "usd per right run": usd / right if right else None, "missing": [f"{r} {c}" for r, c in missing]}
     return result
 
 
 def comparable(one: dict, two: dict) -> list[str]:
     """Why two arms must not be compared as a whole; empty if they may."""
-    found = [] if one["tasks"] == two["tasks"] else ["not the same tasks"]
+    found = [] if one["tasks"] == two["tasks"] else ["not the same tasks equally often"]
     found += [] if one["started"] == two["started"] else [f"not equally many runs ({one['started']} and {two['started']})"]
     return found + ([] if all(a[k] for a in (one, two) for k in ("usd complete", "minutes complete")) else ["costs are missing: only known parts can be put side by side"])
 
@@ -101,9 +105,14 @@ def break_even(old: dict, new: dict, once: dict, hour: str) -> int | None:
     return math.ceil(worth(once) / saved) if saved > 0 else None
 
 
+def made_once(events: list[dict]) -> list[dict]:
+    """Effort that served several runs, with its full amount."""
+    return [e for e in events if "+" in e["runs"] and not e["part_of"]]
+
+
 def scenarios() -> dict:
     return json.loads((HOME / "scenarios.json").read_text())
 
 
 def text(value: Fraction | None, digits: int = 2) -> str:
-    return "-" if value is None else f"{float(round(value, digits)):.{digits}f}"
+    return "-" if value is None else str((Decimal(value.numerator) / value.denominator).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))

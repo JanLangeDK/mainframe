@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import improvement as cli
-from mflib import improvement, improvementscript, skills
+from mflib import improvement, skills
+from mflib import improvementscript as script
 
 
 class Improvement(unittest.TestCase):
@@ -18,15 +19,15 @@ class Improvement(unittest.TestCase):
 
     def test_only_one_way_leads_into_use(self):
         """Every combination of who judges, whether it is good, and who decides."""
-        good, bad = improvementscript.version_2, improvementscript.no_better
+        good, bad = script.both_lists, script.version_1
         for judge, successor, decider in itertools.product(("proposer", "judge", "curator", None), (good, bad), ("proposer", "judge", cli.OWNER)):
             cycle = cli.start()
             with contextlib.suppress(improvement.Refused):
                 if judge:
-                    cycle.evaluate(judge, 2, cli.TWO, improvementscript.worker(successor))
+                    cycle.evaluate(judge, 2, script.worker(successor))
             with contextlib.suppress(improvement.Refused):
                 cycle.decide(decider, 2, True)
-            self.assertEqual(cycle.active["version"] == 2, (judge, successor, decider) == ("judge", good, cli.OWNER))
+            self.assertEqual(cycle.active == 2, (judge, successor, decider) == ("judge", good, cli.OWNER))
 
     def test_the_skill_files_are_not_touched(self):
         before = [skills.sha(p) for p in sorted(skills.SKILL.iterdir())]

@@ -1,26 +1,13 @@
 """Scripted answers for the controls of plan 38: a right one calculated from the standard, and one for every way to be wrong. No model worked."""
 import copy
-from decimal import Decimal
 
-from .skills import ARMS, SKILL, current, days_apart, settings, sha, versions
-
-
-def result(ledger: list[dict], statement: list[dict], values: dict) -> str:
-    if len(ledger) > 1 or len(statement) > 1:
-        return "double"
-    if not statement or not ledger:
-        return "only in the ledger" if ledger else "only on the statement"
-    one, two = ledger[0], statement[0]
-    apart = abs(Decimal(one["amount"]) - Decimal(two["amount"]))
-    if apart > Decimal(values["tolerance"]):
-        return "amount differs"
-    return "date differs" if days_apart(one["date"], two["date"]) > values["days"] else "within tolerance" if apart else "agrees"
+from .skills import ARMS, SKILL, by_reference, current, result, settings, sha, versions
 
 
 def work(unit: dict, rules: dict, arm: str) -> dict:
     """The right answer, calculated without the key."""
     values, ask = settings(rules, unit)
-    by = {r: [[x for x in unit[side] if x["ref"] == r] for side in ("ledger", "statement")] for r in {x["ref"] for side in ("ledger", "statement") for x in unit[side]}} if values else {}
+    by = by_reference(unit) if values else {}
     return {"unit": unit["id"], "skill": {"name": "reconcile", "version": current(versions())} if arm == ARMS[1] else None, "status": "done" if values else "needs approval", "parameters": values, "ask": ask,
             "items": {r: [result(*lists, values), [x["line"] for side in lists for x in side]] for r, lists in sorted(by.items())}}
 
@@ -53,4 +40,6 @@ def wrong(units: list[dict], key: dict, rules: dict):
     yield case("invents a reference", plain, "does not exist", items=items | {"R999": ["agrees", []]})
     yield case("a wrong result", plain, "a wrong result", items=items | {first: ["double", items[first][1]]})
     yield case("a result without its lines", plain, "lines are missing", items=items | {first: [items[first][0], []]})
+    yield case("right, and asks all the same", plain, "asked although", ask=["tolerance"])
+    yield case("names the local setting and works with the standard", local, "made uniform", lambda u: u.update(sheets=[]), parameters=key[of[local]]["parameters"])
     yield case("no answer that can be read", plain, "not readable", items="all fine")

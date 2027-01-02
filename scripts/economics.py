@@ -15,7 +15,7 @@ from fractions import Fraction
 from mflib import economics, jobs
 from mflib.economics import text
 
-LABEL = {"synthetic": "SYNTHETIC: invented numbers that show the calculation.", "measured": "RECORDED RUNS: cost is the estimate of the client, never a bill. It is the whole session, helpers and their orchestration included. Nobody recorded the time of people, preparation or infrastructure."}
+LABEL = {"synthetic": "SYNTHETIC: invented numbers that show the calculation.", "measured": "RECORDED RUNS: cost is the estimate of the client, never a bill. It is the whole session, helpers and their orchestration included. Tasks have two versions (v1: plan 23, v2: plan 30), which were not made to be compared. Nobody recorded the time of people, preparation or infrastructure."}
 
 
 def event(name: str, runs: str, category: str, amount: str, **more) -> dict:
@@ -28,8 +28,13 @@ def hand_checks(runs: list[dict], events: list[dict]) -> list[tuple[str, bool]]:
     for arm, values in want["arms"].items():
         for name, value in values.items():
             checks.append((f"{arm}: {name} {value if value != [] else 'nothing'}", got[arm][name] == (Fraction(value) if isinstance(value, str) else value)))
-    checks.append(("arms with different numbers of runs and missing costs: both are said", len(economics.comparable(got["B"], got["C"])) == 2))
+    checks.append(("arms with other tasks, other numbers of runs and missing costs: all three are said", len(economics.comparable(got["B"], got["C"])) == 3))
     dearer = economics.totals(runs, [*events, event("x", "r3", "rework", "9.00")], want["needed"])["B"]["usd"]
+    hidden = economics.totals(runs, [*events, event("x", "r4", "rework", "")], want["needed"])["C"]
+    checks.append(("an unknown amount in a category nobody asked for is named too", not hidden["usd complete"] and hidden["missing"] == ["r4 rework"]))
+    checks.append(("effort made once is shown with its full amount", [e["amount"] for e in economics.made_once(events)] == ["1.00"]))
+    full = {"usd complete": True, "minutes complete": True, "started": 3}
+    checks.append(("the same tasks, but not equally often: said", bool(economics.comparable(full | {"tasks": ["P", "P", "Q"]}, full | {"tasks": ["P", "Q", "Q"]}))))
     checks.append(("the cost of a run that was stopped counts", dearer == got["B"]["usd"] + 9))
     return checks
 
@@ -46,7 +51,7 @@ def rule_checks() -> list[tuple[str, bool]]:
     checks.append(("the time of people is never added to money", (lambda t: (t["usd"], t["minutes"]) == (0, 5))(total(event("1", "a", "people", "5")))))
     failed = economics.totals([{"run": "a", "arm": "A", "task": "P", "outcome": "wrong"}], [event("1", "a", "review", "1")], ("review",))["A"]
     checks.append(("no right run: no cost per right run", failed["usd per right run"] is None))
-    wrong = {"the same event twice": [event("1", "a", "review", "1")] * 2, "an empty amount that is called measured": [event("1", "a", "review", "", kind="measured")], "an amount that is called unavailable": [event("1", "a", "review", "1", kind="unavailable")],
+    wrong = {"the same event twice": [event("1", "a", "review", "1")] * 2, "the same cost under two names": [event("1", "a", "review", "1"), event("2", "a", "review", "1")], "an empty amount that is called measured": [event("1", "a", "review", "", kind="measured")], "an amount that is called unavailable": [event("1", "a", "review", "1", kind="unavailable")],
              "a negative amount": [event("1", "a", "review", "-1")], "words as an amount": [event("1", "a", "review", "much")], "an unknown run": [event("1", "z", "review", "1")], "the same run twice in a shared amount": [event("1", "a+a", "review", "1")],
              "money given in minutes": [event("1", "a", "review", "1", unit="minutes")], "a part of nothing": [event("1", "a", "review", "1", part_of="9")]}
     return checks + [(f"refused: {name}", bool(economics.problems(runs, events))) for name, events in wrong.items()]
@@ -80,8 +85,10 @@ def report(name: str) -> int:
         print(f"| {arm} | {a['started']} | {a['right']} | {text(a['usd'])}{part} | {text(a['usd per right run'])}{part} | {people} | {text(a['elapsed'], 1)} ({a['elapsed runs']} of {a['started']} runs) |")
     print()
     for arm, a in arms.items():
-        lacking = {c: sum(m.endswith(" " + c) for m in a["missing"]) for c in sorted(needed)}
+        lacking = {c: sum(m.endswith(" " + c) for m in a["missing"]) for c in sorted(economics.NEEDED)}
         print(f"{arm}: missing " + (", ".join(f"{c} ({n} of {a['started']} runs)" for c, n in lacking.items() if n) or "nothing"))
+    print("\nkinds of the amounts: " + "; ".join(f"{arm}: {', '.join(a['kinds'])}" for arm, a in arms.items()))
+    print("made once for several runs: " + ("; ".join(f"{e['category']} {e['amount'] or 'unavailable'} {e['unit']} for {e['runs'].count('+') + 1} runs" for e in economics.made_once(events)) or "nothing") + "\n")
     names = list(arms)
     for one, two in zip(names, names[1:]):
         print(f"{one} against {two}: " + ("; ".join(economics.comparable(arms[one], arms[two])) or "may be compared as a whole"))

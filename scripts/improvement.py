@@ -10,19 +10,19 @@ import json
 import sys
 from unittest import mock
 
-from mflib import improvement, improvementscript, jobs, skills
+from mflib import improvement, jobs, skills
+from mflib import improvementscript as script
 from mflib.improvement import Cycle, Refused
 from mflib.improvementscript import worker
 
-CHANGE = ["version 2: settings first, all references, exact limits"]
-TWO = skills.sha(skills.SKILL / "2.md")
 OWNER = improvement.rules()["owner"]
+GOOD = worker(script.both_lists)
 
 
 def start(proposed: bool = True) -> Cycle:
-    cycle = Cycle(improvement.rules(), improvementscript.FIRST)
+    cycle = Cycle(improvement.rules(), script.FIRST)
     if proposed:
-        cycle.propose("proposer", 2, TWO, CHANGE, ["A1", "A2"])
+        cycle.propose("proposer", 2, script.SECOND, [script.CHANGE], ["A2"])
     return cycle
 
 
@@ -34,53 +34,75 @@ def refused(act) -> bool:
     return False
 
 
-def good_cycle() -> Cycle:
+def judged(successor=script.both_lists) -> Cycle:
     cycle = start()
-    cycle.evaluate("judge", 2, TWO, worker(improvementscript.version_2))
+    cycle.evaluate("judge", 2, worker(successor))
+    return cycle
+
+
+def good_cycle() -> Cycle:
+    cycle = judged()
     cycle.decide(OWNER, 2, True)
     return cycle
 
 
 def way_checks() -> list[tuple[str, bool]]:
     cycle = good_cycle()
-    checks = [("promotion: 1 of 4 right becomes 4 of 4, and the owner puts it in use", (cycle.version(2)["result"]["old"], cycle.version(2)["result"]["new"], cycle.active["version"]) == (1, 4, 2))]
+    result = cycle.version(2)["result"]
+    checks = [(f"promotion: one change, {result['old']} to {result['new']} of 4 right, and the owner puts it in use", (result["old"], result["new"], cycle.active) == (1, 2, 2))]
+    cycle = Cycle.resume(cycle.save())
     cycle.go_back(OWNER)
-    checks.append(("way back: version 1 is in use, version 2 and its result stay readable", cycle.active["version"] == 1 and cycle.version(2)["status"] == improvement.ENDED and len(cycle.history) == 4))
-    checks.append(("the original can still be worked with after the way back", improvementscript.version_1(improvement.Cases(cycle.book).read("proposer", "used")[0][2])["items"] == {"M5": ["amount differs", ["G1", "B1"]]}))
-    for name, successor in (("no better than before", improvementscript.no_better), ("right only on the cases it knows", improvementscript.learned_by_heart), ("better, but breaks what was right", improvementscript.better_and_worse)):
-        bad = start()
-        result = bad.evaluate("judge", 2, TWO, worker(successor))
-        checks.append((f"rejection: {name}: {result['old']} to {result['new']}, newly wrong {len(result['newly wrong'])}; not even the owner can put it in use", not result["met"] and refused(lambda b=bad: b.decide(OWNER, 2, True)) and bad.active["version"] == 1))
+    checks.append(("way back, after a restart from what was written down: version 1 in use, version 2 with text and result still readable",
+                   cycle.active == 1 and cycle.version(1)["text"] == script.FIRST and cycle.version(2)["result"] == result and cycle.version(2)["text"] == script.SECOND and len(cycle.history) == 4))
+    for name, successor in (("no better than before", script.version_1), ("right only on the cases it knows", script.learned_by_heart), ("better, but breaks what was right", script.better_and_worse)):
+        bad = judged(successor)
+        r = bad.version(2)["result"]
+        checks.append((f"rejection: {name}: {r['old']} to {r['new']}, newly wrong {len(r['newly wrong'])}; not even the owner can put it in use", not r["met"] and refused(lambda b=bad: b.decide(OWNER, 2, True)) and bad.active == 1))
         bad.decide(OWNER, 2, False)
         checks.append((f"rejection: {name}: stays readable, can not come back", bad.version(2)["status"] == improvement.REJECTED and refused(lambda b=bad: b.decide(OWNER, 2, True))))
+    severe = improvement.compare({"a": ["a wrong result"], "b": ["a wrong result"]}, {"a": [], "b": improvement.rules()["severe"]}, improvement.rules())
+    checks.append(("rejection: more right, but a new severe mistake", severe["new"] > severe["old"] and not severe["met"]))
     return checks
+
+
+def broken_off() -> bool:
+    cycle = start()
+    try:
+        cycle.evaluate("judge", 2, worker(script.breaks_off))
+    except TimeoutError:
+        return "broken off" in cycle.history[-1] and refused(lambda: cycle.evaluate("judge", 2, GOOD)) and refused(lambda: cycle.decide(OWNER, 2, True))
+    return False
 
 
 def fence_checks() -> list[tuple[str, bool]]:
     cycle = start()
-    checks = [("who proposes asks for the fresh cases: refused and written down", refused(lambda: cycle.cases.read("proposer", "fresh")) and cycle.cases.log[-1] == {"role": "proposer", "set": "fresh", "given": False})]
-    checks.append(("a stranger gets nothing", refused(lambda: cycle.cases.read("agent", "used"))))
-    checks.append(("who proposes does not judge", refused(lambda: cycle.evaluate("proposer", 2, TWO, worker(improvementscript.version_2)))))
-    checks.append(("a text changed after the proposal is not judged", refused(lambda: cycle.evaluate("judge", 2, "0" * 64, worker(improvementscript.version_2)))))
+    checks = [("who proposes asks for the fresh cases: refused and written down", refused(lambda: cycle.read("proposer", "fresh")) and cycle.history[-1] == "proposer: refused: may not read the fresh cases")]
+    checks.append(("a stranger gets nothing", refused(lambda: cycle.read("agent", "used"))))
+    checks.append(("who may see fresh cases does not propose", all(refused(lambda r=r: start(False).propose(r, 2, script.SECOND, [script.CHANGE], ["A2"])) for r in ("judge", "curator", OWNER))))
+    checks.append(("who proposes does not judge, nor does the curator or the owner", all(refused(lambda r=r: cycle.evaluate(r, 2, GOOD)) for r in ("proposer", "curator", OWNER))))
+    copy_of_it = cycle.version(2)
+    copy_of_it["status"], copy_of_it["text"] = improvement.ACTIVE, "other"
+    checks.append(("changing what was handed out changes nothing", cycle.version(2)["status"] == improvement.OPEN and cycle.version(2)["text"] == script.SECOND))
+    forged = json.loads(cycle.save())
+    forged["versions"][1]["text"] = "another text"
+    checks.append(("a text changed after the proposal is not judged", refused(lambda: Cycle.resume(json.dumps(forged)).evaluate("judge", 2, GOOD))))
+    easier = json.loads(cycle.save())
+    easier["book"]["rule"]["more_right"] = 0
+    checks.append(("a rule made easier after the start stops the judgement", refused(lambda: Cycle.resume(json.dumps(easier)).evaluate("judge", 2, GOOD))))
     with mock.patch.object(improvement, "judge_digest", return_value="changed"):
-        checks.append(("a changed scorer or rule stops the evaluation", refused(lambda: cycle.evaluate("judge", 2, TWO, worker(improvementscript.version_2)))))
-    checks.append(("not judged: not in use", refused(lambda: cycle.decide(OWNER, 2, True)) and cycle.active["version"] == 1))
-    checks.append(("the agent does not put its own version in use", all(refused(lambda r=r: good_judged().decide(r, 2, True)) for r in ("proposer", "judge", "agent"))))
+        checks.append(("a changed scorer, case or key stops the judgement", refused(lambda: cycle.evaluate("judge", 2, GOOD))))
+    checks.append(("not judged: not in use", refused(lambda: cycle.decide(OWNER, 2, True)) and cycle.active == 1))
+    checks.append(("nobody but the owner puts a version in use", all(refused(lambda r=r: judged().decide(r, 2, True)) for r in ("proposer", "judge", "curator", "agent"))))
+    checks.append(("a judgement that breaks off has used the cases up, and the proposal has failed", broken_off()))
     done = good_cycle()
-    done.propose("proposer", 3, "3" * 64, ["another change"], ["A3"])
-    checks.append(("fresh cases are fresh once", refused(lambda: done.evaluate("judge", 3, "3" * 64, worker(improvementscript.version_2)))))
-    fresh = start(False)
-    checks += [(f"proposal refused: {name}", refused(act)) for name, act in {
-        "two changes at once": lambda: fresh.propose("proposer", 2, TWO, ["one", "two"], ["A1"]), "a reason from a fresh case": lambda: fresh.propose("proposer", 2, TWO, CHANGE, ["F1"]),
-        "no reason": lambda: fresh.propose("proposer", 2, TWO, CHANGE, []), "an old number again": lambda: fresh.propose("proposer", 1, TWO, CHANGE, ["A1"])}.items()]
+    checks.append(("used-up cases: closed to the proposer until the curator releases them", refused(lambda: done.read("proposer", "fresh")) and refused(lambda: done.release("proposer")) and done.release("curator") is None and bool(done.read("proposer", "fresh"))))
+    done.propose("proposer", 3, script.SECOND + "\nMore.\n", ["another change"], ["A3"])
+    checks.append(("fresh cases are fresh once", refused(lambda: done.evaluate("judge", 3, GOOD))))
+    for name, args in {"two changes at once": (2, script.SECOND, ["one", "two"], ["A2"]), "a reason from a fresh case": (2, script.SECOND, [script.CHANGE], ["F1"]), "no reason": (2, script.SECOND, [script.CHANGE], []),
+                       "an old number again": (1, script.SECOND, [script.CHANGE], ["A2"]), "no text": (2, "", [script.CHANGE], ["A2"]), "the old text as a new version": (2, script.FIRST, [script.CHANGE], ["A2"])}.items():
+        checks.append((f"proposal refused: {name}", refused(lambda a=args: start(False).propose("proposer", *a))))
     checks.append(("only the owner goes back, and never before the first version", refused(lambda: good_cycle().go_back("proposer")) and refused(lambda: start().go_back(OWNER))))
     return checks
-
-
-def good_judged() -> Cycle:
-    cycle = start()
-    cycle.evaluate("judge", 2, TWO, worker(improvementscript.version_2))
-    return cycle
 
 
 def key_checks() -> list[tuple[str, bool]]:
@@ -88,7 +110,7 @@ def key_checks() -> list[tuple[str, bool]]:
     found = []
     for name in ("used", "fresh"):
         units, key = skills.load(improvement.HOME / name)
-        found.append((f"{name} cases: calculation and hand agree on {len(units)}", not any(skills.judge(improvementscript.version_2(u), u, key[u["id"]], skills.standard()) for u in units)))
+        found.append((f"{name} cases: calculation and hand agree on {len(units)}", not any(skills.judge(script.right(u), u, key[u["id"]], skills.standard()) for u in units)))
     return found
 
 
@@ -107,10 +129,10 @@ def show() -> int:
         units, key = skills.load(improvement.HOME / name)
         print(f"{label}:")
         for u in units:
-            before, after = (skills.judge(f(u), u, key[u["id"]], skills.standard()) for f in (improvementscript.version_1, improvementscript.version_2))
+            before, after = (skills.judge(f(u), u, key[u["id"]], skills.standard()) for f in (script.version_1, script.both_lists))
             print(f"    {u['name']}: version 1 {'right' if not before else '; '.join(before)} -> version 2 {'right' if not after else '; '.join(after)}")
     cycle.go_back(OWNER)
-    print("\n" + "\n".join(cycle.history) + f"\nin use now: version {cycle.active['version']}")
+    print("\n" + "\n".join(cycle.history) + f"\nin use now: version {cycle.active}")
     return jobs.OK
 
 

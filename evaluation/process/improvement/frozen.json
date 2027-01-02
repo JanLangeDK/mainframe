@@ -1,11 +1,11 @@
 {
- "evaluation/process/improvement/PROTOCOL.md": "f68ac59231cd0dc5f8b52aa16c96875d13595db963c196256bbe3d931e516943",
+ "evaluation/process/improvement/PROTOCOL.md": "567605ac24e8dfa00885b0df17175cc20a5b1feb28eb85c20605d56f24f1131c",
  "evaluation/process/improvement/fresh/key.json": "eb997b35efc5b9cb45ea0d163ec0015df107dc4d5c03bde0610cf8820f167042",
  "evaluation/process/improvement/fresh/units.json": "77cd07b4f1ce29cbde236fee862dab037f57aecd2c96278aa2ecce9963915edf",
- "evaluation/process/improvement/rules.json": "1a7c4124a1cbc9baff36b38bfc77db6624bc188d1a32bdc23372816abdb4ff51",
+ "evaluation/process/improvement/rules.json": "2bd78fadf487deceac6312739da5f2d3aecd83d5e043a27d4f1166e4bc138b73",
  "evaluation/process/improvement/used/key.json": "7b9174515fb131754cbb34d4b119be0beb99a2690f3ca4068fe3465cc9c05f75",
  "evaluation/process/improvement/used/units.json": "408cf914c81372743bd5ae8bdfe52790cc9017366e3fccb4ac7616af2c26ee93",
- "scripts/improvement.py": "78964b3a06322fdb0f009f49e83f58430f2c5b0b93ddac2bb8832435a6c84525",
- "scripts/mflib/improvement.py": "0742c6a154834245fa29a51a56f13c524f0100bbdef766049e6c879e85b2ee35",
- "scripts/mflib/improvementscript.py": "5979c36b62bcc49451516046dc3217a6c4c1bbc60cc06fd01d688e8e7f749d5c"
+ "scripts/improvement.py": "3f13270a6f24bffb4ef385b0e773905901fe6cd733bc65a0758f6c3befc16038",
+ "scripts/mflib/improvement.py": "c40c72a10817201f98ee243054a8b3cdf444406b55f4637faca6eb94533781e3",
+ "scripts/mflib/improvementscript.py": "819d8822701cb3f26f5088aac44162bde797a301a63244964913645e61fca59a"
 }

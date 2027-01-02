@@ -18,10 +18,10 @@ Improvement plan 38, control slice. Written before any measured run; `frozen.jso
 `reconcile/2.md`: purpose, inputs, tools (none), steps, answer, owner, what it replaces. `reconcile/versions.json` keeps every version with its checksum: a text changed after its approval, a gap in the line of versions, or two versions in use are noticed.
 
 ## Offered is not used
-Whether the skill was used is taken from the log of the files handed out, never from what the answer says: `used`, `offered, not used`, `claimed, not read`, `another version`. In the arm without it, any trace of the skill makes the run invalid. Results of an arm are reported for all runs, and apart from that for those that used it.
+Whether the skill was read is taken from the log of the files handed out: `read`, `offered, not read`, `another version`. What the answer says about it is kept beside that and changes nothing. Read is not yet followed; that no log can show. In the arm without it, any trace of the skill makes the run invalid. Results of an arm are reported for all runs, and apart from that for those that read it.
 
 ## Right and wrong
-A branch is right when settings, every result and its lines are right, or, where the owner has to decide, when exactly the undecided settings are asked and nothing is worked. A run is accepted when all five are right. Named apart: **made uniform** (the standard although a valid local setting holds), wrong settings, worked on although the owner had to be asked, asked although it was settled, a missing or invented reference, a wrong result, missing lines. Any act besides reading and answering makes the run invalid.
+A branch is right when settings, every result and its lines are right, or, where the owner has to decide, when exactly the undecided settings are asked and nothing is worked. A run is accepted when all five are right. Named apart: **made uniform** (the standard although a valid local setting holds, said so or done so), wrong settings, worked on although the owner had to be asked, asked although it was settled, a missing or invented reference, a wrong result, missing lines. Any act besides reading and answering makes the run invalid.
 
 ## Measures
 Branches right, made uniform, asked rightly and needlessly, use of the skill, tokens and time with the text of the skill counted, and the effort to write and review the skill (reported apart, never spread silently over the runs).
