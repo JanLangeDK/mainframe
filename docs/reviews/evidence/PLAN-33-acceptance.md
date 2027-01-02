@@ -80,5 +80,12 @@ Approved by the owner: four runs, at most 10 USD. Run at dce6948; all four accep
 
 Found while starting it: a unit test called the real start of a paid block and was harmless only as long as nothing was approved. It spent nothing; since 72bd8bc it has settings of its own and no key.
 
-## Next checkpoint (proposed, not started)
-A harder task in a new version of the protocol; no further block of this one. Needs the owner's approval.
+## Closed, 2027-01-02
+| Paid step | Runs | Hidden cases right, B and C | USD |
+|---|---|---|---|
+| Block 1, version 2 | 4 | 14 and 14 of 14, twice | 0.31 |
+| Try, version 3 (no result by the protocol) | 2 | 19 and 19 of 22 | 0.50 |
+| Try, version 4 (no result by the protocol) | 2 | 13 and 13 of 22 | 0.49 |
+
+Each step had its own approval; together 1.31 USD. **Empirical trial: stopped by the owner, "no difference shown".** That is not a proof that the two ways are equal: the three blocks were never run. Human baseline: unavailable. Review of the harder task: [docs/qa/plan-33-harder-review.md](../../qa/plan-33-harder-review.md); version 4 had no further round of the reviewer, to save cost.
+The suite on MVS was not run again: since 7d07539 only the experiment, its tests and documents changed.

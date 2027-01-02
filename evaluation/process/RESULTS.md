@@ -66,7 +66,7 @@ Together 26 of 44, four open points not asked by one arm or both. **Verdict by t
 
 ## Is a comparison worth its cost?
 Four pairs exist by now: two in block 1, one in each try. They belong to different tasks, and the tries were not meant for this, so they can not be added up as a result. But all four are exactly level, in tasks with 100%, 86% and 59% right. H1 needs C ahead in five of six. Nothing seen so far makes that likely: what goes wrong is what this model does not notice, and it does not notice it in either way of working.
-Six sealed variants and three blocks would cost about 3 USD in runs and far more in preparation. **Assessment of the implementer: stop here, "no difference shown", H1 not tested as planned.** The owner decides.
+Six sealed variants and three blocks would cost about 3 USD in runs and far more in preparation. **Assessment of the implementer: stop here, "no difference shown", H1 not tested as planned.** **The owner decided so on 2027-01-02: the comparison is closed.**
 
 ## An idea that came out of it, not tested
 The second author of the cases was asked to list every wording that allows two readings, and named points of this kind without having been told of them. A step that does only this, in any way of working, may matter more than the number of handovers. The second author also had the owner's answers in front of them, so this is a hint and no evidence.

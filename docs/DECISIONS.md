@@ -282,3 +282,4 @@
   - Sealed variants are made only when the difficulty fits. Every change after a paid run, a try included, is a new version; `freeze` refuses otherwise.
   - Approvals count per version and are 0. Expected results come from a second author who saw the texts and the inputs only.
   - Version 4, same day, chosen by the owner after the try of version 3: more points that are open without a hint. A task now fits only when several such points were left unasked; all can be seen from request and form, so that neither arm is favoured.
+- **D-057 Plan 33 is closed without a full comparison (owner, 2027-01-02).** B and C were level in all four pairs, with the same wrong amounts in the harder tasks. Five of six pairs for C had become unlikely, and six more sealed variants cost far more than the runs. Recorded as "no difference shown", not as "equal".

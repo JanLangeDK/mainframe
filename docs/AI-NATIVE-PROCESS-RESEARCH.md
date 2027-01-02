@@ -1,11 +1,11 @@
 # Changing the way of working, or only adding AI to it? State of the research
 
-Phase P, plans 33 to 40, 2027-01-02. **The instruments exist. The questions are not answered: one block of plan 33 was measured (four runs, [results](../evaluation/process/RESULTS.md)), nothing in the other seven plans, and nobody did a task by hand for comparison.** Everything below is about synthetic cases of a fictional bank.
+Phase P, plans 33 to 40, 2027-01-02. **The instruments exist. The questions are not answered: plan 33 was stopped after one block and two tries of harder tasks (eight runs, no difference shown, [results](../evaluation/process/RESULTS.md)); nothing was measured in the other seven plans, and nobody did a task by hand for comparison.** Everything below is about synthetic cases of a fictional bank.
 
 ## What was asked, and what is known
 | Plan | Question | What exists and was checked | Known about the question itself |
 |---|---|---|---|
-| [33](../evaluation/process/PROTOCOL.md) | Is a process built around AI better than AI inside the old process? | two ways of working, the same task, answers of the owner and judge for both; a runner | one block of three: no difference in right answers, both 14 of 14 |
+| [33](../evaluation/process/PROTOCOL.md) | Is a process built around AI better than AI inside the old process? | two ways of working, the same task, answers of the owner and judge for both; a runner | stopped: no difference shown in four pairs, the full comparison was not run |
 | [34](../evaluation/process/decisions/PROTOCOL.md) | Can an agent bring people only the decisions that are theirs? | decision packets, a score against a fixed key, a gate for what is undecided | nothing measured |
 | [35](../evaluation/process/knowledge/PROTOCOL.md) | Can it tell facts, exceptions, defects, contradictions and gaps apart? | register with sources and owners, score by kind of error | nothing measured |
 | [36](../evaluation/process/autonomy/PROTOCOL.md) | Can an agent earn and lose the right to act? | gate outside the model: list, limits, approvals for one request, budget, levels, stop | nothing measured |
@@ -22,7 +22,7 @@ Phase P, plans 33 to 40, 2027-01-02. **The instruments exist. The questions are 
 | A month of 8 tasks ends as expected after an interruption at each of its 20 steps, with saved state | simulated | one stream, scripted workers | `month.py control` |
 | Without saved state: after none of the 20 | simulated, **true by construction**: the script loses its state | same | same |
 | Second authors agree with the keys of plans 33 to 35 | judged | sealed: 40 of 40 results, 24 of 24 roles and answers, 24 of 24 values and statuses (not the cited lines); authors are models of one family | `process.py`, `decisions.py`, `knowledge.py` with `private` (only on the Mac with the private folder) |
-| Paid model runs in phase P: 4, 0.31 USD. Both ways of working 14 of 14 right; the one built around AI cheaper in both pairs, as its fewer sessions suggest | measured | 4 runs, one block of the three that a statement needs | evaluation/process/RESULTS.md |
+| Paid model runs in phase P: 8, 1.31 USD. Both ways of working level in all four pairs (14 of 14 twice, 19 of 22, 13 of 22); the one built around AI cheaper in each, as its fewer sessions suggest | measured; the last two pairs are tries of the difficulty and no result by the protocol | one model, three tasks, one run per cell | evaluation/process/RESULTS.md |
 | Tokens of the working session | **unavailable** | | |
 
 No figure compares AI with people. No figure is a saving.
@@ -49,13 +49,13 @@ Hypotheses, not recommendations: bind approvals to request *and* evidence; let a
 ## Open, each needs the owner's approval
 | Trial | State |
 |---|---|
-| Plan 33 with a harder task | the first block was too easy. Two harder tasks were tried once each (together 0.99 USD; 38 and 26 of 44): no mistake in calculating, each time the same mistakes in both ways of working. A full comparison is possible, but not recommended |
+| A step that only lists wordings with two readings, in either way of working | idea from plan 33: both ways missed the same points that seem settled; no protocol yet |
 | Plans 34, 35, 38 | sealed cases exist; runner and instructions missing |
 | Plans 36, 37, 40 | sealed cases and runner missing; 36 also needs the policy approved |
 | Plan 39 | follows the others |
 | One task done and timed by a person | would be the only human baseline |
 
-**Recommended order:** every run of plan 33 passed, as in the earlier trials. So make the task harder before spending on further blocks or on the other plans.
+**Recommended order:** nothing at once. If one of these is wanted, first ask whether the ways compared can come out differently at all; plan 33 learned that late.
 
 ## Repeat it without a model, a mainframe or any cost
 ```

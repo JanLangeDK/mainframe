@@ -38,5 +38,5 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 ## Files
 `treatments.json` the arms; `rehearsal/` the small public task (request, owner's answers, form, 20 cases); `harder/` the harder one (30 cases); `instructions/` what each role is told; `config.json` model and limits; `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
 
-## Next (the owner decides)
-Stop here (recommended), or six sealed variants and three blocks. Reasons: RESULTS.md, last part.
+## Closed
+The owner stopped the comparison on 2027-01-02: no difference shown, the three planned blocks were not run. Reasons: RESULTS.md. Paid runs altogether: 8 runs, 1.31 USD.
