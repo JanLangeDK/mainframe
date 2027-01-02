@@ -178,7 +178,9 @@ def value(v, kind: str) -> dict:
 def broken_rules(answers: dict, v: dict) -> list[str]:
     """Rules read wrongly in the one way that `misread` foresees: every case that depends on the rule has exactly that result.
     Two rules broken together can hide each other; the failed cases are always listed too."""
-    return [r for r in STATED + OPEN if all(answers.get(c["id"]) == v["misread"][r][c["id"]] for c in v["cases"] if r in c["covers"])]
+    decides = {r: {c["id"] for c in v["cases"] if r in c["covers"]} for r in STATED + OPEN}
+    named = [r for r in decides if all(answers.get(c) == v["misread"][r][c] for c in decides[r])]
+    return [r for r in named if not any(decides[r] < decides[s] for s in named)]  # the wider rule explains these cases already
 
 
 def person_time(events: list[dict]) -> dict:

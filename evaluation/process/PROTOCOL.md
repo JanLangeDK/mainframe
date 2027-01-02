@@ -32,7 +32,7 @@ The request, the form of input and output, and six example cases that show state
 | Measure | Kind | Rule |
 |---|---|---|
 | Hidden cases right (main) | measured | n of 14 |
-| Rules broken | measured | a rule counts when every case that depends on it has exactly the result of the one wrong reading that the curator wrote down beforehand (`misread.json`); the failed cases are listed too. Explains a result, decides nothing |
+| Rules broken | measured | a rule counts when every case that depends on it has exactly the result of the one wrong reading that the curator wrote down beforehand (`misread.json`). When all cases of one named rule also belong to another named rule, only the wider one is named: the two can not be told apart there. The failed cases are listed too. Explains a result, decides nothing |
 | Open points asked, guessed, needless questions | measured | counts against the owner's sheet |
 | Cost (decides H2) | computed from the usage that the provider reports and the list prices in `config.json`, no bill | all sessions of the arm with its reviews, failed runs too; the matcher is reported apart; "unavailable" when one answer has no complete usage |
 | Tokens | as reported by the provider | input, output, cache written and cache read, added up and also listed apart; they decide nothing |
