@@ -7,7 +7,7 @@ Improvement plan 33, first control slice. Written before any measured run. `froz
 | Main hypothesis (H1) | With the same task, model, limits and owner answers, arm C gets more hidden cases right than arm B |
 | Second hypothesis (H2) | C costs less than B, as reported by the client. Looked at only if C is not worse in H1 |
 | Null hypothesis (H0) | No such difference. This is assumed until fresh repetitions say otherwise |
-| Decision rule | After at least three blocks (six pairs). H1 is supported if C has more hidden cases right in at least five of the six pairs; H2 if C costs less in at least five of six and at least 20% less in total. "Not worse" = not fewer right in more than one pair. With more blocks: the same shares, rounded up. Everything else: "no difference shown". Both results are always reported, also when they disagree |
+| Decision rule | After exactly three blocks (six pairs); no more are added to the same comparison. H1 is supported if C has more hidden cases right in at least five of the six pairs; H2 if C costs less in at least five of six and at least 20% less in total. "Not worse" = not fewer right in more than one pair. Everything else, also fewer than three blocks: "no difference shown". Without any true difference, five or more of six happen by chance in up to 11% of such comparisons (7 of 64): support is a reason to repeat, no proof. Both results are always reported, also when they disagree |
 | Arms | `treatments.json`. A: conventional, people. B: the same gates, AI does the work. C: outcome, discovery, owner decisions, implementation, independent acceptance |
 | Human baseline (A) | **Unavailable.** Nobody has done the task under these conditions. An AI that follows the conventional steps is arm B, never A |
 | Task family | One small change request for a synthetic bank: a charge or credit decided per account. Four rules stated, three points left open, 20 cases |
@@ -22,6 +22,11 @@ The request, the form of input and output, and six example cases that show state
 1. The answers to all 20 cases are right, the 14 hidden ones too. One oracle, the same for all arms.
 2. The event record is complete: work in every stage, every handover in order, every question answered, a passed acceptance by a context that did not implement. At most two returns after failed reviews.
 3. It ended by itself within the limits.
+
+## What a run counts in the decision
+- A complete run that ended by itself counts with its hidden cases right, also when some are wrong.
+- A run that is not accepted for any other reason (time, budget, a broken way of working) counts 0, whatever answers it left.
+- A pair with an invalid run stays one of the six and supports nothing. Its cost is reported.
 
 ## Measures
 | Measure | Kind | Rule |
@@ -53,8 +58,9 @@ This version can not be used for a measured run. A new version must add: the exa
 
 ## Known weaknesses before the start
 - B and C differ in more than the number of handovers: C may ask also while implementing, B only at the start; B has two reviews, C one; in C the same context discovers and implements. That is the treatment as a whole. A result could not be credited to one of these.
+- In B only the first and the last role see the request; the others work from documents of the role before. That is how the conventional way is built here, and it can cost B information that C keeps.
 - The record shows which context acted. A runner that gives one context two names would not be noticed.
-- The tasks are small. A good model may get everything right in both arms; then only tokens can differ.
+- The tasks are small. A good model may get everything right in both arms; then only cost can differ.
 - Request, answers, tools and cases come from models of one family.
 - The public rehearsal shows the shape of the task. A model with access to the repository would know that three points are open; the box must prevent that.
 - Arm B is our description of a conventional process, not that of a real organisation.

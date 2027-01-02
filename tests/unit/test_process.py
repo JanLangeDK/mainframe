@@ -89,6 +89,24 @@ class Scores(unittest.TestCase):
         s = scored(self.record)
         self.assertEqual((s["status"], s["measures"]["person seconds"]), ("accepted", {"value": 60, "kind": process.MEASURED}))
 
+    def test_a_broken_way_of_working_counts_nothing_and_wrong_answers_count_what_is_right(self):
+        late = copy.deepcopy(self.record)
+        late["events"][-1]["outcome"] = "timeout"
+        wrong = rehearsal.good("C", ARMS["C"]["stages"], V["cases"], broken="D3")
+        self.assertEqual([scored(r)["measures"]["counts for H1"]["value"] for r in (self.record, late, wrong)], [14, 0, 11])
+
+    def test_a_malformed_record_of_a_harness_error_is_invalid(self):
+        self.record["events"][-1]["outcome"] = "error"
+        del self.record["events"][1]["seconds"]
+        self.assertEqual(scored(self.record)["status"], "invalid")
+
+    def test_parts_of_a_second_fit(self):
+        for e in self.record["events"]:
+            e["t"] = e["t"] / 10
+            if "seconds" in e:
+                e["seconds"] = e["seconds"] / 10
+        self.assertEqual(scored(self.record)["status"], "accepted")
+
     def test_an_example_that_shows_an_open_point_is_refused(self):
         v = copy.deepcopy(V)
         next(c for c in v["cases"] if c["given"])["covers"].append("D1")

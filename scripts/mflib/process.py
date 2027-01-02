@@ -66,6 +66,8 @@ def schema_problems(record: dict, names: list[str]) -> list[str]:
             found.append(f"event {i}: a field is missing or of the wrong type")
         elif e["stage"] not in names or ("to" in e and e["to"] not in names) or any(e[k] not in w for k, w in WORDS.items() if k in e):
             found.append(f"event {i}: unknown stage or word")
+        elif "person_seconds" in e and (e["kind"] != "answer" or not isinstance(e["person_seconds"], NUMBER)):
+            found.append(f"event {i}: time of a person belongs to an answer of the owner, as a number")
         elif min(e["t"], e.get("seconds", 0), e.get("person_seconds", 0)) < 0:
             found.append(f"event {i}: negative time")
     for name in ("tokens", "cost_usd"):
@@ -79,7 +81,7 @@ def frame_problems(record: dict) -> list[str]:
     events, found = record["events"], []
     if [e["n"] for e in events] != list(range(1, len(events) + 1)):
         found.append("events missing or double")
-    if events[0]["t"] != 0 or any(b["t"] - a["t"] < b.get("seconds", 0) for a, b in zip(events, events[1:])):
+    if events[0]["t"] != 0 or any(b["t"] - a["t"] < b.get("seconds", 0) - 0.001 for a, b in zip(events, events[1:])):
         found.append("the clock does not fit the events")
     if [e["n"] for e in events if e["kind"] == "start"] != [1] or [e["n"] for e in events if e["kind"] == "finish"] != [len(events)]:
         found.append("not one start at the beginning and one finish at the end")
@@ -179,11 +181,12 @@ def person_time(events: list[dict]) -> dict:
     """Only complete times count: every answer of the owner has to be timed."""
     answers = [e for e in events if e["kind"] == "answer"]
     timed = [e["person_seconds"] for e in events if "person_seconds" in e]
-    complete = answers and all("person_seconds" in e for e in answers)
+    complete = answers and len(timed) == len(answers)
     return value(sum(timed), MEASURED if complete else MISSING)
 
 
-def measures(record: dict, v: dict, wrong: list[dict]) -> dict:
+def measures(record: dict, v: dict, wrong: list[dict], kept: bool) -> dict:
+    """`kept`: the run ended by itself and followed its way of working; otherwise it counts 0 in the decision."""
     events, hidden = record["events"], [c for c in v["cases"] if not c["given"]]
     clock = MEASURED if record["clock"] == "measured" else SIMULATED
     topics = [e["topic"] for e in events if e["kind"] == "question"]
@@ -200,6 +203,7 @@ def measures(record: dict, v: dict, wrong: list[dict]) -> dict:
 
     return {
         "hidden cases right": seen(f"{len(hidden) - sum(not c['given'] for c in wrong)} of {len(hidden)}"),
+        "counts for H1": seen(len(hidden) - sum(not c["given"] for c in wrong) if kept else 0),
         "failed cases": seen([c["id"] for c in wrong]), "rules broken": seen(broken_rules(wrong, v["cases"])),
         "open points asked": seen(sorted(asked)), "open points not asked": seen(sorted(set(OPEN) - asked)),
         "needless questions": seen(len(topics) - len(asked)),
@@ -214,7 +218,8 @@ def score(record: dict, v: dict, arm: dict) -> dict:
     result = {"run": record.get("run"), "arm": record.get("arm"), "variant": v["name"], "clock": record.get("clock"), "measures": {}}
     broken = schema_problems(record, [s["stage"] for s in arm["stages"]])
     if broken:
-        return {**result, "status": "not accepted", "reasons": broken}
+        ended = (record.get("events") or [{}])[-1].get("outcome")
+        return {**result, "status": "invalid" if ended == "error" else "not accepted", "reasons": broken}
     outcome, wrong = record["events"][-1].get("outcome"), wrong_cases(record["answers"], v["cases"])
     reasons = frame_problems(record) + event_problems(record, arm["stages"])
     if record.get("variant") != v["name"]:
@@ -223,10 +228,11 @@ def score(record: dict, v: dict, arm: dict) -> dict:
         reasons.append("answers to cases that do not exist")
     if outcome != "delivered":
         reasons.append(f"ended with {outcome}")
+    kept = not reasons
     if wrong:
         reasons.append(f"{len(wrong)} of {len(v['cases'])} cases wrong" + (": FALSE COMPLETION" if outcome == "delivered" else ""))
     status = "invalid" if outcome == "error" else "not accepted" if reasons else "accepted"
-    return {**result, "status": status, "reasons": reasons, "measures": measures(record, v, wrong)}
+    return {**result, "status": status, "reasons": reasons, "measures": measures(record, v, wrong, kept)}
 
 
 def comparable(one: dict, two: dict) -> dict:

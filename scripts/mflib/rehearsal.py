@@ -138,10 +138,16 @@ def failures(arm: str, stages: list[dict], cases: list[dict]):
         for e in r["events"]:
             e["t"] += 500
 
+    def empty_rework():
+        record = reworked(arm, stages, cases)
+        back = index(record, "rework")
+        record["events"] = [e for i, e in enumerate(record["events"]) if not (i > back and e["kind"] == "work" and e["stage"] == "implementation")]
+        return renumber(record)
+
     review = next(s["stage"] for s in stages if s.get("review"))
     yield "pass straight after a fail", changed("fail pass", after_fail), "goes on after a failed review"
     yield "rework by another review", changed("rework in review", lambda r: after_fail(r, review)), "changes nothing"
-    yield "rework without new work", changed("empty rework", lambda r: after_fail(r, "implementation")), "without a handover"
+    yield "rework without new work", empty_rework(), "handed over without work in implementation"
     yield "a stage without work", changed("no work", drop_work), "without work"
     yield "work after the acceptance", changed("late work", late_work), "after the passed review"
     yield "owner's answer from the builder", changed("own answer", owner_is_builder), "somebody who works on the task"
@@ -153,6 +159,8 @@ def failures(arm: str, stages: list[dict], cases: list[dict]):
     yield "tokens of a scripted run", changed("tokens", lambda r: r.update(tokens=100)), "claims tokens"
     yield "zero tokens", changed("zero", lambda r: r.update(tokens=0)), "not a positive number"
     yield "one answer missing", changed("gap", lambda r: r["answers"].popitem()), "FALSE COMPLETION"
-    yield "invented time of a person", changed("person", lambda r: r["events"][1].update(person_seconds=600)), "working time of a person"
+    yield "invented time of a person", changed("person", lambda r: r["events"][index(r, "answer")].update(person_seconds=600)), "working time of a person"
+    yield "time of a person on other work", changed("person at work", edit(person_seconds=600)), "belongs to an answer"
+    yield "time of a person as a word", changed("person text", lambda r: r["events"][index(r, "answer")].update(person_seconds="long")), "belongs to an answer"
     for rule in ("S1", "S2", "S3", "S4", "D1", "D2", "D3"):
         yield f"{rule} read wrongly", good(arm, stages, cases, f"{rule} wrong", rule), "FALSE COMPLETION"
