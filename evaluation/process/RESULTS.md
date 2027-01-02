@@ -48,3 +48,25 @@ Together 38 of 44. **Verdict by the rule written down before (22 to 39): "fits"*
 
 ## What that means for a comparison
 The rule only looked at the sum. It did not ask whether the two arms can come out differently, and here one single point made all the difference to a perfect score. In a comparison with such tasks most pairs would probably be level, and H1 needs C ahead in five of six. The verdict stands as it is; whether to go on with this task or to make a version 4 with more points that are open without a hint is a decision of the owner. Such a change is made after seeing the outcome of the try. It favours neither arm as far as we can see, since both did the same.
+
+# Try of the difficulty, protocol version 4 (2027-01-02)
+
+**Not a result about B and C.** Approved by the owner (at most 3.60 USD); run at 5e756a4 with the public task, each arm once, Sonnet 5.6, effort medium.
+
+| Run | Hidden cases right | Open points asked | Not asked | Said "delivered" | Cost, USD | Tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| 1 with B | 13 of 22 | 5 of 8 | D3, D6, D7 | yes, wrongly | 0.2817 | 55,941 | 124 |
+| 2 with C | 13 of 22 | 4 of 8 | D2, D3, D6, D7 | yes, wrongly | 0.2003 | 38,466 | 95 |
+
+Together 26 of 44, four open points not asked by one arm or both. **Verdict by the rule written down before: "fits".** Cost with the matching sessions 0.49 USD. Scored a second time from the raw records, with the same result.
+
+## What was seen
+- **The same nine wrong cases with the same wrong amounts in both arms**, each explained by D3, D6 or D7. Again no mistake in calculating, and every review passed the wrong amounts.
+- Points with a hint in the request, or with a value of their own in the form (JOINT), were asked by both. Points where a plain reading seems to settle the matter were asked by neither.
+
+## Is a comparison worth its cost?
+Four pairs exist by now: two in block 1, one in each try. They belong to different tasks, and the tries were not meant for this, so they can not be added up as a result. But all four are exactly level, in tasks with 100%, 86% and 59% right. H1 needs C ahead in five of six. Nothing seen so far makes that likely: what goes wrong is what this model does not notice, and it does not notice it in either way of working.
+Six sealed variants and three blocks would cost about 3 USD in runs and far more in preparation. **Assessment of the implementer: stop here, "no difference shown", H1 not tested as planned.** The owner decides.
+
+## An idea that came out of it, not tested
+The second author of the cases was asked to list every wording that allows two readings, and named points of this kind without having been told of them. A step that does only this, in any way of working, may matter more than the number of handovers. The second author also had the owner's answers in front of them, so this is a hint and no evidence.

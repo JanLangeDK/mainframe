@@ -323,3 +323,7 @@
 - A rule for "hard enough" must also ask whether the things compared can come out differently. Ours looked at the sum only.
 - Three reviews in two arms passed the same wrong amounts: a reviewer who reads the same text misses the same gap.
 - Deliberate faults in an incomplete copy are all "found". Always run the unchanged copy too.
+
+## 2027-01-02 Plan 33: a task that is hard enough, and still a tie
+- Both ways of working made the same nine mistakes. The model does not notice what seems settled, and no handover or review by the same model changes that.
+- "Hard enough" is not "able to show a difference". Look at pairs, not at sums, before paying for a comparison.

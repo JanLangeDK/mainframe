@@ -49,7 +49,7 @@ Hypotheses, not recommendations: bind approvals to request *and* evidence; let a
 ## Open, each needs the owner's approval
 | Trial | State |
 |---|---|
-| Plan 33 with a harder task | the first block was too easy. A harder task was tried once (0.50 USD, 38 of 44): no mistake in calculating, the same unasked point missed by both. Needs more such points or six sealed variants, then a block |
+| Plan 33 with a harder task | the first block was too easy. Two harder tasks were tried once each (together 0.99 USD; 38 and 26 of 44): no mistake in calculating, each time the same mistakes in both ways of working. A full comparison is possible, but not recommended |
 | Plans 34, 35, 38 | sealed cases exist; runner and instructions missing |
 | Plans 36, 37, 40 | sealed cases and runner missing; 36 also needs the policy approved |
 | Plan 39 | follows the others |
