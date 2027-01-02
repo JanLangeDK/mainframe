@@ -1,0 +1,8 @@
+{
+ "label": "HYPOTHETICAL: every number here is invented to show how the calculation moves. None is a price, a wage or a result.",
+ "old": {"usd": "4.00", "minutes": "60"},
+ "new": {"usd": "1.00", "minutes": "15"},
+ "once": {"usd": "50.00", "minutes": "600"},
+ "value_of_an_hour": ["0", "30", "60", "120"],
+ "expected_by_hand": {"0": 17, "30": 14, "60": 14, "120": 14}
+}

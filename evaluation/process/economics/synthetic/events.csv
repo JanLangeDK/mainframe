@@ -1,0 +1,20 @@
+id,runs,category,unit,amount,kind,part_of,source
+e01,r1,implementation,usd,2.00,estimated,,invented
+e02,r2,implementation,usd,1.50,estimated,,invented
+e03,r3,implementation,usd,,unavailable,,invented: stopped before it reported
+e04,r4,implementation,usd,1.20,estimated,,invented
+e05,r5,implementation,usd,1.00,estimated,,invented
+e06,r1+r2+r3+r4+r5,preparation,usd,1.00,measured,,invented: made once for all five
+e07,r1,review,usd,0.40,estimated,,invented
+e08,r2,review,usd,0.40,estimated,,invented
+e09,r3,review,usd,0.00,measured,,invented: nothing to review
+e10,r4,review,usd,0.00,measured,,invented
+e11,r5,review,usd,0.30,estimated,,invented
+e12,r1,implementation,usd,0.70,estimated,e01,invented: the tester inside e01
+e13,r1,people,minutes,30,measured,,invented
+e14,r2,people,minutes,45,measured,,invented
+e15,r3,people,minutes,,unavailable,,invented
+e16,r4,people,minutes,10,measured,,invented
+e17,r5,people,minutes,20,measured,,invented
+e18,r1,elapsed,elapsed minutes,50,measured,,invented
+e19,r4,elapsed,elapsed minutes,12,measured,,invented

@@ -1,0 +1,22 @@
+id,runs,category,unit,amount,kind,part_of,source
+m01,plan23-T11-single,implementation,usd,0.57,estimated,,evaluation/RESULTS.md plan 23
+m02,plan23-T11-director,implementation,usd,1.18,estimated,,evaluation/RESULTS.md plan 23
+m03,plan23-T11-director-qa,implementation,usd,1.24,estimated,,evaluation/RESULTS.md plan 23
+m04,plan23-T12-single,implementation,usd,0.68,estimated,,evaluation/RESULTS.md plan 23
+m05,plan23-T12-director,implementation,usd,1.37,estimated,,evaluation/RESULTS.md plan 23
+m06,plan23-T12-director-qa,implementation,usd,,unavailable,,evaluation/RESULTS.md plan 23: stopped at 60 minutes and reported nothing
+m07,plan30-T11-single,implementation,usd,0.59,estimated,,evaluation/RESULTS.md plan 30
+m08,plan30-T11-director,implementation,usd,0.97,estimated,,evaluation/RESULTS.md plan 30
+m09,plan30-T12-director,implementation,usd,0.96,estimated,,evaluation/RESULTS.md plan 30
+m10,plan30-T12-single,implementation,usd,0.79,estimated,,evaluation/RESULTS.md plan 30
+m11,plan30-T11-single+plan30-T11-director+plan30-T12-director+plan30-T12-single,review,usd,0.19,estimated,,evaluation/RESULTS.md plan 30: one grading session for all four
+m12,plan23-T11-single,elapsed,elapsed minutes,2.22,measured,,133 s
+m13,plan23-T11-director,elapsed,elapsed minutes,6.68,measured,,401 s
+m14,plan23-T11-director-qa,elapsed,elapsed minutes,6.33,measured,,380 s
+m15,plan23-T12-single,elapsed,elapsed minutes,3.27,measured,,196 s
+m16,plan23-T12-director,elapsed,elapsed minutes,21.33,measured,,1280 s
+m17,plan23-T12-director-qa,elapsed,elapsed minutes,60.00,measured,,3600 s: the limit
+m18,plan30-T11-single,elapsed,elapsed minutes,2.33,measured,,140 s
+m19,plan30-T11-director,elapsed,elapsed minutes,4.43,measured,,266 s
+m20,plan30-T12-director,elapsed,elapsed minutes,17.65,measured,,1059 s
+m21,plan30-T12-single,elapsed,elapsed minutes,14.22,measured,,853 s

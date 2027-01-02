@@ -1,0 +1,11 @@
+run,arm,task,outcome
+plan23-T11-single,single,T11,right
+plan23-T11-director,director,T11,right
+plan23-T11-director-qa,director-qa,T11,right
+plan23-T12-single,single,T12,right
+plan23-T12-director,director,T12,right
+plan23-T12-director-qa,director-qa,T12,aborted
+plan30-T11-single,single,T11,right
+plan30-T11-director,director,T11,right
+plan30-T12-director,director,T12,right
+plan30-T12-single,single,T12,right

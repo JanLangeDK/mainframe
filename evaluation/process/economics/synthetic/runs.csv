@@ -1,0 +1,6 @@
+run,arm,task,outcome
+r1,B,P,right
+r2,B,Q,wrong
+r3,B,P,aborted
+r4,C,P,right
+r5,C,Q,right
