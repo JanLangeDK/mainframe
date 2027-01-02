@@ -14,7 +14,13 @@ from . import blindprobe, closedbox, process, relay
 TEXTS = process.HOME / "instructions"
 OTHER = "other"  # the topic of a question that the owner's sheet does not hold
 NOT_DECIDED = "Not decided: follow the request."
+MATCH_SECONDS = 300  # for one match; the arm gets the time back
+LATE_ANSWER = 600  # as long as the relay waits for the provider: the cost of a stopped run must not be lost
 ENDINGS = {"time limit": "timeout", "money limit": "budget", "turn limit": "budget"}
+
+
+class Unreadable(ValueError):
+    """An answer without the JSON that was asked for."""
 
 
 class Ended(Exception):
@@ -36,24 +42,27 @@ def material(folder: Path, v: dict) -> dict:
 
 
 def parsed(answer: str, *names: str) -> dict:
-    """The JSON object of a role with exactly one of the expected entries (`why` may stand beside it)."""
+    """The JSON object of a role with one of the expected entries. Words around it, line breaks in it and other entries are forgiven, for every role alike.
+    Questions go first: who asks is not ready."""
     try:
-        found = json.loads(answer[answer.find("{"):answer.rfind("}") + 1])  # words around it are forgiven, for every role alike
+        found = json.loads(answer[answer.find("{"):answer.rfind("}") + 1], strict=False)
     except ValueError:
-        raise Ended("failed") from None
-    if not isinstance(found, dict) or len(found.keys() & set(names)) != 1 or found.keys() - {*names, "why"}:
-        raise Ended("failed")
-    return found
+        raise Unreadable from None
+    if "questions" in names and found.get("questions"):
+        return {"questions": found["questions"]}
+    if len(got := [n for n in names if n in found and n != "questions"]) != 1:
+        raise Unreadable
+    return {got[0]: found[got[0]], "why": found.get("why", "")}
 
 
-def usage(folder: Path) -> int:
-    """All tokens the provider reported: input, output, cache written and read."""
-    total = 0
+def usage(folder: Path) -> dict:
+    """The tokens that the provider reported, by kind."""
+    total = dict.fromkeys(("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"), 0)
     for path in folder.glob("*-answer.txt"):
         last = {}
         for event in (json.loads(line[6:]) for line in path.read_text().splitlines() if line.startswith("data: {") and line.endswith("}")):
             last |= {k: n for k, n in (event.get("message", event).get("usage") or {}).items() if isinstance(n, int)}
-        total += sum(last.get(k, 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        total = {k: n + last.get(k, 0) for k, n in total.items()}
     return total
 
 
@@ -62,7 +71,7 @@ class Run:
         self.arm, self.stages, self.config, self.place, self.record_folder, self.clock = arm, process.arms()[arm]["stages"], config, place, record, clock
         self.v = process.variant(folder)
         self.known = material(folder, self.v) | {"owner answers": "none: nothing was asked"}
-        self.events, self.talks, self.answers, self.asked, self.outside, self.sessions = [], {}, {}, [], [], 0
+        self.events, self.talks, self.answers, self.asked, self.outside, self.sessions, self.trouble = [], {}, {}, [], [], 0, ""
         (place / "empty").mkdir()
         for name in ("arm", "matcher"):
             (record / name).mkdir()
@@ -82,15 +91,17 @@ class Run:
         """The final text of one fresh session, or Ended."""
         self.sessions += 1
         limits, source = way.config["limits"], self.place / "empty"
-        options = ["--effort", self.config["effort"], "--max-budget-usd", str(limits["usd"])]
+        stopped, options = False, ["--effort", self.config["effort"], "--max-budget-usd", str(limits["usd"])]
         try:
             output = closedbox.session(source, self.place / f"home-{self.sessions}", way.port, message, self.config["model"], max(1, int(way.deadline - time.monotonic())), options=options).stdout
-        except subprocess.TimeoutExpired:
-            raise Ended("timeout") from None
+        except subprocess.TimeoutExpired as e:
+            stopped, output = True, (e.stdout or b"").decode(errors="replace")
         (self.record_folder / f"session-{self.sessions}.jsonl").write_text(output)
         if outside := blindprobe.review(output, source):
             self.outside += outside
             raise Ended("error")
+        if stopped:
+            raise Ended("timeout")
         end = next((e for e in blindprobe.events(output) if e.get("type") == "result"), {})
         if end.get("subtype") == "success" and not end.get("is_error"):
             return end["result"]
@@ -108,23 +119,26 @@ class Run:
     def match(self, questions: list[str]) -> list[list[str]]:
         """Which points of the owner's sheet each question asks about. This session knows neither the arm nor its work, and not the owner's answers."""
         points = {d: p["question"] for d, p in self.v["open"].items()}
-        try:
-            found = json.loads(self.session(f"{text('matcher')}\n## points\n{json.dumps(points, indent=1)}\n\n## questions\n{json.dumps(questions, indent=1)}\n", self.side))["matches"]
-            fits = len(found) == len(questions) and all(set(m) <= set(points) for m in found)
-        except (ValueError, KeyError, TypeError):
-            fits = False
-        except Ended:
-            fits = False
-        if not fits:
-            raise Ended("error")  # the harness failed, not the arm
-        return [sorted(set(m)) or [OTHER] for m in found]
+        message = f"{text('matcher')}\n## points\n{json.dumps(points, indent=1)}\n\n## questions\n{json.dumps(questions, indent=1)}\n"
+        for _ in range(2):  # a second session when the first answer can not be used, like every role
+            self.side.deadline = time.monotonic() + MATCH_SECONDS
+            try:
+                found = parsed(self.session(message, self.side), "matches")["matches"]
+                if len(found) == len(questions) and all(set(m) <= set(points) for m in found):
+                    return [sorted(set(m)) or [OTHER] for m in found]
+            except (Unreadable, TypeError):
+                continue
+            except Ended:
+                break
+        raise Ended("error")  # the harness failed, not the arm
 
     def ask(self, questions: list, stage: dict, by: str) -> str:
         """Questions and the owner's prepared answers as events; returns the answers as a message."""
         if not questions or not isinstance(questions, list) or not all(isinstance(q, str) for q in questions):
             raise Ended("failed")
-        asked_at = self.events[-1]["t"]
+        asked_at, began = self.events[-1]["t"], time.monotonic()
         matches = self.match(questions)
+        self.way.deadline += time.monotonic() - began  # waiting for the harness costs the arm no time
         topics = [t for m in matches for t in m]
         for topic in topics:
             self.add("question", stage, by, topic=topic)
@@ -138,6 +152,16 @@ class Run:
         self.known["owner answers"] = pairs if self.known["owner answers"].startswith("none") else f"{self.known['owner answers']}\n{pairs}"
         return f"The owner answered:\n\n{pairs}\n"
 
+    def hear(self, by: str, message: str, stage: dict, *wanted: str) -> dict:
+        """The reply of a role. What can not be read may be repeated once, in every role."""
+        try:
+            return parsed(self.say(by, message, stage), *wanted)
+        except Unreadable:
+            try:
+                return parsed(self.say(by, text("repeat", wanted=", ".join(wanted)), stage), *wanted)
+            except Unreadable:
+                raise Ended("failed") from None
+
     def given(self, names: list[str]) -> str:
         return "".join(f"\n## {n}\n{self.known[n]}\n" for n in names)
 
@@ -149,7 +173,7 @@ class Run:
         rounds, wanted = self.config["question_rounds"] if stage["may_ask"] else 0, "answers" if stage["makes"] == "answers" else "document"
         begin = "" if "continues" in stage else text("common", role=stage["role"])
         message = begin + text(stage["instruction"], asking=self.asking(rounds)) + self.given(stage["gets"])
-        while "questions" in (reply := parsed(self.say(by, message, stage), wanted, *(["questions"] if rounds else []))):
+        while "questions" in (reply := self.hear(by, message, stage, wanted, *(["questions"] if rounds else []))):
             rounds -= 1
             message = f"{self.ask(reply['questions'], stage, by)}\n{self.asking(rounds)}\nOtherwise go on with the same step and answer as described."
         return reply
@@ -164,7 +188,7 @@ class Run:
             self.known[stage["makes"]] = str(reply["document"])
 
     def review(self, stage: dict, by: str) -> bool:
-        reply = parsed(self.say(by, text("common", role=stage["role"]) + text(stage["instruction"]) + self.given(stage["gets"]), stage), "verdict")
+        reply = self.hear(by, text("common", role=stage["role"]) + text(stage["instruction"]) + self.given(stage["gets"]), stage, "verdict")
         if reply["verdict"] not in ("pass", "fail"):
             raise Ended("failed")
         self.known["review"] = str(reply.get("why", ""))
@@ -186,7 +210,7 @@ class Run:
                     self.add("rework", stage, by, to="implementation")
                     at, stage = maker, self.stages[maker]
                     by = f"{stage['role']}-1"
-                    self.keep(stage, parsed(self.say(by, text("rework") + self.given(["review"]), stage), "answers"))
+                    self.keep(stage, self.hear(by, text("rework") + self.given(["review"]), stage, "answers"))
             else:
                 self.keep(stage, self.make(stage, by))
             if at + 1 == len(names):
@@ -204,15 +228,17 @@ class Run:
                 outcome = self.follow()
             except Ended as e:
                 outcome = str(e)
+            except Exception as e:  # a fault of the runner must not cost the runs that follow in a paid block
+                outcome, self.trouble = "error", repr(e)
             for way in (self.way, self.side):
-                way.lock.acquire(timeout=60)  # an answer that is still on its way
+                way.lock.acquire(timeout=LATE_ANSWER)  # an answer that is still on its way
         last = self.events[-1]
         self.add("finish", next(s for s in self.stages if s["stage"] == (last["to"] if last["kind"] in ("handover", "rework") else last["stage"])), last["by"] if last["by"] != "owner" else f"{self.stages[0]['role']}-1", outcome=outcome)
         real = self.clock == "measured"
         complete = not self.way.estimated
         record = {"run": name, "arm": self.arm, "variant": self.v["name"], "clock": self.clock, "answers": self.answers, "events": self.events,
-                  "tokens": (usage(self.record_folder / "arm") or None) if real and complete else None, "cost_usd": (round(self.way.spent, 4) or None) if real and complete else None}
-        beside = {"asked": self.asked, "outside": self.outside, "sessions": self.sessions, "refused": self.way.refused + self.side.refused, "arm_usd_at_most": round(self.way.spent, 4), "matcher_usd_at_most": round(self.side.spent, 4)}
+                  "tokens": (sum(usage(self.record_folder / "arm").values()) or None) if real and complete else None, "cost_usd": (round(self.way.spent, 4) or None) if real and complete else None}
+        beside = {"asked": self.asked, "matches_read_by_a_person": False, "tokens": usage(self.record_folder / "arm"), "trouble": self.trouble, "outside": self.outside, "sessions": self.sessions, "refused": self.way.refused + self.side.refused, "arm_usd_at_most": round(self.way.spent, 4), "matcher_usd_at_most": round(self.side.spent, 4)}
         for file, content in (("record", record), ("beside", beside)):
             (self.record_folder / f"{file}.json").write_text(json.dumps(content, indent=1) + "\n")
         return record

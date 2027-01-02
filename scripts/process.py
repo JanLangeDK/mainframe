@@ -13,7 +13,6 @@ import json
 import os
 import re
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -83,6 +82,11 @@ def leaks(record: dict, messages: list[tuple[str, str]], v: dict) -> list[str]:
     found = [f"{role} sees the request" for role, m in messages if role in ("designer", "implementer", "tester") and request in m]
     found += [f"{role} sees the answer to {d}, which nobody asked" for role, m in messages for d, p in v["open"].items() if d not in asked and p["answer"] in m]
     found += [f"{role} sees the reason of a case" for role, m in messages for c in v["cases"] if c["why"] in m]
+    stages = {s["role"] + s["stage"]: s for s in process.arms()[record["arm"]]["stages"]}
+    for s in stages.values():  # exactly what the treatment says, no more and no less
+        first = next((m for role, m in messages if role == s["role"] and ("continues" not in s or "Now carry it out" in m)), None)
+        if first and sorted(re.findall(r"^## (.+)$", first, re.M)) != sorted(s["gets"]):
+            found.append(f"{s['stage']} gets something else than the treatment says")
     return found + [f"{role} sees more than six results" for role, m in messages if m.count('"result":') > 6] + [f"{role} sees labels" for role, m in messages if '"covers"' in m]
 
 
@@ -129,7 +133,7 @@ def block() -> int:
         print("refused: " + "; ".join(reasons), file=sys.stderr)
         return jobs.USAGE
     os.umask(0o077)
-    folder = RUNS / f"process-{time.strftime('%Y%m%d-%H%M%S')}"
+    (folder := RUNS / f"process-{len(used) + 1}").mkdir(parents=True)  # fails when another start was faster
     for n, (variant, arm) in enumerate(json.loads((process.HOME / "treatments.json").read_text())["block_order"], 1):
         (record := folder / f"{n}-{variant}{arm}").mkdir(parents=True)
         with blind.workplace() as d:
@@ -140,6 +144,7 @@ def block() -> int:
         if run.outside:
             print("stopped: a role tried to leave its box")
             return jobs.FAILED
+    print("provisional: a person must read every match (beside.json) before these numbers are used")
     return jobs.OK
 
 

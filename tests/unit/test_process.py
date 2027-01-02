@@ -122,9 +122,10 @@ class Runner(unittest.TestCase):
 
     def test_only_the_expected_entry_is_taken(self):
         self.assertEqual(procrun.parsed('Well:\n{"verdict": "pass", "why": "x"}', "verdict")["verdict"], "pass")
-        for answer in ("no", '{"verdict": "pass", "answers": {}}', '{"document": "x"}', "[]", '{"verdict": "pass", "answers": {}, "x": 1}'):
-            with self.assertRaises(procrun.Ended, msg=answer):
+        for answer in ("no", '{"verdict": "pass", "answers": {}}', '{"document": "x"}', "[]"):
+            with self.assertRaises(procrun.Unreadable, msg=answer):
                 procrun.parsed(answer, "verdict", "answers")
+        self.assertEqual(procrun.parsed('{"document": "x", "questions": ["y"]}', "document", "questions"), {"questions": ["y"]})
 
     def test_expected_results_are_given_for_examples_only(self):
         given = procrun.material(process.HOME / "rehearsal", V)

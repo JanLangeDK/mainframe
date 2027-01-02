@@ -25,7 +25,8 @@ def variant(folder) -> dict:
 
 def checksums() -> dict:
     files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
-    files += [config.REPO / f"scripts/mflib/{n}.py" for n in ("process", "procrun", "closedbox", "relay")]  # scoring, runner and its walls
+    files += [config.REPO / f"scripts/mflib/{n}.py" for n in ("process", "procrun", "closedbox", "relay", "blindprobe")]  # scoring, runner and its walls
+    files.append(config.REPO / "scripts/process.py")
     return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 

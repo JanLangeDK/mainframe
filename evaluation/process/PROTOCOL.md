@@ -13,7 +13,7 @@ Improvement plan 33. Version 2 (2027-01-02): version 1 with the points that it s
 | Task family | One small change request for a synthetic bank: a charge or credit decided per account. Four rules stated, three points left open, 20 cases |
 | Variants | `rehearsal` is public and used for scripted controls only, never for a measurement. Two sealed variants for measurement are outside the repository |
 | One block | four runs, each variant once with each arm, each in a new context: X with B, X with C, Y with C, Y with B. Each further block uses two new variants and swaps the arms in this order |
-| Model, limits | the same for both arms, in `config.json`: Sonnet 5.6, effort medium, per run 1.50 USD for the arm and 0.50 USD for the matcher, 30 minutes, 40 requests. `approved_blocks` is 0: nothing is approved |
+| Model, limits | the same for both arms, in `config.json`: Sonnet 5.6, effort medium, per run 1.70 USD for the arm and 0.80 USD for the matcher (the relay keeps 0.32 USD of each back for the answer under way), 30 minutes without the matcher's time, 40 requests. `approved_blocks` is 0: nothing is approved |
 
 ## What both arms get
 The request, the form of input and output, and six example cases that show stated rules only. Nothing says that points are open or how many. The request and the names of the input fields do hint at some of them, for both arms alike. What each role receives is in `treatments.json` (`gets`). An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
@@ -47,7 +47,8 @@ The request, the form of input and output, and six example cases that show state
 | Stopped by time or budget | failure, stays in the count |
 | "Delivered" although the oracle says no | failure, reported as false completion |
 | Handover missing or double, answer without question, work left out, going on after a failed review, acceptance by the implementer | the run is not accepted, whatever the answers |
-| Login, service or harness error | invalid, reported apart, its cost counts |
+| Login, service or harness error | invalid, reported apart, its cost counts. Many rejected requests can also end a run as "budget"; the record of the relay shows it |
+| Cost not complete | "unavailable"; the pair supports nothing in H2 |
 | Any of these | no repeat and no substitute in the same block |
 
 ## Stopping, and what may be said
@@ -60,10 +61,11 @@ A block ends early when its approved money or time would be exceeded, when an ar
 | Model, effort, limits | `config.json` |
 | Permissions | every role: a fresh session in the closed box of plan 24 on an empty folder. All it may know is in its message. Nothing a model writes is executed |
 | Runner | `scripts/mflib/procrun.py`. It writes the events with a real clock |
-| A context that goes on (the builder of C; a maker after a failed review) | gets its earlier messages and answers again, word by word. Its unwritten thoughts are lost, for both arms alike |
+| A context that goes on (the builder of C; a maker after a failed review) | gets its earlier messages and answers again, word by word. Its unwritten thoughts are lost. C meets this in every run, B only after questions or a failed review |
 | Reviewers | a new context for every review. A failed review goes back to the implementation with the reviewer's reason |
-| Questions | at most two rounds per step in which asking is allowed; anything else than the JSON that was asked for ends the run as "failed" |
-| Who matches questions to the sheet | a session of the same model that sees the owner's points and the questions, not the arm, the work or the owner's answers. Every match is kept and read by a person before the result is used; a wrong match makes the run invalid |
+| Questions | at most two rounds per step in which asking is allowed; questions go before a document in the same answer. In a step without questions none can be asked |
+| Form of an answer | JSON; words around it, line breaks and other entries are forgiven. What can not be read may be repeated once in every role, then the run ends as "failed" |
+| Who matches questions to the sheet | a session of the same model that sees the owner's points and the questions, not the arm, the work or the owner's answers. Every match is kept and read by a person before the result is used; a wrong match makes the run invalid. Until then the numbers are provisional |
 | Rule labels of the sealed tasks | derived from `misread.json`, checked by `process.py private` |
 
 Later versions may not loosen anything once a result exists.

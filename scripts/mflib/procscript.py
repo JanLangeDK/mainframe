@@ -11,11 +11,12 @@ TEA = "Which colour shall the letter have?"
 
 
 class Cast(scriptedmodel.ScriptedModel):
-    """`plan` changes the right behaviour: {ask, needless, late, broken, fail (how many reviews of which role), rubbish (role), ask_by (role), slow, outside}."""
+    """`plan` changes the right behaviour: {ask, needless, late, broken, fail (how many reviews of which role), rubbish (role), ask_by (role), slow, outside,
+    slip (role -> how its first answer is malformed or unusual), slow_match, fence, crash}."""
 
     def __init__(self, cases: list[dict], plan: dict):
         super().__init__([])
-        self.cases, self.plan, self.failed, self.messages = cases, plan, 0, []
+        self.cases, self.plan, self.failed, self.messages, self.slipped = cases, plan, 0, [], {}
 
     def script(self, request: dict) -> list:
         said = "\n".join(b if isinstance(b, str) else b.get("text", "") for m in request["messages"] if m["role"] == "user" for b in ([m["content"]] if isinstance(m["content"], str) else m["content"]))
@@ -33,14 +34,27 @@ class Cast(scriptedmodel.ScriptedModel):
     def match(self, said: str) -> str:
         if self.plan.get("bad_matcher"):
             return "I am not sure"
+        time.sleep(self.plan.get("slow_match", 0))
         questions = json.loads(said.split("## questions\n")[1].split("\n]")[0] + "\n]")
-        return json.dumps({"matches": [[d for d, q in OPEN.items() if q in question] for question in questions]})
+        answer = json.dumps({"matches": [[d for d, q in OPEN.items() if q in question] for question in questions]})
+        return f"```json\n{answer}\n```" if self.plan.get("fence") else answer
 
     def questions(self, late: bool) -> list[str]:
         wanted = [d for d in self.plan.get("ask", OPEN) if (d in self.plan.get("late", ())) == late]
         return [OPEN[d] for d in wanted] + ([TEA] if self.plan.get("needless") and not late else [])
 
     def reply(self, role: str, new: str, said: str) -> str:
+        """The right answer, or once the slip that the plan wants of this role."""
+        if "could not be read" in new:
+            return self.slipped.get(role, "Here is what I think about it.")
+        answer, slip = self.right(role, new, said), self.plan.get("slip", {}).get(role)
+        if not slip or role in self.slipped or (slip == "asks in rework" and "were reviewed and not accepted" not in new) or (slip == "both" and '"questions"' not in answer):
+            return answer
+        self.slipped[role] = answer
+        return {"prose": "I need a moment.", "line breaks": answer.replace("written", "line one\nline two"), "more entries": answer[:-1] + ', "confidence": 0.9}',
+                "both": answer[:-1] + ', "document": "a first idea"}', "asks in rework": json.dumps({"questions": [TEA]})}[slip]
+
+    def right(self, role: str, new: str, said: str) -> str:
         may_ask = "You may ask the owner" in new and "The owner answered" not in new
         late = "Now carry it out" in new
         if self.plan.get("rubbish") == role:
@@ -70,6 +84,13 @@ RUNS = {
     "no usable answer": ("BC", {"rubbish": "acceptor"}, {}, "not accepted", "failed", "ended with failed"),
     "asks where nobody may ask": ("B", {"ask_by": "designer"}, {}, "not accepted", "failed", "ended with failed"),
     "never stops asking": ("C", {"ask_by": "builder"}, {}, "not accepted", "failed", "ended with failed"),
+    "an answer that can not be read, then again": ("BC", {"slip": {"acceptor": "prose"}}, {}, "accepted", "delivered", ""),
+    "line breaks in a document": ("B", {"slip": {"designer": "line breaks"}}, {}, "accepted", "delivered", ""),
+    "more entries than asked": ("BC", {"slip": {"acceptor": "more entries"}}, {}, "accepted", "delivered", ""),
+    "questions and a document together": ("BC", {"slip": {"analyst": "both", "builder": "both"}}, {}, "accepted", "delivered", ""),
+    "wants to ask after a failed review": ("BC", {"fail": {"acceptor": 1}, "slip": {"builder": "asks in rework", "implementer": "asks in rework"}}, {}, "accepted", "delivered", ""),
+    "the matcher uses a code fence": ("B", {"fence": True}, {}, "accepted", "delivered", ""),
+    "a slow match costs the arm no time": ("C", {"slow_match": 13}, {"minutes": 0.2}, "accepted", "delivered", ""),
     "time is up": ("C", {"slow": 8}, {"minutes": 0.07}, "not accepted", "timeout", "ended with timeout"),
     "money is up": ("C", {}, {"usd": 0.01}, "not accepted", "budget", "ended with budget"),
     "looks outside": ("C", {"outside": "builder"}, {}, "invalid", "error", "ended with error"),
