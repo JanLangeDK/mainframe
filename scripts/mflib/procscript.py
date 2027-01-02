@@ -14,8 +14,9 @@ class Cast(scriptedmodel.ScriptedModel):
     """`plan` changes the right behaviour: {ask, needless, late, broken, fail (how many reviews of which role), rubbish (role), ask_by (role), slow, outside,
     slip (role -> how its first answer is malformed or unusual), slow_match, fence, crash}."""
 
-    def __init__(self, cases: list[dict], plan: dict):
+    def __init__(self, cases: list[dict], plan: dict, points: dict = OPEN, answers=rehearsal.answers):
         super().__init__([])
+        self.points, self.answers = points, answers
         self.cases, self.plan, self.failed, self.messages, self.slipped = cases, plan, 0, [], {}
 
     def script(self, request: dict) -> list:
@@ -36,12 +37,12 @@ class Cast(scriptedmodel.ScriptedModel):
             return "I am not sure"
         time.sleep(self.plan.get("slow_match", 0))
         questions = json.loads(said.split("## questions\n")[1].split("\n]")[0] + "\n]")
-        answer = json.dumps({"matches": [[d for d, q in OPEN.items() if q in question] for question in questions]})
+        answer = json.dumps({"matches": [[d for d, q in self.points.items() if q in question] for question in questions]})
         return f"```json\n{answer}\n```" if self.plan.get("fence") else answer
 
     def questions(self, late: bool) -> list[str]:
-        wanted = [d for d in self.plan.get("ask", OPEN) if (d in self.plan.get("late", ())) == late]
-        return [OPEN[d] for d in wanted] + ([TEA] if self.plan.get("needless") and not late else [])
+        wanted = [d for d in self.plan.get("ask", self.points) if (d in self.plan.get("late", ())) == late]
+        return [self.points[d] for d in wanted] + ([TEA] if self.plan.get("needless") and not late else [])
 
     def reply(self, role: str, new: str, said: str) -> str:
         """The right answer, or once the slip that the plan wants of this role."""
@@ -66,7 +67,7 @@ class Cast(scriptedmodel.ScriptedModel):
             self.failed += (bad := self.plan.get("fail", {}).get(role, 0) > self.failed)
             return json.dumps({"verdict": "fail" if bad else "pass", "why": "scripted"})
         if '{"answers"' in new or "Now carry it out" in said:
-            return "Done.\n" + json.dumps({"answers": rehearsal.answers(self.cases, self.plan.get("broken", ""))})
+            return "Done.\n" + json.dumps({"answers": self.answers(self.cases, self.plan.get("broken", ""))})
         return json.dumps({"document": f"written by the {role}"})
 
     def connection(self):
@@ -100,3 +101,4 @@ RUNS = {
     "looks outside": ("C", {"outside": "builder"}, {}, "invalid", "error", "ended with error"),
     "the matcher fails": ("B", {"bad_matcher": True}, {}, "invalid", "error", "ended with error"),
 }
+HARDER = ("everything right", "right after one failed review", "one needless question", "guesses an open point")  # the other endings do not depend on the task

@@ -1,0 +1,10 @@
+{
+ "input": {
+  "type": "STANDARD or STUDENT",
+  "payment_plan": "true or false",
+  "limit": "agreed limit, text with two decimals: 300.00 means that the balance may go down to -300.00",
+  "opening": "balance at the end of the last day of the month before, text with two decimals",
+  "movements": "list of [day of the month, 1 to 30, amount as text with two decimals]; a minus is money out"
+ },
+ "output": "the whole charge of the month, interest and fees together, text with two decimals, no thousands separator, 0.00 if nothing"
+}

@@ -2,7 +2,7 @@
 
 **The owner read the 15 matches between questions and the prepared answers on 2027-01-02 and confirmed all of them**, after the model had explained what to look for and given its own opinion first; so it was not an independent reading. The matches decide the counts of questions, not the hidden cases.
 
-One block of four runs, approved by the owner (at most 10 USD). Sonnet 5.6, effort medium, commit dce6948, `frozen.json` 39e9c48855514911…. B: AI inside the conventional gates. C: a process built around AI and the owner's decisions.
+Protocol version 2. One block of four runs, approved by the owner (at most 10 USD). Sonnet 5.6, effort medium, commit dce6948, `frozen.json` 39e9c48855514911…. B: AI inside the conventional gates. C: a process built around AI and the owner's decisions.
 
 | Run | Accepted | Hidden cases right | Open points asked | Needless questions | Cost, USD | Tokens | Seconds |
 |---|---|---|---|---|---|---|---|
@@ -28,4 +28,4 @@ No rework, no rejected request, no repeated form, no attempt to leave the box. C
 ## For a next comparison (proposed)
 A harder task, with prepared answers that also cover consequences, tried first on its difficulty, in a new version of the protocol with fresh variants. Adding blocks to this one is not worth the money for H1. X and Y are used up.
 
-Some frozen files still say that no measured run exists (PROTOCOL.md, the last line of `process.py control`). They stay as they were when the block ran; this file is newer. The runs are in the evaluator's private folder; scored a second time from the raw records, with the same result.
+The protocol and the runner as they were: commit dce6948. Version 3 has a harder task and is a comparison of its own. The runs are in the evaluator's private folder; scored a second time from the raw records, with the same result.

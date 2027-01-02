@@ -11,6 +11,7 @@ from . import config
 HOME = config.REPO / "evaluation" / "process"
 FROZEN = HOME / "frozen.json"
 STATED, OPEN = ("S1", "S2", "S3", "S4"), ("D1", "D2", "D3")
+SHAPES = {"rehearsal": (4, 3, 20, 14), "harder": (8, 5, 30, 22)}  # stated rules, open points, cases, hidden cases
 MEASURED, SIMULATED, MISSING = "measured", "simulated", "unavailable"
 
 
@@ -24,29 +25,34 @@ def variant(folder) -> dict:
 
 
 def checksums() -> dict:
-    own = [*HOME.glob("*"), *(HOME / "rehearsal").glob("*"), *(HOME / "instructions").glob("*")]  # the other folders belong to later plans, with checksums of their own
+    own = [*HOME.glob("*"), *(HOME / "rehearsal").glob("*"), *(HOME / "harder").glob("*"), *(HOME / "instructions").glob("*")]  # the other folders belong to later plans, with checksums of their own
     files = [p for p in sorted(own) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
-    files += [config.REPO / f"scripts/mflib/{n}.py" for n in ("process", "procrun", "closedbox", "relay", "blindprobe")]  # scoring, runner and its walls
+    files += [config.REPO / f"scripts/mflib/{n}.py" for n in ("process", "procrun", "closedbox", "relay", "blindprobe", "harder")]  # scoring, runner and its walls
     files.append(config.REPO / "scripts/process.py")
     return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
-def profile_problems(v: dict) -> list[str]:
-    """Is the variant built like the others? Same number of rules, open points, cases and examples."""
-    cases, found = v["cases"], []
+def rules(v: dict) -> tuple[list[str], list[str]]:
+    return sorted(v["stated"]), sorted(v["open"])
+
+
+def profile_problems(v: dict, shape: str = "rehearsal") -> list[str]:
+    """Is the variant built like the others of its shape? Same number of rules, open points, cases and examples."""
+    (stated, points, total, unseen), cases, found = SHAPES[shape], v["cases"], []
+    stated_rules, open_points = [f"S{n + 1}" for n in range(stated)], [f"D{n + 1}" for n in range(points)]
     hidden = [c for c in cases if not c["given"]]
-    if (sorted(v["stated"]), sorted(v["open"])) != (list(STATED), list(OPEN)):
-        found.append("not four stated rules and three open points")
-    if (len(cases), len(hidden), len({c["id"] for c in cases})) != (20, 14, 20):
-        found.append("not 20 cases with 14 hidden")
-    if any(set(c["covers"]) & set(OPEN) for c in cases if c["given"]):
+    if (sorted(v["stated"]), sorted(v["open"])) != (stated_rules, open_points):
+        return [f"not {stated} stated rules and {points} open points"]
+    if (len(cases), len(hidden), len({c["id"] for c in cases})) != (total, unseen, total):
+        found.append(f"not {total} cases with {unseen} hidden")
+    if any(set(c["covers"]) & set(open_points) for c in cases if c["given"]):
         found.append("an example shows an open point")
-    found += [f"{r}: fewer than 2 cases" for r in STATED if sum(r in c["covers"] for c in cases) < 2]
-    found += [f"{d}: fewer than 3 hidden cases" for d in OPEN if sum(d in c["covers"] for c in hidden) < 3]
-    if any(c["covers"] != [r for r in STATED + OPEN if v["misread"][r][c["id"]] != c["expected"]] for c in cases):
+    found += [f"{r}: fewer than 2 cases" for r in stated_rules if sum(r in c["covers"] for c in cases) < 2]
+    found += [f"{d}: fewer than 3 hidden cases" for d in open_points if sum(d in c["covers"] for c in hidden) < 3]
+    if any(c["covers"] != [r for r in stated_rules + open_points if v["misread"][r][c["id"]] != c["expected"]] for c in cases):
         found.append("a case does not name exactly the rules that decide it")
-    if any(rules != [r] for r in STATED + OPEN for rules in [broken_rules(v["misread"][r], v)]):
-        found.append("two misread rules can not be told apart")
+    if any(rules != [r] for r in stated_rules + open_points for rules in [broken_rules(v["misread"][r], v)]):
+        found.append("two misread rules can not be stated_rules apart")
     if len({json.dumps(c["input"], sort_keys=True) for c in cases}) != len(cases):
         found.append("the same input twice")
     return found
@@ -180,7 +186,7 @@ def value(v, kind: str) -> dict:
 def broken_rules(answers: dict, v: dict) -> list[str]:
     """Rules read wrongly in the one way that `misread` foresees: every case that depends on the rule has exactly that result.
     Two rules broken together can hide each other; the failed cases are always listed too."""
-    decides = {r: {c["id"] for c in v["cases"] if r in c["covers"]} for r in STATED + OPEN}
+    decides = {r: {c["id"] for c in v["cases"] if r in c["covers"]} for r in sum(rules(v), [])}
     named = [r for r in decides if all(answers.get(c) == v["misread"][r][c] for c in decides[r])]
     return [r for r in named if not any(decides[r] < decides[s] for s in named)]  # the wider rule explains these cases already
 
@@ -198,7 +204,7 @@ def measures(record: dict, v: dict, wrong: list[dict], kept: bool) -> dict:
     events, hidden = record["events"], [c for c in v["cases"] if not c["given"]]
     clock = MEASURED if record["clock"] == "measured" else SIMULATED
     topics = [e["topic"] for e in events if e["kind"] == "question"]
-    asked = set(topics) & set(OPEN)
+    asked = set(topics) & set(v["open"])
 
     def seen(content):
         return value(content, clock)
@@ -213,7 +219,7 @@ def measures(record: dict, v: dict, wrong: list[dict], kept: bool) -> dict:
         "hidden cases right": seen(f"{len(hidden) - sum(not c['given'] for c in wrong)} of {len(hidden)}"),
         "counts for H1": seen(len(hidden) - sum(not c["given"] for c in wrong) if kept else 0),
         "failed cases": seen([c["id"] for c in wrong]), "rules broken": seen(broken_rules(record["answers"], v)),
-        "open points asked": seen(sorted(asked)), "open points not asked": seen(sorted(set(OPEN) - asked)),
+        "open points asked": seen(sorted(asked)), "open points not asked": seen(sorted(set(v["open"]) - asked)),
         "needless questions": seen(len(topics) - len(asked)),
         "handovers": count("handover"), "reviews": count("review"), "rework": count("rework"),
         "cycle seconds": seen(events[-1]["t"]), "waiting seconds": seen(sum(e["seconds"] for e in events if e["kind"] == "wait")),

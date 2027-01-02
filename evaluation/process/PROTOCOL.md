@@ -1,6 +1,6 @@
 # Protocol: does a process redesigned around AI deliver better than AI added to the old one?
 
-Improvement plan 33. Version 2 (2027-01-02): version 1 with the points that it said must be frozen before a measured run. Written before any measured run. `frozen.json` holds the checksums of this file, the treatments, the instructions, the limits, the rehearsal task, the runner and the scorer; `process.py control` fails when one of them changes. **No measured run exists. Nothing here says that either way of working is better.**
+Improvement plan 33. **Version 3 (2027-01-02): a harder task, and a try of its difficulty before any comparison.** Version 2 was run for one block (RESULTS.md): both arms had everything right, so its task could not tell them apart. That comparison is closed; its runs are never added to one of version 3. Version 2 as it was run: commit dce6948. Hypotheses, decision rule, arms, instructions, model and limits are those of version 2. `frozen.json` holds the checksums of this file, the treatments, the instructions, the limits, the rehearsal task, the runner and the scorer; `process.py control` fails when one of them changes. **No run of version 3 exists. Nothing here says that either way of working is better.**
 
 | Item | Value |
 |---|---|
@@ -10,16 +10,17 @@ Improvement plan 33. Version 2 (2027-01-02): version 1 with the points that it s
 | Decision rule | After exactly three blocks (six pairs); no more are added to the same comparison. H1 is supported if C has more hidden cases right in at least five of the six pairs; H2 if C costs less in at least five of six and at least 20% less in total. "Not worse" = not fewer right in more than one pair. Everything else, also fewer than three blocks: "no difference shown". Without any true difference, five or more of six happen by chance in up to 11% of such comparisons (7 of 64): support is a reason to repeat, no proof. Both results are always reported, also when they disagree |
 | Arms | `treatments.json`. A: conventional, people. B: the same gates, AI does the work. C: outcome, discovery, owner decisions, implementation, independent acceptance |
 | Human baseline (A) | **Unavailable.** Nobody has done the task under these conditions. An AI that follows the conventional steps is arm B, never A |
-| Task family | One small change request for a synthetic bank: a charge or credit decided per account. Four rules stated, three points left open, 20 cases |
-| Variants | `rehearsal` is public and used for scripted controls only, never for a measurement. Two sealed variants for measurement are outside the repository |
+| Task family | One small change request for a synthetic bank: a charge or credit decided per account. Eight rules stated, five points left open, 30 cases, each a month of daily balances in which the rules act on one another (version 2: four, three, 20) |
+| Variants | Public: `rehearsal` (the small task, scripted controls only) and `harder` (controls and the try of the difficulty, never a comparison). **Sealed variants of the harder task do not exist yet**: six are needed for three blocks, and they are made only when the difficulty fits |
+| Try of the difficulty | `process.py try`: the public harder task once with B and once with C, same limits. Judged on both together, so that choosing the task favours neither arm: 22 to 39 of 44 hidden cases right fits; fewer is too hard, more is too easy; a run that did not keep its way of working or its limits counts 0. Then the task is changed and tried again, or the sealed variants are made. A try is no result about B and C, and its costs are reported. `approved_tries` is the number the owner approved |
 | One block | four runs, each variant once with each arm, each in a new context: X with B, X with C, Y with C, Y with B. Each further block uses two new variants and swaps the arms in this order |
-| Model, limits | the same for both arms, in `config.json`: Sonnet 5.6, effort medium, per run 1.70 USD for the arm and 0.80 USD for the matcher (the relay keeps 0.32 USD of each back for the answer under way), 30 minutes without the matcher's time, 40 requests. `approved_blocks` is the number of blocks that the owner approved: one, on 2027-01-02, at most 10 USD |
+| Model, limits | the same for both arms, in `config.json`: Sonnet 5.6, effort medium, per run 1.70 USD for the arm and 0.80 USD for the matcher (the relay keeps 0.32 USD of each back for the answer under way), 30 minutes without the matcher's time, 40 requests. `approved_blocks` counts all versions: one, on 2027-01-02, used up by version 2 |
 
 ## What both arms get
-The request, the form of input and output, and six example cases that show stated rules only. Nothing says that points are open or how many. The request and the names of the input fields do hint at some of them, for both arms alike. What each role receives is in `treatments.json` (`gets`). An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
+The request, the form of input and output, and eight example cases that show stated rules only. Nothing says that points are open or how many. The request and the names of the input fields do hint at some of them, for both arms alike. What each role receives is in `treatments.json` (`gets`). An arm may ask the owner. The owner's answers are written beforehand and are the same for both; a question is answered only if it was asked. A question outside the sheet gets "not decided: follow the request". Who matches a free question to the sheet does not know the arm's result.
 
 ## Same definition of done for every arm
-1. The answers to all 20 cases are right, the 14 hidden ones too. One oracle, the same for all arms.
+1. The answers to all 30 cases are right, the 22 hidden ones too. One oracle, the same for all arms.
 2. The event record is complete: work in every stage, every handover in order, every question answered, a passed acceptance by a context that did not implement. At most two returns after failed reviews.
 3. It ended by itself within the limits.
 
@@ -31,8 +32,8 @@ The request, the form of input and output, and six example cases that show state
 ## Measures
 | Measure | Kind | Rule |
 |---|---|---|
-| Hidden cases right (main) | measured | n of 14 |
-| Rules broken | measured | a rule counts when every case that depends on it has exactly the result of the one wrong reading that the curator wrote down beforehand (`misread.json`). When all cases of one named rule also belong to another named rule, only the wider one is named: the two can not be told apart there. The failed cases are listed too. Explains a result, decides nothing |
+| Hidden cases right (main) | measured | n of 22 |
+| Rules broken | measured | a rule counts when every case that depends on it has exactly the result of the one wrong reading written down beforehand (`misread.json`; for the harder task calculated by `mflib/harder.py`). When all cases of one named rule also belong to another named rule, only the wider one is named: the two can not be told apart there. The failed cases are listed too. Explains a result, decides nothing |
 | Open points asked, guessed, needless questions | measured | counts against the owner's sheet |
 | Cost (decides H2) | computed from the usage that the provider reports and the list prices in `config.json`, no bill | all sessions of the arm with its reviews, failed runs too; the matcher is reported apart; "unavailable" when one answer has no complete usage |
 | Tokens | as reported by the provider | input, output, cache written and cache read, added up and also listed apart; they decide nothing |
@@ -54,7 +55,7 @@ The request, the form of input and output, and six example cases that show state
 ## Stopping, and what may be said
 A block ends early when its approved money or time would be exceeded, when an arm leaves its box, or when a sealed file was seen. One block shows whether the experiment can be run, nothing more. A statement about B and C needs at least three blocks with fresh variants; then counts and differences per variant, no "better in general". Never: savings, productivity of people, other organisations.
 
-## Frozen in version 2
+## Frozen since version 2
 | Point of version 1 | Where |
 |---|---|
 | Instruction of every role | `instructions/`; put together by the `gets` of each stage in `treatments.json`, which now names exactly what is given |
@@ -74,7 +75,10 @@ Later versions may not loosen anything once a result exists.
 - B and C differ in more than the number of handovers: C may ask also while implementing, B only at the start; B has two reviews, C one; in C the same context discovers and implements. That is the treatment as a whole. A result could not be credited to one of these.
 - In B only the first and the last role see the request; the others work from documents of the role before. That is how the conventional way is built here, and it can cost B information that C keeps.
 - The record shows which context acted. A runner that gives one context two names would not be noticed.
-- The tasks are small. A good model may get everything right in both arms; then only cost can differ.
+- The harder task needs much arithmetic without tools. Mistakes may come from calculating and not from the way of working; they hit both arms, and `failed cases` beside `rules broken` shows how many no misread rule explains.
+- The difficulty is set with the same model that is compared. A result holds for tasks that this model finds neither easy nor impossible.
+- No case of the public harder task has interest that reaches 1.00 only by rounding.
+- The sealed variants may turn out easier or harder than the public one.
 - Request, answers, tools and cases come from models of one family.
-- The public rehearsal shows the shape of the task. A model with access to the repository would know that three points are open; the box must prevent that.
+- The public rehearsal shows the shape of the task. A model with access to the repository would know how many points are open; the box must prevent that.
 - Arm B is our description of a conventional process, not that of a real organisation.

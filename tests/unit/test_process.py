@@ -2,6 +2,7 @@
 import contextlib
 import copy
 import io
+import json
 import os
 import sys
 import tempfile
@@ -135,15 +136,25 @@ class Runner(unittest.TestCase):
         self.assertEqual(given["examples"].count('"result"'), 6)
         self.assertNotIn("expected", "".join(given.values()))
 
-    def test_a_block_is_refused_without_approval(self):
-        """With settings of its own, without a key and without runs: this test must never be able to start a paid block."""
-        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}), \
-                mock.patch.object(cli, "CONFIG", Path(folder) / "config.json"), mock.patch.object(cli, "RUNS", Path(folder) / "runs"), \
-                mock.patch.object(cli.procrun, "Run", side_effect=AssertionError("a run was started")), contextlib.redirect_stderr(io.StringIO()) as err:
-            cli.CONFIG.write_text((process.HOME / "config.json").read_text().replace('"approved_blocks": ', '"approved_blocks": 0, "before": '))
-            self.assertEqual(cli.block(), 5)
-            self.assertFalse(cli.RUNS.exists())
-        self.assertIn("every approved block is used", err.getvalue())
+    def test_nothing_paid_starts_without_approval(self):
+        """With settings of its own, without a key and without runs: this test must never be able to start a paid run."""
+        settings = json.loads((process.HOME / "config.json").read_text()) | {"approved_blocks": 0, "approved_tries": 0}
+        for start in (cli.block, cli.try_it):
+            with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}), \
+                    mock.patch.object(cli, "CONFIG", Path(folder) / "config.json"), mock.patch.object(cli, "RUNS", Path(folder) / "runs"), \
+                    mock.patch.object(cli.procrun, "Run", side_effect=AssertionError("a run was started")), contextlib.redirect_stderr(io.StringIO()) as err:
+                cli.CONFIG.write_text(json.dumps(settings))
+                self.assertEqual(start(), 5)
+                self.assertFalse(cli.RUNS.exists())
+            self.assertIn("everything that was approved is used", err.getvalue())
+
+    def test_the_difficulty_is_judged_on_both_arms_together(self):
+        config = json.loads((process.HOME / "config.json").read_text())
+        run = lambda n, status="not accepted": {"status": status, "measures": {"counts for H1": {"value": n}}}
+        for one, two, word in ((0, 21, "too hard"), (0, 22, "fits"), (22, 17, "fits"), (18, 22, "too easy")):
+            self.assertIn(word, cli.difficulty([run(one), run(two)], config))
+        self.assertIn("no verdict", cli.difficulty([run(20), run(0, "invalid")], config))
+        self.assertIn("no verdict", cli.difficulty([run(20)], config))
 
     def test_a_misread_rule_is_named_exactly(self):
         for rule in process.STATED + process.OPEN:

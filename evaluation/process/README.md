@@ -6,6 +6,7 @@ The question: is a process redesigned around AI and human decisions better than 
 |---|---|
 | Controls (this folder, scripted, no model) | see docs/reviews/evidence/PLAN-33-acceptance.md |
 | Measured comparison of B and C | **one block of three run**: both arms 14 of 14 in every run ([RESULTS.md](RESULTS.md)) |
+| Harder task, protocol version 3 | **prepared, nothing run**: its difficulty has to be tried first |
 | People without AI (arm A) | **unavailable** |
 
 A passed control shows that the scorer accepts and refuses the scripted runs it was given, as it must. It says nothing about the question.
@@ -28,12 +29,14 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 ## Commands
 - `uv run scripts/process.py control`: right scripted runs are accepted in both arms, and each way to fail is refused for its own reason.
 - `uv run scripts/process.py show B` or `show C`: the events and the scorecard of one scripted run, with what is simulated or unavailable. The run fails its first review and returns once.
-- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 36 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
-- `uv run scripts/process.py run`: the approved block; refused now.
+- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 44 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
+- `uv run scripts/process.py try`: how hard is the harder task? One run with B, one with C, paid, never a result; refused until the owner approves it.
+- `uv run scripts/process.py run`: an approved block; refused now, there are no fresh variants.
 - `uv run scripts/process.py private`: the two sealed tasks are built like the public one, and a second author, told to work without the results, came to the same. Counts only. The two were agents of this session: kept apart by instruction and folder, not by a wall.
 
 ## Files
-`treatments.json` the arms; `rehearsal/` the public task (request, owner's answers, form, 20 cases); `instructions/` what each role is told; `config.json` model and limits; `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
+`treatments.json` the arms; `rehearsal/` the small public task (request, owner's answers, form, 20 cases); `harder/` the harder one (30 cases); `instructions/` what each role is told; `config.json` model and limits; `frozen.json` the checksums. The sealed tasks X and Y are in the private folder (`process-1`), under the checksum of `evaluation/blind/private.json`.
 
-## Before a measured block (not approved)
-The runner is built and rehearsed. Still needed: an approval of the owner (`approved_blocks` in `config.json`), committed before the start. Proposal: one block, four runs, Sonnet 5.6, at most 2.50 USD and 30 minutes per run, 10 USD together, no repeats. Then `uv run scripts/process.py run`.
+## Next (not approved)
+1. Try the difficulty: two runs, Sonnet 5.6, at most 2.50 USD each. The owner approves it, `approved_tries` becomes 1, freeze, commit, `process.py try`.
+2. If it fits: six sealed variants by a curator and a second author, then a block. If not: change the task first.
