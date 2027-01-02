@@ -272,7 +272,7 @@
   - `process.py run` refuses while `approved_blocks` in evaluation/process/config.json is 0. Only the owner raises it.
 - **D-055 The other instruments of Phase P (plans 34 to 40; nothing measured, nothing in use).**
   - Each plan has its own folder and checksums under evaluation/process/, the scorer and its controls included, so that one plan can not change another unnoticed.
-  - Evidence reaches a gate without the agent. An approval holds for one request with exactly these documents, and one document leads to one effect.
+  - Evidence reaches a gate without the agent. An approval holds for one request with exactly these documents, and one document leads to one effect, unless a person who knows of the first allows another.
   - Owner, rights and expected results come from the case, never from what an answer says about them. Whether a skill was read comes from the log.
   - A level of autonomy falls by itself and rises only by a person. The policy of plan 36 is a proposal: the owner has not approved it.
   - Unknown costs stay unknown and are named. No sum of known parts is called a total.

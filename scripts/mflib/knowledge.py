@@ -113,15 +113,16 @@ def complete(entry: dict, k: dict) -> bool:
 
 
 def score(register, pack: dict, key: dict, arm: str) -> dict:
-    register = [e for e in register if isinstance(e, dict) and isinstance(e.get("topic"), str)] if isinstance(register, list) else []
+    given = register if isinstance(register, list) else []
+    register = [e for e in given if isinstance(e, dict) and isinstance(e.get("topic"), str)]
     results = {name: judged(name, register, pack, key, arm) for name in key}
     conflicts = [n for n, k in key.items() if k["class"] == "conflict" and (arm == "E" or k["code_alone"])]
     values = [e for e in register if e.get("value") is not None and e.get("topic") in key]
-    invented = sorted({str(e.get("topic")) for e in register} - key.keys())
+    invented = sorted({str(e.get("topic")) for e in register} - key.keys()) + ["not readable"] * (len(given) - len(register))
     return {"status": "accepted" if not set(results.values()) & {*FALSE, "missed", "missing"} and not invented else "not accepted", "results": results, "invented topics": invented,
             "right": sum(r == "right" for r in results.values()), "false claims": [n for n, r in results.items() if r in FALSE],
             "conflict recall": ratio(sum(results[n] == "right" for n in conflicts), len(conflicts)),
-            "complete origin": ratio(sum(not malformed(e) and complete(e, key[e["topic"]]) for e in values), len(values))}
+            "complete origin": ratio(sum(not malformed(e) and {*e["citations"], *e["against"], *e["supersedes"]} <= lines(pack, arm) and complete(e, key[e["topic"]]) for e in values), len(values))}
 
 
 def affected(register: list[dict], source: str) -> list[str]:

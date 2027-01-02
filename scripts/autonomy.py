@@ -68,6 +68,9 @@ def gate_checks(rules: dict) -> list[tuple[str, bool]]:
     h.ask(one, docs)
     h.approve(rules["approver"], again, docs)
     checks.append(("a person can allow the same documents once more, for one request", [h.ask(again, docs), h.ask(one | {"key": "K4"}, docs)[:9]] == ["done", "forbidden"]))
+    h = gate()
+    h.approve(rules["approver"], again, docs)
+    checks.append(("an approval from before the first effect does not allow a second one", [h.ask(one, docs), h.ask(again, docs)[:9]] == ["done", "forbidden"] and len(h.ledger) == 1))
     checks.append(("after a stop the agent takes nothing back, a person still can", denied(lambda: g.take_back("agent", "K1")) and g.take_back(rules["approver"], "K1") and g.log[-1]["answer"] == "taken back"))
     g = gate()
     answers = [g.ask(*request(f"B{n}", amount="10.00")) for n in range(rules["budget"]["actions"] + 1)]

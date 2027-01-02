@@ -99,6 +99,8 @@ def claim(answer, used: str) -> str:
     """What the answer says about the skill, beside what the log says. It changes no result."""
     said = answer.get("skill") if isinstance(answer, dict) else None
     right = said == {"name": "reconcile", "version": current(versions())}
+    if used == "another version" and said:
+        return "names a version, another one than it should have read"
     if used != "read":
         return "named, but never read" if said else "nothing said"
     return "agrees with the log" if right else "names another version" if said else "read, but not named"

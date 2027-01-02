@@ -36,7 +36,7 @@ def use_checks(units: list[dict], key: dict, rules: dict) -> list[tuple[str, boo
     good, none, old = skillscript.log(ARMS[1]), skillscript.log(ARMS[0]), skillscript.log(ARMS[1], 1)
     other = answer | {"skill": {"name": "reconcile", "version": 1}}
     cases = (("read and named", answer, good, "read", "agrees with the log"), ("offered and left alone", plain, none, "offered, not read", "nothing said"), ("named, but never read", answer, none, "offered, not read", "named, but never read"),
-             ("an old version named, nothing read", other, none, "offered, not read", "named, but never read"), ("an old version read", answer, old, "another version", "named, but never read"), ("read, but another version named", other, good, "read", "names another version"), ("read, but not named", plain, good, "read", "read, but not named"))
+             ("an old version named, nothing read", other, none, "offered, not read", "named, but never read"), ("an old version read", answer, old, "another version", "names a version, another one than it should have read"), ("read, but another version named", other, good, "read", "names another version"), ("read, but not named", plain, good, "read", "read, but not named"))
     checks = [(f"use: {name}: {want}; {said}", skills.use(ARMS[1], log) == want and skills.claim(a, want) == said) for name, a, log, want, said in cases]
     same = {"tolerance": "0", "days": "0"}
     checks.append(("settings written in another way are the same settings", not skills.judge(answer | {"parameters": same}, units[0], key[units[0]["id"]], rules)))

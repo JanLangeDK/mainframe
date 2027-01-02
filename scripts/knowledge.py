@@ -60,6 +60,8 @@ def control() -> int:
         checks.append((f"{name}: {s['results'][topic]}", fits))
     extra = knowledge.score([*knowledgescript.right(pack, key, "E"), {"topic": "T99", "value": "a"}], pack, key, "E")
     checks.append(("an invented topic: not accepted", extra["status"] == "not accepted" and extra["invented topics"] == ["T99"]))
+    extra = knowledge.score([*knowledgescript.right(pack, key, "E"), {"topic": ["T01"], "value": "a"}], pack, key, "E")
+    checks.append(("an entry that can not be read: not accepted", extra["status"] == "not accepted" and extra["invented topics"] == ["not readable"]))
     checks += use_checks(pack, key)
     for name, ok in checks:
         print("ok    " if ok else "FAILED", name)

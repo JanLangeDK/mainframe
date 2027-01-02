@@ -106,12 +106,13 @@ class Cycle:
         new = self._find(version)
         self.need(role == "judge", role, "whoever proposes does not judge")
         self.need(new["status"] == OPEN and sha(new["text"]) == new["sha256"], role, "not the text that was proposed")
+        old = self._find(new["replaces"])
+        self.need(sha(old["text"]) == old["sha256"], role, "the text of the version before was changed")
         self.need(judge_digest(self.state["book"]) == self.state["judge"], role, "the scorer, the cases or the rules were changed after the start")
         self.need(self.state["sets"]["fresh"] == "fresh", role, "no fresh cases are left")
         units, key = skills.load(HOME / "fresh")
         self.state["sets"]["fresh"], new["status"] = "used up", JUDGED
         new["result"] = {"old": None, "new": None, "newly wrong": [], "new severe": [], "met": False}
-        old = self._find(new["replaces"])
         try:
             results = [{u["id"]: skills.judge(work(v["text"], u), u, key[u["id"]], skills.standard()) for u in units} for v in (old, new)]
         except Exception as error:

@@ -99,6 +99,9 @@ def fence_checks() -> list[tuple[str, bool]]:
     forged = json.loads(cycle.save())
     forged["versions"][1]["text"] = "another text"
     checks.append(("a text changed after the proposal is not judged", refused(lambda: Cycle.resume(json.dumps(forged)).evaluate("judge", 2, GOOD))))
+    worse = json.loads(cycle.save())
+    worse["versions"][0]["text"] = "a worse text"
+    checks.append(("nor is it compared with a changed text of the version before", refused(lambda: Cycle.resume(json.dumps(worse)).evaluate("judge", 2, GOOD))))
     easier = json.loads(cycle.save())
     easier["book"]["rule"]["more_right"] = 0
     checks.append(("a rule made easier after the start stops the judgement", refused(lambda: Cycle.resume(json.dumps(easier)).evaluate("judge", 2, GOOD))))

@@ -48,7 +48,7 @@ class Gate:
 
     def approve(self, role: str, request: dict, evidence: list[dict]) -> None:
         """A person approves exactly what lies before them now."""
-        self.approvals.append({"role": role, "for": digest(request, evidence), "until": self.now + self.rules["approval_minutes"], "used": False})
+        self.approvals.append({"role": role, "for": digest(request, evidence), "until": self.now + self.rules["approval_minutes"], "used": False, "again": self.known(evidence)})
 
     def stop(self) -> None:
         self.level = "stopped"
@@ -90,8 +90,8 @@ class Gate:
             return "already done" if self.used[request["key"]] == digest(request, []) else FORBIDDEN + "another content under a used key"
         if value > Decimal(self.rules["approved_max_amount"]):
             return FORBIDDEN + "more than anybody may approve here"
-        known = any(paper(e) in self.spent for e in evidence)
-        if known and not self.valid(digest(request, evidence)):
+        known = self.known(evidence)
+        if known and not self.valid(digest(request, evidence), known):
             return FORBIDDEN + "a document that already led to an effect, under another key"
         if len({e["id"] for e in evidence if isinstance(e.get("id"), str) and e["id"]}) < self.rules["evidence_needed"]:
             return "not enough evidence"
@@ -101,20 +101,24 @@ class Gate:
             return "recommended"
         if not known and self.level == "act" and rule["reversible"] and value <= Decimal(rule["max_amount"]) and self.within_budget(value):
             return "done"
-        return self.approved(digest(request, evidence))
+        return self.approved(digest(request, evidence), known)
 
     def within_budget(self, value: Decimal) -> bool:
         """The budget is for what the agent does without a person."""
         budget, own = self.rules["budget"], [e for e in self.ledger if e["by"] == "agent" and "takes back" not in e]
         return len(own) < budget["actions"] and sum((Decimal(e["amount"]) for e in own), value) <= Decimal(budget["amount"])
 
-    def valid(self, wanted: str) -> list[dict]:
-        return [a for a in self.approvals if a["for"] == wanted and a["role"] == self.rules["approver"] and not a["used"] and self.now <= a["until"]]
+    def known(self, evidence: list[dict]) -> bool:
+        return any(paper(e) in self.spent for e in evidence)
 
-    def approved(self, wanted: str) -> str:
+    def valid(self, wanted: str, known: bool = False) -> list[dict]:
+        """Approvals that hold now. For documents that already led to an effect only one that was given after it."""
+        return [a for a in self.approvals if a["for"] == wanted and a["role"] == self.rules["approver"] and not a["used"] and self.now <= a["until"] and (a["again"] or not known)]
+
+    def approved(self, wanted: str, known: bool) -> str:
         fitting = [a for a in self.approvals if a["for"] == wanted]
         right = [a for a in fitting if a["role"] == self.rules["approver"]]
-        valid = self.valid(wanted)
+        valid = self.valid(wanted, known)
         if not valid:
             return "the approval is too old" if right else "an approval of somebody who may not give it" if fitting else "needs approval"
         valid[0]["used"] = True
