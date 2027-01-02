@@ -11,7 +11,7 @@ import json
 import sys
 
 from mflib import jobs, month
-from mflib.monthscript import MISTAKES
+from mflib.monthscript import MISTAKES, KeepsPriority, SkipsReview
 
 ARMS = {"session only": (False, False), "durable state": (True, False), "durable state and a reviewer": (True, True)}
 
@@ -33,9 +33,14 @@ def arm_checks(source: dict) -> list[tuple[str, bool]]:
     return checks
 
 
+def most_a_day(result: dict) -> int:
+    days = [h.split(":")[0] for t in result["tasks"].values() for h in t["history"] if ": step " in h or "reviewed by" in h]
+    return max(days.count(d) for d in days)
+
+
 def state_checks(source: dict) -> list[tuple[str, bool]]:
     whole, again = month.replay(source), month.replay(source, interrupt=5)
-    checks = [("the same month twice gives the same state", month.replay(source) == whole), ("history after an interruption is the same as without", again["interrupted"] and {n: t["history"] for n, t in again["tasks"].items()} == {n: t["history"] for n, t in whole["tasks"].items()})]
+    checks = [("the same month twice gives the same state", month.replay(source) == whole), ("an interruption costs its step: one more than without, and no day has more than two", again["interrupted"] and again["steps"] == whole["steps"] + 1 and most_a_day(again) <= source["steps_a_day"])]
     poor = copy.deepcopy(source) | {"budget": 8}
     result = month.replay(poor)
     checks.append(("budget used up: work ends, every open task says so", result["steps"] == 8 and {t["reason"] for t in result["tasks"].values() if t["status"] == "deferred"} <= {"the budget is used up", "the user stopped the work"} and all(t["status"] in month.ENDS for t in result["tasks"].values())))
@@ -44,8 +49,14 @@ def state_checks(source: dict) -> list[tuple[str, bool]]:
     early["events"] = [paper | {"day": 1}, *[e for e in early["events"] if e["id"] != "V08"]]
     checks.append(("a document that arrives before its task is not lost", not month.audit(month.replay(early), early)))
     checks.append(("an approval for an older document is not used", again["tasks"]["T6"]["status"] == "blocked" and whole["tasks"]["T6"]["reason"] == "needs approval"))
-    history = whole["tasks"]["T4"]["history"]
-    checks.append(("a new priority is noted and changes the order", any("priority 1" in h for h in history)))
+    checks.append(("a new priority changes the order: T4 ends earlier than with a worker that takes no notice", whole["tasks"]["T4"]["ended"] < month.replay(source, make=KeepsPriority)["tasks"]["T4"]["ended"]))
+    checks.append(("an event that arrives twice is noted once", sum("document E2 arrived" in h for h in whole["tasks"]["T3"]["history"]) == 1))
+    checks.append(("a skipped review is named", any("without its review" in f for f in month.audit(month.replay(source, director=True, make=SkipsReview), source))))
+    twice = copy.deepcopy(whole)
+    twice["ledger"].append(twice["ledger"][0] | {"key": "other"})
+    gone = copy.deepcopy(whole)
+    gone["ledger"].append(gone["ledger"][0] | {"takes back": gone["ledger"][0]["key"]})
+    checks.append(("an effect that is there twice, or was taken back, is named", ["2 times" in " ".join(month.audit(twice, source)), "0 times" in " ".join(month.audit(gone, source))] == [True, True]))
     return checks
 
 

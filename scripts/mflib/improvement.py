@@ -41,7 +41,7 @@ class Cycle:
     `save` writes all of it down, `resume` goes on from there."""
 
     def __init__(self, book: dict, text: str):
-        self.state = {"book": book, "judge": judge_digest(book), "sets": {"used": "used", "fresh": "fresh"}, "seen": [], "history": [],
+        self.state = {"book": book, "judge": judge_digest(book), "sets": {"used": "used", "fresh": "fresh"}, "history": [],
                       "versions": [{"version": 1, "text": text, "sha256": sha(text), "replaces": None, "status": ACTIVE, "by": book["owner"]}]}
 
     @classmethod
@@ -86,13 +86,11 @@ class Cycle:
         """Cases by role. The fresh ones are for judge and curator, until the curator has released them as used."""
         status = self.state["sets"].get(name)
         self.need(name in self.state["book"]["roles"].get(role, []) or status == "used" and role in self.state["book"]["roles"], role, f"may not read the {name} cases")
-        if status != "used":
-            self.state["seen"].append(role)
         return skills.load(HOME / name)
 
     def propose(self, role: str, version: int, text: str, changes: list[str], evidence: list[str]) -> None:
         """A new version with one change, and the used cases that gave the reason."""
-        self.need(role == "proposer" and role not in self.state["seen"], role, "may not propose, or has seen fresh cases")
+        self.need(role == "proposer", role, "only the proposer proposes: everybody else may see fresh cases")
         self.need(len(changes) == self.state["book"]["changes_per_proposal"], role, "one change at a time, or nobody knows what helped")
         known, _ = self.read(role, "used")
         self.need(bool(evidence) and set(evidence) <= {u["id"] for u in known}, role, "the reason must lie in used cases")

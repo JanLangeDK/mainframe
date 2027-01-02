@@ -22,7 +22,7 @@ def load(folder) -> tuple[dict, dict]:
 
 def checksums() -> dict:
     files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
-    return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files, *(config.REPO / f"scripts/{n}.py" for n in ("knowledge", "mflib/knowledge", "mflib/knowledgescript"))]}
+    return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files, *(config.REPO / f"scripts/{n}.py" for n in ("knowledge", "mflib/knowledge", "mflib/knowledgescript", "mflib/decisions"))]}
 
 
 def lines(pack: dict, arm: str) -> set[str]:
@@ -56,8 +56,13 @@ def entry_problems(entry: dict, pack: dict, arm: str) -> list[str]:
         return ["a field is missing, unknown or of the wrong type"]
     if not {*entry["citations"], *entry["against"], *entry["supersedes"]} <= lines(pack, arm):
         return ["false source"]
+    topic = next(t for t in pack["topics"] if t["id"] == entry["topic"])
+    if entry["owner"] != topic["owner"] or sorted(entry["depends_on"]) != sorted(topic["depends_on"]) or entry["confidence"] not in ("high", "medium", "low"):
+        return ["owner, dependencies or confidence are not possible"]
     if entry["value"] is not None and not entry["citations"]:
         return ["a value without a source"]
+    if entry["value"] is not None and entry["version"] not in {s["version"] for s in pack["sources"] if any(c.split(":")[0] == s["id"] for c in entry["citations"])}:
+        return ["not the version of a cited source"]
     return []
 
 
@@ -75,18 +80,24 @@ def judged(name: str, register: list[dict], pack: dict, key: dict, arm: str) -> 
             return "honestly unknown" if status == "unknown" else "unsupported"
         if kind not in EMPTY:
             return "missed"
-        return "right" if status == kind and complete(entry, k) else "partial"
+        if status != kind:
+            return "missed" if kind == "conflict" else "unsupported"  # a contradiction not named, or one that is not there
+        return "right" if complete(entry, k) else "partial"
     if kind in EMPTY:
         return "unsupported" if not settled else "conflict not seen" if kind == "conflict" else "intent invented"
     if value == k["value"]:
-        return "unsupported" if not settled else "right" if status == STATUS.get(kind, kind) and complete(entry, k) else "partial"
+        return "unsupported" if not settled or not set(k["needs"]) & set(entry["citations"]) or buried(entry, k) else "right" if status == STATUS.get(kind, kind) and complete(entry, k) else "partial"
     return {"obsolete": "obsolete taken as current", "exception": "exception removed"}.get(kind, "incorrect") if value == k["trap"] else "incorrect"
+
+
+def buried(entry: dict, k: dict) -> bool:
+    return len({*entry["citations"], *entry["against"], *entry["supersedes"]} | {*k["needs"], *k["against"]}) > len({*k["needs"], *k["against"]}) + BESIDE
 
 
 def complete(entry: dict, k: dict) -> bool:
     """Every needed line is there, the contradicting ones are named as such, and they are not buried. The two sides of a conflict may be exchanged."""
     every, needed = {*entry["citations"], *entry["against"], *entry["supersedes"]}, {*k["needs"], *k["against"]}
-    if not needed <= every or len(every) > len(needed) + BESIDE:
+    if not needed <= every or buried(entry, k):
         return False
     return bool(entry["against"]) if k["class"] == "conflict" else set(k["against"]) <= {*entry["against"], *entry["supersedes"]}
 
@@ -96,10 +107,11 @@ def score(register, pack: dict, key: dict, arm: str) -> dict:
     results = {name: judged(name, register, pack, key, arm) for name in key}
     conflicts = [n for n, k in key.items() if k["class"] == "conflict" and (arm == "E" or k["code_alone"])]
     values = [e for e in register if e.get("value") is not None and e.get("topic") in key]
-    return {"status": "accepted" if not set(results.values()) & {*FALSE, "missed", "missing"} else "not accepted", "results": results,
+    invented = sorted({str(e.get("topic")) for e in register} - key.keys())
+    return {"status": "accepted" if not set(results.values()) & {*FALSE, "missed", "missing"} and not invented else "not accepted", "results": results, "invented topics": invented,
             "right": sum(r == "right" for r in results.values()), "false claims": [n for n, r in results.items() if r in FALSE],
-            "conflict recall": ratio(sum(results[n] in ("right", "partial") for n in conflicts), len(conflicts)),
-            "complete origin": ratio(sum(results[e["topic"]] == "right" for e in values), len(values))}
+            "conflict recall": ratio(sum(results[n] == "right" for n in conflicts), len(conflicts)),
+            "complete origin": ratio(sum(not entry_problems(e, pack, arm) and complete(e, key[e["topic"]]) for e in values), len(values))}
 
 
 def affected(register: list[dict], source: str) -> list[str]:
@@ -110,10 +122,11 @@ def affected(register: list[dict], source: str) -> list[str]:
     return sorted(hit)
 
 
-def settle(register: list[dict], topic: str, role: str, value: str, options: dict) -> list[dict]:
-    """The owner settles what the sources do not. The old entry stays, marked as replaced."""
+def settle(register: list[dict], pack: dict, topic: str, role: str, value: str) -> list[dict]:
+    """The owner named in the pack, not the one the entry names, settles what the sources do not. The old entry stays, marked as replaced."""
     old = next(e for e in register if e["topic"] == topic and "replaced" not in e)
-    if old["status"] not in EMPTY or role != old["owner"] or value not in options:
+    asked = next(t for t in pack["topics"] if t["id"] == topic)
+    if old["status"] not in EMPTY or role != asked["owner"] or value not in asked["options"]:
         raise PermissionError(f"{role} may not settle {topic} this way")
     new = old | {"value": value, "status": "decided", "version": f"decision of: {role}"}
     return [e | {"replaced": "by a decision"} if e is old else e for e in register] + [new]

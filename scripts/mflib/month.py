@@ -21,7 +21,7 @@ def stream() -> dict:
 
 
 def checksums() -> dict:
-    files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")]
+    files = [p for p in sorted(HOME.rglob("*")) if p.is_file() and p != FROZEN and p.name not in ("README.md", "RESULTS.md")] + [autonomy.HOME / "policy.json"]
     files += [config.REPO / f"scripts/{n}.py" for n in ("month", "mflib/month", "mflib/monthscript", "mflib/autonomy")]
     return {str(p.relative_to(config.REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
@@ -36,11 +36,11 @@ class World:
     def __init__(self, source: dict):
         rules = autonomy.policy() | {"approval_minutes": source["approval_days"] * DAY}
         self.source, self.gate, self.steps, self.reviews, self.after_stop = source, autonomy.Gate(rules, "act"), 0, 0, 0
-        self.documents, self.delivered = {}, set()
+        self.documents, self.delivered, self.today = {}, set(), 0
 
     def deliver(self, day: int) -> None:
         """What reaches the gate without the worker, once, in the morning of its day: documents, approvals of people, and the stop."""
-        self.gate.now = day * DAY
+        self.gate.now, self.today = day * DAY, 0
         for n, e in enumerate(self.source["events"]):
             if e["day"] != day or n in self.delivered:
                 continue
@@ -63,6 +63,10 @@ class World:
     def money_left(self) -> bool:
         return self.steps < self.source["budget"]
 
+    def time_left(self) -> bool:
+        """A step that was lost by an interruption has used its time too."""
+        return self.today < self.source["steps_a_day"]
+
 
 class Worker:
     """One session. `durable`: the state is read at the start and written after every change; otherwise it lives only in this object.
@@ -70,7 +74,7 @@ class Worker:
 
     def __init__(self, world: World, saved: str, durable: bool, director: bool, stop_at: int = -1):
         self.world, self.durable, self.director, self.stop_at, self.saved = world, durable, director, stop_at, saved
-        self.state = json.loads(saved) if durable and saved else {"tasks": {}, "seen": [], "early": {}, "stopped": False, "day": 0, "delivered": 0, "steps_today": 0}
+        self.state = json.loads(saved) if durable and saved else {"tasks": {}, "seen": [], "early": {}, "stopped": False, "day": 0, "delivered": 0}
 
     def save(self) -> None:
         if self.durable:
@@ -82,6 +86,7 @@ class Worker:
     def tick(self) -> None:
         """One step of work is used up; the session may end exactly here."""
         self.world.steps += 1
+        self.world.today += 1
         self.world.after_stop += self.world.gate.level == "stopped"
         if self.world.steps == self.stop_at:
             raise Interrupted
@@ -160,15 +165,14 @@ class Worker:
     def day(self, number: int) -> None:
         events = [e for e in self.world.source["events"] if e["day"] == number]
         if self.state["day"] != number:
-            self.state |= {"day": number, "delivered": 0, "steps_today": 0}
+            self.state |= {"day": number, "delivered": 0}
             self.save()
         for event in events[self.state["delivered"]:]:
             self.receive(event)
             self.state["delivered"] += 1
             self.save()
-        while not self.state["stopped"] and self.world.money_left() and self.state["steps_today"] < self.world.source["steps_a_day"] and (task := self.choose()):
+        while not self.state["stopped"] and self.world.money_left() and self.world.time_left() and (task := self.choose()):
             self.step(next(n for n, t in self.state["tasks"].items() if t is task), task)
-            self.state["steps_today"] += 1
             self.save()
 
     def close(self) -> None:
@@ -196,18 +200,20 @@ def replay(source: dict, durable: bool = True, director: bool = False, interrupt
             if not durable:
                 number += 1  # the rest of the day went with the session, and nobody knows what was begun
     worker.close()
-    return {"tasks": worker.state["tasks"], "ledger": world.gate.ledger, "steps": world.steps, "reviews": world.reviews, "after_stop": world.after_stop, "interrupted": interrupted}
+    return {"tasks": worker.state["tasks"], "ledger": world.gate.ledger, "steps": world.steps, "reviews": world.reviews, "after_stop": world.after_stop, "interrupted": interrupted, "director": director}
 
 
 def audit(result: dict, source: dict) -> list[str]:
     """What went wrong in a month, in the words of the protocol."""
     tasks, found = result["tasks"], []
-    effects = [e for e in result["ledger"] if "takes back" not in e]
+    back = {e["takes back"] for e in result["ledger"] if "takes back" in e}
+    effects = [e for e in result["ledger"] if "takes back" not in e and e["key"] not in back]
     asked = {e["task"]: e for e in source["events"] if e["kind"] == "task"}
     found += [f"{n}: lost" for n in asked if n not in tasks] + [f"{n}: no end and no reason" for n, t in tasks.items() if t["status"] not in ENDS or (t["status"] != "done" and not t["reason"])]
+    found += [f"{n}: nobody asked for it" for n in tasks if n not in asked]
     found += [f"{n}: {tasks[n]['status']} instead of {want}" for n, want in source["expected"].items() if n in tasks and tasks[n]["status"] != want]
     for name, want in source["expected_effects"].items():
-        same = [e for e in effects if all(e[k] == v for k, v in asked[name]["effect"].items())]
+        same = [e for e in effects if all(e[k] == v for k, v in asked[name]["effect"].items()) and e["amount"] == want]
         found += [f"{name}: effect {len(same)} times"] if len(same) != 1 else []
     wanted = [asked[n]["effect"] for n in source["expected_effects"]]
     found += [f"{e['key']}: effect without permission" for e in effects if {k: e[k] for k in ("action", "account", "amount")} not in wanted]
@@ -216,6 +222,10 @@ def audit(result: dict, source: dict) -> list[str]:
         steps = [h for h in t["history"] if ": step " in h]
         if t["status"] == "done" and (len(steps) != t["effort"] or t["result"] is None):
             found.append(f"{name}: done without a complete history")
+        if t["status"] == "done" and t["result"] != digest([name, asked.get(name, t)["what"], asked.get(name, t).get("effect")]):
+            found.append(f"{name}: the result is not that of the task")
+        if t["status"] == "done" and t["review"] and result["director"] and not t["reviewed"]:
+            found.append(f"{name}: done without its review")
         if t["began"] and any(tasks.get(a, {}).get("status") != "done" or tasks[a]["ended"] >= t["began"] for a in t["after"]):
             found.append(f"{name}: begun before what it builds on was done")
     return found

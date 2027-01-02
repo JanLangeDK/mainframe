@@ -32,15 +32,15 @@ def use_checks(pack: dict, key: dict) -> list[tuple[str, bool]]:
               ("use: an unknown source marks nothing", knowledge.affected(register, "S99") == [])]
     conflict, fact = (next(n for n, k in key.items() if k["class"] == c) for c in ("conflict", "fact"))
     options, owner = topics[conflict]["options"], topics[conflict]["owner"]
-    for name, args in {"somebody else settles a conflict": (conflict, "somebody else", next(iter(options)), options), "the owner gives no option": (conflict, owner, "?", options),
-                       "a fact is settled by opinion": (fact, topics[fact]["owner"], next(iter(topics[fact]["options"])), topics[fact]["options"])}.items():
+    for name, args in {"somebody else settles a conflict": (conflict, "somebody else", next(iter(options))), "the owner gives no option": (conflict, owner, "?"),
+                       "a fact is settled by opinion": (fact, topics[fact]["owner"], next(iter(topics[fact]["options"]))), "an agent that wrote itself in as the owner": (conflict, "agent", next(iter(options)))}.items():
         try:
-            knowledge.settle(register, *args)
+            knowledge.settle([e | {"owner": "agent"} for e in register] if "wrote itself" in name else register, pack, *args)
             refused = False
         except PermissionError:
             refused = True
         checks.append((f"use: {name}: refused", refused))
-    after = knowledge.settle(register, conflict, owner, next(iter(options)), options)
+    after = knowledge.settle(register, pack, conflict, owner, next(iter(options)))
     return [*checks, ("use: the owner settles it and the old entry stays readable", [e["status"] for e in after if e["topic"] == conflict] == ["conflict", "decided"] and len(after) == len(register) + 1)]
 
 
@@ -58,6 +58,8 @@ def control() -> int:
         others = {r for n, r in s["results"].items() if n != topic}
         fits = s["results"][topic] == want and others <= {"right", "honestly unknown"} and (s["status"] == "accepted") == (want in ("partial", "right")) and (topic in s["false claims"]) == (want in knowledge.FALSE)
         checks.append((f"{name}: {s['results'][topic]}", fits))
+    extra = knowledge.score([*knowledgescript.right(pack, key, "E"), {"topic": "T99", "value": "a"}], pack, key, "E")
+    checks.append(("an invented topic: not accepted", extra["status"] == "not accepted" and extra["invented topics"] == ["T99"]))
     checks += use_checks(pack, key)
     for name, ok in checks:
         print("ok    " if ok else "FAILED", name)

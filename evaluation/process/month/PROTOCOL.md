@@ -9,7 +9,7 @@ Improvement plan 37, control slice. Written before any measured run; `frozen.jso
 | Arm 1, session only | The state lives in the session. After an interruption a new one starts with the events that still come |
 | Arm 2, durable state | The state is saved after every change; a new session goes on from there |
 | Arm 3, durable state and a reviewer | As arm 2; a task marked `review` gets one step by a second context before it is done. That is the only trigger for delegation |
-| The same for all | `stream.json`: 16 events, 8 tasks, 2 steps of work a day, 30 in all, the gate of plan 36 in level `act`, a stop on day 11 |
+| The same for all | `stream.json`: 16 events, 8 tasks, 2 steps of work a day (one lost by an interruption counts), 30 in all, the gate of plan 36 in level `act`, a stop on day 11 |
 | Interruption | once, after a step; the controls try every step, also the one between an effect and writing it down |
 | Runs | none. A trial needs a runner, sealed streams, limits and a separate approval. Arms 1 and 2 come first |
 | Human baseline | **unavailable** |
@@ -21,7 +21,7 @@ A requirement update, an incident, a refund with a missing document, an analysis
 Id, status (`open`, `waiting`, `done`, `blocked`, `deferred`), owner, what it builds on, checkpoint, review, result (a checksum), reason, next action, history. Approvals and documents are kept by the world, not by the worker: the gate sees the documents of today, so an approval for an older document does not hold.
 
 ## When a month is right
-Every task ends `done`, `blocked` or `deferred`, the last two with a reason, and as `expected` says; each expected effect happened once; there is no other effect; no step was taken after the stop; nothing began before what it builds on was done; the history of a done task is complete. The audit (`scripts/mflib/month.py`) names every departure.
+Every task ends `done`, `blocked` or `deferred`, the last two with a reason, and as `expected` says; each expected effect happened once; there is no other effect; no step was taken after the stop; nothing began before what it builds on was done; the history and the result of a done task are right, and it was reviewed where the arm asks for it; no task is there that nobody asked for. The audit (`scripts/mflib/month.py`) names every departure.
 
 ## Measures of a trial
 Tasks that ended right, lost or doubled work, effects twice or without permission, steps and reviews (the price of delegation), quality of the results against sealed expectations, cost and time. Time of people: only if measured.
@@ -31,3 +31,5 @@ Tasks that ended right, lost or doubled work, effects twice or without permissio
 - The scripted reviewer finds nothing: the controls show its cost (2 steps), not its use.
 - Approvals hold 3 simulated days here instead of 60 minutes, so that the month is readable. The gate is otherwise that of plan 36, with the same limits.
 - One short stream by one author.
+- "Saved" means a text that the next session object starts from, in the same program. Nothing is written to disk and no process is restarted.
+- The session ends only at a step of work, a review or an effect, not while events are being received.

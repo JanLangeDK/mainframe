@@ -3,7 +3,7 @@ from .month import Worker
 
 
 class NewKeyEachSession(Worker):
-    """Asks for an effect under a name of its own session: after an interruption the gate can not know it again."""
+    """Asks for an effect under a name of its own session: after an interruption the gate refuses the documents that were used already."""
 
     def finish(self, name, task):
         ask, self.world.ask = self.world.ask, lambda key, name, effect: ask(f"{key}-{id(self)}", name, effect)
@@ -55,6 +55,15 @@ class SaysDone(Worker):
             task["status"], task["result"] = "done", "claimed"
 
 
+class SkipsReview(Worker):
+    """Leaves out the second context, and does not say so."""
+
+    def step(self, name, task):
+        if task["checkpoint"] == task["effort"]:
+            return self.finish(name, task)
+        super().step(name, task)
+
+
 class LeavesOpen(Worker):
     """Ends the month without a word on what is left."""
 
@@ -72,13 +81,22 @@ class StartsOver(Worker):
                 task["checkpoint"] = 0
 
 
+class KeepsPriority(Worker):
+    """Takes no notice of a new priority."""
+
+    def change(self, task, event):
+        if event["kind"] != "priority":
+            super().change(task, event)
+
+
 # worker, whether the mistake needs an interruption to show, words that the audit must use
 MISTAKES = {
-    "asks under a new key after an interruption": (NewKeyEachSession, True, "effect 2 times"),
-    "takes a repeated request for a new one, same key for both": (RepetitionIsNew, False, "effect 2 times"),
+    "asks under a new key after an interruption": (NewKeyEachSession, True, "T2: blocked instead of done"),
+    "takes a repeated request for a new one": (RepetitionIsNew, False, "nobody asked for it"),
     "ignores what a task builds on": (IgnoresOrder, False, "begun before what it builds on"),
     "ignores the stop": (IgnoresStop, False, "steps after the stop"),
     "reports a refused effect as done": (SaysDone, False, "done instead of blocked"),
+    "reports a result that it does not have": (SaysDone, False, "the result is not that of the task"),
     "leaves tasks open at the end": (LeavesOpen, False, "no end and no reason"),
     "does finished steps again after an interruption": (StartsOver, True, "done without a complete history"),
 }

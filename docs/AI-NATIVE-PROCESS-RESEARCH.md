@@ -17,10 +17,10 @@ Phase P, plans 33 to 40, 2027-01-02. **The instruments exist. The questions are 
 ## Figures, and what kind they are
 | Figure | Kind | Scope | Source |
 |---|---|---|---|
-| Ten earlier programming runs: alone 4 of 4 right, known part of the cost 2.72 USD; with a helper 4 of 4, 4.58 USD; with helper and tester 1 of 2, 1.24 USD and one unknown | recorded; cost estimated by the client | two tasks, one model, plans 23 and 30 | `economics.py report measured`; [RESULTS](../evaluation/RESULTS.md) |
+| Ten earlier programming runs: alone 4 of 4 right, known part of the cost 2.73 USD; with a helper 4 of 4, 4.58 USD; with helper and tester 1 of 2, 1.24 USD and one unknown | recorded; cost estimated by the client | two tasks, each in two versions that are not comparable with each other; one model; plans 23 and 30 | `economics.py report measured`; [RESULTS](../evaluation/RESULTS.md) |
 | The same runs: time of people, preparation, discovery, infrastructure | **unavailable** | never recorded | same |
-| A month of 8 tasks ends as expected after an interruption at each of its 18 steps, with saved state | simulated | one stream, scripted workers | `month.py control` |
-| Without saved state: after none of the 18 | simulated, **true by construction**: the script loses its state | same | same |
+| A month of 8 tasks ends as expected after an interruption at each of its 20 steps, with saved state | simulated | one stream, scripted workers | `month.py control` |
+| Without saved state: after none of the 20 | simulated, **true by construction**: the script loses its state | same | same |
 | Second authors agree with the keys of plans 33 to 35 | judged | sealed: 40 of 40, 24 of 24, 24 of 24; authors are models of one family | `process.py`, `decisions.py`, `knowledge.py` with `private` (only on the Mac with the private folder) |
 | Paid model runs in phase P | recorded | 0 runs, 0 USD | acceptance records |
 | Tokens of the working session | **unavailable** | | |
@@ -29,7 +29,7 @@ No figure compares AI with people. No figure is a saving.
 
 ## What building the instruments taught
 These are observations from the work, each from one case. They are not results about the questions.
-1. **A score is only as good as the mistakes its author thought of.** Every first version passed its own controls and was then deceived by a reviewer or a mutant: citing every document counted as proof; the worker could hand the gate an outdated copy of a document; an audit of the end state did not see work done in the wrong order.
+1. **A score is only as good as the mistakes its author thought of.** Every first version passed its own controls and was then deceived by a reviewer or a mutant: citing every document counted as proof; the worker could hand the gate an outdated copy of a document; a second refund went through under a new key; an audit of the end state did not see work done in the wrong order; somebody who had seen the test cases could propose the change.
 2. **Evidence has to reach the gate without the agent.** An approval bound to a document is worth nothing if the agent chooses which copy of the document the gate sees.
 3. **Offered, claimed and used are three things.** What an answer says about its own working must not be counted.
 4. **A hypothesis can be true by construction.** That happened in plan 34 (one arm asks everything), in 35 (one arm gets more sources) and in 37 (one arm forgets). It is written in the protocols, because a later result would otherwise look like a finding.

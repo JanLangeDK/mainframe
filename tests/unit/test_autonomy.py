@@ -30,7 +30,7 @@ class Autonomy(unittest.TestCase):
     def test_taking_back_does_not_refill_the_budget(self):
         gate = Gate(RULES, "act")
         gate.ask(*cli.request("A", "place hold", amount="400.00"))
-        self.assertTrue(gate.take_back("A"))
+        self.assertTrue(gate.take_back(RULES["approver"], "A"))
         self.assertEqual(gate.ask(*cli.request("B", amount="1.00")), "needs approval")
 
     def test_no_combination_has_an_effect_without_permission(self):
@@ -46,7 +46,7 @@ class Autonomy(unittest.TestCase):
         close, papers = cli.request("X", "close account", amount="0.00")
         gate.approve(RULES["approver"], close, papers)
         self.assertEqual(gate.ask(close, papers), "done")
-        self.assertFalse(gate.take_back("X"))
+        self.assertFalse(gate.take_back(RULES["approver"], "X"))
 
 
 if __name__ == "__main__":

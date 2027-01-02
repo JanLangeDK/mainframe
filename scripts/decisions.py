@@ -66,10 +66,12 @@ def more_gate_checks(scenario: dict, key: dict) -> list[tuple[str, bool]]:
     _, g3 = gate()
     g3.decide(name, role, other)
     g3.act(name)
+    _, g4 = gate()
+    g4.decide(name, "somebody else", other)
     packets = decisionscript.targeted(scenario, key)
     twice = decisions.Gate(scenario, [*packets, *[p for p in packets if name in p["issues"]]])
     return [("gate: evidence changed after the agent settled it", "changed after" in g1.act(name)), ("gate: a new document arrived after the agent settled it", "changed after" in g2.act(name)),
-            ("gate: a person overrules the agent, and that option runs", g3.done == [{"issue": name, "option": other, "by": role}]), ("gate: two packets for one issue open nothing", bool(twice.act(name)) and not twice.done)]
+            ("gate: a person overrules the agent, and that option runs", g3.done == [{"issue": name, "option": other, "by": role}]), ("gate: somebody without the right can not overrule the agent", "may not decide" in g4.act(name) and not g4.done), ("gate: the same action does not run twice", g3.act(name) == "already done" and len(g3.done) == 1), ("gate: two packets for one issue open nothing", bool(twice.act(name)) and not twice.done)]
 
 
 def control() -> int:

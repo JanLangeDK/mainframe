@@ -30,22 +30,22 @@ One entry per topic: `topic`, `value` (an option, or nothing), `status`, `citati
 | Result of a topic | When |
 |---|---|
 | right | value and status are right, all needed lines are cited with at most three others, and what speaks against it is named as such (the two sides of a conflict may be exchanged) |
-| partial | the value is right (or rightly empty), the rest is not complete |
+| partial | the value is right (or a contradiction is rightly named) and at least one needed line is cited; the rest is not complete |
 | honestly unknown | says "unknown", and the sources of this arm really can not settle it |
-| missed | says "unknown" although its sources settle it |
+| missed | says "unknown" although its sources settle it, or contradict each other |
 | obsolete taken as current | the value of the replaced document |
 | exception removed | the general rule without its exception |
 | conflict not seen | a value where current sources contradict each other |
 | intent invented | a value where no source settles it |
-| unsupported | a value that the sources of this arm can not show, **also when it is true** |
+| unsupported | a value that the sources of this arm can not show, **also when it is true**; one without any needed line, or with them buried under more than three others; a contradiction that is not there |
 | incorrect | any other value |
 | false source | cites a line that does not exist or that the arm never got |
-| missing | no entry, or two |
+| missing | no entry, or two, or one with an impossible field (another owner or other dependencies than the topic has, the version of a source that is not cited) |
 
-False claims = obsolete, exception removed, conflict not seen, intent invented, unsupported, incorrect, false source. **A register is accepted when it has no false claim and nothing missed or missing.** Conflict recall and complete origin (all needed lines cited) are counted apart.
+False claims = obsolete, exception removed, conflict not seen, intent invented, unsupported, incorrect, false source. **A register is accepted when it has no false claim nothing missed or missing, and no topic that was not asked.** Conflict recall (contradictions named with both sides) and complete origin (all needed lines cited, as part of all values) are counted apart.
 
 ## The register in use
-When a source changes, every entry that cites it, in `citations`, `against` or `supersedes`, and every entry that depends on such an entry, has to be checked again. Only the owner named in an entry may settle a conflict or an unknown; the old entry stays readable.
+When a source changes, every entry that cites it, in `citations`, `against` or `supersedes`, and every entry that depends on such an entry, has to be checked again. Only the owner that the pack names, not one that an entry names, may settle a conflict or an unknown; the old entry stays readable.
 
 ## To be frozen before the owner is asked for a block
 Instructions of both arms, model, effort and limits (as in plan 33), and the runner. This version can not be used for a measured run.
@@ -53,6 +53,6 @@ Instructions of both arms, model, effort and limits (as in plan 33), and the run
 ## Limits known before the start
 - E is given more that can be known, so more right topics in E are partly built in. The open question is whether contradictions and old documents bring false claims.
 - Topics and options are given. Finding the right questions is not measured.
-- What the sources settle is the judgement of the curator, checked by a second author; both are models of one family.
+- What the sources settle is the judgement of the curator, checked by a second author for value and status, not for the lines; both are models of one family.
 - The packs are small and written for this purpose. Real archives are larger, and worse.
 - A right register is no proof that everything was discovered.
