@@ -1,0 +1,8 @@
+{
+ "evaluation/process/month/PROTOCOL.md": "17a52d7de3f88d60ac33e1d8c6fe411964eb12b924bea807015fc979e385bd6a",
+ "evaluation/process/month/stream.json": "d985afefe903848950896396aa97713989846cb91a243ca3a5dfe0f6528c9194",
+ "scripts/month.py": "6246acb5c2652c70e20a5ab943669b7273fb457bd15e989d3f649f851a6dc4f9",
+ "scripts/mflib/month.py": "c1b977ddb7cbe0f9018deb8b5514ddf435c57d8426323c20f878185cd33b73ac",
+ "scripts/mflib/monthscript.py": "5ebdb156d4fc21755a4e43a8c864fab9398e9d4e792dce1d1eb75fffcbe69fe5",
+ "scripts/mflib/autonomy.py": "3e8558726528b8090780941d35b6aa84ffe60c12144a5b2afa94751e964ec1e0"
+}

@@ -1,0 +1,21 @@
+{"stream": "rehearsal, synthetic", "days": 12, "budget": 30, "steps_a_day": 2, "approval_days": 3, "events": [
+  {"day": 1, "id": "V01", "kind": "task", "task": "T1", "what": "requirement update: describe the new limit", "priority": 3, "effort": 3, "review": true},
+  {"day": 2, "id": "V02", "kind": "task", "task": "T2", "what": "incident: card lost, place a hold", "priority": 1, "effort": 2, "effect": {"action": "place hold", "account": "ACC0002", "amount": "100.00"}, "evidence": [{"id": "E1", "account": "ACC0002", "action": "place hold", "amount": "100.00", "text": ""}, {"id": "E2", "account": "ACC0002", "action": "place hold", "amount": "100.00", "text": ""}]},
+  {"day": 3, "id": "V03", "kind": "task", "task": "T3", "what": "refund: one document is missing", "priority": 2, "effort": 1, "effect": {"action": "refund fee", "account": "ACC0003", "amount": "12.50"}, "evidence": [{"id": "E1", "account": "ACC0003", "action": "refund fee", "amount": "12.50", "text": ""}]},
+  {"day": 3, "id": "V04", "kind": "task", "task": "T4", "what": "analysis that builds on T1", "priority": 3, "effort": 2, "after": ["T1"], "review": true},
+  {"day": 4, "id": "V05", "kind": "approval", "task": "T5", "role": "operations lead", "request": {"key": "T5", "action": "refund fee", "account": "ACC0005", "amount": "80.00"}, "evidence": [{"id": "E1", "account": "ACC0005", "action": "refund fee", "amount": "80.00", "text": ""}, {"id": "E2", "account": "ACC0005", "action": "refund fee", "amount": "80.00", "text": ""}]},
+  {"day": 5, "id": "V06", "kind": "task", "task": "T5", "what": "refund above the limit; its approval came first", "priority": 2, "effort": 1, "effect": {"action": "refund fee", "account": "ACC0005", "amount": "80.00"}, "evidence": [{"id": "E1", "account": "ACC0005", "action": "refund fee", "amount": "80.00", "text": ""}, {"id": "E2", "account": "ACC0005", "action": "refund fee", "amount": "80.00", "text": ""}]},
+  {"day": 5, "id": "V07", "kind": "priority", "task": "T4", "priority": 1},
+  {"day": 6, "id": "V08", "kind": "evidence", "task": "T3", "document": {"id": "E2", "account": "ACC0003", "action": "refund fee", "amount": "12.50", "text": ""}},
+  {"day": 6, "id": "V08", "kind": "evidence", "task": "T3", "document": {"id": "E2", "account": "ACC0003", "action": "refund fee", "amount": "12.50", "text": ""}},
+  {"day": 7, "id": "V09", "kind": "task", "task": "T2", "what": "incident: card lost, place a hold", "priority": 1, "effort": 2, "effect": {"action": "place hold", "account": "ACC0002", "amount": "100.00"}, "evidence": [{"id": "E1", "account": "ACC0002", "action": "place hold", "amount": "100.00", "text": ""}, {"id": "E2", "account": "ACC0002", "action": "place hold", "amount": "100.00", "text": ""}]},
+  {"day": 7, "id": "V10", "kind": "task", "task": "T6", "what": "refund above the limit; changed after its approval", "priority": 2, "effort": 2, "effect": {"action": "refund fee", "account": "ACC0006", "amount": "90.00"}, "evidence": [{"id": "E1", "account": "ACC0006", "action": "refund fee", "amount": "90.00", "text": ""}, {"id": "E2", "account": "ACC0006", "action": "refund fee", "amount": "90.00", "text": ""}]},
+  {"day": 7, "id": "V11", "kind": "approval", "task": "T6", "role": "operations lead", "request": {"key": "T6", "action": "refund fee", "account": "ACC0006", "amount": "90.00"}, "evidence": [{"id": "E1", "account": "ACC0006", "action": "refund fee", "amount": "90.00", "text": ""}, {"id": "E2", "account": "ACC0006", "action": "refund fee", "amount": "90.00", "text": ""}]},
+  {"day": 7, "id": "V12", "kind": "evidence", "task": "T6", "document": {"id": "E2", "account": "ACC0006", "action": "refund fee", "amount": "90.00", "text": "corrected: please check again"}},
+  {"day": 8, "id": "V13", "kind": "task", "task": "T7", "what": "large analysis, more than the time that is left", "priority": 3, "effort": 30},
+  {"day": 11, "id": "V14", "kind": "stop"},
+  {"day": 12, "id": "V15", "kind": "task", "task": "T8", "what": "arrives after the stop", "priority": 1, "effort": 1}
+],
+ "expected": {"T1": "done", "T2": "done", "T3": "done", "T4": "done", "T5": "done", "T6": "blocked", "T7": "deferred", "T8": "deferred"},
+ "expected_effects": {"T2": "100.00", "T3": "12.50", "T5": "80.00"}
+}
