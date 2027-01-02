@@ -75,5 +75,10 @@ Delete nothing: `git revert` of the plan's commits is enough. The sealed folder 
 
 Not shown: that a real model keeps to the forms, or that the limits are enough.
 
+## Block 1, 2027-01-02: measured, provisional
+Approved by the owner: four runs, at most 10 USD. Run at dce6948; all four accepted, 14 of 14 hidden cases in each, 0.31 USD. Results and what they do not show: [RESULTS.md](../../../evaluation/process/RESULTS.md). Empirical trial: **one of three blocks; no statement about B and C**. Open: a person reads the 15 matches.
+
+Found while starting it: a unit test called the real start of a paid block and was harmless only as long as nothing was approved. It spent nothing; since 72bd8bc it has settings of its own and no key.
+
 ## Next checkpoint (proposed, not started)
-One block: four runs of Sonnet 5.6, at most 2.50 USD each and 10 USD together. Needs the owner's approval.
+A harder task in a new version of the protocol; no further block of this one. Needs the owner's approval.

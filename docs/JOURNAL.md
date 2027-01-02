@@ -312,3 +312,8 @@
 - Names are what an agent can choose: a new key, another owner, a claimed version. What decides has to come from somewhere else.
 - Whoever derives results from a rule finds its gaps: the curator of plan 38 found thirteen.
 - Building on eight branches, each on top of the last, worked; one plan's checksum taking in the next plan's folder did not.
+
+## 2027-01-02 Plan 33, block 1: a real model, 0.31 USD
+- The estimate was 10 USD and two hours; it took 0.31 USD and two minutes. Small tasks are small: try the difficulty and the cost with one run before planning a block.
+- All four runs were right. A test that everybody passes compares nothing.
+- A unit test that calls the real start of something paid must bring its own settings; "nothing is approved" is a state that changes.
