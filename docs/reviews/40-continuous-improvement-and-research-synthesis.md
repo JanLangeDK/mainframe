@@ -1,6 +1,6 @@
 # 40 — Continuous improvement and research synthesis
 
-**Status:** Proposed; control not implemented, empirical trial not run.  
+**Status:** Control slice accepted 2027-01-02 ([evidence](evidence/PLAN-40-acceptance.md)); empirical trial not run.  
 **Phase:** P — [research protocol](phase-p-ai-native-process-research.md).  
 **Dependencies:** 33–39 controls accepted; measured block required for model claims, otherwise report preparedness only.  
 **Session estimate:** 7–10k combined generated tokens including independent QA and handoff (not a guaranteed quota); separately capped paid runs, only with new approval.

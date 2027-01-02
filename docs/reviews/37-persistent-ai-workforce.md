@@ -1,6 +1,6 @@
 # 37 — Persistent AI workforce (bounded simulation)
 
-**Status:** Proposed; control not implemented, empirical trial not run.  
+**Status:** Control slice accepted 2027-01-02 ([evidence](evidence/PLAN-37-acceptance.md)); empirical trial not run.  
 **Phase:** P — [research protocol](phase-p-ai-native-process-research.md).  
 **Dependencies:** 36 boundary controls accepted; 33 event schema; isolated simulation only.  
 **Session estimate:** 8–11k combined generated tokens including independent QA and handoff (not a guaranteed quota); separately capped paid runs, only with new approval.

@@ -62,5 +62,18 @@ docs/qa/plan-33-review.md: first FAIL, then twice PASS WITH FINDINGS. All findin
 ## Rollback
 Delete nothing: `git revert` of the plan's commits is enough. The sealed folder `process-1` can stay; the older checksum would then no longer match.
 
+## Second slice, 2027-01-02: the runner — accepted; trial still not run
+| Item | Value |
+|---|---|
+| New | protocol version 2 with model, effort, limits, instructions and matching frozen (sha256 of `frozen.json`: 4a7480d897473031…); `scripts/mflib/procrun.py`, `procscript.py`; `process.py rehearse`; D-054 |
+| Controls | 75 of 75; **36 of 36 rehearsals** with a scripted stand-in, in the closed box |
+| Sealed tasks | wrong rule labels corrected after the curator's check, one hidden case changed; second author agrees on 40 of 40 |
+| QA | [docs/qa/plan-33-runner-review.md](../../qa/plan-33-runner-review.md) |
+| Common acceptance | [PHASE-P-common-acceptance.md](PHASE-P-common-acceptance.md) |
+| Helper agents, tokens as the client reported | label curator 78,659 and 88,113; second author 60,694; reviewer 94,354 and 130,120 (with plan 34) |
+| Paid runs | none, 0 USD. `process.py run` refuses: `approved_blocks` is 0 |
+
+Not shown: that a real model keeps to the forms, or that the limits are enough.
+
 ## Next checkpoint (proposed, not started)
-Plan 33, second slice, without a paid run: the runner in the closed boxes, role instructions, limits, matching rule and checked labels, frozen as version 2 and rehearsed with a scripted model. Only then a request for one block.
+One block: four runs of Sonnet 5.6, at most 2.50 USD each and 10 USD together. Needs the owner's approval.

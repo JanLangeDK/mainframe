@@ -1,6 +1,6 @@
 # 38 — Reusable organisational skills
 
-**Status:** Proposed; control not implemented, empirical trial not run.  
+**Status:** Control slice accepted 2027-01-02 ([evidence](evidence/PLAN-38-acceptance.md)); empirical trial not run.  
 **Phase:** P — [research protocol](phase-p-ai-native-process-research.md).  
 **Dependencies:** 35 knowledge register, 37 workflow/state controls accepted.  
 **Session estimate:** 6–9k combined generated tokens including independent QA and handoff (not a guaranteed quota); separately capped paid runs, only with new approval.

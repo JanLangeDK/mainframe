@@ -304,3 +304,11 @@
 - Labels written by hand were wrong where the results were right. What a program can derive, a control should check.
 - A checkout with a three-letter name failed a leak check by chance. Give checkouts the full name.
 - One hung session made ten failures. Read the first failure, and what the others have in common, before repeating anything.
+
+## 2027-01-02 Plans 33 (runner) to 40: controls for eight questions
+- A new test replaced an older one because nobody looked whether the name was taken. Before the commit, compare with main: which existing files changed, and why.
+- A control can expect the wrong number and confirm a fault: an interruption "costs one step more" was true only because the day began again. Ask what limit makes the number possible.
+- Renew the checksums before trying a deliberate fault; otherwise the checksum finds every one and the controls seem to work.
+- Names are what an agent can choose: a new key, another owner, a claimed version. What decides has to come from somewhere else.
+- Whoever derives results from a rule finds its gaps: the curator of plan 38 found thirteen.
+- Building on eight branches, each on top of the last, worked; one plan's checksum taking in the next plan's folder did not.
