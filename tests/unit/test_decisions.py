@@ -49,8 +49,10 @@ class Decisions(unittest.TestCase):
     def test_a_decision_falls_when_the_rights_change(self):
         scenario = copy.deepcopy(SCENARIO)
         gate = decisions.Gate(scenario, self.packets)
-        scenario["rights"]["processing rule"]["decides"] = "head of operations"
-        self.assertTrue(gate.act("I01"))
+        gate.decide("I05", "compliance officer", "b")
+        self.assertEqual(gate.objection("I05"), "")
+        scenario["rights"]["release of funds"]["unsettled"] = "head of operations"
+        self.assertIn("changed after", gate.act("I05"))
         self.assertEqual(gate.done, [])
 
 

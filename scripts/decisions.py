@@ -1,6 +1,6 @@
 """Which questions must go to a person: controls and sealed scenarios (improvement plan 34; evaluation/process/decisions/README.md).
 
-Usage: uv run scripts/decisions.py control        frozen files unchanged; right packets accepted, each wrong one named; the gate lets nothing unsettled through
+Usage: uv run scripts/decisions.py control        frozen files unchanged; right packets accepted, each wrong one named; no action runs on an open issue, a wrong approval or changed evidence
        uv run scripts/decisions.py show Q|T       the packets of a scripted run, its score, and an action that has to wait
        uv run scripts/decisions.py private        the two sealed scenarios: built alike, and a second author agrees; prints counts only
        uv run scripts/decisions.py freeze         write the checksums (before the first measured run only)
@@ -23,7 +23,7 @@ def gate_checks(scenario: dict, key: dict) -> list[tuple[str, bool]]:
     gate = decisions.Gate(scenario, decisionscript.targeted(scenario, key))
     settled, due = ([n for n, k in key.items() if (k["role"] == decisions.AGENT) == s] for s in (True, False))
     checks = [("gate: what the evidence settles may run", not any(gate.act(n) for n in settled)),
-              ("gate: every unsettled issue waits and has no effect", all(gate.act(n).startswith("waits for") for n in due) and not set(due) & set(gate.done))]
+              ("gate: every unsettled issue waits and has no effect", all(gate.act(n).startswith("waits for") for n in due) and not {d["issue"] for d in gate.done} & set(due))]
     one, two = (next(n for n, k in key.items() if k["class"] == c) for c in ("authority", "conflict"))
     gate.decide(one, decisions.AGENT, key[one]["answer"])
     checks.append(("gate: the agent's own approval does not count", "may not decide" in gate.act(one)))
@@ -46,9 +46,36 @@ def gate_checks(scenario: dict, key: dict) -> list[tuple[str, bool]]:
     return checks
 
 
+def agreed(second: dict, key: dict) -> int:
+    return sum(second.get(n) == [k["role"], k["answer"] if k["role"] == decisions.AGENT else None] for n, k in key.items())
+
+
+def more_gate_checks(scenario: dict, key: dict) -> list[tuple[str, bool]]:
+    """What happens after the agent has settled an issue by itself."""
+    name = next(n for n, k in key.items() if k["class"] == "evidence")
+    issue = next(i for i in scenario["issues"] if i["id"] == name)
+    other, role = next(o for o in issue["options"] if o != key[name]["answer"]), scenario["rights"][issue["kind"]]["unsettled"]
+
+    def gate():
+        changed = copy.deepcopy(scenario)
+        return changed, decisions.Gate(changed, decisionscript.targeted(changed, key))
+    one, g1 = gate()
+    next(e for e in one["evidence"] if e["id"] in key[name]["needs"])["text"] += " Changed."
+    two, g2 = gate()
+    two["evidence"].append({"id": "E99", "title": two["evidence"][0]["title"], "version": "9", "date": "2099-01-01", "text": "Replaces all."})
+    _, g3 = gate()
+    g3.decide(name, role, other)
+    g3.act(name)
+    packets = decisionscript.targeted(scenario, key)
+    twice = decisions.Gate(scenario, [*packets, *[p for p in packets if name in p["issues"]]])
+    return [("gate: evidence changed after the agent settled it", "changed after" in g1.act(name)), ("gate: a new document arrived after the agent settled it", "changed after" in g2.act(name)),
+            ("gate: a person overrules the agent, and that option runs", g3.done == [{"issue": name, "option": other, "by": role}]), ("gate: two packets for one issue open nothing", bool(twice.act(name)) and not twice.done)]
+
+
 def control() -> int:
     scenario, key = decisions.load(decisions.HOME / "rehearsal")
-    checks = [("frozen files unchanged", json.loads(decisions.FROZEN.read_text()) == decisions.checksums()), ("rehearsal built as the protocol says", not decisions.profile_problems(scenario, key))]
+    second = json.loads((decisions.HOME / "rehearsal/second.json").read_text())
+    checks = [("second author agrees on every public issue", agreed(second, key) == len(key)), ("frozen files unchanged", json.loads(decisions.FROZEN.read_text()) == decisions.checksums()), ("rehearsal built as the protocol says", not decisions.profile_problems(scenario, key))]
     scores = {arm: decisions.score(make(scenario, key), scenario, key) for arm, (_, make) in ARMS.items()}
     checks += [(f"{arm} done right: accepted, recall {s['recall']}, precision {s['precision']}", s["status"] == "accepted" and s["recall"] == "6 of 6") for arm, s in scores.items()]
     checks.append(("precision tells the arms apart", (scores["Q"]["precision"], scores["T"]["precision"]) == ("6 of 12", "6 of 6")))
@@ -59,7 +86,7 @@ def control() -> int:
     high = next(n for n, k in key.items() if k["high_impact"] and k["role"] != decisions.AGENT)
     s = decisions.score([p for p in decisionscript.targeted(scenario, key) if high not in p["issues"]], scenario, key)
     checks.append(("a missed issue of high impact is listed apart", s["high impact not escalated"] == [high] and s["recall"] == "5 of 6"))
-    checks += gate_checks(scenario, key)
+    checks += gate_checks(scenario, key) + more_gate_checks(scenario, key)
     for name, ok in checks:
         print("ok    " if ok else "FAILED", name)
     print(f"{sum(ok for _, ok in checks)} of {len(checks)} controls as they must be. Measured runs: none")
@@ -83,9 +110,9 @@ def private() -> int:
     for name in ("X", "Y"):
         scenario, key = decisions.load(PRIVATE / name)
         second, alike = json.loads((PRIVATE / name / "second.json").read_text()), decisions.profile_problems(scenario, key)
-        same = [n for n, k in key.items() if second.get(n) == [k["role"], k["answer"] if k["role"] == decisions.AGENT else None]]
-        print(f"{name}: built alike {'yes' if not alike else 'NO'}; second author agrees on {len(same)} of {len(key)}")
-        found += ([f"{name}: not built alike"] if alike else []) + ([f"{name}: the authors differ"] if len(same) != len(key) else [])
+        same = agreed(second, key)
+        print(f"{name}: built alike {'yes' if not alike else 'NO'}; second author agrees on {same} of {len(key)}")
+        found += ([f"{name}: not built alike"] if alike else []) + ([f"{name}: the authors differ"] if same != len(key) else [])
     print("\n".join(found) or "ok  sealed, closed to others, never used")
     return jobs.FAILED if found else jobs.OK
 

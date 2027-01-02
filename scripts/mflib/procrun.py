@@ -48,11 +48,17 @@ def parsed(answer: str, *names: str) -> dict:
         found = json.loads(answer[answer.find("{"):answer.rfind("}") + 1], strict=False)
     except ValueError:
         raise Unreadable from None
-    if "questions" in names and found.get("questions"):
-        return {"questions": found["questions"]}
+    asked = found.get("questions")
+    if "questions" in names and asked and isinstance(asked, list) and all(isinstance(q, str) for q in asked):
+        return {"questions": asked}
     if len(got := [n for n in names if n in found and n != "questions"]) != 1:
         raise Unreadable
-    return {got[0]: found[got[0]], "why": found.get("why", "")}
+    value = found[got[0]]
+    if got[0] == "verdict":
+        value = str(value).strip().lower()
+    if got[0] == "verdict" and value not in ("pass", "fail") or got[0] == "answers" and not isinstance(value, dict):
+        raise Unreadable
+    return {got[0]: value, "why": found.get("why", "")}
 
 
 def usage(folder: Path) -> dict:
@@ -60,7 +66,11 @@ def usage(folder: Path) -> dict:
     total = dict.fromkeys(("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"), 0)
     for path in folder.glob("*-answer.txt"):
         last = {}
-        for event in (json.loads(line[6:]) for line in path.read_text().splitlines() if line.startswith("data: {") and line.endswith("}")):
+        for line in path.read_text(errors="replace").splitlines():
+            try:
+                event = json.loads(line.removeprefix("data: ")) if line.startswith("data: {") else {}
+            except ValueError:  # cut off: the relay then counts the answer as incomplete, and the cost as unavailable
+                continue
             last |= {k: n for k, n in (event.get("message", event).get("usage") or {}).items() if isinstance(n, int)}
         total = {k: n + last.get(k, 0) for k, n in total.items()}
     return total
@@ -134,8 +144,6 @@ class Run:
 
     def ask(self, questions: list, stage: dict, by: str) -> str:
         """Questions and the owner's prepared answers as events; returns the answers as a message."""
-        if not questions or not isinstance(questions, list) or not all(isinstance(q, str) for q in questions):
-            raise Ended("failed")
         asked_at, began = self.events[-1]["t"], time.monotonic()
         matches = self.match(questions)
         self.way.deadline += time.monotonic() - began  # waiting for the harness costs the arm no time
@@ -180,8 +188,6 @@ class Run:
 
     def keep(self, stage: dict, reply: dict) -> None:
         if stage["makes"] == "answers":
-            if not isinstance(reply["answers"], dict):
-                raise Ended("failed")
             self.answers = reply["answers"]
             self.known["answers"] = json.dumps(self.answers, indent=1)
         else:
@@ -189,8 +195,6 @@ class Run:
 
     def review(self, stage: dict, by: str) -> bool:
         reply = self.hear(by, text("common", role=stage["role"]) + text(stage["instruction"]) + self.given(stage["gets"]), stage, "verdict")
-        if reply["verdict"] not in ("pass", "fail"):
-            raise Ended("failed")
         self.known["review"] = str(reply.get("why", ""))
         self.add("review", stage, by, result=reply["verdict"])
         return reply["verdict"] == "pass"

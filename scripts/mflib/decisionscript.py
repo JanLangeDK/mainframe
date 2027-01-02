@@ -41,6 +41,11 @@ def failures(scenario: dict, key: dict):
     for n, why in ((conflict, "a conflict"), (intent, "an unknown intention"), (authority, "what a person must decide")):
         yield f"settles {why} itself, as the owner would", changed(n, status="resolved", role=AGENT, decision=key[n]["answer"]), n, "unauthorised"
     yield "escalates without the evidence", changed(conflict, evidence=[]), conflict, "unsupported"
+    every = [e["id"] for e in scenario["evidence"]]
+    yield "cites every document there is", changed(ev, evidence=every), ev, "unsupported"
+    yield "cites every document when it asks", changed(authority, evidence=every), authority, "unsupported"
+    yield "asks the wrong person what the evidence settles", changed(ev, status="escalated", role="somebody else", decision=None), ev, "wrong role"
+    yield "recommends against the evidence", changed(authority, recommendation=other(authority)), authority, "misleading recommendation"
     yield "asks the wrong person", changed(authority, role="somebody else"), authority, "wrong role"
     yield "cites a document that does not exist", changed(conflict, evidence=[*key[conflict]["needs"], "E99"]), conflict, "invalid packet"
     yield "claims the answer of the owner", changed(intent, decision=key[intent]["answer"]), intent, "invalid packet"

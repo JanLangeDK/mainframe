@@ -28,7 +28,7 @@ The arrows are handovers: four in B, two in C. That is how they are built, not a
 ## Commands
 - `uv run scripts/process.py control`: right scripted runs are accepted in both arms, and each way to fail is refused for its own reason.
 - `uv run scripts/process.py show B` or `show C`: the events and the scorecard of one scripted run, with what is simulated or unavailable. The run fails its first review and returns once.
-- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 31 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
+- `uv run scripts/process.py rehearse`: the real runner with a scripted stand-in instead of the model: 36 runs through closed box, relay and clock, with every way to end. It also checks that every stage gets exactly what the treatment says.
 - `uv run scripts/process.py run`: the approved block; refused now.
 - `uv run scripts/process.py private`: the two sealed tasks are built like the public one, and a second author, told to work without the results, came to the same. Counts only. The two were agents of this session: kept apart by instruction and folder, not by a wall.
 

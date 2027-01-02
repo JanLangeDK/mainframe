@@ -98,6 +98,8 @@ def rehearsed(arm: str, name: str) -> tuple[str, bool]:
         place = Path(d).resolve()
         (place / "record").mkdir()
         run = procrun.Run(arm, folder, config | {"limits": config["limits"] | limits}, place, place / "record", "control-key", cast.connection, "scripted")
+        if plan.get("crash"):
+            run.match = lambda _: 1 / 0
         record = run.go(f"{arm} {name}")
         found = leaks(record, cast.messages, v)
     s = process.score(record, v, process.arms()[arm])
@@ -139,7 +141,7 @@ def block() -> int:
         with blind.workplace() as d:
             run = procrun.Run(arm, PRIVATE / variant, config, Path(d).resolve(), record, key, relay.anthropic, "measured")
             s = process.score(run.go(record.name), run.v, process.arms()[arm])
-        (record / "score.json").write_text(json.dumps(s, indent=1) + "\n")
+        (record / "score.json").write_text(json.dumps(s | {"provisional": "until a person has read every match in beside.json"}, indent=1) + "\n")
         print(f"{record.name}: {s['status']}, hidden right {s['measures'].get('hidden cases right', {}).get('value')}, at most {run.way.spent + run.side.spent:.2f} USD", flush=True)
         if run.outside:
             print("stopped: a role tried to leave its box")

@@ -1,6 +1,6 @@
 {
  "variant": "rehearsal",
- "policy": "Accounts on which the customer has ordered nothing for a long time are marked as dormant from 1 March 2031. The holder is told before, a dormant account is protected against withdrawals until the holder has identified themselves, and the branches get a monthly list.",
+ "policy": "Accounts on which the customer has ordered nothing for a long time are marked as dormant from 1 March 2031. The holder is told before, a dormant account is protected against withdrawals, and the branches get a monthly list.",
  "rights": {
   "processing rule": {
    "decides": "agent",

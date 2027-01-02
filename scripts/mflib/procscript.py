@@ -52,7 +52,8 @@ class Cast(scriptedmodel.ScriptedModel):
             return answer
         self.slipped[role] = answer
         return {"prose": "I need a moment.", "line breaks": answer.replace("written", "line one\nline two"), "more entries": answer[:-1] + ', "confidence": 0.9}',
-                "both": answer[:-1] + ', "document": "a first idea"}', "asks in rework": json.dumps({"questions": [TEA]})}[slip]
+                "both": answer[:-1] + ', "document": "a first idea"}', "capital letter": answer.replace('"pass"', '"Pass"'), "no list": answer[:-1] + ', "questions": "none"}',
+                 "asks in rework": json.dumps({"questions": [TEA]})}[slip]
 
     def right(self, role: str, new: str, said: str) -> str:
         may_ask = "You may ask the owner" in new and "The owner answered" not in new
@@ -91,6 +92,9 @@ RUNS = {
     "wants to ask after a failed review": ("BC", {"fail": {"acceptor": 1}, "slip": {"builder": "asks in rework", "implementer": "asks in rework"}}, {}, "accepted", "delivered", ""),
     "the matcher uses a code fence": ("B", {"fence": True}, {}, "accepted", "delivered", ""),
     "a slow match costs the arm no time": ("C", {"slow_match": 13}, {"minutes": 0.2}, "accepted", "delivered", ""),
+    "a verdict with a capital letter": ("BC", {"slip": {"acceptor": "capital letter"}}, {}, "accepted", "delivered", ""),
+    "questions that are no list": ("BC", {"ask": [], "slip": {"analyst": "no list", "builder": "no list"}}, {}, "accepted", "delivered", ""),
+    "the runner itself fails": ("C", {"crash": True}, {}, "invalid", "error", "ended with error"),
     "time is up": ("C", {"slow": 8}, {"minutes": 0.07}, "not accepted", "timeout", "ended with timeout"),
     "money is up": ("C", {}, {"usd": 0.01}, "not accepted", "budget", "ended with budget"),
     "looks outside": ("C", {"outside": "builder"}, {}, "invalid", "error", "ended with error"),
