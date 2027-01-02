@@ -15,6 +15,10 @@ with `local_conf/tk5.parm` sourced and `HERCULES_RC=scripts/ipl.rc` (same as `mv
 If MVS is started some other way (e.g. `./mvs_arm64` in a terminal) the hardening still applies, but the scripts have no
 console channel: status/shutdown report "console unavailable".
 
+## TSO session that hangs in KICKS (seen once, staging copy a, 2027-01-02; cause unknown)
+Signs: a key never returns, then `IKJ56425I LOGON REJECTED, USERID HERC02 IN USE` at every logon; one hung session fails all later tests on that copy.
+Log on with `HERC02 RECONNECT` and the password, press PA1 (attention) at the message `RECONNECT SUCCESSFUL`, then `LOGOFF` at READY. `Clear` did not help. `/d ts,l` shows whether the user is gone. No operator command needed.
+
 ## Graceful shutdown  (approval)  — verified twice (103 s via HTTP before hardening, 133 s via tmux after)
 `uv run scripts/shutdown.py --confirm` (refuses while TSO users are logged on unless `--allow-tso-users`) types
 `script scripts/shutdown` into the panel: `F BSPPILOT,SHUTNOW` → `$PJES2` → `Z EOD` → `QUIESCE` → stopall/sysclear/quit.

@@ -298,3 +298,9 @@
 - "Anybody can repeat it" was not true until somebody without our files tried. A copy from GitHub with an empty home folder takes a minute.
 - A repair that makes a check pass has to be tried where it passed before, too: "0 of 0" looked like success.
 - The table nobody had reviewed was the one with the errors, and it had been pushed already. Review before the push, also what is only a summary.
+
+## 2027-01-02 Plan 33: controls for comparing ways of working
+- The first scorer passed all its own controls and still accepted forbidden records: the controls knew only the mistakes their author had thought of. The reviewer's examples are controls now.
+- Labels written by hand were wrong where the results were right. What a program can derive, a control should check.
+- A checkout with a three-letter name failed a leak check by chance. Give checkouts the full name.
+- One hung session made ten failures. Read the first failure, and what the others have in common, before repeating anything.

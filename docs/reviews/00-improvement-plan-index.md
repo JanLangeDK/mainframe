@@ -5,7 +5,7 @@
 **Baseline review:** [2026-12-30 independent architecture and implementation review](2026-12-30-independent-architecture-review.md) (reviewed commit b8331037bf8f4e10473ee2a1bc016be8ea0d1359).  
 **Plan status (2027-01-01):** All 26 original packages (01–23 plus 19A, 21A, 21B) are recorded accepted. Phase O: 24 to 29 are accepted; 30 was closed as inconclusive after one of at least three blocks; 31 is accepted (one part, one run), 32 is accepted ([report](../BLIND-MODERNIZATION.md)), and every paid run needs its own approval. See [follow-up findings](2026-12-31-follow-up-findings-blind-legacy-modernization.md) and current handoff.
 
-**Phase P update (2027-01-02):** Plans 33–40 proposed; no control slice or empirical trial started. See the [Phase P research protocol](phase-p-ai-native-process-research.md) and [kickoff prompt](phase-p-kickoff-prompt.md). Planning only; no approval for paid runs or application changes.
+**Phase P update (2027-01-02):** Plans 33–40 proposed. 33: first control slice accepted ([evidence](evidence/PLAN-33-acceptance.md)), empirical trial not run. 34–40 not started. See the [Phase P research protocol](phase-p-ai-native-process-research.md) and [kickoff prompt](phase-p-kickoff-prompt.md). Planning only; no approval for paid runs or application changes.
 
 ## Purpose
 
@@ -72,7 +72,7 @@ The original scope covered the independent review's recommended phases J–N. Ph
 - **Phase N — AI engineering evaluation** (22, 23; accepted).
 - **Phase O — Blind legacy discovery, controlled experiments and scoped independent modernization** (24 to 29 accepted; 30 closed as inconclusive; 31 and 32 accepted).
 
-- **Phase P — AI-native process transformation research** (33–40; proposed).
+- **Phase P — AI-native process transformation research** (33: first control slice accepted, trial not run; 34–40 proposed).
 
 The original roadmap began at 01. Phase O is now concluded as recorded above; start Phase P with **33**, not the whole backlog in one prompt. Complete and accept each predecessor before proceeding. The order is deliberately conservative; the operator may approve a revised order only if dependencies and the working demonstration are preserved. In particular, the gate after 18 is mandatory before 19/19A or any new .NET online application work.
 

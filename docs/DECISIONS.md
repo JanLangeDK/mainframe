@@ -261,3 +261,9 @@
   - `datasets.py show` runs as HERC02 since then. The listing of names (`list`) still works without a user.
   - **Limit:** this does not enforce D-033. KICKS runs in the TSO session with the rights of its user, so a teller needs the right to change the files and can use it outside the screens too. Separate teller users would not
     change that, so they were not made.
+- **D-053 How ways of working are compared (plan 33, proposed protocol, nothing measured).** Two arms, AI inside the conventional gates (B) and a process built around AI and the owner's decisions (C); same task, owner answers, oracle and definition of done.
+  - People without AI (A) are "unavailable" until somebody really does the task. An AI that follows the conventional steps is arm B, never a human baseline.
+  - Every value carries how it was obtained: measured, simulated, reported or unavailable. Scripted runs are never compared.
+  - Exactly three blocks decide, by a rule written before the first. Fewer handovers in C are its design, not a result.
+  - The record of events is part of the definition of done: right answers with a broken way of working are not accepted.
+  - This version of the protocol bars measured runs; what a new version must freeze first is listed in it (evaluation/process/PROTOCOL.md).
