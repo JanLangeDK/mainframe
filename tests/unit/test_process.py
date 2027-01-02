@@ -2,9 +2,12 @@
 import contextlib
 import copy
 import io
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import process as cli
@@ -133,8 +136,13 @@ class Runner(unittest.TestCase):
         self.assertNotIn("expected", "".join(given.values()))
 
     def test_a_block_is_refused_without_approval(self):
-        with contextlib.redirect_stderr(io.StringIO()) as err:
+        """With settings of its own, without a key and without runs: this test must never be able to start a paid block."""
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}), \
+                mock.patch.object(cli, "CONFIG", Path(folder) / "config.json"), mock.patch.object(cli, "RUNS", Path(folder) / "runs"), \
+                mock.patch.object(cli.procrun, "Run", side_effect=AssertionError("a run was started")), contextlib.redirect_stderr(io.StringIO()) as err:
+            cli.CONFIG.write_text((process.HOME / "config.json").read_text().replace('"approved_blocks": ', '"approved_blocks": 0, "before": '))
             self.assertEqual(cli.block(), 5)
+            self.assertFalse(cli.RUNS.exists())
         self.assertIn("every approved block is used", err.getvalue())
 
     def test_a_misread_rule_is_named_exactly(self):
